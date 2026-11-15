@@ -36,7 +36,7 @@ function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unk
   let fullUrl = `${baseUrl}${cleanEndpoint}`;
 
   if (typeof window === 'undefined' && fullUrl.startsWith('/')) {
-    const host = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const host = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001';
     fullUrl = `${host}${fullUrl}`;
   }
   if (!params || Object.keys(params).length === 0) {

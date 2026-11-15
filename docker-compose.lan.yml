@@ -1,0 +1,20 @@
+services:
+  zentrix-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zentrix-admin-console
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - NEXT_PUBLIC_APP_URL=http://localhost:3001
+      - BACKEND_API_URL=http://host.docker.internal:8080
+      - AUTH_SERVICE_URL=http://host.docker.internal:8080
+      - WALLET_SERVICE_URL=http://host.docker.internal:8080
+      - PAYOUT_SERVICE_URL=http://host.docker.internal:8080
+      - BROKER_SERVICE_URL=http://host.docker.internal:8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
