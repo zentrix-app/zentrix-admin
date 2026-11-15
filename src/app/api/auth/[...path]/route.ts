@@ -34,7 +34,9 @@ export async function POST(
   try {
     if (action === 'login') {
       const body = await req.json().catch(() => ({}));
-      const email = String(body?.email ?? '').trim().toLowerCase();
+      const email = String(body?.email ?? '')
+        .trim()
+        .toLowerCase();
       const password = body?.password;
 
       const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/admin/login`, {

@@ -15,9 +15,7 @@ interface AdminHotWalletCardProps {
   }>;
 }
 
-export function AdminHotWalletCard({
-  failedWithdrawals = []
-}: AdminHotWalletCardProps) {
+export function AdminHotWalletCard({ failedWithdrawals = [] }: AdminHotWalletCardProps) {
   const { data: hotWallet, isLoading, refetch } = useHotWalletBalance(true);
   const retryPayout = useRetryPayout();
 

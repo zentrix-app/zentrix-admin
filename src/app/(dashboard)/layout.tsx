@@ -71,8 +71,7 @@ export default function AdminShellLayout({ children }: { children: React.ReactNo
           <nav className='flex-1 p-3 space-y-1.5 overflow-y-auto custom-scrollbar'>
             {NAV_ITEMS.map((item) => {
               const IconComp = Icons[item.icon] || Icons.dashboard;
-              const isActive =
-                item.url === '/' ? pathname === '/' : pathname.startsWith(item.url);
+              const isActive = item.url === '/' ? pathname === '/' : pathname.startsWith(item.url);
 
               return (
                 <Link
@@ -88,7 +87,9 @@ export default function AdminShellLayout({ children }: { children: React.ReactNo
                   <IconComp
                     className={cn(
                       'size-4.5 shrink-0 transition-transform group-hover:scale-110',
-                      isActive ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-foreground'
+                      isActive
+                        ? 'text-primary-foreground'
+                        : 'text-muted-foreground group-hover:text-foreground'
                     )}
                   />
                   <span className='truncate'>{item.title}</span>
@@ -154,9 +155,7 @@ export default function AdminShellLayout({ children }: { children: React.ReactNo
         </header>
 
         {/* Dynamic Page Content */}
-        <main className='flex-1 overflow-y-auto p-6 custom-scrollbar'>
-          {children}
-        </main>
+        <main className='flex-1 overflow-y-auto p-6 custom-scrollbar'>{children}</main>
       </div>
     </div>
   );

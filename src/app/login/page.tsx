@@ -70,7 +70,10 @@ export default function AdminLoginPage() {
         <CardContent className='space-y-5 px-6 pb-8'>
           <form onSubmit={handleSubmit} className='space-y-4'>
             <div className='space-y-1.5'>
-              <label htmlFor='admin-email' className='text-xs font-bold text-muted-foreground uppercase tracking-wider'>
+              <label
+                htmlFor='admin-email'
+                className='text-xs font-bold text-muted-foreground uppercase tracking-wider'
+              >
                 Email Quản Trị
               </label>
               <div className='relative'>
@@ -87,7 +90,10 @@ export default function AdminLoginPage() {
             </div>
 
             <div className='space-y-1.5'>
-              <label htmlFor='admin-password' className='text-xs font-bold text-muted-foreground uppercase tracking-wider'>
+              <label
+                htmlFor='admin-password'
+                className='text-xs font-bold text-muted-foreground uppercase tracking-wider'
+              >
                 Mật Khẩu Quản Trị
               </label>
               <div className='relative'>
