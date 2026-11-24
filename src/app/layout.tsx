@@ -1,24 +1,35 @@
-import Providers from '@/components/layout/providers';
-import { Toaster } from '@/components/ui/sonner';
-import ThemeProvider from '@/components/themes/theme-provider';
 import type { Metadata } from 'next';
-import '../styles/globals.css';
+import { Geist, Geist_Mono } from 'next/font/google';
+import QueryProvider from '@/components/layout/query-provider';
+import './globals.css';
+
+const geistSans = Geist({
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+});
+
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+});
 
 export const metadata: Metadata = {
-  title: 'Zentrix Admin Console',
-  description: 'Internal LAN Platform Operator & Super Admin Console'
+  title: 'Zentrix Admin',
+  description: 'Zentrix Admin Dashboard',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang='vi' suppressHydrationWarning className='dark'>
-      <body className='min-h-screen bg-background font-sans antialiased text-foreground'>
-        <ThemeProvider defaultTheme='dark' enableSystem={false}>
-          <Providers>
-            {children}
-            <Toaster richColors position='top-right' />
-          </Providers>
-        </ThemeProvider>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

@@ -8,7 +8,6 @@ import {
   IconBox,
   IconBrandGithub,
   IconBrandTwitter,
-  IconBrightness,
   IconCalendar,
   IconCheck,
   IconChecks,
@@ -29,7 +28,6 @@ import {
   IconCode,
   IconCommand,
   IconCreditCard,
-  IconDeviceLaptop,
   IconDots,
   IconDotsVertical,
   IconEdit,
@@ -56,9 +54,7 @@ import {
   IconLogout,
   IconMessage,
   IconMinus,
-  IconMoon,
   IconMusic,
-  IconPalette,
   IconPaperclip,
   IconPhone,
   IconPhoto,
@@ -75,7 +71,6 @@ import {
   IconSparkles,
   IconStack2,
   IconStar,
-  IconSun,
   IconTrash,
   IconTrendingDown,
   IconTrendingUp,
@@ -106,8 +101,10 @@ import {
   IconCoin,
   IconDeviceFloppy,
   IconShieldCheck,
+  IconWifiOff,
   IconX
 } from '@tabler/icons-react';
+import { DesignIcons } from './design-icons';
 
 export type Icon = React.ComponentType<IconProps>;
 
@@ -199,13 +196,6 @@ export const Icons = {
   xCircle: IconCircleX,
   minus: IconMinus,
 
-  // Theme
-  sun: IconSun,
-  moon: IconMoon,
-  brightness: IconBrightness,
-  laptop: IconDeviceLaptop,
-  palette: IconPalette,
-
   // Commerce / Plans
   billing: IconCreditCard,
   creditCard: IconCreditCard,
@@ -249,6 +239,7 @@ export const Icons = {
   shieldCheck: IconShieldCheck,
   moreHorizontal: IconDots,
   refresh: IconRefresh,
+  wifiOff: IconWifiOff,
   layoutGrid: IconLayoutGrid,
   link: IconLink,
   history: IconHistory,
@@ -260,5 +251,8 @@ export const Icons = {
   focus: IconFocus2,
   maximize: IconMaximize,
   minimize: IconMinimize,
-  userCheck: IconUserCheck
+  userCheck: IconUserCheck,
+
+  // Portal redesign
+  ...DesignIcons
 };
