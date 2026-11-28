@@ -54,6 +54,7 @@ import {
   IconLogout,
   IconMessage,
   IconMinus,
+  IconMoon,
   IconMusic,
   IconPaperclip,
   IconPhone,
@@ -72,6 +73,7 @@ import {
   IconSparkles,
   IconStack2,
   IconStar,
+  IconSun,
   IconTrash,
   IconTrendingDown,
   IconTrendingUp,
@@ -132,6 +134,8 @@ export const Icons = {
   search: IconSearch,
   settings: IconSettings,
   trash: IconTrash,
+  moon: IconMoon,
+  sun: IconSun,
 
   // Navigation / Chevrons
   chevronDown: IconChevronDown,

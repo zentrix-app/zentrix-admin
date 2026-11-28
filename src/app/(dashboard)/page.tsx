@@ -3,188 +3,219 @@
 import * as React from 'react';
 import Link from 'next/link';
 import PageContainer from '@/components/layout/page-container';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import {
+  ZButton,
+  ZCard,
+  ZCardBody,
+  ZGrid,
+  ZIconTile,
+  ZPill,
+  zText
+} from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
 import { useHotWalletBalance } from '@/features/payout/api/queries';
+import { cn } from '@/lib/utils';
 
 export default function AdminOverviewPage() {
   const { data: hotWallet, isLoading, refetch } = useHotWalletBalance(true);
 
   return (
     <PageContainer
-      pageTitle='Trung Tâm Điều Hành Hệ Thống (Super Admin)'
+      pageEyebrow='HỆ THỐNG ZENTRIX MASTER ADMIN'
+      pageTitle='Trung Tâm Điều Hành Hệ Thống'
       pageDescription='Giám sát quỹ thanh khoản EVM, tiến độ giải ngân hoa hồng và kiểm soát mạng lưới sàn.'
       pageHeaderAction={
-        <Button
-          variant='outline'
+        <ZButton
+          variant='default'
           size='sm'
           onClick={() => refetch()}
           disabled={isLoading}
-          className='text-xs font-bold gap-2 rounded-xl border-border/60'
+          className='gap-2'
         >
-          <Icons.refresh className={`size-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+          <Icons.refresh className={cn('size-3.5', isLoading && 'animate-spin')} />
           <span>Làm Mới Dữ Liệu</span>
-        </Button>
+        </ZButton>
       }
     >
       <div className='space-y-6'>
         {/* Primary KPI Grid: Hot Wallet Liquidity */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
+        <ZGrid>
           {/* Card 1: USDT Balance */}
-          <Card className='bg-card/40 border border-border/50 rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between'>
-            <div className='flex items-start justify-between'>
+          <ZCard span={3} tint className='min-h-[160px]'>
+            <ZCardBody className='h-full justify-between gap-3 px-5 py-4'>
+              <div className='flex items-start justify-between'>
+                <div>
+                  <span className={cn(zText.eyebrow, 'uppercase tracking-wider text-[11px]')}>
+                    SỐ DƯ QUỸ GIẢI NGÂN
+                  </span>
+                  <p className={cn(zText.mid, 'text-z-primary mt-1.5')}>
+                    {isLoading
+                      ? '...'
+                      : `$${(hotWallet?.balance ?? 50000).toLocaleString()} ${hotWallet?.currency ?? 'USDT'}`}
+                  </p>
+                </div>
+                <ZIconTile tone='pri' size='md'>
+                  <Icons.coin className='size-5' />
+                </ZIconTile>
+              </div>
               <div>
-                <p className='text-[10px] font-black uppercase text-muted-foreground tracking-wider'>
-                  SỐ DƯ QUỸ GIẢI NGÂN
-                </p>
-                <p className='text-2xl font-black font-mono text-primary mt-2'>
-                  {isLoading
-                    ? '...'
-                    : `$${(hotWallet?.balance ?? 50000).toLocaleString()} ${hotWallet?.currency ?? 'USDT'}`}
-                </p>
+                <ZPill tone='up' dot className='text-[11px]'>
+                  Thanh khoản tự động EVM
+                </ZPill>
               </div>
-              <div className='size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary'>
-                <Icons.coin className='size-5' />
-              </div>
-            </div>
-            <div className='mt-4 flex items-center gap-1.5 text-[11px] font-bold text-emerald-400'>
-              <Icons.shieldCheck className='size-3.5' />
-              <span>Thanh khoản tự động EVM</span>
-            </div>
-          </Card>
+            </ZCardBody>
+          </ZCard>
 
           {/* Card 2: Hot Wallet Address */}
-          <Card className='bg-card/40 border border-border/50 rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between'>
-            <div className='flex items-start justify-between'>
-              <div>
-                <p className='text-[10px] font-black uppercase text-muted-foreground tracking-wider'>
-                  ĐỊA CHỈ VÍ NÓNG EVM
-                </p>
-                <p className='text-xs font-mono font-bold text-foreground mt-3 break-all'>
-                  {isLoading
-                    ? '...'
-                    : hotWallet?.address
-                      ? `${hotWallet.address.slice(0, 10)}...${hotWallet.address.slice(-8)}`
-                      : '0x1111...1111'}
-                </p>
+          <ZCard span={3} className='min-h-[160px]'>
+            <ZCardBody className='h-full justify-between gap-3 px-5 py-4'>
+              <div className='flex items-start justify-between'>
+                <div>
+                  <span className={cn(zText.eyebrow, 'uppercase tracking-wider text-[11px]')}>
+                    ĐỊA CHỈ VÍ NÓNG EVM
+                  </span>
+                  <p className={cn(zText.mono, 'font-bold text-z-fg mt-2 break-all')}>
+                    {isLoading
+                      ? '...'
+                      : hotWallet?.address
+                        ? `${hotWallet.address.slice(0, 10)}...${hotWallet.address.slice(-8)}`
+                        : '0x1111...1111'}
+                  </p>
+                </div>
+                <ZIconTile tone='neu' size='md'>
+                  <Icons.wallet className='size-5' />
+                </ZIconTile>
               </div>
-              <div className='size-10 rounded-xl bg-muted/20 border border-border/30 flex items-center justify-center text-muted-foreground'>
-                <Icons.wallet className='size-5' />
+              <div className='flex items-center gap-1.5 text-[11px] text-z-muted'>
+                <span>Mạng:</span>
+                <span className='font-mono font-bold text-z-fg'>BSC / Arbitrum</span>
               </div>
-            </div>
-            <div className='mt-4 flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium'>
-              <span>Mạng: </span>
-              <span className='font-mono font-bold text-foreground'>BSC / Arbitrum</span>
-            </div>
-          </Card>
+            </ZCardBody>
+          </ZCard>
 
           {/* Card 3: Payout Status */}
-          <Card className='bg-card/40 border border-border/50 rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between'>
-            <div className='flex items-start justify-between'>
-              <div>
-                <p className='text-[10px] font-black uppercase text-muted-foreground tracking-wider'>
-                  TRẠNG THÁI PAYOUT WORKER
-                </p>
-                <div className='flex items-center gap-2 mt-2'>
-                  <span className='size-2.5 rounded-full bg-emerald-500 animate-pulse' />
-                  <span className='text-base font-black text-emerald-400'>ONLINE (POLLING)</span>
+          <ZCard span={3} className='min-h-[160px]'>
+            <ZCardBody className='h-full justify-between gap-3 px-5 py-4'>
+              <div className='flex items-start justify-between'>
+                <div>
+                  <span className={cn(zText.eyebrow, 'uppercase tracking-wider text-[11px]')}>
+                    TRẠNG THÁI PAYOUT WORKER
+                  </span>
+                  <div className='flex items-center gap-2 mt-2'>
+                    <span className='size-2.5 rounded-full bg-emerald-500 animate-pulse' />
+                    <span className='text-sm font-bold text-z-up-text'>ONLINE (POLLING)</span>
+                  </div>
                 </div>
+                <ZIconTile tone='up' size='md'>
+                  <Icons.check className='size-5' />
+                </ZIconTile>
               </div>
-              <div className='size-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400'>
-                <Icons.check className='size-5' />
+              <div className='text-[11px] text-z-muted font-mono'>
+                Chu kỳ quét: <span className='text-z-fg font-bold'>10 giây / lần</span>
               </div>
-            </div>
-            <div className='mt-4 text-[11px] text-muted-foreground font-mono'>
-              Chu kỳ quét: <span className='text-foreground font-bold'>10 giây / lần</span>
-            </div>
-          </Card>
+            </ZCardBody>
+          </ZCard>
 
           {/* Card 4: Microservice Mesh */}
-          <Card className='bg-card/40 border border-border/50 rounded-2xl p-5 shadow-lg relative overflow-hidden flex flex-col justify-between'>
-            <div className='flex items-start justify-between'>
+          <ZCard span={3} className='min-h-[160px]'>
+            <ZCardBody className='h-full justify-between gap-3 px-5 py-4'>
+              <div className='flex items-start justify-between'>
+                <div>
+                  <span className={cn(zText.eyebrow, 'uppercase tracking-wider text-[11px]')}>
+                    HẠ TẦNG LAN & GATEWAY
+                  </span>
+                  <p className='text-sm font-bold text-z-fg mt-2'>KẾT NỐI LAN NỘI BỘ</p>
+                </div>
+                <ZIconTile tone='pri' size='md'>
+                  <Icons.server className='size-5' />
+                </ZIconTile>
+              </div>
               <div>
-                <p className='text-[10px] font-black uppercase text-muted-foreground tracking-wider'>
-                  HẠ TẦNG LAN & GATEWAY
-                </p>
-                <p className='text-sm font-black text-foreground mt-2'>KẾT NỐI LAN NỘI BỘ</p>
+                <ZPill tone='pri' dot className='text-[11px]'>
+                  Go Backend :8080 OK
+                </ZPill>
               </div>
-              <div className='size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary'>
-                <Icons.server className='size-5' />
-              </div>
-            </div>
-            <div className='mt-4 flex items-center gap-1.5 text-[11px] text-emerald-400 font-bold'>
-              <Icons.shieldCheck className='size-3.5' />
-              <span>Go Backend :8080 OK</span>
-            </div>
-          </Card>
-        </div>
+            </ZCardBody>
+          </ZCard>
+        </ZGrid>
 
         {/* Quick Actions & Navigation Cards */}
-        <div className='grid grid-cols-1 md:grid-cols-3 gap-6 pt-2'>
-          <Link href='/payouts' aria-label='Vào bảng Payout' className='group'>
-            <Card className='h-full bg-card/30 hover:bg-card/70 border border-border/40 hover:border-primary/40 rounded-2xl p-6 shadow-md transition-all space-y-4'>
-              <div className='size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform'>
-                <Icons.coin className='size-6' />
-              </div>
-              <div>
-                <h3 className='text-lg font-black text-foreground group-hover:text-primary transition-colors'>
-                  Xử Lý Lệnh Payout
-                </h3>
-                <p className='text-xs text-muted-foreground mt-1.5 leading-relaxed'>
-                  Kiểm tra hàng đợi rút tiền của đại lý, ký duyệt giải ngân USDT và theo dõi tiến độ
-                  phát sóng hash On-chain.
-                </p>
-              </div>
-              <div className='pt-2 flex items-center gap-1.5 text-xs font-bold text-primary'>
-                <span>Vào bảng Payout</span>
-                <Icons.chevronRight className='size-4 group-hover:translate-x-1 transition-transform' />
-              </div>
-            </Card>
-          </Link>
+        <ZGrid>
+          <ZCard span={4} className='group hover:border-z-primary-line transition-all duration-150'>
+            <Link href='/payouts' aria-label='Vào bảng Payout' className='block h-full'>
+              <ZCardBody className='h-full justify-between gap-4 p-6'>
+                <div className='space-y-4'>
+                  <ZIconTile tone='warn' size='md' className='size-12 rounded-2xl'>
+                    <Icons.coin className='size-6' />
+                  </ZIconTile>
+                  <div>
+                    <h3 className='text-base font-bold text-z-fg group-hover:text-z-primary transition-colors'>
+                      Xử Lý Lệnh Payout
+                    </h3>
+                    <p className='text-xs text-z-muted mt-1.5 leading-relaxed'>
+                      Kiểm tra hàng đợi rút tiền của đại lý, ký duyệt giải ngân USDT và theo dõi
+                      tiến độ phát sóng hash On-chain.
+                    </p>
+                  </div>
+                </div>
+                <div className='pt-2 flex items-center gap-1.5 text-xs font-bold text-z-primary'>
+                  <span>Vào bảng Payout</span>
+                  <Icons.chevronRight className='size-4 group-hover:translate-x-1 transition-transform' />
+                </div>
+              </ZCardBody>
+            </Link>
+          </ZCard>
 
-          <Link href='/tenants' aria-label='Cấu hình Tenant' className='group'>
-            <Card className='h-full bg-card/30 hover:bg-card/70 border border-border/40 hover:border-primary/40 rounded-2xl p-6 shadow-md transition-all space-y-4'>
-              <div className='size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:scale-105 transition-transform'>
-                <Icons.layoutGrid className='size-6' />
-              </div>
-              <div>
-                <h3 className='text-lg font-black text-foreground group-hover:text-primary transition-colors'>
-                  Quản Trị Tenant & Gán F0
-                </h3>
-                <p className='text-xs text-muted-foreground mt-1.5 leading-relaxed'>
-                  Tạo định danh sàn mới, thiết lập tỷ lệ chia hoa hồng mặc định và gán tài khoản F0
-                  Master cho sàn đối tác.
-                </p>
-              </div>
-              <div className='pt-2 flex items-center gap-1.5 text-xs font-bold text-primary'>
-                <span>Cấu hình Tenant</span>
-                <Icons.chevronRight className='size-4 group-hover:translate-x-1 transition-transform' />
-              </div>
-            </Card>
-          </Link>
+          <ZCard span={4} className='group hover:border-z-primary-line transition-all duration-150'>
+            <Link href='/tenants' aria-label='Cấu hình Tenant' className='block h-full'>
+              <ZCardBody className='h-full justify-between gap-4 p-6'>
+                <div className='space-y-4'>
+                  <ZIconTile tone='pri' size='md' className='size-12 rounded-2xl'>
+                    <Icons.layoutGrid className='size-6' />
+                  </ZIconTile>
+                  <div>
+                    <h3 className='text-base font-bold text-z-fg group-hover:text-z-primary transition-colors'>
+                      Quản Trị Tenant & Gán F0
+                    </h3>
+                    <p className='text-xs text-z-muted mt-1.5 leading-relaxed'>
+                      Tạo định danh sàn mới, thiết lập tỷ lệ chia hoa hồng mặc định và gán tài khoản
+                      F0 Master cho sàn đối tác.
+                    </p>
+                  </div>
+                </div>
+                <div className='pt-2 flex items-center gap-1.5 text-xs font-bold text-z-primary'>
+                  <span>Cấu hình Tenant</span>
+                  <Icons.chevronRight className='size-4 group-hover:translate-x-1 transition-transform' />
+                </div>
+              </ZCardBody>
+            </Link>
+          </ZCard>
 
-          <Link href='/tree' aria-label='Kiểm tra Cây bảo trợ' className='group'>
-            <Card className='h-full bg-card/30 hover:bg-card/70 border border-border/40 hover:border-primary/40 rounded-2xl p-6 shadow-md transition-all space-y-4'>
-              <div className='size-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-105 transition-transform'>
-                <Icons.history className='size-6' />
-              </div>
-              <div>
-                <h3 className='text-lg font-black text-foreground group-hover:text-primary transition-colors'>
-                  Thanh Tra Cây Affiliate
-                </h3>
-                <p className='text-xs text-muted-foreground mt-1.5 leading-relaxed'>
-                  Truy vấn cây phả hệ đa cấp theo mã người dùng, phân tích nhánh và kiểm tra tỷ lệ
-                  ăn chia hoa hồng theo cấp bậc.
-                </p>
-              </div>
-              <div className='pt-2 flex items-center gap-1.5 text-xs font-bold text-primary'>
-                <span>Kiểm tra Cây bảo trợ</span>
-                <Icons.chevronRight className='size-4 group-hover:translate-x-1 transition-transform' />
-              </div>
-            </Card>
-          </Link>
-        </div>
+          <ZCard span={4} className='group hover:border-z-primary-line transition-all duration-150'>
+            <Link href='/tree' aria-label='Kiểm tra Cây bảo trợ' className='block h-full'>
+              <ZCardBody className='h-full justify-between gap-4 p-6'>
+                <div className='space-y-4'>
+                  <ZIconTile tone='info' size='md' className='size-12 rounded-2xl'>
+                    <Icons.history className='size-6' />
+                  </ZIconTile>
+                  <div>
+                    <h3 className='text-base font-bold text-z-fg group-hover:text-z-primary transition-colors'>
+                      Thanh Tra Cây Affiliate
+                    </h3>
+                    <p className='text-xs text-z-muted mt-1.5 leading-relaxed'>
+                      Truy vấn cây phả hệ đa cấp theo mã người dùng, phân tích nhánh và kiểm tra tỷ
+                      lệ ăn chia hoa hồng theo cấp bậc.
+                    </p>
+                  </div>
+                </div>
+                <div className='pt-2 flex items-center gap-1.5 text-xs font-bold text-z-primary'>
+                  <span>Kiểm tra Cây bảo trợ</span>
+                  <Icons.chevronRight className='size-4 group-hover:translate-x-1 transition-transform' />
+                </div>
+              </ZCardBody>
+            </Link>
+          </ZCard>
+        </ZGrid>
       </div>
     </PageContainer>
   );

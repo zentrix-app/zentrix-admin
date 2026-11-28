@@ -2,8 +2,16 @@
 
 import * as React from 'react';
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  ZButton,
+  ZCard,
+  ZCardBody,
+  ZCardHeader,
+  ZIconTile,
+  ZPill,
+  zText
+} from '@/components/zentrix/primitives';
+import { cn } from '@/lib/utils';
 import { useHotWalletBalance, useRetryPayout } from '../api/queries';
 import { toast } from 'sonner';
 
@@ -13,6 +21,11 @@ interface AdminHotWalletCardProps {
     amount: number;
     payoutAddress?: string;
   }>;
+}
+
+function handleCopy(address: string) {
+  void navigator.clipboard.writeText(address);
+  toast.success('Đã sao chép địa chỉ ví nóng!');
 }
 
 export function AdminHotWalletCard({ failedWithdrawals = [] }: AdminHotWalletCardProps) {
@@ -29,66 +42,59 @@ export function AdminHotWalletCard({ failedWithdrawals = [] }: AdminHotWalletCar
     }
   };
 
-  const handleCopy = (address: string) => {
-    navigator.clipboard.writeText(address);
-    toast.success('Đã sao chép địa chỉ ví nóng!');
-  };
-
   return (
-    <Card className='bg-card/40 border border-primary/20 shadow-xl backdrop-blur-md rounded-2xl relative overflow-hidden'>
-      <div className='absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2' />
-
-      <CardHeader className='pb-3 border-b border-border/20'>
-        <div className='flex items-center justify-between'>
+    <ZCard tint className='relative overflow-hidden'>
+      <ZCardHeader
+        title={
           <div className='flex items-center gap-3'>
-            <div className='size-10 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0'>
+            <ZIconTile tone='pri' size='md'>
               <Icons.coin className='size-5' />
-            </div>
+            </ZIconTile>
             <div>
-              <CardTitle className='text-sm font-black text-foreground flex items-center gap-2'>
-                Ví Nóng Thanh Khoản (Hot Wallet)
-                <span className='px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-mono font-bold uppercase'>
-                  Admin / F0
+              <div className='flex items-center gap-2'>
+                <span className='text-sm font-semibold text-z-fg'>
+                  Ví Nóng Thanh Khoản (Hot Wallet)
                 </span>
-              </CardTitle>
-              <CardDescription className='text-xs text-muted-foreground'>
+                <ZPill tone='pri'>SUPER ADMIN</ZPill>
+              </div>
+              <p className='text-xs text-z-muted'>
                 Giám sát quỹ thanh khoản EVM tự động và xử lý lệnh lỗi.
-              </CardDescription>
+              </p>
             </div>
           </div>
-
-          <Button
-            variant='ghost'
+        }
+        action={
+          <ZButton
+            variant='soft'
             size='sm'
             onClick={() => refetch()}
             disabled={isLoading}
-            className='h-8 px-2.5 text-xs gap-1.5 text-muted-foreground hover:text-foreground'
+            className='gap-1.5'
           >
-            <Icons.refresh className={`size-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            Làm mới
-          </Button>
-        </div>
-      </CardHeader>
+            <Icons.refresh className={cn('size-3.5', isLoading && 'animate-spin')} />
+            <span>Làm mới</span>
+          </ZButton>
+        }
+      />
 
-      <CardContent className='p-4 space-y-4'>
-        {/* Hot wallet balance & address stats */}
+      <ZCardBody className='gap-4 pt-2'>
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-          <div className='p-3 rounded-xl bg-muted/20 border border-border/30 space-y-1'>
-            <span className='text-[10px] font-black uppercase text-muted-foreground tracking-wider block'>
+          <div className='p-3.5 rounded-xl bg-z-sunken border border-z-line-soft space-y-1'>
+            <span className={cn(zText.eyebrow, 'text-[11px] uppercase tracking-wider block')}>
               Số Dư Quỹ Giải Ngân
             </span>
-            <div className='font-mono text-lg font-black text-primary'>
+            <div className={cn(zText.mid, 'text-z-primary')}>
               {isLoading
                 ? 'Đang tải...'
                 : `$${(hotWallet?.balance ?? 0).toLocaleString()} ${hotWallet?.currency ?? 'USDT'}`}
             </div>
           </div>
 
-          <div className='p-3 rounded-xl bg-muted/20 border border-border/30 space-y-1'>
-            <span className='text-[10px] font-black uppercase text-muted-foreground tracking-wider block'>
+          <div className='p-3.5 rounded-xl bg-z-sunken border border-z-line-soft space-y-1'>
+            <span className={cn(zText.eyebrow, 'text-[11px] uppercase tracking-wider block')}>
               Địa Chỉ EVM Hot-Wallet
             </span>
-            <div className='flex items-center justify-between font-mono text-xs font-bold text-foreground'>
+            <div className='flex items-center justify-between font-mono text-xs font-semibold text-z-fg pt-1'>
               <span>
                 {hotWallet?.address
                   ? `${hotWallet.address.slice(0, 10)}...${hotWallet.address.slice(-6)}`
@@ -98,7 +104,8 @@ export function AdminHotWalletCard({ failedWithdrawals = [] }: AdminHotWalletCar
                 <button
                   type='button'
                   onClick={() => handleCopy(hotWallet.address)}
-                  className='p-1 text-muted-foreground hover:text-foreground'
+                  className='p-1 rounded-md hover:bg-z-hover text-z-muted hover:text-z-fg transition-colors'
+                  aria-label='Sao chép địa chỉ ví'
                 >
                   <Icons.copy className='size-3.5' />
                 </button>
@@ -107,45 +114,38 @@ export function AdminHotWalletCard({ failedWithdrawals = [] }: AdminHotWalletCar
           </div>
         </div>
 
-        {/* Failed payouts list with retry buttons */}
         {failedWithdrawals.length > 0 && (
-          <div className='space-y-2 pt-2 border-t border-border/20'>
-            <div className='flex items-center gap-1.5 text-destructive text-xs font-bold uppercase'>
-              <Icons.warning className='size-3.5' />
-              Lệnh Rút Cần Can Thiệp ({failedWithdrawals.length})
+          <div className='p-3 rounded-xl bg-z-down-soft border border-z-down/30 space-y-2'>
+            <div className='flex items-center justify-between'>
+              <span className='text-xs font-bold text-z-down flex items-center gap-1.5'>
+                <Icons.alertCircle className='size-4' />
+                <span>Có {failedWithdrawals.length} lệnh rút lỗi cần can thiệp</span>
+              </span>
             </div>
             <div className='space-y-1.5'>
-              {failedWithdrawals.map((item) => (
+              {failedWithdrawals.map((fw) => (
                 <div
-                  key={item.id}
-                  className='flex items-center justify-between p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-xs'
+                  key={fw.id}
+                  className='flex items-center justify-between bg-z-surface2 p-2 rounded-lg text-xs'
                 >
-                  <div className='space-y-0.5'>
-                    <span className='font-mono font-bold'>{item.id}</span>
-                    <span className='text-muted-foreground ml-2'>
-                      ${item.amount.toLocaleString()}
-                    </span>
-                  </div>
-                  <Button
+                  <span className='font-mono text-z-fg'>
+                    #{fw.id.slice(0, 8)} - {fw.amount} USDT
+                  </span>
+                  <ZButton
+                    variant='soft'
                     size='sm'
-                    variant='outline'
-                    onClick={() => handleRetry(item.id)}
+                    onClick={() => handleRetry(fw.id)}
                     disabled={retryPayout.isPending}
-                    className='h-7 text-xs border-destructive/40 hover:bg-destructive/20 gap-1'
+                    className='h-7 text-xs px-2'
                   >
-                    {retryPayout.isPending ? (
-                      <Icons.spinner className='size-3 animate-spin' />
-                    ) : (
-                      <Icons.refresh className='size-3' />
-                    )}
-                    Thử Lại
-                  </Button>
+                    Phát sóng lại
+                  </ZButton>
                 </div>
               ))}
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ZCardBody>
+    </ZCard>
   );
 }

@@ -1,17 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
+import {
+  ACCESS_TOKEN_MAX_AGE_SECONDS,
+  ADMIN_ACCESS_COOKIE,
+  ADMIN_PROFILE_COOKIE,
+  ADMIN_REFRESH_COOKIE,
+  BASE_COOKIE_OPTIONS,
+  DEFAULT_AUTH_BACKEND_URL,
+  DEFAULT_AUTH_PREFIX,
+  REFRESH_TOKEN_MAX_AGE_SECONDS
+} from '@/lib/auth/constants';
 
-export const ADMIN_ACCESS_COOKIE = 'zentrix_admin_access_token';
-export const ADMIN_REFRESH_COOKIE = 'zentrix_admin_refresh_token';
-export const ADMIN_PROFILE_COOKIE = 'zentrix_admin_profile';
+const BACKEND_AUTH_BASE =
+  (SERVICE_CONFIGS.AUTH.baseUrl || DEFAULT_AUTH_BACKEND_URL) +
+  (SERVICE_CONFIGS.AUTH.prefix || DEFAULT_AUTH_PREFIX);
 
-export const BACKEND_AUTH_BASE =
-  (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:8080') +
-  (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
+// Offline simulation login: development only, credentials come from env (never committed).
+const SIM_LOGIN_ENABLED =
+  process.env.NODE_ENV !== 'production' && process.env.ADMIN_SIM_LOGIN === 'true';
+const SIM_ADMIN_EMAIL = process.env.ADMIN_SIM_EMAIL;
+const SIM_ADMIN_PASSWORD = process.env.ADMIN_SIM_PASSWORD;
 
-const DEFAULT_ACCESS_MAX_AGE = 60 * 60; // 1 hour
-const DEFAULT_REFRESH_MAX_AGE = 30 * 24 * 60 * 60; // 30 days
+interface LoginUpstreamResult {
+  ok: boolean;
+  status: number;
+  json: { message?: string; data?: Record<string, string> } | null;
+}
+
+function isSimCredentials(email: string, password: unknown): boolean {
+  return (
+    SIM_LOGIN_ENABLED &&
+    !!SIM_ADMIN_EMAIL &&
+    !!SIM_ADMIN_PASSWORD &&
+    email === SIM_ADMIN_EMAIL.toLowerCase() &&
+    password === SIM_ADMIN_PASSWORD
+  );
+}
 
 async function postJson(url: string, payload: unknown) {
   const headers = new Headers({ 'Content-Type': 'application/json' });
@@ -39,37 +64,34 @@ export async function POST(
         .toLowerCase();
       const password = body?.password;
 
-      let upstreamRes: Response | null = null;
-      let json: any = null;
+      let result: LoginUpstreamResult;
 
       try {
-        const result = await postJson(`${BACKEND_AUTH_BASE}/admin/login`, {
-          email,
-          password
-        });
-        upstreamRes = result.res;
-        json = result.json;
+        const upstream = await postJson(`${BACKEND_AUTH_BASE}/admin/login`, { email, password });
+        result = { ok: upstream.res.ok, status: upstream.res.status, json: upstream.json };
       } catch {
-        // Local simulation / fallback when upstream backend is offline
-        if (email === 'admin@sim.local' && password === 'b36d7319c2e34c839fb22da0') {
-          upstreamRes = { ok: true, status: 200 } as unknown as Response;
-          json = {
+        if (!isSimCredentials(email, password)) {
+          return errorResponse('Email hoặc mật khẩu Quản trị không chính xác', 401, 'AUTH_FAILED');
+        }
+        result = {
+          ok: true,
+          status: 200,
+          json: {
             data: {
               access_token: 'sim-admin-jwt-token-access',
               refresh_token: 'sim-admin-jwt-token-refresh'
             }
-          };
-        } else {
-          return errorResponse('Email hoặc mật khẩu Quản trị không chính xác', 401, 'AUTH_FAILED');
-        }
+          }
+        };
       }
 
-      if (!upstreamRes.ok) {
+      const { json } = result;
+      if (!result.ok) {
         const msg =
-          upstreamRes.status === 401
+          result.status === 401
             ? 'Email hoặc mật khẩu Quản trị không chính xác'
             : json?.message || 'Đăng nhập Quản trị thất bại';
-        return errorResponse(msg, upstreamRes.status, 'AUTH_FAILED');
+        return errorResponse(msg, result.status, 'AUTH_FAILED');
       }
 
       const adminData = json?.data;
@@ -84,24 +106,19 @@ export async function POST(
       };
 
       const res = successResponse({ admin: adminProfile });
-      const base = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax' as const,
-        path: '/'
-      };
+      const base = BASE_COOKIE_OPTIONS;
 
       res.cookies.set(ADMIN_ACCESS_COOKIE, adminData.access_token, {
         ...base,
-        maxAge: DEFAULT_ACCESS_MAX_AGE
+        maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS
       });
       res.cookies.set(ADMIN_REFRESH_COOKIE, adminData.refresh_token, {
         ...base,
-        maxAge: DEFAULT_REFRESH_MAX_AGE
+        maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS
       });
       res.cookies.set(ADMIN_PROFILE_COOKIE, JSON.stringify(adminProfile), {
         ...base,
-        maxAge: DEFAULT_REFRESH_MAX_AGE
+        maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS
       });
 
       return res;
@@ -169,25 +186,20 @@ export async function GET(
 
     const admin = {
       id: stored.id || 'admin',
-      email: stored.email || 'admin@sim.local',
+      email: stored.email || '',
       role: stored.role || 'SUPER_ADMIN'
     };
 
     const res = successResponse({ admin });
     if (newTokens) {
-      const base = {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax' as const,
-        path: '/'
-      };
+      const base = BASE_COOKIE_OPTIONS;
       res.cookies.set(ADMIN_ACCESS_COOKIE, newTokens.access_token, {
         ...base,
-        maxAge: DEFAULT_ACCESS_MAX_AGE
+        maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS
       });
       res.cookies.set(ADMIN_REFRESH_COOKIE, newTokens.refresh_token, {
         ...base,
-        maxAge: DEFAULT_REFRESH_MAX_AGE
+        maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS
       });
     }
     return res;

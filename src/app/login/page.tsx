@@ -9,9 +9,6 @@ import { Button } from '@/components/ui/button';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { toast } from 'sonner';
 
-const DEFAULT_ADMIN_EMAIL = 'admin@sim.local';
-const DEFAULT_ADMIN_PASSWORD = 'b36d7319c2e34c839fb22da0';
-
 const loginSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập Email').email('Email không đúng định dạng'),
   password: z.string().min(1, 'Vui lòng nhập Mật khẩu')
@@ -25,8 +22,8 @@ export default function AdminLoginPage() {
 
   const form = useAppForm({
     defaultValues: {
-      email: DEFAULT_ADMIN_EMAIL,
-      password: DEFAULT_ADMIN_PASSWORD
+      email: '',
+      password: ''
     } as LoginFormValues,
     validators: {
       onSubmit: ({ value }) => {
@@ -187,9 +184,6 @@ export default function AdminLoginPage() {
               <Icons.info className='size-3.5 text-primary' />
               <span>Internal LAN Mode (Port :3001):</span>
             </div>
-            <p className='font-mono text-[10px] break-all text-muted-foreground'>
-              Default Admin: <span className='text-primary font-bold'>{DEFAULT_ADMIN_EMAIL}</span>
-            </p>
           </div>
         </CardContent>
       </Card>

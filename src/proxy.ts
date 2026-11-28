@@ -1,8 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-
-export const ADMIN_ACCESS_TOKEN_COOKIE = 'zentrix_admin_access_token';
-export const ADMIN_REFRESH_TOKEN_COOKIE = 'zentrix_admin_refresh_token';
+import {
+  ACCESS_TOKEN_MAX_AGE_SECONDS,
+  ADMIN_ACCESS_COOKIE,
+  ADMIN_REFRESH_COOKIE,
+  BASE_COOKIE_OPTIONS,
+  DEFAULT_AUTH_BACKEND_URL,
+  DEFAULT_AUTH_PREFIX,
+  REFRESH_TOKEN_MAX_AGE_SECONDS
+} from '@/lib/auth/constants';
 
 /**
  * Route protection and proxy logic for Next.js 16.
@@ -16,8 +22,8 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const adminAccessToken = req.cookies.get(ADMIN_ACCESS_TOKEN_COOKIE)?.value;
-  const adminRefreshToken = req.cookies.get(ADMIN_REFRESH_TOKEN_COOKIE)?.value;
+  const adminAccessToken = req.cookies.get(ADMIN_ACCESS_COOKIE)?.value;
+  const adminRefreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value;
 
   if (pathname === '/login') {
     if (adminAccessToken || adminRefreshToken) {
@@ -31,8 +37,8 @@ export async function proxy(req: NextRequest) {
     if (adminRefreshToken) {
       try {
         const authBase =
-          (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:8080') +
-          (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
+          (SERVICE_CONFIGS.AUTH.baseUrl || DEFAULT_AUTH_BACKEND_URL) +
+          (SERVICE_CONFIGS.AUTH.prefix || DEFAULT_AUTH_PREFIX);
         const refreshRes = await fetch(`${authBase}/token/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -44,19 +50,14 @@ export async function proxy(req: NextRequest) {
           const newTokens = json?.data;
           if (newTokens?.access_token && newTokens?.refresh_token) {
             const res = NextResponse.next();
-            const base = {
-              httpOnly: true,
-              secure: process.env.NODE_ENV === 'production',
-              sameSite: 'lax' as const,
-              path: '/'
-            };
-            res.cookies.set(ADMIN_ACCESS_TOKEN_COOKIE, newTokens.access_token, {
+            const base = BASE_COOKIE_OPTIONS;
+            res.cookies.set(ADMIN_ACCESS_COOKIE, newTokens.access_token, {
               ...base,
-              maxAge: 3600
+              maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS
             });
-            res.cookies.set(ADMIN_REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
+            res.cookies.set(ADMIN_REFRESH_COOKIE, newTokens.refresh_token, {
               ...base,
-              maxAge: 30 * 24 * 60 * 60
+              maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS
             });
             return res;
           }
@@ -68,8 +69,8 @@ export async function proxy(req: NextRequest) {
 
     const loginUrl = new URL('/login', req.url);
     const res = NextResponse.redirect(loginUrl);
-    res.cookies.set(ADMIN_ACCESS_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
-    res.cookies.set(ADMIN_REFRESH_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
+    res.cookies.set(ADMIN_ACCESS_COOKIE, '', { path: '/', maxAge: 0 });
+    res.cookies.set(ADMIN_REFRESH_COOKIE, '', { path: '/', maxAge: 0 });
     return res;
   }
 

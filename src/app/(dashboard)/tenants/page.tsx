@@ -2,9 +2,16 @@
 
 import * as React from 'react';
 import PageContainer from '@/components/layout/page-container';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import {
+  ZButton,
+  ZCard,
+  ZCardBody,
+  ZCardHeader,
+  ZPill,
+  zFieldClass
+} from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export enum TenantStatus {
@@ -93,79 +100,76 @@ export default function AdminTenantsPage() {
 
   return (
     <PageContainer
+      pageEyebrow='HẠ TẦNG ĐỐI TÁC'
       pageTitle='Quản Trị Tenant & Gán F0 Master'
       pageDescription='Thiết lập liên kết sàn giao dịch, tỷ lệ chia sẻ hoa hồng và bảo vệ cấu trúc affiliate.'
     >
       <div className='space-y-6'>
         {/* Active Tenants List */}
-        <Card className='bg-card/40 border border-border/50 rounded-2xl shadow-xl overflow-hidden'>
-          <CardHeader className='pb-4 border-b border-border/20'>
-            <CardTitle className='text-base font-black text-foreground'>
-              Danh Sách Sàn Đối Tác (Tenants)
-            </CardTitle>
-            <CardDescription className='text-xs text-muted-foreground'>
-              Các sàn giao dịch đang kết nối hạ tầng phân phối hoa hồng đa cấp Zentrix.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className='p-0'>
-            <div className='divide-y divide-border/20'>
+        <ZCard className='overflow-hidden'>
+          <ZCardHeader
+            title='Danh Sách Sàn Đối Tác (Tenants)'
+            className='border-b border-z-line pb-4'
+          />
+          <ZCardBody className='p-0'>
+            <div className='divide-y divide-z-line-soft'>
               {tenants.map((t) => (
                 <div
                   key={t.id}
-                  className='p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/10 transition-colors'
+                  className='p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-z-hover transition-colors'
                 >
                   <div className='space-y-1'>
                     <div className='flex items-center gap-2'>
-                      <span className='font-mono text-xs font-black px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 uppercase'>
+                      <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-z-primary-soft text-z-primary uppercase'>
                         {t.code}
                       </span>
-                      <h4 className='text-sm font-black text-foreground'>{t.name}</h4>
-                      <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase'>
+                      <h4 className='text-sm font-bold text-z-fg'>{t.name}</h4>
+                      <ZPill tone='up' dot>
                         {t.status}
-                      </span>
+                      </ZPill>
                     </div>
-                    <p className='font-mono text-[11px] text-muted-foreground'>ID: {t.id}</p>
+                    <p className='font-mono text-[11px] text-z-muted'>ID: {t.id}</p>
                   </div>
 
-                  <div className='flex items-center gap-6 text-xs text-muted-foreground'>
+                  <div className='flex items-center gap-6 text-xs text-z-muted'>
                     <div>
-                      <span className='text-[10px] uppercase font-bold text-muted-foreground block'>
+                      <span className='text-[10px] uppercase font-bold text-z-muted block'>
                         Tỷ lệ mặc định
                       </span>
-                      <span className='font-mono font-bold text-foreground'>{t.defaultRate}</span>
+                      <span className='font-mono font-bold text-z-fg'>{t.defaultRate}</span>
                     </div>
                     <div>
-                      <span className='text-[10px] uppercase font-bold text-muted-foreground block'>
+                      <span className='text-[10px] uppercase font-bold text-z-muted block'>
                         Trạng thái F0
                       </span>
-                      <span className='font-bold text-emerald-400'>{t.f0Status}</span>
+                      <span className='font-bold text-z-up'>{t.f0Status}</span>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </ZCardBody>
+        </ZCard>
 
         {/* Form: Set F0 Master */}
-        <Card className='bg-card/40 border border-border/50 rounded-2xl shadow-xl p-6'>
-          <CardHeader className='p-0 pb-4'>
-            <CardTitle className='text-base font-black text-foreground flex items-center gap-2'>
-              <Icons.shieldCheck className='size-4 text-primary' />
-              <span>Cấu Hình F0 Master Cho Sàn</span>
-            </CardTitle>
-            <CardDescription className='text-xs text-muted-foreground'>
-              Gán tài khoản gốc nhận hoa hồng cao nhất (thường là sàn hoặc Super Master IB).
-            </CardDescription>
-          </CardHeader>
+        <ZCard className='p-2'>
+          <ZCardHeader
+            title={
+              <div className='flex items-center gap-2'>
+                <Icons.shieldCheck className='size-4 text-z-primary' />
+                <span>Cấu Hình F0 Master Cho Sàn</span>
+              </div>
+            }
+            className='pb-2'
+          />
 
-          <CardContent className='p-0 pt-2'>
+          <ZCardBody className='pt-2'>
             <form onSubmit={handleSetF0} className='space-y-4'>
               <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
                 <div className='space-y-1.5'>
                   <label
                     htmlFor='tenant-id-input'
-                    className='text-xs font-bold text-muted-foreground uppercase'
+                    className='text-xs font-semibold text-z-muted uppercase'
                   >
                     Tenant ID
                   </label>
@@ -176,14 +180,14 @@ export default function AdminTenantsPage() {
                     onChange={(e) => setTenantId(e.target.value)}
                     required
                     placeholder='UUID của Tenant'
-                    className='w-full bg-muted/20 border border-border/50 rounded-xl px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary'
+                    className={cn(zFieldClass, 'h-10 text-xs font-mono')}
                   />
                 </div>
 
                 <div className='space-y-1.5'>
                   <label
                     htmlFor='f0-user-id-input'
-                    className='text-xs font-bold text-muted-foreground uppercase'
+                    className='text-xs font-semibold text-z-muted uppercase'
                   >
                     F0 Tenant User ID
                   </label>
@@ -194,16 +198,16 @@ export default function AdminTenantsPage() {
                     onChange={(e) => setTenantUserId(e.target.value)}
                     required
                     placeholder='ID tài khoản gốc'
-                    className='w-full bg-muted/20 border border-border/50 rounded-xl px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary'
+                    className={cn(zFieldClass, 'h-10 text-xs font-mono')}
                   />
                 </div>
 
                 <div className='space-y-1.5'>
                   <label
                     htmlFor='rate-input'
-                    className='text-xs font-bold text-muted-foreground uppercase'
+                    className='text-xs font-semibold text-z-muted uppercase'
                   >
-                    Tỷ Lệ Hoa Hồng (Rate: 0.1 - 1.0)
+                    Tỷ Lệ Hoa Hồng (0.01 - 1.0)
                   </label>
                   <input
                     id='rate-input'
@@ -214,28 +218,24 @@ export default function AdminTenantsPage() {
                     value={rate}
                     onChange={(e) => setRate(e.target.value)}
                     required
-                    className='w-full bg-muted/20 border border-border/50 rounded-xl px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-1 focus:ring-primary'
+                    className={cn(zFieldClass, 'h-10 text-xs font-mono')}
                   />
                 </div>
               </div>
 
               <div className='pt-2 flex justify-end'>
-                <Button
-                  type='submit'
-                  disabled={isSubmitting}
-                  className='h-10 px-5 bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs gap-2 rounded-xl'
-                >
+                <ZButton type='submit' variant='primary' disabled={isSubmitting} className='gap-2'>
                   {isSubmitting ? (
                     <Icons.spinner className='size-3.5 animate-spin' />
                   ) : (
                     <Icons.shieldCheck className='size-3.5' />
                   )}
                   <span>Xác Nhận Thiết Lập F0 Master</span>
-                </Button>
+                </ZButton>
               </div>
             </form>
-          </CardContent>
-        </Card>
+          </ZCardBody>
+        </ZCard>
       </div>
     </PageContainer>
   );

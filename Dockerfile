@@ -3,19 +3,20 @@ ARG NODE_VERSION=22-slim
 # Stage 1: Dependencies
 FROM node:${NODE_VERSION} AS dependencies
 WORKDIR /app
-RUN npm install -g bun
-COPY package.json bun.lock* ./
-RUN bun install --frozen-lockfile
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
 # Stage 2: Build
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
+RUN corepack enable
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3001
-RUN npm run build
+RUN pnpm build
 
 # Stage 3: Runner
 FROM node:${NODE_VERSION} AS runner
