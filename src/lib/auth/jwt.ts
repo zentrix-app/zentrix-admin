@@ -35,7 +35,7 @@ export function isAdminToken(claims: ZentrixTokenClaims | null): boolean {
 
 // Admins get the widest nav (F0); users follow their F0/F1/F2 role claim.
 export function tierFromClaims(claims: ZentrixTokenClaims | null): UserTier {
-  return isAdminToken(claims) ? 'F0' : normalizeTier(claims?.role);
+  return isAdminToken(claims) ? UserTier.F0 : normalizeTier(claims?.role);
 }
 
 export function subjectFromClaims(claims: ZentrixTokenClaims | null): string {
@@ -48,4 +48,9 @@ export function subjectFromClaims(claims: ZentrixTokenClaims | null): string {
 export function secondsUntilExpiry(claims: ZentrixTokenClaims | null, fallback: number): number {
   if (!claims?.exp) return fallback;
   return Math.max(0, claims.exp - Math.floor(Date.now() / 1000));
+}
+
+// A usable access token is a decodable JWT that has not expired.
+export function isUsableAccessToken(token: string | undefined | null): boolean {
+  return !isTokenExpired(decodeTokenClaims(token));
 }

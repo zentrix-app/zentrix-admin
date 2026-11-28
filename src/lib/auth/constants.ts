@@ -14,3 +14,9 @@ export const BASE_COOKIE_OPTIONS = {
   sameSite: 'lax' as const,
   path: '/'
 };
+
+// Offline simulation login: development only, credentials come from env (never committed).
+export const SIM_LOGIN_ENABLED =
+  process.env.NODE_ENV !== 'production' && process.env.ADMIN_SIM_LOGIN === 'true';
+export const SIM_ACCESS_TOKEN = 'sim-admin-jwt-token-access';
+export const SIM_REFRESH_TOKEN = 'sim-admin-jwt-token-refresh';

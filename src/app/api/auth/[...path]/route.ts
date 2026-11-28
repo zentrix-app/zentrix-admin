@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
+import { decodeTokenClaims, subjectFromClaims } from '@/lib/auth/jwt';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
 import {
   ACCESS_TOKEN_MAX_AGE_SECONDS,
@@ -9,16 +10,16 @@ import {
   BASE_COOKIE_OPTIONS,
   DEFAULT_AUTH_BACKEND_URL,
   DEFAULT_AUTH_PREFIX,
-  REFRESH_TOKEN_MAX_AGE_SECONDS
+  REFRESH_TOKEN_MAX_AGE_SECONDS,
+  SIM_ACCESS_TOKEN,
+  SIM_LOGIN_ENABLED,
+  SIM_REFRESH_TOKEN
 } from '@/lib/auth/constants';
 
 const BACKEND_AUTH_BASE =
   (SERVICE_CONFIGS.AUTH.baseUrl || DEFAULT_AUTH_BACKEND_URL) +
   (SERVICE_CONFIGS.AUTH.prefix || DEFAULT_AUTH_PREFIX);
 
-// Offline simulation login: development only, credentials come from env (never committed).
-const SIM_LOGIN_ENABLED =
-  process.env.NODE_ENV !== 'production' && process.env.ADMIN_SIM_LOGIN === 'true';
 const SIM_ADMIN_EMAIL = process.env.ADMIN_SIM_EMAIL;
 const SIM_ADMIN_PASSWORD = process.env.ADMIN_SIM_PASSWORD;
 
@@ -78,8 +79,8 @@ export async function POST(
           status: 200,
           json: {
             data: {
-              access_token: 'sim-admin-jwt-token-access',
-              refresh_token: 'sim-admin-jwt-token-refresh'
+              access_token: SIM_ACCESS_TOKEN,
+              refresh_token: SIM_REFRESH_TOKEN
             }
           }
         };
@@ -184,10 +185,12 @@ export async function GET(
       // ignore
     }
 
+    // Identity and role come from the token claims; the profile cookie only supplies the email.
+    const claims = decodeTokenClaims(rawAccess);
     const admin = {
-      id: stored.id || 'admin',
+      id: subjectFromClaims(claims) || stored.id || 'admin',
       email: stored.email || '',
-      role: stored.role || 'SUPER_ADMIN'
+      role: claims?.role || stored.role || 'SUPER_ADMIN'
     };
 
     const res = successResponse({ admin });

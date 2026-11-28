@@ -7,8 +7,11 @@ import {
   BASE_COOKIE_OPTIONS,
   DEFAULT_AUTH_BACKEND_URL,
   DEFAULT_AUTH_PREFIX,
-  REFRESH_TOKEN_MAX_AGE_SECONDS
+  REFRESH_TOKEN_MAX_AGE_SECONDS,
+  SIM_ACCESS_TOKEN,
+  SIM_LOGIN_ENABLED
 } from '@/lib/auth/constants';
+import { isUsableAccessToken } from '@/lib/auth/jwt';
 
 /**
  * Route protection and proxy logic for Next.js 16.
@@ -32,8 +35,14 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Protect all other routes
-  if (!adminAccessToken) {
+  // Protect all other routes: the access token must be a non-expired JWT
+  // (or the dev-only simulation token when sim login is enabled).
+  const hasValidAccess =
+    !!adminAccessToken &&
+    (isUsableAccessToken(adminAccessToken) ||
+      (SIM_LOGIN_ENABLED && adminAccessToken === SIM_ACCESS_TOKEN));
+
+  if (!hasValidAccess) {
     if (adminRefreshToken) {
       try {
         const authBase =
