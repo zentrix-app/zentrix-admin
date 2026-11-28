@@ -8,7 +8,9 @@ export interface WalletBalanceDto {
   updatedAt?: string;
 }
 
-export type ChainType = 'EVM';
+export enum ChainType {
+  EVM = 'EVM'
+}
 
 export interface PayoutWalletDto {
   id: string;
@@ -26,7 +28,12 @@ export interface CreatePayoutWalletPayload {
   isDefault?: boolean;
 }
 
-export type WithdrawalStatus = 'REQUESTED' | 'BROADCAST' | 'CONFIRMED' | 'FAILED';
+export enum WithdrawalStatus {
+  REQUESTED = 'REQUESTED',
+  BROADCAST = 'BROADCAST',
+  CONFIRMED = 'CONFIRMED',
+  FAILED = 'FAILED'
+}
 
 export interface WithdrawalRecordDto {
   id: string;

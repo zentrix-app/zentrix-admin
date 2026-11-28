@@ -112,6 +112,21 @@ export class WalletService extends BaseService {
       throw err;
     }
   }
+
+  /**
+   * Admin: approve a requested withdrawal and trigger payout.
+   * No dev fallback on purpose: a mocked success must never look like a real approval.
+   */
+  async confirmWithdrawal(withdrawalId: string): Promise<unknown> {
+    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/confirm`, {});
+  }
+
+  /**
+   * Admin: reject a withdrawal and refund the balance.
+   */
+  async failWithdrawal(withdrawalId: string, reason: string): Promise<unknown> {
+    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/fail`, { reason });
+  }
 }
 
 export const walletService = new WalletService();

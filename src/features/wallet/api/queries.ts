@@ -66,3 +66,24 @@ export function useCreateWithdrawal() {
     }
   });
 }
+
+export function useConfirmWithdrawal() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (withdrawalId: string) => walletService.confirmWithdrawal(withdrawalId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() });
+    }
+  });
+}
+
+export function useFailWithdrawal() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { withdrawalId: string; reason: string }) =>
+      walletService.failWithdrawal(vars.withdrawalId, vars.reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() });
+    }
+  });
+}

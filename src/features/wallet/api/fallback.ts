@@ -8,12 +8,14 @@
  */
 
 import {
+  ChainType,
   CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
   CreateWithdrawalResponseDto,
   PayoutWalletDto,
   WalletBalanceDto,
-  WithdrawalRecordDto
+  WithdrawalRecordDto,
+  WithdrawalStatus
 } from './types';
 
 export const MOCK_WALLET_BALANCES: WalletBalanceDto = {
@@ -30,7 +32,7 @@ export const MOCK_PAYOUT_WALLETS: PayoutWalletDto[] = [
   {
     id: 'pw-001',
     userId: 'user-001',
-    chainType: 'EVM',
+    chainType: ChainType.EVM,
     address: '0x71C8F69c6B1512AFEF75583b28A3bAF8a9D68971',
     isDefault: true,
     createdAt: '2026-05-01T08:00:00Z'
@@ -48,7 +50,7 @@ export const MOCK_WITHDRAWALS: WithdrawalRecordDto[] = [
     fee: 0,
     netAmount: 5000.0,
     currency: 'USD',
-    status: 'CONFIRMED',
+    status: WithdrawalStatus.CONFIRMED,
     txHash: '0xe8a95d40df35c7f8c057193ab4d5cf33a59bd2d9e05f013d56b4618e4ff88902',
     createdAt: '2026-05-15 14:10:00'
   },
@@ -62,7 +64,7 @@ export const MOCK_WITHDRAWALS: WithdrawalRecordDto[] = [
     fee: 0,
     netAmount: 3500.0,
     currency: 'USD',
-    status: 'CONFIRMED',
+    status: WithdrawalStatus.CONFIRMED,
     txHash: '0x7a3d92ecf6b7c93848b57a1b3294318c4cbe8495029a1b183fbc3cf72ef13ea0',
     createdAt: '2026-05-02 09:45:00'
   },
@@ -76,7 +78,7 @@ export const MOCK_WITHDRAWALS: WithdrawalRecordDto[] = [
     fee: 0,
     netAmount: 1200.0,
     currency: 'USD',
-    status: 'BROADCAST',
+    status: WithdrawalStatus.BROADCAST,
     txHash: '0x4b7f329ea7c89f5bc3e284a1e94cf68bd93b5847293bcfd81ad94cfec839bf01',
     createdAt: '2026-04-20 16:30:00'
   }
@@ -134,13 +136,13 @@ export const walletFallbackAdapter = {
       fee: 0,
       netAmount: payload.amount,
       currency: 'USD',
-      status: 'REQUESTED',
+      status: WithdrawalStatus.REQUESTED,
       createdAt: new Date().toISOString()
     };
     MOCK_WITHDRAWALS.unshift(newRecord);
     return {
       id: newRecord.id,
-      status: 'REQUESTED',
+      status: WithdrawalStatus.REQUESTED,
       amount: newRecord.amount,
       fee: 0,
       netAmount: newRecord.netAmount,

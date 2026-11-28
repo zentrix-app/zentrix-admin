@@ -55,7 +55,7 @@ function Calendar({
         ...classNames
       }}
       components={{
-        Chevron: ({ orientation }) => {
+        Chevron: ({ orientation }: { orientation?: string }) => {
           if (orientation === 'left') {
             return <Icons.chevronLeft className='size-4' />;
           }

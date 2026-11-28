@@ -1,4 +1,8 @@
-export type UserTier = 'F0' | 'F1' | 'F2';
+export enum UserTier {
+  F0 = 'F0',
+  F1 = 'F1',
+  F2 = 'F2'
+}
 export type UserStatus = 'active' | 'banned';
 export type ReferralStatus = 'linked' | 'unlinked';
 
@@ -51,32 +55,12 @@ export interface BackendUserDto {
   updated_at?: string;
 }
 
-export function normalizeTier(role?: string | null): UserTier {
-  if (!role) return 'F2';
-  const upper = role.toUpperCase();
-  if (upper === 'F0' || upper === 'ROLE_F0' || upper === 'MASTER') return 'F0';
-  if (upper === 'F1' || upper === 'ROLE_F1' || upper === 'SUB_IB') return 'F1';
-  return 'F2';
-}
+const F0_ROLES = new Set(['F0', 'ROLE_F0', 'MASTER']);
+const F1_ROLES = new Set(['F1', 'ROLE_F1', 'SUB_IB']);
 
-export function mapBackendUserToAuthUser(
-  rawUser: Partial<BackendUserDto> | null | undefined,
-  role?: string,
-  referralCode?: string,
-  referralStatus?: ReferralStatus,
-  tenantId?: string,
-  tenantUserId?: string
-): AuthUser {
-  return {
-    id: rawUser?.public_id || '',
-    email: rawUser?.email || '',
-    name: rawUser?.name || 'User',
-    tier: normalizeTier(role),
-    status: 'active',
-    tenantId,
-    tenantUserId,
-    referralCode: referralCode || undefined,
-    referralStatus: referralStatus || 'unlinked',
-    createdAt: rawUser?.created_at
-  };
+export function normalizeTier(role?: string | null): UserTier {
+  const upper = role?.toUpperCase() ?? '';
+  if (F0_ROLES.has(upper)) return UserTier.F0;
+  if (F1_ROLES.has(upper)) return UserTier.F1;
+  return UserTier.F2;
 }

@@ -48,7 +48,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshUser();
+    let isMounted = true;
+    void (async () => {
+      if (isMounted) {
+        await refreshUser();
+      }
+    })();
 
     // Proactive background silent refresh every 10 minutes to keep session active while working
     const interval = setInterval(

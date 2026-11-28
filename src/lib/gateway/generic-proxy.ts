@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceConfig } from './constants';
 import { errorResponse, successResponse } from './response';
+import { ADMIN_ACCESS_COOKIE } from '@/lib/auth/constants';
 
 const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-timestamp'];
 
@@ -62,14 +63,12 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       if (value) headers.set(key, value);
     }
 
-    // Inject Admin JWT
-    const accessToken =
-      req.cookies.get('zentrix_admin_access_token')?.value ||
-      req.headers.get('authorization')?.replace('Bearer ', '');
-
-    if (accessToken) {
-      headers.set('Authorization', `Bearer ${accessToken}`);
+    // Inject Admin JWT from the httpOnly cookie only; client-supplied Authorization is ignored.
+    const accessToken = req.cookies.get(ADMIN_ACCESS_COOKIE)?.value;
+    if (!accessToken) {
+      return errorResponse('Chưa đăng nhập quản trị', 401, 'UNAUTHORIZED');
     }
+    headers.set('Authorization', `Bearer ${accessToken}`);
 
     // Inject Service API Key if defined
     if (config.apiKeyHeader && config.apiKey) {
@@ -84,7 +83,7 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
         const text = await req.text();
         if (text) body = text;
       } catch {
-        // Body reading error fallback
+        return errorResponse('Unable to read request body', 400, 'BAD_REQUEST');
       }
     }
 
@@ -111,7 +110,10 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
 
       if (!upstream.ok) {
         const message =
-          json?.message || json?.error || `Upstream service returned status ${upstream.status}`;
+          json?.message ||
+          json?.error?.message ||
+          (typeof json?.error === 'string' ? json.error : undefined) ||
+          `Upstream service returned status ${upstream.status}`;
         return errorResponse(message, upstream.status, json?.code);
       }
 

@@ -6,7 +6,12 @@
  * is unreachable. It can be easily detached when real endpoints are ready.
  */
 
-import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+import {
+  HotWalletBalanceDto,
+  PayoutDetailDto,
+  PayoutStatus,
+  RetryPayoutResponseDto
+} from './types';
 
 export const MOCK_HOT_WALLET_BALANCE: HotWalletBalanceDto = {
   chainType: 'EVM',
@@ -26,7 +31,7 @@ export const payoutFallbackAdapter = {
       receiveAmount: 5000.0,
       currency: 'USD',
       txHash: '0xe8a95d40df35c7f8c057193ab4d5cf33a59bd2d9e05f013d56b4618e4ff88902',
-      status: 'CONFIRMED',
+      status: PayoutStatus.CONFIRMED,
       broadcastAt: '2026-05-15T14:10:00Z',
       confirmedAt: '2026-05-15T14:12:30Z',
       updatedAt: new Date().toISOString()
@@ -40,7 +45,7 @@ export const payoutFallbackAdapter = {
   retryPayout(withdrawalId: string): RetryPayoutResponseDto {
     return {
       message: 'Payout transaction queued for broadcast',
-      status: 'BROADCAST',
+      status: PayoutStatus.BROADCAST,
       withdrawalId
     };
   }

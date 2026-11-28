@@ -1,4 +1,13 @@
-export type PayoutStatus = 'REQUESTED' | 'BROADCAST' | 'CONFIRMED' | 'FAILED';
+export enum PayoutStatus {
+  REQUESTED = 'REQUESTED',
+  BROADCAST = 'BROADCAST',
+  CONFIRMED = 'CONFIRMED',
+  FAILED = 'FAILED'
+}
+
+export enum ChainType {
+  EVM = 'EVM'
+}
 
 export interface PayoutDetailDto {
   withdrawalId: string;
@@ -16,7 +25,7 @@ export interface PayoutDetailDto {
 }
 
 export interface HotWalletBalanceDto {
-  chainType: 'EVM';
+  chainType: ChainType | 'EVM';
   address: string;
   balance: number;
   currency: string;

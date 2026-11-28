@@ -7,10 +7,10 @@ describe('Admin Authentication & Navigation System', () => {
   it('defines valid navigation items with existing icons', () => {
     expect(ADMIN_NAV_ITEMS.length).toBeGreaterThanOrEqual(4);
     const routes = ADMIN_NAV_ITEMS.map((item) => item.url);
-    expect(routes).toContain('/admin');
-    expect(routes).toContain('/admin/payouts');
-    expect(routes).toContain('/admin/tenants');
-    expect(routes).toContain('/admin/tree');
+    expect(routes).toContain('/');
+    expect(routes).toContain('/payouts');
+    expect(routes).toContain('/tenants');
+    expect(routes).toContain('/tree');
   });
 
   it('rejects unauthenticated requests to /api/auth/me', async () => {
