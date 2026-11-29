@@ -53,8 +53,12 @@ async function postSetF0(payload: {
   throw new Error(json?.error?.message || json?.message || 'Lỗi khi gán F0 Master');
 }
 
-export function SetF0Form() {
-  const [tenantId, setTenantId] = React.useState(DEFAULT_F0_TENANT_ID);
+export function SetF0Form({
+  tenantId: initialTenantId = DEFAULT_F0_TENANT_ID
+}: {
+  tenantId?: string;
+}) {
+  const [tenantId, setTenantId] = React.useState(initialTenantId);
   const [tenantUserId, setTenantUserId] = React.useState(DEFAULT_F0_TENANT_USER_ID);
   const [rate, setRate] = React.useState(DEFAULT_F0_RATE);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -89,7 +93,7 @@ export function SetF0Form() {
   };
 
   return (
-    <ZCard className='p-2'>
+    <ZCard>
       <ZCardHeader
         title={
           <div className='flex items-center gap-2'>

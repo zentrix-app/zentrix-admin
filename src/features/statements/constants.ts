@@ -1,0 +1,35 @@
+import type { ZTone } from '@/components/zentrix/primitives';
+import { StatementStatus } from '@/features/tenants/api/types';
+import { StatementSource } from './types';
+
+export const PULL_HOUR_UTC = 2;
+export const VN_TIME_ZONE = 'Asia/Ho_Chi_Minh';
+export const PULL_SCHEDULE_NOTE = 'tự kéo sao kê ngày hôm trước lúc 09:00 giờ VN (02:00 UTC)';
+export const UPLOAD_ENDPOINT = '/api/broker/reports/csv';
+export const CSV_ACCEPT = '.csv,text/csv';
+export const CSV_COLUMNS_NOTE =
+  'Cột bắt buộc: account, ticket, symbol, lots, close_time (UTC), rebate; currency tuỳ chọn (mặc định USD).';
+export const EXPORT_FILENAME_PREFIX = 'sao-ke';
+
+export const STATUS_TONE: Record<StatementStatus, ZTone> = {
+  [StatementStatus.PROCESSED]: 'up',
+  [StatementStatus.PARTIAL]: 'warn',
+  [StatementStatus.FAILED]: 'down',
+  [StatementStatus.PENDING]: 'info'
+};
+
+export const STATUS_LABEL: Record<StatementStatus, string> = {
+  [StatementStatus.PROCESSED]: 'Đã xử lý',
+  [StatementStatus.PARTIAL]: 'Một phần',
+  [StatementStatus.FAILED]: 'Thất bại',
+  [StatementStatus.PENDING]: 'Đang chờ'
+};
+
+export const SOURCE_LABEL: Record<StatementSource, string> = {
+  [StatementSource.AUTO]: 'Tự kéo',
+  [StatementSource.ADMIN_UPLOAD]: 'Admin tải lên',
+  [StatementSource.HOLIDAY]: 'Ngày nghỉ'
+};
+
+// Statuses that can be pulled again
+export const RETRYABLE_STATUSES = new Set([StatementStatus.PARTIAL, StatementStatus.FAILED]);

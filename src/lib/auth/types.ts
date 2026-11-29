@@ -29,6 +29,8 @@ export interface RegisterRequestPayload {
 export interface LoginRequestPayload {
   email: string;
   password: string;
+  // 6-digit admin TOTP required by auth-svc /auth/admin/login
+  totp_code?: string;
 }
 
 // `data` of auth-svc POST /auth/login and /auth/token/refresh.

@@ -1,19 +1,15 @@
 import PageContainer from '@/components/layout/page-container';
-import { SetF0Form } from '@/features/tenants/components/set-f0-form';
-import { TenantList } from '@/features/tenants/components/tenant-list';
-import { DEFAULT_TENANTS } from '@/features/tenants/constants';
+import { tenantService } from '@/features/tenants/api/service';
+import { TenantsOverview } from '@/features/tenants/components/list/tenants-overview';
 
-export default function AdminTenantsPage() {
+export default async function TenantsPage() {
+  const tenants = await tenantService.list();
   return (
     <PageContainer
-      pageEyebrow='HẠ TẦNG ĐỐI TÁC'
-      pageTitle='Quản Trị Tenant & Gán F0 Master'
-      pageDescription='Thiết lập liên kết sàn giao dịch, tỷ lệ chia sẻ hoa hồng và bảo vệ cấu trúc affiliate.'
+      pageEyebrow='Mỗi sàn là một tenant riêng: đăng nhập, dữ liệu lệnh và ví tách biệt'
+      pageTitle='Sàn đối tác'
     >
-      <div className='space-y-6'>
-        <TenantList tenants={DEFAULT_TENANTS} />
-        <SetF0Form />
-      </div>
+      <TenantsOverview tenants={tenants} />
     </PageContainer>
   );
 }

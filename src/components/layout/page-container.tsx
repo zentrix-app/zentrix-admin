@@ -9,8 +9,8 @@ function PageSkeleton() {
         <Skeleton className='h-4 w-40' />
         <Skeleton className='h-8 w-72' />
       </div>
-      <Skeleton className='h-52 w-full rounded-[20px]' />
-      <Skeleton className='h-52 w-full rounded-[20px]' />
+      <Skeleton className='h-52 w-full rounded-xl' />
+      <Skeleton className='h-52 w-full rounded-xl' />
     </div>
   );
 }
@@ -36,7 +36,7 @@ export function PageShellSkeleton({
     <div
       data-slot='page-shell-skeleton'
       className={cn(
-        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        'flex w-full max-w-[1360px] flex-col gap-4 px-7 pt-5 pb-10 max-[900px]:px-4',
         className
       )}
     >
@@ -103,7 +103,7 @@ export default function PageContainer({
   return (
     <main
       className={cn(
-        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10 animate-in fade-in-50 duration-300',
+        'flex w-full max-w-[1360px] flex-col gap-4 px-7 pt-5 pb-10 max-[900px]:px-4 animate-in fade-in-50 duration-300',
         className
       )}
     >
@@ -117,7 +117,7 @@ export default function PageContainer({
             {pageTitle && (
               <h1
                 className={cn(
-                  'm-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em]',
+                  'm-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em] max-[760px]:text-2xl',
                   !pageBreadcrumb && pageEyebrow && 'mt-1'
                 )}
               >
@@ -125,7 +125,7 @@ export default function PageContainer({
               </h1>
             )}
             {pageDescription && (
-              <div className='text-z-muted mt-1.5 text-[12px]'>{pageDescription}</div>
+              <div className='text-z-muted mt-1 text-[13px]'>{pageDescription}</div>
             )}
           </div>
           {pageHeaderAction && <div className='flex flex-wrap gap-2.5'>{pageHeaderAction}</div>}

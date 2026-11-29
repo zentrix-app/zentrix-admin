@@ -1,0 +1,126 @@
+import type { ZTone } from '@/components/zentrix/primitives';
+import { WithdrawalStatus } from '@/features/wallet/api/types';
+import { ChainState, RefundReason, UserTier, WithdrawalTab } from './types';
+
+export const REQUIRED_CONFIRMATIONS = 15;
+export const PAYOUT_ASSET = 'USDT';
+export const PAGE_EYEBROW = `USDT trên BNB Chain · tự xác nhận khi đủ ${REQUIRED_CONFIRMATIONS} block`;
+export const BSCSCAN_TX_URL = 'https://bscscan.com/tx/';
+export const ALL_FILTER = 'all';
+export const CSV_FILENAME = 'lenh-rut.csv';
+
+export const STATUS_TAB: Record<WithdrawalStatus, WithdrawalTab> = {
+  [WithdrawalStatus.NEEDS_REVIEW]: WithdrawalTab.REVIEW,
+  [WithdrawalStatus.REQUESTED]: WithdrawalTab.RUNNING,
+  [WithdrawalStatus.PENDING]: WithdrawalTab.RUNNING,
+  [WithdrawalStatus.BROADCAST]: WithdrawalTab.RUNNING,
+  [WithdrawalStatus.CONFIRMED]: WithdrawalTab.SUCCESS,
+  [WithdrawalStatus.FAILED]: WithdrawalTab.FAILED
+};
+
+// Chain state assumed when no watcher sample exists for a row
+export const STATUS_CHAIN_STATE: Record<WithdrawalStatus, ChainState> = {
+  [WithdrawalStatus.NEEDS_REVIEW]: ChainState.NOT_FOUND,
+  [WithdrawalStatus.REQUESTED]: ChainState.NOT_SENT,
+  [WithdrawalStatus.PENDING]: ChainState.NOT_SENT,
+  [WithdrawalStatus.BROADCAST]: ChainState.PENDING,
+  [WithdrawalStatus.CONFIRMED]: ChainState.CONFIRMED,
+  [WithdrawalStatus.FAILED]: ChainState.FAILED
+};
+
+export const TAB_LABEL: Record<WithdrawalTab, string> = {
+  [WithdrawalTab.REVIEW]: 'Cần xem xét',
+  [WithdrawalTab.RUNNING]: 'Đang chạy',
+  [WithdrawalTab.SUCCESS]: 'Thành công',
+  [WithdrawalTab.FAILED]: 'Thất bại',
+  [WithdrawalTab.ALL]: 'Tất cả'
+};
+
+export const TAB_ORDER: WithdrawalTab[] = [
+  WithdrawalTab.REVIEW,
+  WithdrawalTab.RUNNING,
+  WithdrawalTab.SUCCESS,
+  WithdrawalTab.FAILED,
+  WithdrawalTab.ALL
+];
+
+// Tabs that show a count badge, as in the design
+export const COUNTED_TABS = new Set([WithdrawalTab.REVIEW, WithdrawalTab.RUNNING]);
+
+export const TAB_TONE: Record<WithdrawalTab, ZTone> = {
+  [WithdrawalTab.REVIEW]: 'warn',
+  [WithdrawalTab.RUNNING]: 'info',
+  [WithdrawalTab.SUCCESS]: 'up',
+  [WithdrawalTab.FAILED]: 'down',
+  [WithdrawalTab.ALL]: 'neu'
+};
+
+export const CHAIN_TONE: Record<ChainState, ZTone> = {
+  [ChainState.NOT_SENT]: 'neu',
+  [ChainState.PENDING]: 'info',
+  [ChainState.NOT_FOUND]: 'neu',
+  [ChainState.CONFIRMED]: 'up',
+  [ChainState.FAILED]: 'down'
+};
+
+export const CHAIN_LABEL: Record<ChainState, string> = {
+  [ChainState.NOT_SENT]: 'Chưa gửi',
+  [ChainState.PENDING]: 'Đang chờ',
+  [ChainState.NOT_FOUND]: 'Chưa thấy trên chain',
+  [ChainState.CONFIRMED]: 'Đã xác nhận',
+  [ChainState.FAILED]: 'Thất bại'
+};
+
+export const EXPLORER_LABEL: Record<ChainState, string> = {
+  [ChainState.NOT_SENT]: 'Chưa có tx',
+  [ChainState.PENDING]: 'Đang chờ block',
+  [ChainState.NOT_FOUND]: 'Không tìm thấy tx',
+  [ChainState.CONFIRMED]: 'Thành công',
+  [ChainState.FAILED]: 'Fail'
+};
+
+export const TIER_OPTIONS: UserTier[] = [UserTier.F1, UserTier.F2];
+
+export const REFUND_REASON_LABEL: Record<RefundReason, string> = {
+  [RefundReason.DROPPED]: 'Tx không lên chain (dropped)',
+  [RefundReason.CHAIN_FAIL]: 'Tx báo Fail trên BscScan',
+  [RefundReason.PRE_BROADCAST]: 'Lỗi trước khi gửi'
+};
+
+export const REFUND_REASONS = Object.values(RefundReason);
+
+// Skeleton rows while wallet-svc history loads
+export const LOADING_ROW_COUNT = 4;
+
+export interface EmptyCopy {
+  title: string;
+  hint: string;
+}
+
+export const EMPTY_COPY: Record<WithdrawalTab, EmptyCopy> = {
+  [WithdrawalTab.REVIEW]: {
+    title: 'Không có lệnh cần xem xét',
+    hint: 'Lệnh chỉ vào đây khi tự xác nhận không được. Các lệnh khác vẫn đang tự chạy.'
+  },
+  [WithdrawalTab.RUNNING]: {
+    title: 'Không có lệnh đang chạy',
+    hint: 'Lệnh mới tạo và lệnh đang chờ block sẽ hiện ở đây.'
+  },
+  [WithdrawalTab.SUCCESS]: {
+    title: 'Chưa có lệnh thành công',
+    hint: `Lệnh đủ ${REQUIRED_CONFIRMATIONS} block được tự chuyển sang Thành công.`
+  },
+  [WithdrawalTab.FAILED]: {
+    title: 'Không có lệnh thất bại',
+    hint: 'Lệnh đã hoàn tiền cho người rút sẽ hiện ở đây.'
+  },
+  [WithdrawalTab.ALL]: {
+    title: 'Chưa có lệnh rút nào',
+    hint: 'Lệnh rút từ ví người dùng sẽ hiện ở đây.'
+  }
+};
+
+export const FILTERED_EMPTY_COPY: EmptyCopy = {
+  title: 'Không có lệnh rút nào khớp bộ lọc',
+  hint: 'Thử bỏ bớt từ khoá, sàn hoặc cấp.'
+};

@@ -17,6 +17,7 @@ import {
   WithdrawalRecordDto,
   WithdrawalStatus
 } from './types';
+import { MOCK_ADMIN_QUEUE_WITHDRAWALS } from './admin-queue-mock';
 
 export const MOCK_WALLET_BALANCES: WalletBalanceDto = {
   tenantId: 'default',
@@ -40,6 +41,7 @@ export const MOCK_PAYOUT_WALLETS: PayoutWalletDto[] = [
 ];
 
 export const MOCK_WITHDRAWALS: WithdrawalRecordDto[] = [
+  ...MOCK_ADMIN_QUEUE_WITHDRAWALS,
   {
     id: 'wd-001',
     tenantId: 'default',

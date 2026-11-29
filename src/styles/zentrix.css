@@ -1,5 +1,101 @@
-/* Zentrix portal design tokens - Permanent Dark Theme */
+/* Zentrix admin tokens from the Redesign canvas: teal primary; light default, dark via data-theme */
 :root {
+  color-scheme: light;
+  --z-bg: #f3f6f8;
+  --z-side: #ffffff;
+  --z-sunken: #f6f9fa;
+  --z-surface: #ffffff;
+  --z-surface2: #eef3f6;
+  --z-hover: #f2f6f8;
+  --z-line-soft: #e5ebef;
+  --z-line: #e1e8ec;
+  --z-line2: #ccd7de;
+  --z-card-line: #e4eaee;
+  --z-fg: #0f1b23;
+  --z-muted: #5a6b77;
+  --z-text2: #33434e;
+  --z-ph: #7d8b96;
+  --z-primary: oklch(0.53 0.115 168);
+  --z-primary-text: oklch(0.47 0.105 168);
+  --z-on-primary: #ffffff;
+  --z-primary-soft: oklch(0.53 0.115 168 / 0.1);
+  --z-primary-softer: oklch(0.53 0.115 168 / 0.05);
+  --z-primary-line: oklch(0.53 0.115 168 / 0.3);
+  --z-up: #0e8a5d;
+  --z-up-text: #0b7450;
+  --z-up-soft: rgb(14 138 93 / 0.1);
+  --z-down: #d3294e;
+  --z-down-text: #b81d41;
+  --z-down-soft: rgb(211 41 78 / 0.09);
+  --z-warn: #c27a00;
+  --z-warn-text: #8a5100;
+  --z-warn-soft: rgb(214 140 0 / 0.12);
+  --z-info: #1f66d6;
+  --z-info-text: #1a54b5;
+  --z-info-soft: rgb(31 102 214 / 0.09);
+  --z-neutral-soft: rgb(15 27 35 / 0.05);
+  --z-badge: #d0183f;
+  --z-data-1: oklch(0.53 0.115 168);
+  --z-data-2: #1f66d6;
+  --z-data-3: oklch(0.55 0.15 300);
+  --z-data-4: #c27a00;
+  --z-data-5: #d3294e;
+  --z-elev: 0 1px 2px rgb(15 30 40 / 0.05), 0 10px 28px -18px rgb(15 30 40 / 0.22);
+  --z-pop: 0 18px 40px -14px rgb(15 30 40 / 0.28);
+  --z-av1-bg: oklch(0.62 0.12 170 / 0.13);
+  --z-av1: oklch(0.43 0.12 170);
+  --z-av2-bg: oklch(0.62 0.12 250 / 0.13);
+  --z-av2: oklch(0.43 0.12 250);
+  --z-av3-bg: oklch(0.62 0.12 300 / 0.13);
+  --z-av3: oklch(0.43 0.12 300);
+  --z-av4-bg: oklch(0.62 0.12 70 / 0.13);
+  --z-av4: oklch(0.43 0.12 70);
+  --z-av5-bg: oklch(0.62 0.12 15 / 0.13);
+  --z-av5: oklch(0.43 0.12 15);
+  --z-exchange: #ffcf00;
+  --z-on-exchange: #141414;
+  --z-accent: var(--z-primary);
+  --z-accent-text: var(--z-primary-text);
+  --z-accent-soft: var(--z-primary-soft);
+  --z-scrim: rgb(15 27 35 / 0.38);
+
+  /* shadcn tokens follow the console palette */
+  --background: var(--z-bg);
+  --foreground: var(--z-fg);
+  --card: var(--z-surface);
+  --card-foreground: var(--z-fg);
+  --popover: var(--z-surface);
+  --popover-foreground: var(--z-fg);
+  --primary: var(--z-primary);
+  --primary-foreground: var(--z-on-primary);
+  --secondary: var(--z-surface2);
+  --secondary-foreground: var(--z-fg);
+  --muted: var(--z-surface2);
+  --muted-foreground: var(--z-muted);
+  --accent: var(--z-hover);
+  --accent-foreground: var(--z-fg);
+  --destructive: var(--z-down);
+  --border: var(--z-line);
+  --input: var(--z-line2);
+  --ring: var(--z-primary);
+  --chart-1: var(--z-data-1);
+  --chart-2: var(--z-data-2);
+  --chart-3: var(--z-data-3);
+  --chart-4: var(--z-data-4);
+  --chart-5: var(--z-data-5);
+  --sidebar: var(--z-side);
+  --sidebar-foreground: var(--z-fg);
+  --sidebar-primary: var(--z-primary);
+  --sidebar-primary-foreground: var(--z-on-primary);
+  --sidebar-accent: var(--z-hover);
+  --sidebar-accent-foreground: var(--z-fg);
+  --sidebar-border: var(--z-line);
+  --sidebar-ring: var(--z-primary);
+  --radius: 0.75rem;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
   --z-bg: #0a1117;
   --z-side: #0c151c;
   --z-sunken: #0e1820;
@@ -14,15 +110,15 @@
   --z-muted: #90a3b0;
   --z-text2: #c3d1da;
   --z-ph: #6f8492;
-  --z-primary: #00ff7f;
-  --z-primary-text: #00ff7f;
-  --z-on-primary: #0a1117;
-  --z-primary-soft: rgba(0, 255, 127, 0.14);
-  --z-primary-softer: rgba(0, 255, 127, 0.07);
-  --z-primary-line: rgba(0, 255, 127, 0.35);
-  --z-up: #00ff7f;
-  --z-up-text: #00ff7f;
-  --z-up-soft: rgb(0 255 127 / 0.13);
+  --z-primary: oklch(0.79 0.165 167);
+  --z-primary-text: oklch(0.82 0.15 167);
+  --z-on-primary: oklch(0.23 0.05 170);
+  --z-primary-soft: oklch(0.79 0.165 167 / 0.14);
+  --z-primary-softer: oklch(0.79 0.165 167 / 0.07);
+  --z-primary-line: oklch(0.79 0.165 167 / 0.35);
+  --z-up: #2ee6a0;
+  --z-up-text: #7ef7c8;
+  --z-up-soft: rgb(46 230 160 / 0.13);
   --z-down: #ff6b8b;
   --z-down-text: #ffadbd;
   --z-down-soft: rgb(255 107 139 / 0.13);
@@ -34,12 +130,11 @@
   --z-info-soft: rgb(92 178 255 / 0.13);
   --z-neutral-soft: rgb(255 255 255 / 0.06);
   --z-badge: #e0294f;
-  /* Multi-series chart palette; data-1 is the brand green */
-  --z-data-1: #00ff7f;
+  --z-data-1: oklch(0.79 0.165 167);
   --z-data-2: #5cb2ff;
-  --z-data-3: #9d8cff;
+  --z-data-3: oklch(0.75 0.13 300);
   --z-data-4: #ffc53d;
-  --z-data-5: #ff9b71;
+  --z-data-5: #ff6b8b;
   --z-elev: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.7);
   --z-pop: 0 16px 40px -12px rgb(0 0 0 / 0.7);
   --z-av1-bg: oklch(0.75 0.12 170 / 0.16);
@@ -54,93 +149,10 @@
   --z-av5: oklch(0.84 0.1 15);
   --z-exchange: #ffcf00;
   --z-on-exchange: #141414;
-
-  /* shadcn tokens follow the portal palette so dialogs and menus match */
-  --background: var(--z-bg);
-  --foreground: var(--z-fg);
-  --card: var(--z-surface);
-  --card-foreground: var(--z-fg);
-  --popover: var(--z-surface);
-  --popover-foreground: var(--z-fg);
-  --muted: var(--z-surface2);
-  --muted-foreground: var(--z-muted);
-  --border: var(--z-line);
-  --input: var(--z-line2);
-  /* Hover/focus surface of menus, selects and ghost buttons */
-  --accent: var(--z-hover);
-  --accent-foreground: var(--z-fg);
-}
-
-[data-theme='light'] {
-  color-scheme: light;
-
-  --z-bg: #f8fafc;
-  --z-side: #ffffff;
-  --z-sunken: #f1f5f9;
-  --z-surface: #ffffff;
-  --z-surface2: #f1f5f9;
-  --z-hover: #e2e8f0;
-  --z-line-soft: #f1f5f9;
-  --z-line: #e2e8f0;
-  --z-line2: #cbd5e1;
-  --z-card-line: #e2e8f0;
-  --z-fg: #0f172a;
-  --z-muted: #64748b;
-  --z-text2: #334155;
-  --z-ph: #94a3b8;
-  --z-primary: #00a854;
-  --z-primary-text: #008744;
-  --z-on-primary: #ffffff;
-  --z-primary-soft: rgba(0, 168, 84, 0.12);
-  --z-primary-softer: rgba(0, 168, 84, 0.06);
-  --z-primary-line: rgba(0, 168, 84, 0.28);
-  --z-up: #10b981;
-  --z-up-text: #047857;
-  --z-up-soft: rgb(16 185 129 / 0.12);
-  --z-down: #ef4444;
-  --z-down-text: #b91c1c;
-  --z-down-soft: rgb(239 68 68 / 0.12);
-  --z-warn: #f59e0b;
-  --z-warn-text: #b45309;
-  --z-warn-soft: rgb(245 158 11 / 0.12);
-  --z-info: #0284c7;
-  --z-info-text: #0369a1;
-  --z-info-soft: rgb(2 132 199 / 0.12);
-  --z-neutral-soft: rgb(0 0 0 / 0.05);
-  --z-badge: #e11d48;
-  --z-elev: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
-  --z-pop: 0 10px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.08);
-  --z-av1-bg: oklch(0.75 0.12 170 / 0.16);
-  --z-av1: oklch(0.45 0.12 170);
-  --z-av2-bg: oklch(0.75 0.12 250 / 0.16);
-  --z-av2: oklch(0.45 0.12 250);
-  --z-av3-bg: oklch(0.75 0.12 300 / 0.16);
-  --z-av3: oklch(0.45 0.12 300);
-  --z-av4-bg: oklch(0.75 0.12 70 / 0.16);
-  --z-av4: oklch(0.45 0.12 70);
-  --z-av5-bg: oklch(0.75 0.12 15 / 0.16);
-  --z-av5: oklch(0.45 0.12 15);
-  --z-exchange: #d97706;
-  --z-on-exchange: #ffffff;
-  --z-data-1: var(--z-primary);
-  --z-data-2: #0284c7;
-  --z-data-3: #7c3aed;
-  --z-data-4: #d97706;
-  --z-data-5: #ea580c;
-
-  /* shadcn tokens follow the portal palette */
-  --background: var(--z-bg);
-  --foreground: var(--z-fg);
-  --card: var(--z-surface);
-  --card-foreground: var(--z-fg);
-  --popover: var(--z-surface);
-  --popover-foreground: var(--z-fg);
-  --muted: var(--z-surface2);
-  --muted-foreground: var(--z-muted);
-  --border: var(--z-line);
-  --input: var(--z-line2);
-  --accent: var(--z-hover);
-  --accent-foreground: var(--z-fg);
+  --z-accent: var(--z-primary);
+  --z-accent-text: var(--z-primary-text);
+  --z-accent-soft: var(--z-primary-soft);
+  --z-scrim: rgb(3 8 12 / 0.62);
 }
 
 @theme inline {
@@ -195,6 +207,12 @@
   --color-z-av5-bg: var(--z-av5-bg);
   --color-z-exchange: var(--z-exchange);
   --color-z-on-exchange: var(--z-on-exchange);
+  --color-z-scrim: var(--z-scrim);
+  --color-z-accent: var(--z-accent);
+  --color-z-accent-text: var(--z-accent-text);
+  --color-z-accent-soft: var(--z-accent-soft);
+  --font-sans: var(--font-app-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
   --shadow-z-elev: var(--z-elev);
   --shadow-z-pop: var(--z-pop);
 }
@@ -204,6 +222,11 @@
   body {
     -webkit-font-smoothing: antialiased;
     background-color: var(--z-bg);
+  }
+
+  /* Keep absolute sr-only labels inside table scroll boxes from widening the page */
+  table {
+    position: relative;
   }
 }
 

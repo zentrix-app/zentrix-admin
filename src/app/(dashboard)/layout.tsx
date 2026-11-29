@@ -2,17 +2,24 @@ import * as React from 'react';
 import KBar from '@/components/kbar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
+import { HeaderSlotProvider } from '@/components/layout/header-slot';
+import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
 
+// Canvas shell: white sidebar with a light grey workspace; the window scrolls
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <KBar>
-      <div className='bg-z-bg text-z-fg flex min-h-screen flex-wrap text-sm leading-normal select-none'>
-        <AppSidebar />
-        <div className='flex min-w-0 flex-[999_1_560px] flex-col'>
-          <Header />
-          <div className='flex-1'>{children}</div>
-        </div>
-      </div>
+      <TenantScopeProvider>
+        <HeaderSlotProvider>
+          <div className='bg-z-bg text-z-fg flex min-h-dvh shrink-0 text-sm leading-normal'>
+            <AppSidebar />
+            <div className='relative flex min-w-0 flex-1 flex-col'>
+              <Header />
+              <div className='flex flex-1 flex-col'>{children}</div>
+            </div>
+          </div>
+        </HeaderSlotProvider>
+      </TenantScopeProvider>
     </KBar>
   );
 }

@@ -8,7 +8,8 @@ import {
   ZCardBody,
   ZCardHeader,
   ZPill,
-  zFieldClass
+  zFieldClass,
+  zText
 } from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -54,32 +55,22 @@ export default function AdminTreePage() {
 
   return (
     <PageContainer
-      pageEyebrow='THANH TRA MẠNG LƯỚI'
+      pageEyebrow='Thanh tra mạng lưới'
       pageTitle='Thanh Tra Cây Mạng Lưới Affiliate'
       pageDescription='Truy vấn phân cấp cây bảo trợ, tỷ lệ hưởng hoa hồng và nhánh giới thiệu toàn sàn.'
       pageHeaderAction={
-        <ZButton
-          variant='default'
-          size='sm'
-          onClick={() => refetch()}
-          disabled={isLoading}
-          className='gap-2'
-        >
+        <ZButton size='sm' onClick={() => refetch()} disabled={isLoading}>
           <Icons.refresh className={cn('size-3.5', isLoading && 'animate-spin')} />
           <span>Làm Mới</span>
         </ZButton>
       }
     >
-      <div className='space-y-6'>
-        {/* Search Bar Card */}
+      <div className='flex flex-col gap-5'>
         <ZCard>
-          <ZCardBody className='p-6'>
-            <form onSubmit={handleSearch} className='flex flex-col sm:flex-row items-end gap-4'>
-              <div className='flex-1 space-y-1.5 w-full'>
-                <label
-                  htmlFor='tree-tenant-id-input'
-                  className='text-xs font-semibold text-z-muted uppercase'
-                >
+          <ZCardBody className='p-4 max-[760px]:p-4'>
+            <form onSubmit={handleSearch} className='flex flex-col items-end gap-3 sm:flex-row'>
+              <div className='w-full flex-1'>
+                <label htmlFor='tree-tenant-id-input' className={zText.label}>
                   Tenant ID
                 </label>
                 <input
@@ -88,15 +79,12 @@ export default function AdminTreePage() {
                   value={tenantId}
                   onChange={(e) => setTenantId(e.target.value)}
                   placeholder='Nhập Tenant ID'
-                  className={cn(zFieldClass, 'h-10 text-xs font-mono')}
+                  className={cn(zFieldClass, zText.mono)}
                 />
               </div>
 
               <div className='flex-1 space-y-1.5 w-full'>
-                <label
-                  htmlFor='tree-user-id-input'
-                  className='text-xs font-semibold text-z-muted uppercase'
-                >
+                <label htmlFor='tree-user-id-input' className={zText.label}>
                   Root Tenant User ID (F0 / Đại lý gốc)
                 </label>
                 <input
@@ -105,16 +93,11 @@ export default function AdminTreePage() {
                   value={tenantUserId}
                   onChange={(e) => setTenantUserId(e.target.value)}
                   placeholder='Nhập User ID cần tra cứu'
-                  className={cn(zFieldClass, 'h-10 text-xs font-mono')}
+                  className={cn(zFieldClass, zText.mono)}
                 />
               </div>
 
-              <ZButton
-                type='submit'
-                variant='primary'
-                disabled={isLoading}
-                className='gap-2 shrink-0 h-10'
-              >
+              <ZButton type='submit' variant='primary' disabled={isLoading} className='shrink-0'>
                 {isLoading ? (
                   <Icons.spinner className='size-3.5 animate-spin' />
                 ) : (
@@ -126,68 +109,69 @@ export default function AdminTreePage() {
           </ZCardBody>
         </ZCard>
 
-        {/* Tree Display Card */}
         <ZCard className='overflow-hidden'>
           <ZCardHeader
             title={
               <div className='flex items-center gap-2'>
-                <Icons.history className='size-4 text-z-primary' />
+                <Icons.history className='text-z-muted size-4' />
                 <span>Phân Cấp Cây Giới Thiệu On-chain</span>
               </div>
             }
-            className='border-b border-z-line pb-4'
+            className='border-z-line border-b pb-3'
           />
 
-          <ZCardBody className='p-6'>
+          <ZCardBody className='p-5 max-[760px]:p-4'>
             {isLoading ? (
-              <div className='p-12 text-center text-xs text-z-muted flex items-center justify-center gap-2'>
-                <Icons.spinner className='size-4 animate-spin text-z-primary' />
+              <div className='text-z-muted flex items-center justify-center gap-2 p-10 text-center text-[13px]'>
+                <Icons.spinner className='text-z-muted size-4 animate-spin' />
                 <span>Đang phân tích cấu trúc cây...</span>
               </div>
             ) : treeData ? (
-              <div className='space-y-4'>
-                <div className='p-4 rounded-xl bg-z-sunken border border-z-line-soft flex items-center justify-between'>
+              <div className='flex flex-col gap-3'>
+                <div className='bg-z-sunken border-z-line-soft flex items-center justify-between rounded-lg border px-4 py-3'>
                   <div className='flex items-center gap-3'>
-                    <div className='size-9 rounded-xl bg-z-primary-soft text-z-primary flex items-center justify-center font-bold text-xs'>
+                    <div className='bg-z-primary-soft text-z-primary-text flex size-8 items-center justify-center rounded-lg text-xs font-semibold'>
                       F0
                     </div>
                     <div>
-                      <h4 className='text-sm font-bold text-z-fg'>
+                      <h4 className='text-z-fg m-0 text-sm font-semibold'>
                         {treeData.name || treeData.id || 'Root IB Master'}
                       </h4>
-                      <p className='text-[11px] font-mono text-z-muted'>
+                      <p className='text-z-muted font-mono text-[12px]'>
                         Mã giới thiệu: {treeData.referralCode || 'MASTER001'}
                       </p>
                     </div>
                   </div>
                   <div>
-                    <ZPill tone='up'>Tỷ lệ: {((treeData.rate ?? 0.4) * 100).toFixed(0)}%</ZPill>
+                    <ZPill tone='neu'>Tỷ lệ: {((treeData.rate ?? 0.4) * 100).toFixed(0)}%</ZPill>
                   </div>
                 </div>
 
-                <div className='pl-6 border-l-2 border-z-primary-line space-y-3 mt-4'>
+                <div className='border-z-line ml-4 flex flex-col gap-2 border-l pl-4'>
                   {(treeData.children || []).length === 0 ? (
-                    <p className='text-xs text-z-muted italic pl-2'>
+                    <p className='text-z-muted text-[13px]'>
                       Chưa có nhánh cấp dưới trực tiếp (F1).
                     </p>
                   ) : (
                     treeData.children?.map((child, idx) => (
                       <div
                         key={child.id || idx}
-                        className='p-3.5 rounded-xl bg-z-surface2 border border-z-line-soft flex items-center justify-between'
+                        className='border-z-line-soft bg-z-surface flex items-center justify-between rounded-lg border px-3.5 py-2.5'
                       >
                         <div className='flex items-center gap-2.5'>
-                          <span className='size-6 rounded-lg bg-z-neutral-soft text-z-text2 flex items-center justify-center text-[10px] font-bold'>
+                          <span className='bg-z-neutral-soft text-z-text2 flex size-6 items-center justify-center rounded-md text-[11px] font-semibold'>
                             F1
                           </span>
                           <div>
-                            <p className='text-xs font-bold text-z-fg'>{child.name || child.id}</p>
-                            <p className='text-[10px] font-mono text-z-muted'>
+                            <p className='text-z-fg text-[13px] font-medium'>
+                              {child.name || child.id}
+                            </p>
+                            <p className='text-z-muted font-mono text-[11.5px]'>
                               Ref: {child.referralCode}
                             </p>
                           </div>
                         </div>
-                        <span className='text-xs font-mono font-bold text-z-fg'>
+                        <span className='num text-z-fg text-[13px] font-medium'>
                           {((child.rate ?? 0.2) * 100).toFixed(0)}%
                         </span>
                       </div>
@@ -196,7 +180,7 @@ export default function AdminTreePage() {
                 </div>
               </div>
             ) : (
-              <div className='p-12 text-center text-xs text-z-muted'>
+              <div className='text-z-muted p-10 text-center text-[13px]'>
                 Không tìm thấy dữ liệu cây phả hệ cho tài khoản này hoặc microservice chưa khởi tạo.
               </div>
             )}

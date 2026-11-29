@@ -14,13 +14,15 @@ export const zButtonVariants = cva(
         default: 'border-z-line2 bg-z-surface text-z-fg hover:bg-z-hover hover:text-z-fg',
         primary:
           'border-transparent bg-z-primary text-z-on-primary hover:text-z-on-primary hover:opacity-90',
-        // Secondary action: neutral at rest so green stays reserved for CTAs and data
-        soft: 'border-z-line2 bg-z-surface2 text-z-fg hover:border-z-primary-line hover:text-z-primary-text'
+        // Teal-tinted secondary action
+        soft: 'border-transparent bg-z-primary-soft text-z-primary-text hover:bg-z-primary-line/40 hover:text-z-primary-text',
+        ghost:
+          'border-transparent bg-transparent text-z-text2 hover:bg-z-hover hover:text-z-fg [&_svg]:text-z-muted'
       },
       size: {
-        sm: 'h-8 rounded-[10px] px-3 text-[13px]',
-        md: 'h-10 rounded-xl px-4 text-sm',
-        lg: 'h-12 rounded-[14px] px-4 text-[15px]'
+        sm: 'h-8 rounded-[10px] px-3 text-[13px] [&_svg]:size-4',
+        md: 'h-10 rounded-xl px-4 text-sm [&_svg]:size-4',
+        lg: 'h-12 rounded-[14px] px-5 text-[15px] [&_svg]:size-[18px]'
       }
     },
     defaultVariants: { variant: 'default', size: 'md' }
@@ -65,7 +67,7 @@ export function ZIconButton({
 /* ---------- Form field ---------- */
 
 export const zFieldClass =
-  'h-11 w-full rounded-xl border border-z-line2 bg-z-sunken px-3.5 text-[15px] text-z-fg placeholder:text-z-ph focus-visible:outline-2 focus-visible:outline-z-primary';
+  'h-11 w-full rounded-xl border border-z-line2 bg-z-sunken px-3.5 text-[15px] text-z-fg placeholder:text-z-ph focus-visible:outline-2 focus-visible:outline-z-primary aria-invalid:border-z-down aria-invalid:focus-visible:outline-z-down disabled:cursor-not-allowed disabled:opacity-50';
 
 /* ---------- Note box ---------- */
 

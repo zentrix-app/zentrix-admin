@@ -30,9 +30,13 @@ export interface CreatePayoutWalletPayload {
 
 export enum WithdrawalStatus {
   REQUESTED = 'REQUESTED',
+  // wallet-svc emits PENDING for a freshly requested withdrawal
+  PENDING = 'PENDING',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
-  FAILED = 'FAILED'
+  FAILED = 'FAILED',
+  // payout-svc gave up; only this status can be confirmed or refunded by an admin
+  NEEDS_REVIEW = 'NEEDS_REVIEW'
 }
 
 export interface WithdrawalRecordDto {

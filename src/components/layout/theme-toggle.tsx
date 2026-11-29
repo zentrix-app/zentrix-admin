@@ -20,7 +20,8 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
   );
 
   const current = resolvedTheme || theme;
-  const isLight = current === 'light';
+  // Theme is only known on the client; render the default label until mounted
+  const isLight = mounted && current === 'light';
 
   const toggleTheme = () => {
     setTheme(isLight ? 'dark' : 'light');
@@ -33,16 +34,16 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isLight ? 'Chuyển sang Dark Theme' : 'Chuyển sang Light Theme'}
       title={isLight ? 'Chuyển sang Dark Theme' : 'Chuyển sang Light Theme'}
       className={cn(
-        'border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition-colors',
+        'border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg inline-flex size-[34px] cursor-pointer items-center justify-center rounded-xl border transition-colors',
         className
       )}
     >
       <span className='relative flex h-4 w-4 items-center justify-center'>
         {mounted ? (
           isLight ? (
-            <Icons.zSun className='h-4 w-4 text-amber-500 transition-transform duration-300' />
+            <Icons.zSun className='h-4 w-4 transition-transform duration-300' />
           ) : (
-            <Icons.zMoon className='text-z-primary h-4 w-4 transition-transform duration-300' />
+            <Icons.zMoon className='h-4 w-4 transition-transform duration-300' />
           )
         ) : (
           <Icons.zMoon className='h-4 w-4 opacity-0' />

@@ -64,11 +64,17 @@ export async function POST(
         .trim()
         .toLowerCase();
       const password = body?.password;
+      // auth-svc requires a TOTP code for admin login
+      const totpCode = typeof body?.totp_code === 'string' ? body.totp_code.trim() : '';
 
       let result: LoginUpstreamResult;
 
       try {
-        const upstream = await postJson(`${BACKEND_AUTH_BASE}/admin/login`, { email, password });
+        const upstream = await postJson(`${BACKEND_AUTH_BASE}/admin/login`, {
+          email,
+          password,
+          ...(totpCode && { totp_code: totpCode })
+        });
         result = { ok: upstream.res.ok, status: upstream.res.status, json: upstream.json };
       } catch {
         if (!isSimCredentials(email, password)) {
@@ -90,7 +96,7 @@ export async function POST(
       if (!result.ok) {
         const msg =
           result.status === 401
-            ? 'Email hoặc mật khẩu Quản trị không chính xác'
+            ? 'Email, mật khẩu hoặc mã 2FA Quản trị không chính xác'
             : json?.message || 'Đăng nhập Quản trị thất bại';
         return errorResponse(msg, result.status, 'AUTH_FAILED');
       }
