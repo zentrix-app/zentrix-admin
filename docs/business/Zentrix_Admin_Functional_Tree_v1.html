@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width,initial-scale=1" name="viewport" />
-  <title>Zentrix Platform — SUPER ADMIN / TENANT / AFFILIATE / LEDGER &amp; PAYOUTS</title>
+  <title>Zentrix Platform — 01. SUPER ADMIN / 02. TENANT BROKER B2B</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -28,7 +28,7 @@
     .root {
       border: 1.5px solid #111;
       padding: 14px 18px;
-      width: 380px;
+      width: 440px;
       margin: 0 auto;
       position: relative;
       background: #fff;
@@ -82,7 +82,7 @@
       border: 1px solid #111;
       padding: 14px 16px;
       position: relative;
-      min-height: 70px;
+      min-height: 72px;
       background: #f5f5f5;
     }
     .tab > header:before {
@@ -161,38 +161,27 @@
     .nested-group {
       margin: 8px 0 8px 4px;
       padding-left: 8px;
-      border-left: 2px solid #b5c8d8;
+      border-left: 2px solid #0f766e;
     }
     .nested-group h4 {
       font-size: 11px;
       margin: 6px 0 4px;
       font-weight: 700;
-      color: #1a4971;
+      color: #0f766e;
     }
     .formula-box {
-      background: #f0f7ff;
-      border: 1px dashed #7eaed3;
-      padding: 6px 8px;
+      background: #f0fdfa;
+      border: 1px dashed #2dd4bf;
+      padding: 7px 10px;
       margin: 6px 0;
       font-size: 11px;
-      color: #0b3d68;
+      color: #134e4a;
+      line-height: 1.5;
     }
-    .badge {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 3px;
-      font-size: 9px;
-      font-weight: 700;
-      background: #e2e8f0;
-      color: #334155;
-    }
-    .badge-rule { background: #fee2e2; color: #991b1b; }
-    .badge-calc { background: #dcfce7; color: #166534; }
-    .badge-safe { background: #fef3c7; color: #92400e; }
     .treeblock + .treeblock {
       margin-top: 60px;
       padding-top: 35px;
-      border-top: 1.5px dashed #bbb;
+      border-top: 2px dashed #999;
     }
     .toolbar {
       display: flex;
@@ -259,8 +248,8 @@
   <!-- TOP TOOLBAR -->
   <div class="toolbar">
     <div>
-      <strong style="font-size:14px;letter-spacing:-0.2px">ZENTRIX PLATFORM — SƠ ĐỒ PHÂN RÃ NGHIỆP VỤ CHỨC NĂNG (WBS)</strong>
-      <div style="font-size:11px;color:#666;margin-top:2px">Bản đối chiếu trực quan 4 Root Phân hệ: Super Admin · Sàn Forex B2B · Cây Affiliate · Sổ cái &amp; On-Chain Payouts</div>
+      <strong style="font-size:14px;letter-spacing:-0.2px">ZENTRIX PLATFORM — CẤU TRÚC 2 DASHBOARD CHÍNH (WBS v2)</strong>
+      <div style="font-size:11px;color:#666;margin-top:2px">Sơ đồ phân rã chuẩn 2 Portal: 01. Super Admin Platform Console &amp; 02. Tenant Broker B2B Dashboard</div>
     </div>
     <button onclick="window.print()">🖨️ In / Lưu PDF (A3 Ngang)</button>
   </div>
@@ -271,73 +260,73 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
       <div class="note">
         <strong>01. Giấu tuyến trên, minh bạch tuyến dưới</strong>
-        <p>Trader (F2) chỉ thấy volume của mình, không thấy hoa hồng F1/F0. F1 chỉ xem nhánh F1→F2 của mình. F0 xem toàn bộ cây nhưng không can thiệp % chia của F1 cho F2.</p>
+        <p>F2 (Trader) chỉ xem volume của mình, không xem cây và không thấy hoa hồng F1/F0 nhận được. F1 chỉ xem nhánh F1→F2 của mình. F0 xem toàn bộ cây của sàn nhưng không can thiệp % chia của F1 cho F2.</p>
       </div>
       <div class="note">
         <strong>02. Mốc giờ đóng lệnh (close_time)</strong>
-        <p>Chỉ khi lệnh đóng trên sàn mới tính rebate. Mọi tra cứu tỷ lệ thỏa thuận R1, R2 và trạng thái liên kết cây bắt buộc lấy theo giờ đóng lệnh UTC của sàn, không dùng giờ nhận dữ liệu.</p>
+        <p>Chỉ khi lệnh đóng trên sàn mới tính hoa hồng rebate. Mọi tra cứu tỷ lệ thỏa thuận R1, R2 và trạng thái liên kết cây bắt buộc lấy theo giờ đóng lệnh UTC của sàn, tuyệt đối không dùng giờ nhận dữ liệu.</p>
       </div>
       <div class="note">
         <strong>03. Sổ cái kép bất biến (Double-entry Ledger)</strong>
-        <p>Mọi biến động số dư dù 1 cent đều sinh 1 dòng WalletLedger. Không UPDATE hay DELETE sổ cái. Khách rút tiền rồi mới bị sàn thu hồi thì số dư khả dụng được phép âm.</p>
+        <p>Mọi biến động số dư dù 1 cent đều sinh 1 dòng WalletLedger. Nghiêm cấm UPDATE/DELETE sổ cái. Trường hợp khách đã rút tiền rồi mới bị sàn thu hồi (Clawback) thì số dư khả dụng được phép âm.</p>
       </div>
       <div class="note">
         <strong>04. An toàn On-chain &amp; Idempotency</strong>
-        <p>Rút tiền on-chain BEP-20 tự động nếu dưới ngưỡng an toàn, vượt ngưỡng bắt buộc duyệt tay (NEEDS_REVIEW). Chờ tối thiểu 15 block xác nhận BSC mới hoàn tất lệnh.</p>
+        <p>Rút tiền BEP-20 tự động nếu dưới hạn mức an toàn, vượt hạn mức bắt buộc duyệt tay (NEEDS_REVIEW). Chờ tối thiểu 15 block xác nhận BSC mới hoàn tất lệnh; kèm mã IdempotencyKey chống bấm đúp.</p>
       </div>
     </div>
   </div>
 
   <!-- ========================================== -->
-  <!-- ROOT 01: SUPER ADMIN CONSOLE              -->
+  <!-- ROOT 01: ZENTRIX SUPER ADMIN DASHBOARD    -->
   <!-- ========================================== -->
   <section class="treeblock">
     <div class="root">
-      <h1>01. SUPER ADMIN CONSOLE</h1>
+      <h1>01. SUPER ADMIN DASHBOARD</h1>
     </div>
-    <div class="nav">Quản trị vận hành trung tâm — Nền tảng Zentrix đa sàn</div>
+    <div class="nav">Quản trị vận hành trung tâm — Dành cho Ban điều hành Zentrix Platform</div>
 
     <div class="columns">
       <!-- TAB 1 -->
       <article class="tab">
         <header>
-          <h2>01. Phân tích &amp; Giám sát</h2>
+          <h2>01. Phân tích vĩ mô</h2>
           <small>4 nhóm chức năng</small>
         </header>
         <div class="sections">
           <div class="section">
-            <h3>01. Dashboard KPIs thời gian thực</h3>
+            <h3>01. KPIs toàn hệ thống</h3>
             <ul class="items">
               <li><strong>Volume toàn sàn:</strong> Tổng số lot giao dịch đã chốt (Today, 7D, 30D, Custom)</li>
-              <li><strong>Doanh thu hoa hồng sàn (P):</strong> Tổng tiền nhận từ tất cả Broker</li>
-              <li><strong>Chi trả mạng lưới:</strong> Tổng hoa hồng chia cho F0, F1, F2</li>
+              <li><strong>Doanh thu sàn (P):</strong> Tổng hoa hồng nhận từ tất cả Broker đối tác</li>
+              <li><strong>Thực chi mạng lưới:</strong> Tổng hoa hồng phân phối cho F0, F1, F2</li>
               <li><strong>Lợi nhuận giữ lại:</strong> Biên lợi nhuận ròng của Zentrix</li>
-              <li><strong>Thành viên &amp; Tài khoản:</strong> Số trader hoạt động, số tài khoản MT4/MT5 mới</li>
+              <li><strong>Tổng quy mô:</strong> Số sàn hoạt động, số trader và số tài khoản MT</li>
             </ul>
           </div>
           <div class="section">
             <h3>02. Bộ lọc phân tích đa chiều</h3>
             <ul class="items">
-              <li>Lọc theo từng Sàn đối tác (Tenant Scope)</li>
+              <li>Lọc theo từng Sàn đối tác cụ thể (Tenant Scope Switcher)</li>
               <li>Lọc theo khung thời gian UTC chuẩn sàn</li>
               <li>Phân tách tài khoản Chuẩn (Standard) và Cent (USC)</li>
-              <li>Xuất dữ liệu báo cáo đối soát CSV</li>
+              <li>Xuất file dữ liệu đối soát tổng hợp (CSV Export)</li>
             </ul>
           </div>
           <div class="section">
             <h3>03. Cảnh báo bất thường (Alerts)</h3>
             <ul class="items">
-              <li>Cảnh báo khối lượng lot tăng đột biến trên từng tài khoản</li>
+              <li>Cảnh báo khối lượng lot tăng đột biến trên từng tài khoản/cặp tiền</li>
               <li>Cảnh báo số dư Ví nóng (Hot Wallet) dưới ngưỡng an toàn ($5,000 USDT)</li>
               <li>Cảnh báo webhook bị gián đoạn kết nối quá 15 phút</li>
               <li>Cảnh báo lệnh rút ở trạng thái chờ duyệt (NEEDS_REVIEW)</li>
             </ul>
           </div>
           <div class="section">
-            <h3>04. Giám sát đại lý F1 xuất sắc</h3>
+            <h3>04. Xếp hạng F1 toàn hệ thống</h3>
             <ul class="items">
-              <li>Bảng xếp hạng F1 theo volume lot và doanh thu hoa hồng</li>
-              <li>Tỷ lệ giữ chân trader của từng đại lý</li>
+              <li>Bảng xếp hạng Top F1 theo volume lot và doanh thu hoa hồng</li>
+              <li>Tỷ lệ giữ chân trader của từng đại lý trên mọi sàn</li>
               <li>Theo dõi tốc độ tăng trưởng mạng lưới cấp dưới</li>
             </ul>
           </div>
@@ -347,147 +336,16 @@
       <!-- TAB 2 -->
       <article class="tab">
         <header>
-          <h2>02. Đội ngũ &amp; Phân quyền</h2>
-          <small>3 nhóm chức năng</small>
+          <h2>02. Quản trị Sàn (Tenants)</h2>
+          <small>4 nhóm chức năng</small>
         </header>
         <div class="sections">
           <div class="section">
-            <h3>01. Quản lý tài khoản Admin</h3>
+            <h3>01. Danh sách &amp; Hồ sơ Sàn</h3>
             <ul class="items">
-              <li>Đăng nhập riêng (Email + Password Bcrypt), tách biệt hoàn toàn SSO sàn</li>
-              <li>Bắt buộc kích hoạt 2FA TOTP (Google Authenticator)</li>
-              <li>Trạng thái tài khoản: ACTIVE / DISABLED</li>
-              <li>Ghi nhận thời gian LastLoginAt và IP đăng nhập</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Ma trận phân quyền (RBAC)</h3>
-            <div class="nested-group">
-              <h4>Vai trò SUPER_ADMIN</h4>
-              <ul class="items">
-                <li>Toàn quyền cấu hình sàn, ví nóng và team admin</li>
-                <li>Duyệt lệnh rút tiền lớn vượt hạn mức tự động</li>
-                <li>Điều chỉnh số dư ví thủ công (ADJUSTMENT) khi có tranh chấp</li>
-              </ul>
-            </div>
-            <div class="nested-group">
-              <h4>Vai trò OPERATOR</h4>
-              <ul class="items">
-                <li>Giám sát giao dịch và tra cứu cây đại lý</li>
-                <li>Tải lên / kích hoạt kéo lại sao kê hằng ngày</li>
-                <li>Hỗ trợ tra cứu ticket và giải quyết khiếu nại trader</li>
-              </ul>
-            </div>
-          </div>
-          <div class="section">
-            <h3>03. Phạm vi quản trị (Tenant Scope)</h3>
-            <ul class="items">
-              <li>Gán Operator chỉ được phụ trách một hoặc một nhóm sàn nhất định</li>
-              <li>Chặn truy cập chéo dữ liệu giữa các sàn không được phân công</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 3 -->
-      <article class="tab">
-        <header>
-          <h2>03. Nhật ký kiểm toán</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Vết thao tác bất biến (Audit Log)</h3>
-            <ul class="items">
-              <li>Ghi log tự động cho mọi thao tác can thiệp dữ liệu nhạy cảm</li>
-              <li>Lưu trữ: AdminId, Action, TargetResource, OldValue, NewValue</li>
-              <li>Thông tin mạng: Địa chỉ IP truy cập, UserAgent trình duyệt</li>
-              <li>Tuyệt đối không có tính năng SỬA hoặc XÓA nhật ký kiểm toán</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Tra cứu sự kiện nhạy cảm</h3>
-            <ul class="items">
-              <li>Tra cứu lịch sử duyệt / từ chối lệnh rút tiền</li>
-              <li>Vết thay đổi tỷ lệ % hoa hồng thỏa thuận R1</li>
-              <li>Vết chỉ định hoặc nâng cấp F0 của sàn</li>
-              <li>Vết bật/tắt Feature Flags hệ thống</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Báo cáo tuân thủ &amp; An toàn</h3>
-            <ul class="items">
-              <li>Xuất file nhật ký kiểm toán phục vụ rà soát định kỳ</li>
-              <li>Bộ lọc truy vết theo người thực hiện và đối tượng tác động</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 4 -->
-      <article class="tab">
-        <header>
-          <h2>04. Thương mại &amp; Cấu hình</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Gói dịch vụ &amp; Hạn mức (SaaS)</h3>
-            <ul class="items">
-              <li>Cấu hình gói thuê bao dành cho Sàn (Starter, Growth, Enterprise)</li>
-              <li>Hạn mức số lượng trader hoạt động đồng thời</li>
-              <li>Hạn mức số lượng webhook sự kiện nhận mỗi tháng</li>
-              <li>Theo dõi chỉ số sử dụng (Usage Meter) so với hạn mức gói</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Quản lý Billing sàn</h3>
-            <ul class="items">
-              <li>Quản lý hóa đơn thu phí nền tảng hàng tháng</li>
-              <li>Theo dõi doanh thu định kỳ MRR (Monthly Recurring Revenue)</li>
-              <li>Theo dõi công nợ và trạng thái thanh toán của từng sàn</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Feature Flags động</h3>
-            <ul class="items">
-              <li>Bật/tắt tính năng theo thời gian thực (Zero-downtime)</li>
-              <li>Bật/tắt rút tiền on-chain tự động toàn cục hoặc theo sàn</li>
-              <li>Bật/tắt chế độ bảo trì cổng nạp/rút</li>
-              <li>Bật/tắt tính năng tự động kéo sao kê qua API sàn</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-    </div>
-    <div class="note">
-      <strong>Chính sách bảo mật:</strong> Quyền quản trị phân lập tuyệt đối. Operator chỉ được thao tác trong phạm vi Tenant được chỉ định. Mọi can thiệp tài chính bắt buộc có nhật ký kiểm toán kèm chữ ký số hoặc định danh admin.
-    </div>
-  </section>
-
-  <!-- ========================================== -->
-  <!-- ROOT 02: TENANT & SÀN FOREX (B2B)         -->
-  <!-- ========================================== -->
-  <section class="treeblock">
-    <div class="root">
-      <h1>02. TENANT &amp; SÀN FOREX (B2B)</h1>
-    </div>
-    <div class="nav">Cổng kết nối Nhà môi giới — Dữ liệu, Sao kê &amp; Đồng bộ</div>
-
-    <div class="columns">
-      <!-- TAB 1 -->
-      <article class="tab">
-        <header>
-          <h2>01. Quản trị Sàn (Tenants)</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Hồ sơ Sàn đối tác</h3>
-            <ul class="items">
-              <li>Mã sàn định danh duy nhất (Code: exness, xm, icmarkets...)</li>
-              <li>Tên hiển thị thương hiệu của sàn</li>
-              <li>Trạng thái sàn: ACTIVE / SUSPENDED / DISABLED</li>
+              <li>Mã định danh sàn duy nhất (Code: exness, xm, icmarkets...)</li>
+              <li>Tên hiển thị thương hiệu của sàn đối tác</li>
+              <li>Trạng thái hoạt động: ACTIVE / SUSPENDED / DISABLED</li>
               <li>Thiết lập ví nóng giải ngân dành riêng cho sàn (nếu có)</li>
             </ul>
           </div>
@@ -505,198 +363,15 @@
             <ul class="items">
               <li>Mỗi sàn có duy nhất 1 F0 (Ràng buộc Database Unique Index)</li>
               <li>Admin chỉ định hoặc nâng cấp từ tài khoản người dùng của sàn</li>
-              <li>Cấp mã giới thiệu ReferralCode cho F0 để tuyển F1</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 2 -->
-      <article class="tab">
-        <header>
-          <h2>02. Webhook Thời Gian Thực</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Cơ chế tiếp nhận an toàn</h3>
-            <ul class="items">
-              <li>Endpoint: <code>POST /api/v1/brokers/webhooks/{broker}</code></li>
-              <li>Chữ ký số: HMAC-SHA256 kết hợp X-Zentrix-Timestamp</li>
-              <li>Chống tấn công phát lại (Replay attack): Chặn lệch quá 300 giây</li>
-              <li>Khóa an toàn Idempotent: Bỏ qua nếu trùng event_id hoặc ticket</li>
+              <li>Cấp mã giới thiệu ReferralCode cho F0 để phát triển F1</li>
             </ul>
           </div>
           <div class="section">
-            <h3>02. Các sự kiện chuẩn hóa</h3>
-            <ul class="items">
-              <li><strong>CLIENT_UPSERT:</strong> Cập nhật khách hàng, cờ IB (is_partner)</li>
-              <li><strong>ACCOUNT_UPSERT:</strong> Tạo/cập nhật tài khoản MT4/MT5, tiền tệ</li>
-              <li><strong>TRADE_CLOSED:</strong> Lệnh đóng thực tế, lot, symbol, rebate sàn</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Tiêu chuẩn dữ liệu bắt buộc</h3>
-            <ul class="items">
-              <li><strong>close_time:</strong> Bắt buộc chuẩn RFC3339 UTC; thiếu từ chối ngay</li>
-              <li><strong>Tiền &amp; Lot:</strong> Định dạng chuỗi thập phân "1000.000000", không dùng float</li>
-              <li>Field lạ không đúng hợp đồng bị từ chối, tránh giá trị rỗng ngầm</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 3 -->
-      <article class="tab">
-        <header>
-          <h2>03. Sao kê ngày &amp; Bù lệnh</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Kênh thu thập sao kê</h3>
-            <ul class="items">
-              <li><strong>Auto Pull:</strong> Tự động gọi API sàn kéo sao kê lúc 02:00 UTC hằng ngày</li>
-              <li>Lỗi kết nối tự động thử lại sau mỗi 15 phút (tối đa 5 lần)</li>
-              <li><strong>Manual Upload:</strong> Cho phép Admin tải lên file CSV/JSON ngày khi cần</li>
-              <li><strong>Pull lại:</strong> Endpoint cho phép Admin kéo lại sao kê 1 ngày cụ thể</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Cơ chế Bù lệnh rớt (Reconciliation)</h3>
-            <ul class="items">
-              <li>Sao kê ngày chứa toàn bộ các lệnh phát sinh trong chu kỳ 24h</li>
-              <li>Lệnh nào webhook đã ghi nhận thành công: Bỏ qua an toàn</li>
-              <li>Lệnh nào webhook bị rớt do sự cố mạng: Tự động tính bù ngay</li>
-              <li>Bảo đảm zero transaction loss giữa sàn và Zentrix</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Thu hồi độc quyền qua Sao kê</h3>
-            <ul class="items">
-              <li>Các bản ghi thu hồi hoa hồng (CLAWBACK) chỉ nhận qua sao kê</li>
-              <li>Webhook từ chối xử lý lệnh thu hồi để bảo đảm tính đối soát tổng</li>
-              <li>Lưu vết BrokerStatement: Ngày, Số dòng nhận/từ chối, Trạng thái</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 4 -->
-      <article class="tab">
-        <header>
-          <h2>04. Lệnh mồ côi &amp; Gợi ý</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Quy tắc Lệnh mồ côi</h3>
-            <ul class="items">
-              <li>Lệnh từ số tài khoản MT chưa có membership trên Zentrix</li>
-              <li><strong>Nguyên tắc:</strong> F0 của sàn giữ 100% hoa hồng sàn (P)</li>
-              <li>Bảo đảm tiền hoa hồng không bị thất thoát hoặc treo vô định</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Tự động gắn tài khoản khi Login</h3>
-            <ul class="items">
-              <li>Khi trader lần đầu đăng nhập SSO vào Zentrix (khớp sub SSO)</li>
-              <li>Hệ thống tự động liên kết toàn bộ tài khoản MT vào thành viên</li>
-              <li>Các lệnh đóng sau thời điểm liên kết sẽ bắt đầu được chia hoa hồng</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Gợi ý Partner từ Sàn</h3>
+            <h3>04. Gợi ý Partner từ Sàn</h3>
             <ul class="items">
               <li>Sàn gửi cờ is_partner = true kèm mã PartnerCode</li>
-              <li>Đóng vai trò là gợi ý trực quan cho Admin khi chọn F0</li>
-              <li>Hệ thống tuyệt đối không tự động đổi cấu trúc cây khi sàn gửi cờ này</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-    </div>
-    <div class="note">
-      <strong>Quy tắc dữ liệu sàn:</strong> Định danh khách hàng bắt buộc là client_id của sàn trùng khớp sub trong SSO, không dùng email để tránh trùng lặp. Mọi giao dịch đều idempotent theo ticket.
-    </div>
-  </section>
-
-  <!-- ========================================== -->
-  <!-- ROOT 03: CÂY AFFILIATE & TRADER           -->
-  <!-- ========================================== -->
-  <section class="treeblock">
-    <div class="root">
-      <h1>03. CÂY AFFILIATE &amp; TRADER</h1>
-    </div>
-    <div class="nav">Mạng lưới tiếp thị liên kết 3 tầng — F0 / F1 / F2</div>
-
-    <div class="columns">
-      <!-- TAB 1 -->
-      <article class="tab">
-        <header>
-          <h2>01. Cấu trúc Cây 3 Tầng</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Nguyên tắc 3 tầng phân cấp</h3>
-            <ul class="items">
-              <li><strong>F0 (Tổng đại lý):</strong> 1 F0 duy nhất cho mỗi sàn, do Admin tạo/chỉ định</li>
-              <li><strong>F1 (Đại lý cấp 1):</strong> Nhập mã giới thiệu của F0 để vào cây</li>
-              <li><strong>F2 (Trader giao dịch):</strong> Nhập mã giới thiệu của F1 để vào cây</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Quy tắc ràng buộc bất biến</h3>
-            <ul class="items">
-              <li>Mỗi F2 chỉ thuộc đúng 1 F1; mỗi F1 chỉ thuộc đúng 1 F0</li>
-              <li><strong>Không đổi tuyến:</strong> Đã vào cây thì vĩnh viễn không đổi tuyến được</li>
-              <li><strong>Không tự liên kết:</strong> Không được tự nhập mã của chính mình</li>
-              <li>F2 không có mã giới thiệu (không ai có thể đứng dưới F2)</li>
-              <li>F2 không gắn trực tiếp vào F0 (F0 muốn có trader thì tự tạo tài khoản F1)</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Độc lập theo từng Sàn</h3>
-            <ul class="items">
-              <li>Mối quan hệ affiliate tính riêng biệt từng sàn</li>
-              <li>Cùng 1 người có thể là F1 ở Exness và là F2 ở XM</li>
-              <li>Chưa nhập mã F1: Tính là chưa liên kết, F0 giữ 100% hoa hồng sàn</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 2 -->
-      <article class="tab">
-        <header>
-          <h2>02. Giao kèo &amp; Lịch sử %</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Thỏa thuận R1 (F0 chia F1)</h3>
-            <ul class="items">
-              <li>Do F0 chủ động đặt riêng cho từng F1 cụ thể</li>
-              <li>Tỷ lệ R1 từ 0.00% đến 100.00%</li>
-              <li>F1 chỉ được hưởng hoa hồng từ các lệnh đóng sau khi có thỏa thuận</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Thỏa thuận R2 (F1 chia F2)</h3>
-            <ul class="items">
-              <li>Do F1 đặt chung cho toàn bộ các F2 trực thuộc nhánh của mình</li>
-              <li>Tỷ lệ R2 từ 0.00% đến 100.00%</li>
-              <li>F2 nhận tỷ lệ rebate hoàn tiền dựa trên R2 này</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Bảo lưu phiên bản lịch sử (SCD2)</h3>
-            <ul class="items">
-              <li>Mỗi lần thay đổi % là thêm dòng mới trong CommissionAgreement</li>
-              <li>Dòng cũ được đóng lại bằng mốc EffectiveTo = Lúc thay đổi</li>
-              <li>Dòng mới có EffectiveFrom = Lúc thay đổi, EffectiveTo = null</li>
-              <li>Tra cứu tỷ lệ % chuẩn xác cho bất kỳ lệnh nào trong quá khứ</li>
+              <li>Gợi ý trực quan cho Admin xem xét chỉ định F0</li>
+              <li>Hệ thống tuyệt đối không tự động đổi cây đại lý khi chưa có lệnh Admin</li>
             </ul>
           </div>
         </div>
@@ -705,206 +380,21 @@
       <!-- TAB 3 -->
       <article class="tab">
         <header>
-          <h2>03. Động cơ tính Hoa hồng</h2>
-          <small>3 nhóm chức năng</small>
+          <h2>03. Vận hành Tài chính &amp; On-Chain</h2>
+          <small>4 nhóm chức năng</small>
         </header>
         <div class="sections">
           <div class="section">
-            <h3>01. Quy tắc đóng lệnh (close_time)</h3>
+            <h3>01. Kiểm duyệt Lệnh rút On-Chain</h3>
             <ul class="items">
-              <li>Chỉ lệnh TRADE_CLOSED mới chốt hoa hồng rebate</li>
-              <li>Mốc thời gian tra cứu R1, R2 căn cứ theo <strong>close_time</strong> của lệnh</li>
-              <li>Tài khoản Cent (USC): RebateUsd (P) = RebateAmount / 100</li>
+              <li><strong>Tự động:</strong> Lệnh dưới hạn mức và ví an toàn được tự động giải ngân</li>
+              <li><strong>Duyệt tay (NEEDS_REVIEW):</strong> Lệnh lớn hoặc có dấu hiệu rủi ro</li>
+              <li>Quy trình 5 bước: PENDING → NEEDS_REVIEW → BROADCAST → CONFIRMED → COMPLETED</li>
+              <li>Chờ tối thiểu <strong>15 block</strong> xác nhận trên BSC để chốt giao dịch</li>
             </ul>
           </div>
           <div class="section">
-            <h3>02. Công thức phân phối hoa hồng (P)</h3>
-            <div class="formula-box">
-              <strong>Công thức phân rã 3 dòng hoa hồng:</strong><br/>
-              • F2 nhận: <code>P × R1 × R2</code><br/>
-              • F1 nhận: <code>P × R1 × (1 − R2)</code><br/>
-              • F0 nhận: <code>P × (1 − R1)</code>
-            </div>
-            <p>Bảo toàn 100% dòng tiền: Tổng hoa hồng F0 + F1 + F2 luôn luôn bằng đúng P.</p>
-          </div>
-          <div class="section">
-            <h3>03. Ví dụ tính toán thực tế</h3>
-            <ul class="items">
-              <li>Lệnh đóng có P = 1,000 USD, R1 = 70%, R2 = 40%</li>
-              <li>F2 (Trader Hùng) nhận: 1,000 × 70% × 40% = <strong>280 USD</strong></li>
-              <li>F1 (Đại lý Lan) nhận: 1,000 × 70% × 60% = <strong>420 USD</strong></li>
-              <li>F0 (Tổng đại lý Minh) nhận: 1,000 × 30% = <strong>300 USD</strong></li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 4 -->
-      <article class="tab">
-        <header>
-          <h2>04. Giám sát &amp; Thu hồi</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Bảng xếp hạng F1 Leaderboard</h3>
-            <ul class="items">
-              <li>Xếp hạng F1 theo khối lượng lot giao dịch toàn nhánh</li>
-              <li>Xếp hạng theo tổng hoa hồng mang về cho sàn</li>
-              <li>Số lượng trader F2 hoạt động trong 30 ngày gần nhất</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Cơ chế Thu hồi (Clawback)</h3>
-            <ul class="items">
-              <li>Sàn phát hiện gian lận/hủy lệnh, gửi bản ghi RebateAmount âm qua sao kê</li>
-              <li>Hệ thống truy vết giao dịch gốc qua OriginalTransactionId</li>
-              <li>Đọc lại chính xác R1Used và R2Used đã lưu tại thời điểm đóng lệnh</li>
-              <li>Sinh 3 dòng hoa hồng âm đối ứng trừ vào ví của F0, F1, F2</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Bảo vệ dòng tiền khi thu hồi</h3>
-            <ul class="items">
-              <li>Không phụ thuộc vào tỷ lệ % hiện tại của thỏa thuận</li>
-              <li>Đảm bảo tính đối ứng tuyệt đối với số tiền đã cộng trước đây</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-    </div>
-    <div class="note">
-      <strong>Nguyên tắc minh bạch:</strong> Trader F2 chỉ xem volume của mình, không xem cây và không thấy hoa hồng F1/F0 nhận được. Đại lý F1 chỉ xem nhánh của mình (F1→F2) và không thấy bất kỳ thông tin nào về F0.
-    </div>
-  </section>
-
-  <!-- ========================================== -->
-  <!-- ROOT 04: TÀI CHÍNH, SỔ CÁI & RÚT TIỀN      -->
-  <!-- ========================================== -->
-  <section class="treeblock">
-    <div class="root">
-      <h1>04. TÀI CHÍNH, SỔ CÁI &amp; RÚT TIỀN</h1>
-    </div>
-    <div class="nav">Hệ thống Sổ cái kép &amp; Giải ngân tự động On-Chain</div>
-
-    <div class="columns">
-      <!-- TAB 1 -->
-      <article class="tab">
-        <header>
-          <h2>01. Ví nội bộ &amp; Sổ cái</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Cấu trúc Ví nội bộ (WalletAccount)</h3>
-            <ul class="items">
-              <li>Mỗi người trên mỗi sàn có đúng 1 ví tiền USD</li>
-              <li><strong>AvailableBalance:</strong> Số dư khả dụng, được phép rút</li>
-              <li><strong>PendingBalance:</strong> Số dư đang nằm trong lệnh rút chờ xử lý</li>
-              <li><strong>TotalWithdrawn:</strong> Lũy kế số tiền đã rút thành công</li>
-              <li>Khóa lạc quan RowVersion: Chống 2 thao tác ghi đè song song</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Cơ chế Số dư âm khi Clawback</h3>
-            <ul class="items">
-              <li>Nếu user đã rút hết tiền khả dụng rồi mới bị sàn thu hồi lệnh</li>
-              <li>AvailableBalance sẽ <strong>mang giá trị âm</strong></li>
-              <li>Hệ thống tự động chặn quyền rút tiền của ví này</li>
-              <li>Các lệnh giao dịch mới phát sinh hoa hồng sẽ bù trừ dần cho đến khi số dư dương trở lại</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Nguyên tắc Sổ cái (WalletLedger)</h3>
-            <ul class="items">
-              <li>Mỗi thay đổi số dư là 1 dòng bất biến trong WalletLedger</li>
-              <li>Nghiêm cấm UPDATE / DELETE sổ cái</li>
-              <li>Phân loại dòng: COMMISSION, CLAWBACK, WITHDRAW_HOLD, WITHDRAW_SUCCESS, WITHDRAW_REFUND, ADJUSTMENT</li>
-              <li>Cộng dồn sổ cái luôn bằng đúng số dư trong WalletAccount</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 2 -->
-      <article class="tab">
-        <header>
-          <h2>02. Ví Crypto BEP-20</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Cấu hình ví nhận tiền</h3>
-            <ul class="items">
-              <li>Hỗ trợ duy nhất mạng BNB Smart Chain (BEP-20)</li>
-              <li>Định dạng địa chỉ: 0x + 40 ký tự hex, lưu chữ thường</li>
-              <li>Đánh dấu IsDefault cho địa chỉ ví mặc định khi rút</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Xác thực OTP bảo mật 2 lớp</h3>
-            <ul class="items">
-              <li>Thêm hoặc đổi ví rút tiền bắt buộc gửi OTP 6 số về Email</li>
-              <li>Mã OTP hết hạn sau <strong>15 phút</strong></li>
-              <li>Nhập sai quá <strong>5 lần</strong>: Hủy mã và chuyển ví sang DISABLED</li>
-              <li>Nhập đúng OTP: Ví chuyển sang ACTIVE, cho phép tạo lệnh rút</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Chụp snapshot địa chỉ lúc rút</h3>
-            <ul class="items">
-              <li>Địa chỉ ví nhận được chụp cố định tại thời điểm bấm rút</li>
-              <li>Người dùng đổi ví sau đó hoàn toàn không ảnh hưởng lệnh đang chờ</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 3 -->
-      <article class="tab">
-        <header>
-          <h2>03. Giải ngân On-Chain</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Điều kiện tạo lệnh rút</h3>
-            <ul class="items">
-              <li>Số tiền rút tối thiểu: 10 USD</li>
-              <li>Số dư khả dụng AvailableBalance ≥ Số tiền rút</li>
-              <li>Ví rút tiền đã kích hoạt OTP (Status = ACTIVE)</li>
-              <li>Mã IdempotencyKey từ client: Bấm 2 lần chỉ sinh 1 lệnh</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Vòng đời lệnh rút tiền</h3>
-            <ul class="items">
-              <li><strong>PENDING:</strong> Trừ AvailableBalance, cộng vào PendingBalance</li>
-              <li><strong>NEEDS_REVIEW:</strong> Lệnh vượt hạn mức tự động hoặc nghi vấn, chờ Super Admin duyệt tay</li>
-              <li><strong>BROADCAST:</strong> Ký bằng Private Key ví nóng, gửi lên mạng BSC, có mã TxHash</li>
-              <li><strong>CONFIRMED:</strong> Đạt đủ <strong>15 blocks</strong> xác nhận trên BSC; trừ PendingBalance, tăng TotalWithdrawn</li>
-              <li><strong>FAILED:</strong> Giao dịch lỗi chain hoặc Admin từ chối</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Chi phí &amp; Thực nhận</h3>
-            <ul class="items">
-              <li>Phí rút cố định: Cấu hình hệ thống (ví dụ 0.2 USD)</li>
-              <li>Số tiền thực chuyển on-chain: ReceiveAmount = Amount − Fee</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 4 -->
-      <article class="tab">
-        <header>
-          <h2>04. Ví nóng &amp; Hoàn tiền</h2>
-          <small>3 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Giám sát Ví nóng (Hot Wallet)</h3>
+            <h3>02. Giám sát Ví nóng (Hot Wallet)</h3>
             <ul class="items">
               <li>Theo dõi số dư USDT và số dư BNB (làm gas fee) theo thời gian thực</li>
               <li>Tự động tạm ngưng giải ngân nếu số dư không đủ chi trả</li>
@@ -912,7 +402,7 @@
             </ul>
           </div>
           <div class="section">
-            <h3>02. Cơ chế Hoàn tiền (Refund)</h3>
+            <h3>03. Cơ chế Hoàn tiền (Refund)</h3>
             <ul class="items">
               <li>Lệnh rút bị lỗi on-chain hoặc bị Admin từ chối (REJECTED/FAILED)</li>
               <li>Ghi dòng sổ cái loại <strong>WITHDRAW_REFUND</strong></li>
@@ -921,8 +411,9 @@
             </ul>
           </div>
           <div class="section">
-            <h3>03. Đối soát cuối ngày (02:30 UTC)</h3>
+            <h3>04. Đối soát tài chính cuối ngày</h3>
             <ul class="items">
+              <li>Thực hiện lúc 02:30 UTC hằng ngày</li>
               <li>Đối chiếu tổng hoa hồng trong sao kê sàn với tổng Transaction</li>
               <li>Kiểm tra cân bằng: Tổng nạp − Tổng rút = Tổng số dư các ví</li>
               <li>Quét kiểm tra các giao dịch BROADCAST quá 30 phút chưa chốt</li>
@@ -930,9 +421,248 @@
           </div>
         </div>
       </article>
+
+      <!-- TAB 4 -->
+      <article class="tab">
+        <header>
+          <h2>04. Hệ thống &amp; SaaS</h2>
+          <small>4 nhóm chức năng</small>
+        </header>
+        <div class="sections">
+          <div class="section">
+            <h3>01. Quản trị Đội ngũ &amp; Phân quyền</h3>
+            <ul class="items">
+              <li>Đăng nhập riêng (Email + Password Bcrypt + 2FA TOTP bắt buộc)</li>
+              <li>Vai trò <code>SUPER_ADMIN</code>: Toàn quyền cấu hình, tài chính, team</li>
+              <li>Vai trò <code>OPERATOR</code>: Giám sát, đối soát, hỗ trợ trong phạm vi sàn</li>
+              <li>Gán phạm vi quản trị (Tenant Scope) cho từng nhân sự</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>02. Nhật ký kiểm toán bất biến (Audit Log)</h3>
+            <ul class="items">
+              <li>Ghi log tự động cho mọi thao tác can thiệp dữ liệu nhạy cảm</li>
+              <li>Lưu trữ: AdminId, Action, TargetResource, OldValue, NewValue</li>
+              <li>Thông tin mạng: Địa chỉ IP truy cập, UserAgent trình duyệt</li>
+              <li>Tuyệt đối không có tính năng SỬA hoặc XÓA nhật ký kiểm toán</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>03. Gói dịch vụ &amp; Quota (SaaS Plans)</h3>
+            <ul class="items">
+              <li>Cấu hình gói thuê bao dành cho Sàn (Starter, Growth, Enterprise)</li>
+              <li>Hạn mức số lượng trader hoạt động đồng thời</li>
+              <li>Hạn mức số lượng webhook sự kiện nhận mỗi tháng</li>
+              <li>Theo dõi chỉ số sử dụng (Usage Meter) so với hạn mức gói</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>04. Billing &amp; Feature Flags động</h3>
+            <ul class="items">
+              <li>Quản lý hóa đơn thu phí nền tảng hàng tháng và doanh thu MRR</li>
+              <li>Bật/tắt tính năng theo thời gian thực (Zero-downtime)</li>
+              <li>Bật/tắt rút tiền tự động toàn cục hoặc theo sàn</li>
+              <li>Bật/tắt chế độ bảo trì cổng nạp/rút</li>
+            </ul>
+          </div>
+        </div>
+      </article>
     </div>
     <div class="note">
-      <strong>Quy tắc chi trả:</strong> Hạn mức rút tiền tự động do Super Admin cấu hình theo từng sàn. Mọi lệnh trên hạn mức hoặc có dấu hiệu rủi ro chuyển về NEEDS_REVIEW và bắt buộc được phê duyệt bởi Super Admin trước khi broadcast lên blockchain.
+      <strong>Chính sách Super Admin:</strong> Toàn quyền vĩ mô, kiểm soát rủi ro on-chain và phân lập phạm vi quản trị của Operator theo từng Tenant. Mọi can thiệp tài chính đều được bảo lưu vết kiểm toán bất biến.
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- ROOT 02: TENANT / BROKER B2B DASHBOARD    -->
+  <!-- ========================================== -->
+  <section class="treeblock">
+    <div class="root">
+      <h1>02. TENANT / BROKER B2B DASHBOARD</h1>
+    </div>
+    <div class="nav">Cổng quản trị chuyên biệt dành cho Chủ sàn Forex hoặc Quản trị viên của từng sàn</div>
+
+    <div class="columns">
+      <!-- TAB 1 -->
+      <article class="tab">
+        <header>
+          <h2>01. Thống kê Sàn</h2>
+          <small>4 nhóm chức năng</small>
+        </header>
+        <div class="sections">
+          <div class="section">
+            <h3>01. KPIs Sàn chi tiết</h3>
+            <ul class="items">
+              <li><strong>Volume nội bộ sàn:</strong> Tổng lot giao dịch phát sinh trên sàn</li>
+              <li><strong>Hoa hồng sàn (P):</strong> Tổng rebate sàn phải chi trả cho mạng lưới</li>
+              <li><strong>Tỷ lệ giữ lại:</strong> Phần chênh lệch sàn giữ lại sau khi phân phối</li>
+              <li><strong>Thành viên:</strong> Số lượng F1, F2 hoạt động trong kỳ</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>02. Biểu đồ xu hướng giao dịch</h3>
+            <ul class="items">
+              <li>Xu hướng volume lot theo ngày, tuần, tháng</li>
+              <li>Biểu đồ so sánh khối lượng giữa các cặp tiền (XAUUSD, EURUSD...)</li>
+              <li>Tỷ trọng đóng góp giữa tài khoản Chuẩn (Standard) và Cent (USC)</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>03. Bảng xếp hạng F1 của Sàn</h3>
+            <ul class="items">
+              <li>Xếp hạng đại lý F1 nội bộ sàn theo volume lot toàn nhánh</li>
+              <li>Xếp hạng theo tổng hoa hồng mang về cho sàn</li>
+              <li>Số lượng trader F2 hoạt động trong 30 ngày gần nhất</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>04. Thống kê Tài khoản MT</h3>
+            <ul class="items">
+              <li>Tổng số tài khoản MT4/MT5 đã liên kết trong sàn</li>
+              <li>Số lượng tài khoản mới mở trong tháng</li>
+              <li>Cảnh báo tài khoản không hoạt động quá 60 ngày</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- TAB 2 -->
+      <article class="tab">
+        <header>
+          <h2>02. Cây Affiliate &amp; Trader</h2>
+          <small>4 nhóm chức năng</small>
+        </header>
+        <div class="sections">
+          <div class="section">
+            <h3>01. Cấu trúc Cây 3 tầng</h3>
+            <ul class="items">
+              <li><strong>F0 (Tổng đại lý):</strong> Đứng đầu cây của sàn, nhận mã từ Admin</li>
+              <li><strong>F1 (Đại lý cấp 1):</strong> Nhập mã F0 để phát triển mạng lưới trader</li>
+              <li><strong>F2 (Trader giao dịch):</strong> Nhập mã F1 để nhận hoàn tiền rebate</li>
+              <li><strong>Nguyên tắc:</strong> Không đổi tuyến, không tự liên kết, độc lập từng sàn</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>02. Giao kèo &amp; Lịch sử %</h3>
+            <ul class="items">
+              <li><strong>Thỏa thuận R1:</strong> F0 đặt riêng cho từng F1 cụ thể (0% - 100%)</li>
+              <li><strong>Thỏa thuận R2:</strong> F1 đặt chung cho toàn bộ F2 của mình (0% - 100%)</li>
+              <li><strong>Bảo lưu phiên bản (SCD2):</strong> Đổi % tạo bản ghi mới (EffectiveFrom), đóng bản ghi cũ (EffectiveTo); tra cứu đúng % lịch sử</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>03. Động cơ tính Hoa hồng</h3>
+            <ul class="items">
+              <li>Tính theo mốc <strong>Giờ đóng lệnh (close_time)</strong></li>
+              <li>Tài khoản Cent: RebateUsd (P) = RebateAmount / 100</li>
+            </ul>
+            <div class="formula-box">
+              <strong>Công thức chia hoa hồng (P):</strong><br/>
+              • F2 nhận: <code>P × R1 × R2</code><br/>
+              • F1 nhận: <code>P × R1 × (1 − R2)</code><br/>
+              • F0 nhận: <code>P × (1 − R1)</code>
+            </div>
+            <p>Bảo toàn 100% dòng tiền: F0 + F1 + F2 = P.</p>
+          </div>
+          <div class="section">
+            <h3>04. Lệnh mồ côi (Unassigned)</h3>
+            <ul class="items">
+              <li>Lệnh từ số tài khoản MT chưa có membership trên Zentrix</li>
+              <li><strong>Nguyên tắc:</strong> F0 của sàn giữ 100% hoa hồng sàn (P)</li>
+              <li>Khi khách login SSO: Tự động gắn tài khoản vào thành viên</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- TAB 3 -->
+      <article class="tab">
+        <header>
+          <h2>03. Dữ liệu &amp; Đối soát</h2>
+          <small>4 nhóm chức năng</small>
+        </header>
+        <div class="sections">
+          <div class="section">
+            <h3>01. Webhook Real-Time</h3>
+            <ul class="items">
+              <li>Nhận dữ liệu lệnh gần thời gian thực qua chữ ký HMAC-SHA256</li>
+              <li>Sự kiện: TRADE_CLOSED, CLIENT_UPSERT, ACCOUNT_UPSERT</li>
+              <li>Khóa an toàn Idempotent: Bỏ qua nếu trùng ticket</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>02. Thu thập Sao kê hằng ngày</h3>
+            <ul class="items">
+              <li><strong>Auto Pull:</strong> Tự động kéo sao kê ngày hôm trước lúc 02:00 UTC</li>
+              <li><strong>Manual Upload:</strong> Cho phép Sàn tải lên file CSV sao kê ngày</li>
+              <li>Theo dõi trạng thái BrokerStatement: Nhận/Từ chối/Lỗi</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>03. Cơ chế Bù lệnh rớt</h3>
+            <ul class="items">
+              <li>Sao kê ngày quét lại toàn bộ lệnh trong chu kỳ 24h</li>
+              <li>Lệnh đã có qua webhook: Bỏ qua an toàn</li>
+              <li>Lệnh bị rớt do lỗi mạng: Hệ thống tự động tính bù ngay lập tức</li>
+              <li>Đảm bảo khớp 100% giữa sàn và Zentrix</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>04. Xử lý Thu hồi (Clawback)</h3>
+            <ul class="items">
+              <li>Tiếp nhận độc quyền qua sao kê ngày (loại trừ webhook)</li>
+              <li>Truy vết giao dịch gốc qua OriginalTransactionId</li>
+              <li>Áp dụng đúng R1Used và R2Used tại thời điểm đóng lệnh cũ</li>
+              <li>Sinh 3 dòng hoa hồng âm đối ứng trừ vào ví F0, F1, F2</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- TAB 4 -->
+      <article class="tab">
+        <header>
+          <h2>04. Ví &amp; Lệnh rút Sàn</h2>
+          <small>4 nhóm chức năng</small>
+        </header>
+        <div class="sections">
+          <div class="section">
+            <h3>01. Quản trị Ví nội bộ Sàn</h3>
+            <ul class="items">
+              <li>Quản lý ví USD của từng thành viên trong sàn</li>
+              <li>Theo dõi: AvailableBalance, PendingBalance, TotalWithdrawn</li>
+              <li><strong>Cơ chế số dư âm:</strong> Áp dụng khi bị Clawback sau khi đã rút; chặn rút cho đến khi bù đủ số âm</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>02. Sổ cái Sàn bất biến (Ledger)</h3>
+            <ul class="items">
+              <li>Mỗi biến động số dư là 1 dòng bất biến trong WalletLedger</li>
+              <li>Nghiêm cấm sửa hoặc xóa bản ghi sổ cái</li>
+              <li>Phân loại: COMMISSION, CLAWBACK, WITHDRAW_HOLD, WITHDRAW_SUCCESS, WITHDRAW_REFUND</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>03. Giám sát Lệnh rút thành viên</h3>
+            <ul class="items">
+              <li>Theo dõi danh sách lệnh rút tiền của F0, F1, F2 trong sàn</li>
+              <li>Xác thực địa chỉ ví BEP-20 (OTP qua Email 15 phút, khóa sau 5 lần sai)</li>
+              <li>Tra cứu mã băm giao dịch TxHash trên BscScan</li>
+            </ul>
+          </div>
+          <div class="section">
+            <h3>04. Báo cáo Quyết toán Sàn</h3>
+            <ul class="items">
+              <li>Tổng hợp số tiền rebate sàn đã chi trả cho từng nhánh đại lý</li>
+              <li>Đối soát chi tiết theo ngày, tuần, tháng phục vụ kế toán sàn</li>
+              <li>Xuất biên bản đối soát tài chính định kỳ</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="note">
+      <strong>Chính sách Tenant B2B:</strong> Sàn chỉ quản lý và xem dữ liệu của chính mình. Cây đại lý tuân thủ nguyên tắc "giấu tuyến trên, minh bạch tuyến dưới". F0 nhận trọn 100% hoa hồng từ các lệnh chưa có liên kết.
     </div>
   </section>
 
