@@ -5,7 +5,10 @@ import { StatementSource } from './types';
 export const PULL_HOUR_UTC = 2;
 export const VN_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 export const PULL_SCHEDULE_NOTE = 'tự kéo sao kê ngày hôm trước lúc 09:00 giờ VN (02:00 UTC)';
-export const UPLOAD_ENDPOINT = '/api/broker/reports/csv';
+export const BROKER_API_BASE = '/api/broker';
+export const UPLOAD_ENDPOINT = `${BROKER_API_BASE}/reports/csv`;
+export const pullEndpoint = (brokerCode: string, date: string) =>
+  `${BROKER_API_BASE}/${encodeURIComponent(brokerCode)}/statements/pull?date=${encodeURIComponent(date)}`;
 export const CSV_ACCEPT = '.csv,text/csv';
 export const CSV_COLUMNS_NOTE =
   'Cột bắt buộc: account, ticket, symbol, lots, close_time (UTC), rebate; currency tuỳ chọn (mặc định USD).';

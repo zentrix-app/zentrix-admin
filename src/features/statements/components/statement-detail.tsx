@@ -1,12 +1,12 @@
 'use client';
 
-import { toast } from 'sonner';
-import { ZButton, ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
+import { ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
 import { StatementStatus } from '@/features/tenants/api/types';
 import { RETRYABLE_STATUSES, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../constants';
 import { formatShortDate, formatStatementDate, formatVnDayTime } from '../lib/format';
 import { StatementSource, type StatementRow } from '../types';
 import { RejectedLines } from './rejected-lines';
+import { RepullButton } from './repull-button';
 
 const STATUS_NOTE: Partial<Record<StatementStatus, (rejected: number) => string>> = {
   [StatementStatus.PARTIAL]: (n) =>
@@ -24,19 +24,18 @@ function sourceLine(row: StatementRow): string {
 
 const kvLabel = (text: string) => <span className='text-[12px]'>{text}</span>;
 
-export function StatementDetail({ row }: { row: StatementRow }) {
+interface StatementDetailProps {
+  row: StatementRow;
+  brokerCode: string;
+}
+
+export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
   const note = STATUS_NOTE[row.status]?.(row.rejected.length);
   const shortDate = formatShortDate(row.date);
   const applied =
     row.tradeCount === undefined
       ? '—'
       : `${row.tradeCount} lệnh · ${row.revokedCount ?? 0} thu hồi`;
-
-  // No re-pull endpoint in broker-svc yet; say so instead of pretending
-  const handleRepull = () =>
-    toast.info(`Bản mẫu: kéo lại sao kê ${shortDate} chưa chạy`, {
-      description: 'Có thể dùng "Tải sao kê lên" với file CSV sàn gửi lại.'
-    });
 
   return (
     <ZCard span={4} aria-label={`Sao kê ${shortDate}`} className='self-start'>
@@ -63,9 +62,14 @@ export function StatementDetail({ row }: { row: StatementRow }) {
         <RejectedLines lines={row.rejected} />
         {note && <div className='text-z-muted text-[11px]'>{note}</div>}
         {RETRYABLE_STATUSES.has(row.status) && (
-          <ZButton variant='primary' className='w-full' onClick={handleRepull}>
+          <RepullButton
+            brokerCode={brokerCode}
+            date={row.date}
+            variant='primary'
+            className='w-full'
+          >
             Kéo lại {shortDate}
-          </ZButton>
+          </RepullButton>
         )}
       </ZCardBody>
     </ZCard>

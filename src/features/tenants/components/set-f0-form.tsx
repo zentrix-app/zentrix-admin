@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { walletKeys } from '@/features/wallet/api/queries';
 import { Icons } from '@/components/icons';
 import {
   ZButton,
@@ -62,6 +64,7 @@ export function SetF0Form({
   const [tenantUserId, setTenantUserId] = React.useState(DEFAULT_F0_TENANT_USER_ID);
   const [rate, setRate] = React.useState(DEFAULT_F0_RATE);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const queryClient = useQueryClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,6 +85,8 @@ export function SetF0Form({
         tenant_user_id: tenantUserId.trim(),
         rate: rateValue
       });
+      // New F0 changes the tree root, so drop every cached tree
+      void queryClient.invalidateQueries({ queryKey: walletKeys.trees() });
       toast.success(
         `Thành công! Đã gán tài khoản ${tenantUserId} làm F0 Master cho sàn với tỷ lệ ${rateValue}`
       );

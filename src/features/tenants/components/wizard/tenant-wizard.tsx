@@ -87,11 +87,12 @@ function WizardView() {
 interface TenantWizardProps {
   step: WizardStep;
   prefill?: WizardPrefill;
+  brokerCode?: string;
 }
 
-export function TenantWizard({ step, prefill }: TenantWizardProps) {
+export function TenantWizard({ step, prefill, brokerCode }: TenantWizardProps) {
   return (
-    <WizardProvider step={step} prefill={prefill}>
+    <WizardProvider step={step} prefill={prefill} brokerCode={brokerCode}>
       <WizardView />
     </WizardProvider>
   );

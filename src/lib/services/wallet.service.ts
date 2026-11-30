@@ -1,5 +1,6 @@
 import { walletFallbackAdapter } from '@/features/wallet/api/fallback';
-import { WithdrawalRecordDto } from '@/features/wallet/api/types';
+import { toWalletTree } from '@/features/wallet/api/tree-mapper';
+import { WalletTreeDto, WalletTreeRaw, WithdrawalRecordDto } from '@/features/wallet/api/types';
 import { BaseService } from './base.service';
 
 export class WalletService extends BaseService {
@@ -20,6 +21,15 @@ export class WalletService extends BaseService {
       }
       throw err;
     }
+  }
+
+  /**
+   * Downline tree below a tenant user; admin token bypasses the ownership check.
+   * Matches Go backend: GET /api/v1/wallet/tree/:tenantId/:tenantUserId (no dev fallback).
+   */
+  async getTree(tenantId: string, tenantUserId: string): Promise<WalletTreeDto> {
+    const path = `/tree/${encodeURIComponent(tenantId)}/${encodeURIComponent(tenantUserId)}`;
+    return toWalletTree(await this.get<WalletTreeRaw>(path));
   }
 
   /**

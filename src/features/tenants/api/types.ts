@@ -40,6 +40,8 @@ export interface TenantF0Dto {
 export interface TenantDto {
   id: string;
   code: string;
+  // Backend broker code for /brokers/:broker/* endpoints; falls back to code
+  brokerCode?: string;
   name: string;
   initial: string;
   // Avatar tone for the logo tile; exchange yellow when omitted
@@ -58,15 +60,21 @@ export interface TenantDto {
   commission30dUsd?: number;
   runningWithdrawalUsdt?: number;
   runningWithdrawalCount?: number;
-  hotWalletUsdt?: number;
-  hotWalletGasBnb?: number;
-  hotWalletAddress?: string;
   // HH:mm of the last connection health check
   connectionCheckedAt?: string;
   sso: TenantSignal;
   webhook: TenantSignal;
   statement: TenantSignal;
   f0?: TenantF0Dto;
+  // F0 tenant_user id; enables the real wallet-svc tree in the detail page
+  f0TenantUserId?: string;
+}
+
+// Tree tab counts; undefined renders as an empty value
+export interface TenantTreeCounts {
+  f1?: number;
+  f2?: number;
+  unlinked?: number;
 }
 
 export interface TenantStatementDto {

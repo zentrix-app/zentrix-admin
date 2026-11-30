@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { ZModal } from '@/features/withdrawals/components/z-modal';
 import { useUploadStatement } from '../api/queries';
 import { CSV_ACCEPT, CSV_COLUMNS_NOTE } from '../constants';
-import type { UploadReportResult } from '../types';
+import { toastStatementResult } from '../lib/toast-result';
 
 interface UploadStatementDialogProps {
   open: boolean;
@@ -20,16 +20,6 @@ interface UploadStatementDialogProps {
 }
 
 const LABEL = zText.label;
-
-function toastResult(result: UploadReportResult) {
-  const summary = `Đã nhận ${result.accepted} dòng, từ chối ${result.rejected} dòng`;
-  const first = result.errors?.[0];
-  if (result.rejected > 0)
-    toast.warning(summary, {
-      description: first && `${first.kind} · ${first.ref}: ${first.reason}`
-    });
-  else toast.success(summary);
-}
 
 export function UploadStatementDialog({
   open,
@@ -43,7 +33,9 @@ export function UploadStatementDialog({
     onSubmit: async ({ value }) => {
       if (!value.file) return;
       try {
-        toastResult(await upload.mutateAsync({ tenantId: value.tenantId, file: value.file }));
+        toastStatementResult(
+          await upload.mutateAsync({ tenantId: value.tenantId, file: value.file })
+        );
         form.reset();
         onOpenChange(false);
       } catch (err) {

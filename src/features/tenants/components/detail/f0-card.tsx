@@ -11,7 +11,8 @@ import {
   zText
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import type { TenantDto } from '../../api/types';
+import type { TenantDto, TenantF0Dto } from '../../api/types';
+import { EMPTY_VALUE } from '../../constants';
 import { TenantTab, tenantDetailHref } from '../../routes';
 import { formatDate } from '../../utils/format';
 
@@ -34,12 +35,13 @@ function F0Empty({ code, hideAssign }: { code: string; hideAssign?: boolean }) {
 
 interface F0CardProps {
   tenant: TenantDto;
+  // Overrides tenant.f0, e.g. with the F0 read from the real tree
+  f0?: TenantF0Dto;
   // Hide the assign link when the assign form is already on screen
   hideAssign?: boolean;
 }
 
-export function F0Card({ tenant, hideAssign }: F0CardProps) {
-  const { f0 } = tenant;
+export function F0Card({ tenant, f0 = tenant.f0, hideAssign }: F0CardProps) {
   return (
     <ZCard aria-label='Tổng đại lý F0' className='h-full'>
       <ZCardHeader title='Tổng đại lý F0' action={<ZPill tone='neu'>1 sàn = 1 F0</ZPill>} />
@@ -64,7 +66,11 @@ export function F0Card({ tenant, hideAssign }: F0CardProps) {
               />
               <ZKv
                 label={<span className={KV_LABEL}>Làm F0 từ</span>}
-                value={<span className='text-[12px]'>{formatDate(f0.since)}</span>}
+                value={
+                  <span className='text-[12px]'>
+                    {f0.since ? formatDate(f0.since) : EMPTY_VALUE}
+                  </span>
+                }
               />
             </div>
             <div className='text-z-muted flex gap-2 text-[11px]'>

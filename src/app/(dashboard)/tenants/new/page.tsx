@@ -19,6 +19,8 @@ export default async function NewTenantPage({ searchParams }: NewTenantPageProps
     tenant?.status === TenantStatus.SETUP
       ? { name: tenant.name, code: tenant.code, setupStep: tenant.setupStep ?? 1 }
       : undefined;
+  // Backend broker code for F0 partner hints; mock tenants map via brokerCode
+  const brokerCode = tenant ? (tenant.brokerCode ?? tenant.code) : undefined;
 
-  return <TenantWizard step={step} prefill={prefill} />;
+  return <TenantWizard step={step} prefill={prefill} brokerCode={brokerCode} />;
 }

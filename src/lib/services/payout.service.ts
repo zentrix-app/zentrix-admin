@@ -1,5 +1,9 @@
 import { payoutFallbackAdapter } from '@/features/payout/api/fallback';
-import { HotWalletBalanceDto, PayoutDetailDto } from '@/features/payout/api/types';
+import {
+  HotWalletBalanceDto,
+  HotWalletBalanceRaw,
+  PayoutDetailDto
+} from '@/features/payout/api/types';
 import { BaseService } from './base.service';
 
 export class PayoutService extends BaseService {
@@ -25,16 +29,16 @@ export class PayoutService extends BaseService {
   /**
    * Query admin hot-wallet EVM balance
    * Matches Go backend: GET /api/v1/payouts/hot-wallet/balance
+   * No dev fallback on purpose: a fake balance must never look like real funds.
    */
   async getHotWalletBalance(): Promise<HotWalletBalanceDto> {
-    try {
-      return await this.get<HotWalletBalanceDto>('/hot-wallet/balance');
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return payoutFallbackAdapter.getHotWalletBalance();
-      }
-      throw err;
-    }
+    const raw = await this.get<HotWalletBalanceRaw>('/hot-wallet/balance');
+    return {
+      network: raw.network,
+      usdt: Number(raw.token_usdt),
+      gasBnb: Number(raw.native_gas_bnb),
+      trackedCount: raw.tracked_count
+    };
   }
 }
 

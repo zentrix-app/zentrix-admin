@@ -3,17 +3,16 @@
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { TenantBanner } from '../shared/tenant-banner';
 import { LABEL_CLASS } from './field-styles';
-import { PartnerOptions } from './partner-options';
+import { PartnerPicker } from './partner-picker';
 import { StepCard } from './step-card';
 import { useWizard } from './wizard-context';
 import { WIZARD_STEP_META, WizardStep } from './wizard-config';
 import { WizardSwitchRow, WizardTextField } from './wizard-fields';
 import { WizardFooter } from './wizard-footer';
-import { REPORTED_PARTNERS } from './wizard-sample';
 import { f0Schema } from './wizard-schemas';
 
 export function StepF0() {
-  const { draft, patch, complete, saveDraft, goTo } = useWizard();
+  const { draft, brokerCode, patch, complete, saveDraft, goTo } = useWizard();
   const form = useAppForm({
     defaultValues: draft.f0,
     validators: { onSubmit: f0Schema },
@@ -35,15 +34,25 @@ export function StepF0() {
           <form.AppField name='partnerId'>
             {(field) => (
               <div>
-                <span className={LABEL_CLASS}>Đối tác do sàn báo</span>
-                <PartnerOptions
+                <span className={LABEL_CLASS}>Gợi ý partner từ sàn</span>
+                <PartnerPicker
+                  brokerCode={brokerCode}
                   name={field.name}
-                  partners={REPORTED_PARTNERS}
                   value={field.state.value}
                   onChange={field.handleChange}
                   onBlur={field.handleBlur}
                 />
               </div>
+            )}
+          </form.AppField>
+          <form.AppField name='partnerId'>
+            {() => (
+              <WizardTextField
+                label='Client ID của F0 trên sàn'
+                mono
+                placeholder='sim-minh'
+                hint='Chọn gợi ý ở trên hoặc nhập tay; gợi ý chỉ để tham khảo, không tự đổi cây'
+              />
             )}
           </form.AppField>
           <div className='grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4'>

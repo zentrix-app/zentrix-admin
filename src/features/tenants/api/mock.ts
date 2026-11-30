@@ -5,6 +5,8 @@ export const MOCK_TENANTS: TenantDto[] = [
   {
     id: '00000000-0000-0000-0000-000000005101',
     code: 'exness',
+    // Matches the local broker-sim
+    brokerCode: 'sim',
     name: 'Exness',
     initial: 'e',
     domain: 'exness.zentrix.io',
@@ -18,9 +20,6 @@ export const MOCK_TENANTS: TenantDto[] = [
     commission30dUsd: 44310.75,
     runningWithdrawalUsdt: 2480,
     runningWithdrawalCount: 6,
-    hotWalletUsdt: 48210.55,
-    hotWalletGasBnb: 1.284,
-    hotWalletAddress: '0x1F3a9b0c4E2d7A6f8B1c3D5e7F9a2B4c6D8e7c20',
     connectionCheckedAt: '10:11',
     sso: {
       level: HealthLevel.OK,
@@ -47,7 +46,9 @@ export const MOCK_TENANTS: TenantDto[] = [
       referralCode: 'MINH888',
       brokerClientId: 'exn-minh',
       since: '2026-10-02'
-    }
+    },
+    // Seeded F0 tenant_user (MINH888) in the local backend
+    f0TenantUserId: '10000000-0000-0000-0000-000000000001'
   },
   {
     id: '00000000-0000-0000-0000-000000005102',
@@ -66,9 +67,6 @@ export const MOCK_TENANTS: TenantDto[] = [
     commission30dUsd: 8107.45,
     runningWithdrawalUsdt: 0,
     runningWithdrawalCount: 0,
-    hotWalletUsdt: 13321.55,
-    hotWalletGasBnb: 0.412,
-    hotWalletAddress: '0x8a2Cd41e5F7b9A0c3E6d8B2f4A1c7E9d0B3f51aa',
     connectionCheckedAt: '10:08',
     sso: {
       level: HealthLevel.OK,

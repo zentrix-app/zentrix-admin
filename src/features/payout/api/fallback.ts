@@ -6,15 +6,7 @@
  * is unreachable. It can be easily detached when real endpoints are ready.
  */
 
-import { HotWalletBalanceDto, PayoutDetailDto, PayoutStatus } from './types';
-
-export const MOCK_HOT_WALLET_BALANCE: HotWalletBalanceDto = {
-  chainType: 'EVM',
-  address: '0x1111111111111111111111111111111111111111',
-  balance: 250000.0,
-  currency: 'USDT',
-  updatedAt: new Date().toISOString()
-};
+import { PayoutDetailDto, PayoutStatus } from './types';
 
 export const payoutFallbackAdapter = {
   getPayoutStatus(withdrawalId: string): PayoutDetailDto {
@@ -31,9 +23,5 @@ export const payoutFallbackAdapter = {
       confirmedAt: '2026-05-15T14:12:30Z',
       updatedAt: new Date().toISOString()
     };
-  },
-
-  getHotWalletBalance(): HotWalletBalanceDto {
-    return MOCK_HOT_WALLET_BALANCE;
   }
 };

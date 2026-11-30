@@ -4,9 +4,15 @@ import { formatAmount } from '@/lib/format-number';
 import type { TenantStatementDto } from '../../api/types';
 import { EMPTY_VALUE, STATEMENT_STATUS_META } from '../../constants';
 import { formatDayMonth } from '../../utils/format';
+import { RepullButton } from '@/features/statements/components/repull-button';
 import { ToastButton } from '../shared/toast-button';
 
-function StatementRow({ row }: { row: TenantStatementDto }) {
+interface StatementsCardProps {
+  statements: TenantStatementDto[];
+  brokerCode: string;
+}
+
+function StatementRow({ row, brokerCode }: { row: TenantStatementDto; brokerCode: string }) {
   const meta = STATEMENT_STATUS_META[row.status];
   const day = formatDayMonth(row.date);
   return (
@@ -24,23 +30,23 @@ function StatementRow({ row }: { row: TenantStatementDto }) {
       <ZTd className='text-z-muted'>{row.note ?? EMPTY_VALUE}</ZTd>
       <ZTd align='right'>
         {meta.retryable && (
-          <ToastButton size='sm' message={`Kéo lại sao kê ngày ${day}`}>
+          <RepullButton size='sm' brokerCode={brokerCode} date={row.date}>
             Kéo lại
-          </ToastButton>
+          </RepullButton>
         )}
       </ZTd>
     </tr>
   );
 }
 
-export function StatementsCard({ statements }: { statements: TenantStatementDto[] }) {
+export function StatementsCard({ statements, brokerCode }: StatementsCardProps) {
   return (
     <ZCard aria-label='Sao kê gần đây'>
       <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4'>
         <div>
           <h2 className='m-0 text-[15px] font-semibold'>Sao kê gần đây</h2>
           <div className='text-z-muted mt-0.5 text-[11px]'>
-            Kéo lại chỉ thêm dòng mới, dòng đã nhận không tính lại
+            Danh sách mẫu · Kéo lại chỉ thêm dòng mới, dòng đã nhận không tính lại
           </div>
         </div>
         <div className='flex gap-2'>
@@ -70,7 +76,7 @@ export function StatementsCard({ statements }: { statements: TenantStatementDto[
           </thead>
           <tbody>
             {statements.map((row) => (
-              <StatementRow key={row.date} row={row} />
+              <StatementRow key={row.date} row={row} brokerCode={brokerCode} />
             ))}
           </tbody>
         </ZTable>

@@ -1,6 +1,12 @@
 import { MOCK_STATEMENTS } from './mock';
-import { UPLOAD_ENDPOINT } from '../constants';
-import type { StatementRow, UploadReportPayload, UploadReportResult } from '../types';
+import { UPLOAD_ENDPOINT, pullEndpoint } from '../constants';
+import type {
+  PullStatementPayload,
+  PullStatementResult,
+  StatementRow,
+  UploadReportPayload,
+  UploadReportResult
+} from '../types';
 
 interface GatewayEnvelope<T> {
   success?: boolean;
@@ -9,10 +15,18 @@ interface GatewayEnvelope<T> {
   error?: { message?: string } | string;
 }
 
-const errorMessage = (body: GatewayEnvelope<unknown> | null, status: number) =>
+const errorMessage = (body: GatewayEnvelope<unknown> | null, status: number, fallback: string) =>
   body?.message ??
   (typeof body?.error === 'string' ? body.error : body?.error?.message) ??
-  `Tải sao kê thất bại (HTTP ${status})`;
+  `${fallback} (HTTP ${status})`;
+
+// Unwraps the gateway envelope; throws the backend message on failure
+async function readResult<T>(res: Response, fallback: string): Promise<T> {
+  const json = (await res.json().catch(() => null)) as GatewayEnvelope<T> | null;
+  if (!res.ok || json?.success === false || !json?.data)
+    throw new Error(errorMessage(json, res.status, fallback));
+  return json.data;
+}
 
 export const statementService = {
   // No list endpoint in broker-svc yet; resolves design sample data
@@ -26,9 +40,12 @@ export const statementService = {
     body.append('tenant_id', tenantId);
     body.append('file', file);
     const res = await fetch(UPLOAD_ENDPOINT, { method: 'POST', body });
-    const json = (await res.json().catch(() => null)) as GatewayEnvelope<UploadReportResult> | null;
-    if (!res.ok || json?.success === false || !json?.data)
-      throw new Error(errorMessage(json, res.status));
-    return json.data;
+    return readResult(res, 'Tải sao kê thất bại');
+  },
+
+  // Real re-pull: broker-svc POST /brokers/{broker}/statements/pull via the admin gateway
+  async pullStatement({ brokerCode, date }: PullStatementPayload): Promise<PullStatementResult> {
+    const res = await fetch(pullEndpoint(brokerCode, date), { method: 'POST' });
+    return readResult(res, 'Kéo lại sao kê thất bại');
   }
 };

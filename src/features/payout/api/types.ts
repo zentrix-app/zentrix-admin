@@ -5,10 +5,6 @@ export enum PayoutStatus {
   FAILED = 'FAILED'
 }
 
-export enum ChainType {
-  EVM = 'EVM'
-}
-
 export interface PayoutDetailDto {
   withdrawalId: string;
   tenantId: string;
@@ -24,10 +20,19 @@ export interface PayoutDetailDto {
   updatedAt: string;
 }
 
+// Raw payout-svc payload; decimals arrive as strings
+export interface HotWalletBalanceRaw {
+  network: string;
+  native_gas_bnb: string;
+  token_usdt: string;
+  tracked_count: number;
+}
+
+// System-wide hot wallet read from chain; the API returns no address
 export interface HotWalletBalanceDto {
-  chainType: ChainType | 'EVM';
-  address: string;
-  balance: number;
-  currency: string;
-  updatedAt: string;
+  network: string;
+  usdt: number;
+  gasBnb: number;
+  // Payouts still being tracked on chain
+  trackedCount: number;
 }

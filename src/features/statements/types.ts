@@ -29,7 +29,7 @@ export interface StatementRow {
   rejected: RejectedLine[];
 }
 
-// broker-svc POST /brokers/reports/csv result
+// broker-svc statement processing result (CSV upload and pull share it)
 export interface UploadReportResult {
   accepted: number;
   rejected: number;
@@ -39,4 +39,13 @@ export interface UploadReportResult {
 export interface UploadReportPayload {
   tenantId: string;
   file: File;
+}
+
+export type PullStatementResult = UploadReportResult;
+
+// broker-svc POST /brokers/{broker}/statements/pull?date=
+export interface PullStatementPayload {
+  brokerCode: string;
+  // Statement business day, YYYY-MM-DD
+  date: string;
 }

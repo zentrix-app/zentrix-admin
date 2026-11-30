@@ -13,19 +13,6 @@ export const redirectUri = (code: string) =>
 export const webhookEndpoint = (code: string) =>
   `https://api.${TENANT_DOMAIN_SUFFIX}/hooks/${code}/trades`;
 
-export interface ReportedPartner {
-  id: string;
-  partnerCode?: string;
-  email?: string;
-  reportedAt: string;
-}
-
-export const REPORTED_PARTNERS: ReportedPartner[] = [
-  { id: 'sanc-a91f', partnerCode: 'P-4410', email: 'mai.pham@…', reportedAt: '03/11/2026' },
-  { id: 'sanc-77d2', partnerCode: 'P-4502', reportedAt: '05/11/2026' },
-  { id: 'sanc-0c3e', reportedAt: '06/11/2026' }
-];
-
 export const PULL_TIME_OPTIONS = [
   { value: '09:00', label: '09:00 giờ VN (02:00 UTC)' },
   { value: '12:00', label: '12:00 giờ VN (05:00 UTC)' }
@@ -52,6 +39,6 @@ export const EMPTY_DRAFT: WizardDraft = {
     format: STATEMENT_FORMAT_OPTIONS[0].value
   },
   statementTested: false,
-  f0: { partnerId: REPORTED_PARTNERS[0].id, referralCode: '', sendInvite: true },
+  f0: { partnerId: '', referralCode: '', sendInvite: true },
   open: { mode: OpenMode.NOW, scheduledAt: '', showOnPicker: true, inviteF0: true }
 };

@@ -26,6 +26,8 @@ interface WizardContextValue {
   name: string;
   code: string;
   domain: string;
+  // Backend broker code for partner hints; undefined until a code is known
+  brokerCode?: string;
   patch: (values: Partial<WizardDraft>) => void;
   complete: (values: Partial<WizardDraft>) => void;
   goTo: (step: WizardStep) => void;
@@ -51,10 +53,12 @@ function initialCompleted(prefill?: WizardPrefill): Set<WizardStep> {
 interface WizardProviderProps {
   step: WizardStep;
   prefill?: WizardPrefill;
+  // Broker code of an existing tenant; a new tenant falls back to its typed code
+  brokerCode?: string;
   children: React.ReactNode;
 }
 
-export function WizardProvider({ step, prefill, children }: WizardProviderProps) {
+export function WizardProvider({ step, prefill, brokerCode, children }: WizardProviderProps) {
   const router = useRouter();
   const [draft, setDraft] = React.useState(() => initialDraft(prefill));
   const [completed, setCompleted] = React.useState(() => initialCompleted(prefill));
@@ -75,6 +79,7 @@ export function WizardProvider({ step, prefill, children }: WizardProviderProps)
       code,
       name: draft.info.name || FALLBACK_NAME,
       domain: tenantDomain(code),
+      brokerCode: brokerCode ?? (draft.info.code || undefined),
       patch,
       goTo,
       stepHref,
@@ -97,7 +102,7 @@ export function WizardProvider({ step, prefill, children }: WizardProviderProps)
         router.push(tenantWizardHref(WizardStep.INFO));
       }
     };
-  }, [step, draft, completed, opened, savedAt, prefill?.code, router]);
+  }, [step, draft, completed, opened, savedAt, prefill?.code, brokerCode, router]);
 
   return <WizardContext.Provider value={value}>{children}</WizardContext.Provider>;
 }

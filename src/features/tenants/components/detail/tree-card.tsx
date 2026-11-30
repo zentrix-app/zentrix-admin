@@ -2,14 +2,20 @@ import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { ZButton, ZCard, ZCardBody, ZCardHeader, ZKv } from '@/components/zentrix/primitives';
 import { ADMIN_ROUTES } from '@/config/admin-nav-config';
-import type { TenantDto } from '../../api/types';
+import type { TenantTreeCounts } from '../../api/types';
 import { EMPTY_VALUE } from '../../constants';
 
-export function TreeCard({ tenant }: { tenant: TenantDto }) {
+interface TreeCardProps {
+  counts: TenantTreeCounts;
+  // Extra line under the hint, e.g. the sample-data marker
+  footer?: React.ReactNode;
+}
+
+export function TreeCard({ counts, footer }: TreeCardProps) {
   const rows = [
-    { label: 'Đại lý F1', value: tenant.f1Count },
-    { label: 'Trader F2', value: tenant.f2Count },
-    { label: 'Trader chưa liên kết', value: tenant.unlinkedCount }
+    { label: 'Đại lý F1', value: counts.f1 },
+    { label: 'Trader F2', value: counts.f2 },
+    { label: 'Trader chưa liên kết', value: counts.unlinked }
   ];
   return (
     <ZCard aria-label='Cây đại lý' className='h-full'>
@@ -32,6 +38,7 @@ export function TreeCard({ tenant }: { tenant: TenantDto }) {
         <p className='text-z-muted m-0 text-[12px]'>
           Trader chưa liên kết được tính cho F0 giữ 100% cho tới khi vào cây.
         </p>
+        {footer}
       </ZCardBody>
     </ZCard>
   );

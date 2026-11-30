@@ -36,7 +36,7 @@ export const tradeDataSchema = z.object({
 });
 
 export const f0Schema = z.object({
-  partnerId: z.string().min(1, 'Chọn một đối tác do sàn báo'),
+  partnerId: z.string().trim().min(1, 'Chọn gợi ý từ sàn hoặc nhập Client ID của F0'),
   referralCode: z.string().regex(/^[A-Z0-9]{4,12}$/, 'Mã 4–12 ký tự in hoa hoặc số'),
   sendInvite: z.boolean()
 });
