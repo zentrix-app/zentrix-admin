@@ -16,9 +16,6 @@ export const activeIds = (filters: Filters, dim: Dim): string[] | undefined => {
   return ids && ids.length ? ids : undefined;
 };
 
-export const hasAnyFilter = (filters: Filters): boolean =>
-  Object.values(filters).some((ids) => ids && ids.length > 0);
-
 export function selectedTenants(ds: AnalyticsDataset, q: AnalyticsQuery): string[] {
   const ids = activeIds(q.filters, Dim.TENANT);
   return ds.tenants

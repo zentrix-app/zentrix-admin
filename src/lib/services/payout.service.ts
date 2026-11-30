@@ -1,9 +1,5 @@
 import { payoutFallbackAdapter } from '@/features/payout/api/fallback';
-import {
-  HotWalletBalanceDto,
-  PayoutDetailDto,
-  RetryPayoutResponseDto
-} from '@/features/payout/api/types';
+import { HotWalletBalanceDto, PayoutDetailDto } from '@/features/payout/api/types';
 import { BaseService } from './base.service';
 
 export class PayoutService extends BaseService {
@@ -36,21 +32,6 @@ export class PayoutService extends BaseService {
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
         return payoutFallbackAdapter.getHotWalletBalance();
-      }
-      throw err;
-    }
-  }
-
-  /**
-   * Admin retry for a failed payout
-   * (Falls back cleanly if endpoint is not implemented on backend)
-   */
-  async retryPayout(withdrawalId: string): Promise<RetryPayoutResponseDto> {
-    try {
-      return await this.post<RetryPayoutResponseDto>(`/${withdrawalId}/retry`, {});
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return payoutFallbackAdapter.retryPayout(withdrawalId);
       }
       throw err;
     }

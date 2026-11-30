@@ -13,7 +13,3 @@ export function seededRandom(seed: string): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-// Random factor in [min, min + span)
-export const jitter = (rand: () => number, min: number, span: number): number =>
-  min + rand() * span;

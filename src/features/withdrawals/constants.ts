@@ -5,7 +5,6 @@ import { ChainState, RefundReason, UserTier, WithdrawalTab } from './types';
 export const REQUIRED_CONFIRMATIONS = 15;
 export const PAYOUT_ASSET = 'USDT';
 export const PAGE_EYEBROW = `USDT trên BNB Chain · tự xác nhận khi đủ ${REQUIRED_CONFIRMATIONS} block`;
-export const BSCSCAN_TX_URL = 'https://bscscan.com/tx/';
 export const ALL_FILTER = 'all';
 export const CSV_FILENAME = 'lenh-rut.csv';
 

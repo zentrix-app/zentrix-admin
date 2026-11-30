@@ -31,9 +31,3 @@ export interface HotWalletBalanceDto {
   currency: string;
   updatedAt: string;
 }
-
-export interface RetryPayoutResponseDto {
-  message: string;
-  status: PayoutStatus;
-  withdrawalId: string;
-}

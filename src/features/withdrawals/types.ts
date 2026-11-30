@@ -71,10 +71,3 @@ export interface WithdrawalView {
   // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
   settleable: boolean;
 }
-
-export interface WithdrawalStat {
-  tab: WithdrawalTab;
-  label: string;
-  count: number;
-  total: number;
-}
