@@ -1,0 +1,90 @@
+import type { ZTone } from '@/components/zentrix/primitives';
+import { MemberDto, MemberLevel, MemberStatus } from './api/types';
+
+export enum MemberFilter {
+  ALL = 'ALL',
+  F1 = 'F1',
+  F2 = 'F2',
+  UNLINKED = 'UNLINKED'
+}
+
+export const MEMBER_FILTER_PREDICATE: Record<MemberFilter, (m: MemberDto) => boolean> = {
+  [MemberFilter.ALL]: () => true,
+  [MemberFilter.F1]: (m) => m.level === MemberLevel.F1,
+  [MemberFilter.F2]: (m) => m.level === MemberLevel.F2,
+  [MemberFilter.UNLINKED]: (m) => m.status === MemberStatus.UNLINKED
+};
+
+export const MEMBER_FILTER_LABEL: Record<MemberFilter, string> = {
+  [MemberFilter.ALL]: 'Tất cả',
+  [MemberFilter.F1]: 'F1',
+  [MemberFilter.F2]: 'F2',
+  [MemberFilter.UNLINKED]: 'Chưa liên kết'
+};
+
+export const MEMBER_STATUS_META: Record<MemberStatus, { tone: ZTone; label: string }> = {
+  [MemberStatus.ACTIVE]: { tone: 'up', label: 'Hoạt động' },
+  [MemberStatus.NEGATIVE_BALANCE]: { tone: 'down', label: 'Số dư âm' },
+  [MemberStatus.UNLINKED]: { tone: 'warn', label: 'Chưa liên kết' }
+};
+
+export const MEMBER_LEVEL_TONE: Record<MemberLevel, ZTone> = {
+  [MemberLevel.F0]: 'pri',
+  [MemberLevel.F1]: 'neu',
+  [MemberLevel.F2]: 'neu'
+};
+
+// Month the sample lot figures cover
+export const PERIOD_LABEL = 'T11';
+export const ALL_TENANTS_LABEL = 'Tất cả sàn';
+export const EMPTY_CELL = '—';
+export const SEARCH_PLACEHOLDER = 'Tên, email, mã giới thiệu, tài khoản MT';
+// Prefills the search, e.g. from the agent panel's "Lọc theo đại lý này"
+export const QUERY_PARAM = 'q';
+
+export const CSV_HEADER = [
+  'Sàn',
+  'Họ tên',
+  'Email',
+  'Cấp',
+  'Cấp trên',
+  'Mã giới thiệu',
+  'Tài khoản MT',
+  'Lot tháng',
+  'Vào cây',
+  'Trạng thái'
+];
+
+// 2026-10-02 → 02/10/2026
+export function formatDate(isoDate?: string): string {
+  if (!isoDate) return EMPTY_CELL;
+  const [year, month, day] = isoDate.split('-');
+  return `${day}/${month}/${year}`;
+}
+
+// 2026-11-07 → 07/11
+export function formatShortDate(isoDate: string): string {
+  const [, month, day] = isoDate.split('-');
+  return `${day}/${month}`;
+}
+
+// Case- and diacritic-insensitive search across identity fields and upline
+const normalize = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase();
+
+export function matchesMember(member: MemberDto, query: string): boolean {
+  const q = normalize(query.trim());
+  if (!q) return true;
+  const haystack = [
+    member.name,
+    member.email,
+    member.referralCode ?? '',
+    member.uplineName ?? '',
+    ...member.mtAccounts
+  ];
+  return haystack.some((field) => normalize(field).includes(q));
+}

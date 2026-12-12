@@ -1,0 +1,65 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Icons } from '@/components/icons';
+import { ADMIN_NAV_GROUPS, isActivePath } from '@/config/admin-nav-config';
+import { cn } from '@/lib/utils';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+// Group › page › sub-path segment, derived from the nav config
+function crumbsFor(pathname: string): Crumb[] {
+  for (const group of ADMIN_NAV_GROUPS) {
+    const item = group.items.find((i) => isActivePath(pathname, i.url));
+    if (!item) continue;
+    const crumbs: Crumb[] = [{ label: group.label }, { label: item.title, href: item.url }];
+    const rest = pathname.slice(item.url.length).split('/').filter(Boolean);
+    if (rest.length) crumbs.push({ label: decodeURIComponent(rest[rest.length - 1]) });
+    return crumbs;
+  }
+  return [{ label: 'Zentrix' }];
+}
+
+// Presentational breadcrumb; the group crumb hides on narrow phones
+export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+  return (
+    <nav
+      aria-label='Đường dẫn'
+      className={cn(
+        'flex min-w-0 flex-1 items-center gap-1.5 text-[13px]',
+        crumbs.length > 1 && '[&>*:nth-child(-n+2)]:max-[520px]:hidden'
+      )}
+    >
+      {crumbs.map((c, i) => {
+        const last = i === crumbs.length - 1;
+        return (
+          <React.Fragment key={`${c.label}-${i}`}>
+            {i > 0 && <Icons.chevronRight className='text-z-muted size-3.5 shrink-0' />}
+            {c.href && !last ? (
+              <Link href={c.href} className='text-z-muted hover:text-z-fg truncate'>
+                {c.label}
+              </Link>
+            ) : (
+              <span
+                className={cn('truncate', last ? 'text-z-fg font-semibold' : 'text-z-muted')}
+                aria-current={last ? 'page' : undefined}
+              >
+                {c.label}
+              </span>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function HeaderBreadcrumb() {
+  const pathname = usePathname();
+  return <Breadcrumbs crumbs={crumbsFor(pathname)} />;
+}

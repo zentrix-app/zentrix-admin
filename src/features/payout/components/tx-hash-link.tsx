@@ -1,73 +1,71 @@
 'use client';
 
-import * as React from 'react';
-import { Icons } from '@/components/icons';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Icons } from '@/components/icons';
+import { zText } from '@/components/zentrix/primitives';
+import { cn } from '@/lib/utils';
+
+export enum ExplorerChain {
+  BSC = 'bsc',
+  ETHEREUM = 'ethereum',
+  ARBITRUM = 'arbitrum',
+  POLYGON = 'polygon'
+}
+
+const EXPLORER_TX_URL: Record<ExplorerChain, string> = {
+  [ExplorerChain.BSC]: 'https://bscscan.com/tx/',
+  [ExplorerChain.ETHEREUM]: 'https://etherscan.io/tx/',
+  [ExplorerChain.ARBITRUM]: 'https://arbiscan.io/tx/',
+  [ExplorerChain.POLYGON]: 'https://polygonscan.com/tx/'
+};
+
+const HASH_HEAD = 6;
+const HASH_TAIL = 4;
 
 interface TxHashLinkProps {
   hash?: string;
-  chain?: 'ethereum' | 'bsc' | 'arbitrum' | 'polygon';
+  chain?: ExplorerChain;
+  copyable?: boolean;
   className?: string;
 }
 
-export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) {
-  if (!hash) {
-    return <span className='text-xs text-muted-foreground'>N/A</span>;
-  }
-
-  const truncated = `${hash.slice(0, 6)}...${hash.slice(-4)}`;
-
-  const getExplorerUrl = (txHash: string) => {
-    switch (chain) {
-      case 'ethereum':
-        return `https://etherscan.io/tx/${txHash}`;
-      case 'arbitrum':
-        return `https://arbiscan.io/tx/${txHash}`;
-      case 'polygon':
-        return `https://polygonscan.com/tx/${txHash}`;
-      case 'bsc':
-      default:
-        return `https://bscscan.com/tx/${txHash}`;
-    }
-  };
+// Short mono tx hash linking to the block explorer: 0x5e1a…9c0d
+export function TxHashLink({
+  hash,
+  chain = ExplorerChain.BSC,
+  copyable,
+  className
+}: TxHashLinkProps) {
+  if (!hash) return <span className='text-z-muted'>—</span>;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(hash);
-    toast.success('Đã sao chép mã giao dịch (TxHash)!');
+    navigator.clipboard
+      .writeText(hash)
+      .then(() => toast.success('Đã sao chép tx hash'))
+      .catch(() => toast.error('Không sao chép được tx hash'));
   };
 
   return (
-    <div
-      className={cn(
-        'inline-flex items-center gap-1.5 bg-muted/20 border border-border/40 px-3 py-1 rounded-xl hover:border-border/70 hover:bg-muted/30 transition-all text-xs shrink-0 shadow-sm',
-        className
-      )}
-    >
-      <span className='font-mono text-muted-foreground font-semibold'>
-        Hash: <span className='text-foreground font-bold'>{truncated}</span>
-      </span>
-
-      {/* Copy Button */}
-      <button
-        type='button'
-        onClick={handleCopy}
-        title='Sao chép mã giao dịch'
-        className='p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-all shrink-0'
-      >
-        <Icons.copy className='size-3.5' />
-      </button>
-
-      {/* Explorer Link */}
+    <span className={cn('inline-flex items-center gap-1', className)}>
       <a
-        href={getExplorerUrl(hash)}
+        href={`${EXPLORER_TX_URL[chain]}${hash}`}
         target='_blank'
         rel='noopener noreferrer'
-        title={`Xem chi tiết trên ${chain.toUpperCase()} Explorer`}
-        className='p-0.5 text-blue-400 hover:text-blue-300 hover:bg-muted rounded transition-all shrink-0'
+        title={hash}
+        className={cn(zText.mono, zText.link)}
       >
-        <Icons.externalLink className='size-3.5' />
+        {`${hash.slice(0, HASH_HEAD)}…${hash.slice(-HASH_TAIL)}`}
       </a>
-    </div>
+      {copyable && (
+        <button
+          type='button'
+          onClick={handleCopy}
+          aria-label='Sao chép tx hash'
+          className='text-z-muted hover:text-z-fg cursor-pointer rounded p-0.5'
+        >
+          <Icons.zCopy className='size-3.5' />
+        </button>
+      )}
+    </span>
   );
 }

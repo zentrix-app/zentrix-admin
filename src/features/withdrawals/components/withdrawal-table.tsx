@@ -1,0 +1,113 @@
+'use client';
+
+import { ZAvatar, ZPill, ZTable, ZTd, ZTenantMark, ZTh } from '@/components/zentrix/primitives';
+import { formatAmount } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
+import { CHAIN_TONE, type EmptyCopy } from '../constants';
+import { formatDayTime } from '../lib/format';
+import { chainLabel, sentHint } from '../lib/labels';
+import type { WithdrawalView } from '../types';
+import { WithdrawalEmptyRow, WithdrawalLoadingRows } from './withdrawal-table-states';
+
+interface WithdrawalTableProps {
+  rows: WithdrawalView[];
+  now: Date;
+  loading: boolean;
+  emptyCopy: EmptyCopy;
+  activeId?: string;
+  onActivate: (id: string) => void;
+  checked: Set<string>;
+  onToggle: (id: string) => void;
+}
+
+export function WithdrawalTable({
+  rows,
+  now,
+  loading,
+  emptyCopy,
+  activeId,
+  onActivate,
+  checked,
+  onToggle
+}: WithdrawalTableProps) {
+  return (
+    <ZTable aria-busy={loading || undefined}>
+      <thead>
+        <tr>
+          <ZTh className='w-11'>
+            <span className='sr-only'>Chọn</span>
+          </ZTh>
+          <ZTh>Người rút</ZTh>
+          <ZTh>Sàn</ZTh>
+          <ZTh align='right'>Số tiền</ZTh>
+          <ZTh>Gửi lên chain</ZTh>
+          <ZTh>Trên chain</ZTh>
+        </tr>
+      </thead>
+      <tbody>
+        {loading && <WithdrawalLoadingRows />}
+        {!loading && rows.length === 0 && <WithdrawalEmptyRow copy={emptyCopy} />}
+        {rows.map((row) => {
+          const hint = sentHint(row, now);
+          const active = row.id === activeId;
+          return (
+            <tr
+              key={row.id}
+              onClick={() => onActivate(row.id)}
+              className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
+            >
+              <ZTd onClick={(e) => e.stopPropagation()}>
+                <input
+                  type='checkbox'
+                  aria-label={`Chọn ${row.code}`}
+                  checked={checked.has(row.id)}
+                  onChange={() => onToggle(row.id)}
+                  className='accent-z-primary size-4 cursor-pointer align-middle'
+                />
+              </ZTd>
+              <ZTd>
+                <button
+                  type='button'
+                  aria-label={`Xem chi tiết ${row.code}`}
+                  aria-current={active ? 'true' : undefined}
+                  className='flex cursor-pointer items-center gap-2.5 text-left'
+                >
+                  <ZAvatar size='sm' initials={row.user.initials} tone={row.user.tone} />
+                  <span>
+                    <span className='block font-semibold'>
+                      {row.user.name}{' '}
+                      {row.user.tier && (
+                        <ZPill className='h-[18px] px-1.5 text-[10px]'>{row.user.tier}</ZPill>
+                      )}
+                    </span>
+                    <span className='text-z-muted font-mono text-[11.5px]'>{row.code}</span>
+                  </span>
+                </button>
+              </ZTd>
+              <ZTd>
+                <span className='flex items-center gap-2'>
+                  <ZTenantMark initial={row.tenant.initial} tone={row.tenant.tone} />
+                  <span className='text-[12px]'>{row.tenant.name}</span>
+                </span>
+              </ZTd>
+              <ZTd align='right' className='font-bold'>
+                {formatAmount(row.amount)}
+              </ZTd>
+              <ZTd>
+                <div className='num text-[12px]'>
+                  {formatDayTime(row.broadcastAt ?? row.createdAt)}
+                </div>
+                <div className={cn('text-[11px]', hint.className)}>{hint.text}</div>
+              </ZTd>
+              <ZTd>
+                <ZPill tone={CHAIN_TONE[row.chain.state]} dot>
+                  {chainLabel(row)}
+                </ZPill>
+              </ZTd>
+            </tr>
+          );
+        })}
+      </tbody>
+    </ZTable>
+  );
+}
