@@ -51,16 +51,35 @@ export function ZCard({ tint, span, className, ...props }: ZCardProps) {
 
 export interface ZCardHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   title: React.ReactNode;
+  // Muted line under the title
+  subtitle?: React.ReactNode;
   action?: React.ReactNode;
 }
 
-export function ZCardHeader({ title, action, className, children, ...props }: ZCardHeaderProps) {
+export function ZCardHeader({
+  title,
+  subtitle,
+  action,
+  className,
+  children,
+  ...props
+}: ZCardHeaderProps) {
   return (
     <div
-      className={cn('flex flex-wrap items-center justify-between gap-3 px-6 pt-5', className)}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4',
+        className
+      )}
       {...props}
     >
-      <h2 className='m-0 text-[15px] font-semibold'>{title}</h2>
+      {subtitle ? (
+        <div className='min-w-0'>
+          <h2 className='m-0 text-[15px] font-semibold'>{title}</h2>
+          <div className='text-z-muted text-[12px]'>{subtitle}</div>
+        </div>
+      ) : (
+        <h2 className='m-0 text-[15px] font-semibold'>{title}</h2>
+      )}
       {action}
       {children}
     </div>
@@ -69,7 +88,13 @@ export function ZCardHeader({ title, action, className, children, ...props }: ZC
 
 export function ZCardBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('flex min-w-0 flex-1 flex-col px-6 pt-4 pb-6', className)} {...props} />
+    <div
+      className={cn(
+        'flex min-w-0 flex-1 flex-col px-6 pt-4 pb-6 max-[760px]:px-4 max-[760px]:pt-3.5 max-[760px]:pb-[18px]',
+        className
+      )}
+      {...props}
+    />
   );
 }
 
@@ -77,10 +102,10 @@ export function ZCardBody({ className, ...props }: React.HTMLAttributes<HTMLDivE
 
 export const zText = {
   eyebrow: 'text-[13px] font-medium text-z-muted',
-  big: 'num text-[44px] leading-[1.1] font-bold tracking-[-0.03em]',
-  mid: 'num text-[26px] leading-[1.2] font-bold tracking-[-0.02em]',
+  big: 'num text-[44px] leading-[1.1] font-bold tracking-[-0.03em] max-[760px]:text-4xl',
+  mid: 'num text-[26px] leading-[1.2] font-bold tracking-[-0.02em] max-[760px]:text-[22px]',
   unit: 'text-[15px] font-medium tracking-normal text-z-muted',
   mono: 'font-mono text-[12.5px]',
   label: 'mb-2 block text-[13px] font-semibold',
-  link: 'text-z-primary-text hover:text-z-fg'
+  link: 'text-z-primary-text font-semibold hover:text-z-fg'
 } as const;

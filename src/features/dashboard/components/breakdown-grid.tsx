@@ -1,0 +1,92 @@
+'use client';
+
+import * as React from 'react';
+import { Dim } from '@/features/analytics/api/types';
+import { F1Tab } from '@/features/analytics/view-presets';
+import {
+  BREAKDOWN_FOOTER,
+  F1_TAB,
+  GEO_SEG,
+  GeoSeg,
+  segOptions,
+  SYMBOL_SEG,
+  SymbolSeg,
+  TENANT_SEG,
+  TenantSeg
+} from '../breakdown-config';
+import { buildItems, type PanelTarget } from '../breakdown-items';
+import type { OverviewModel } from '../hooks/use-overview-data';
+import { kpiMeta } from '../kpi-meta';
+import { BreakdownCard } from './breakdown-card';
+import { GoalsCard } from './goals-card';
+
+const EMPTY_ROWS = 'Không có dữ liệu cho bộ lọc này.';
+const EMPTY_NEW_F1 = 'Không có đại lý F1 mới trong khoảng này.';
+
+interface BreakdownGridProps {
+  model: OverviewModel;
+  f1: F1Tab;
+  onF1Change: (tab: F1Tab) => void;
+  selected: PanelTarget | null;
+  onSelect: (target: PanelTarget) => void;
+}
+
+// .bk4: three columns, two under 1080px, one under 640px
+export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: BreakdownGridProps) {
+  const [tenantSeg, setTenantSeg] = React.useState(TenantSeg.COMMISSION);
+  const [symbolSeg, setSymbolSeg] = React.useState(SymbolSeg.SYMBOL);
+  const [geoSeg, setGeoSeg] = React.useState(GeoSeg.COUNTRY);
+  const meta = kpiMeta(model.kpi, model.query.filters);
+  const opts = { selected, onSelect };
+  const isNew = f1 === F1Tab.NEW;
+  // Cheap aggregates over at most a few hundred days; no memo needed
+  const tenantItems = buildItems(model, Dim.TENANT, TENANT_SEG[tenantSeg].measure, opts);
+  const agentItems = buildItems(model, Dim.AGENT, meta.measure, {
+    ...opts,
+    include: isNew ? (o) => (o.joinedAt ?? '') >= model.win.from : undefined
+  });
+  const symbolItems = buildItems(model, SYMBOL_SEG[symbolSeg].dim, meta.measure, opts);
+  const geoItems = buildItems(model, GEO_SEG[geoSeg].dim, meta.measure, opts);
+
+  return (
+    <div className='grid grid-cols-3 gap-4 max-[1080px]:grid-cols-2 max-[640px]:grid-cols-1'>
+      <BreakdownCard
+        title='Theo sàn'
+        segment={{ value: tenantSeg, options: segOptions(TENANT_SEG), onChange: setTenantSeg }}
+        column='Sàn'
+        valueLabel={TENANT_SEG[tenantSeg].label}
+        items={tenantItems}
+        empty={EMPTY_ROWS}
+        footer={BREAKDOWN_FOOTER.tenant}
+      />
+      <BreakdownCard
+        title='Theo đại lý F1'
+        segment={{ value: f1, options: segOptions(F1_TAB), onChange: onF1Change }}
+        column='Đại lý'
+        valueLabel={meta.short}
+        items={agentItems}
+        empty={isNew ? EMPTY_NEW_F1 : EMPTY_ROWS}
+        footer={BREAKDOWN_FOOTER.agent}
+      />
+      <BreakdownCard
+        title='Theo symbol'
+        segment={{ value: symbolSeg, options: segOptions(SYMBOL_SEG), onChange: setSymbolSeg }}
+        column={SYMBOL_SEG[symbolSeg].label}
+        valueLabel={meta.short}
+        items={symbolItems}
+        empty={EMPTY_ROWS}
+        footer={BREAKDOWN_FOOTER.symbol}
+      />
+      <BreakdownCard
+        title='Theo khu vực'
+        segment={{ value: geoSeg, options: segOptions(GEO_SEG), onChange: setGeoSeg }}
+        column={GEO_SEG[geoSeg].label}
+        valueLabel={meta.short}
+        items={geoItems}
+        empty={EMPTY_ROWS}
+        footer={BREAKDOWN_FOOTER.geo}
+      />
+      <GoalsCard model={model} className='col-span-2 max-[1080px]:col-span-full' />
+    </div>
+  );
+}

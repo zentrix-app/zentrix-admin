@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { payoutService } from './service';
-import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+import { HotWalletBalanceDto, PayoutDetailDto } from './types';
 
 export const payoutKeys = {
   all: ['payout'] as const,
@@ -25,16 +25,5 @@ export function useHotWalletBalance(enabled: boolean = true) {
     queryKey: payoutKeys.hotWallet(),
     queryFn: () => payoutService.getHotWalletBalance(),
     enabled
-  });
-}
-
-export function useRetryPayout() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (withdrawalId: string) => payoutService.retryPayout(withdrawalId),
-    onSuccess: (_: RetryPayoutResponseDto, withdrawalId: string) => {
-      queryClient.invalidateQueries({ queryKey: payoutKeys.detail(withdrawalId) });
-      queryClient.invalidateQueries({ queryKey: ['wallet'] });
-    }
   });
 }

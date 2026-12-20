@@ -1,0 +1,97 @@
+'use client';
+
+import * as React from 'react';
+import { Icons } from '@/components/icons';
+import PageContainer from '@/components/layout/page-container';
+import { ZButton, ZCard, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
+import { useTenants } from '@/features/tenants/api/queries';
+import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
+import { StatStrip } from '@/components/zentrix/stat-strip';
+import { useNow } from '@/hooks/use-now';
+import { useStatements } from '../api/queries';
+import { PULL_SCHEDULE_NOTE } from '../constants';
+import { exportStatementsCsv } from '../lib/export';
+import { brokerCodeOf } from '../lib/broker-code';
+import { buildStatementStats } from '../lib/stats';
+import { StatementDetail } from './statement-detail';
+import { StatementTable } from './statement-table';
+import { UploadStatementDialog } from './upload-statement-dialog';
+
+const ALL_TENANTS_LABEL = 'Tất cả sàn';
+// List is design sample until broker-svc exposes a statement list
+const LIST_NOTE = 'Danh sách mẫu · Đơn vị USD';
+
+export function StatementsView() {
+  const now = useNow();
+  const { scope } = useTenantScope();
+  const { data: statements = [], isLoading } = useStatements();
+  const { data: tenants = [] } = useTenants();
+  const [activeId, setActiveId] = React.useState<string>();
+  const [uploadOpen, setUploadOpen] = React.useState(false);
+
+  const singleTenant = scope !== ALL_TENANTS;
+  const tenantByCode = React.useMemo(() => new Map(tenants.map((t) => [t.code, t])), [tenants]);
+  const scopedTenant = singleTenant ? tenantByCode.get(scope) : undefined;
+  const rows = React.useMemo(
+    () =>
+      statements
+        .filter((row) => inScope(scope, row.tenantCode))
+        .toSorted((a, b) => b.date.localeCompare(a.date)),
+    [statements, scope]
+  );
+  const rowById = React.useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
+  const active = (activeId ? rowById.get(activeId) : undefined) ?? rows[0];
+  const activeTenant = active ? tenantByCode.get(active.tenantCode) : undefined;
+
+  return (
+    <PageContainer
+      isLoading={isLoading}
+      pageEyebrow={`${scopedTenant?.name ?? ALL_TENANTS_LABEL} · ${PULL_SCHEDULE_NOTE}`}
+      pageTitle='Sao kê'
+      pageHeaderAction={
+        <>
+          <ZButton onClick={() => setUploadOpen(true)} disabled={tenants.length === 0}>
+            <Icons.upload /> Tải sao kê lên
+          </ZButton>
+          <ZButton
+            onClick={() => exportStatementsCsv(rows, tenantByCode, scope)}
+            disabled={rows.length === 0}
+          >
+            <Icons.zDownload /> Xuất CSV lệnh
+          </ZButton>
+        </>
+      }
+    >
+      <StatStrip ariaLabel='Số liệu' items={buildStatementStats(rows, singleTenant, now)} />
+      <ZGrid>
+        <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận'>
+          <ZCardHeader
+            title='Sao kê đã nhận'
+            action={<span className='text-z-muted text-[11px]'>{LIST_NOTE}</span>}
+          />
+          <StatementTable
+            rows={rows}
+            tenants={tenantByCode}
+            showTenant={!singleTenant}
+            activeId={active?.id}
+            onActivate={setActiveId}
+          />
+        </ZCard>
+        {active && (
+          <StatementDetail
+            key={active.id}
+            row={active}
+            brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
+          />
+        )}
+      </ZGrid>
+      <UploadStatementDialog
+        key={`${scope}-${tenants.length}`}
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        tenants={tenants}
+        defaultTenantId={scopedTenant?.id}
+      />
+    </PageContainer>
+  );
+}

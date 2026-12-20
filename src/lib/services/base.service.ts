@@ -212,27 +212,3 @@ export class BaseService {
     return this.request<T>(endpoint, { method: 'DELETE', ...options });
   }
 }
-
-/**
- * Singleton default BaseService instance pointing to /api
- */
-export const defaultBaseService = new BaseService('/api');
-
-/**
- * Quick fetch helper for one-off API calls routing through Next.js API Gateway (/api/*)
- */
-export async function apiClient<T>(endpoint: string, options?: RequestOptions): Promise<T> {
-  const method = (options?.method || 'GET').toUpperCase();
-  switch (method) {
-    case 'POST':
-      return defaultBaseService.post<T>(endpoint, options?.body, options);
-    case 'PUT':
-      return defaultBaseService.put<T>(endpoint, options?.body, options);
-    case 'PATCH':
-      return defaultBaseService.patch<T>(endpoint, options?.body, options);
-    case 'DELETE':
-      return defaultBaseService.delete<T>(endpoint, options);
-    default:
-      return defaultBaseService.get<T>(endpoint, options);
-  }
-}

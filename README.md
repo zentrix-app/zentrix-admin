@@ -1,40 +1,185 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zentrix Admin Console
+
+> Internal LAN Super Admin & Operator Console for the Zentrix platform, built with Next.js 16 (App Router), React 19, Tailwind CSS v4, and TypeScript.
+
+---
+
+## Overview
+
+`zentrix-admin` is the operator-facing control plane used to monitor brokers/tenants, F1 agents, daily statements, on-chain USDT BEP-20 withdrawals, members (F0/F1/F2), team permissions, notifications, billing, and feature flags. It runs on port `3001` (LAN / Docker Compose) and proxies all backend calls through a Next.js Backend-For-Frontend (BFF) gateway.
+
+- **Local / LAN Port**: `3001`
+- **Localization**: `next-intl` (`vi` default, `en`) via `NEXT_LOCALE` cookie
+- **Auth Model**: Native Go Admin Auth (email + password + TOTP 2FA) with `httpOnly` cookies and Next.js 16 `src/proxy.ts`
+
+---
+
+## Architecture & Operational Flows
+
+### 1. Admin Auth & `src/proxy.ts` Session Refresh Flow
+
+Next.js 16 route protection lives in `src/proxy.ts` (no `middleware.ts`). It validates the JWT access cookie on every non-static, non-`/api` request and silently refreshes expired sessions via `auth-svc`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Admin as Operator / Admin
+    participant Browser as Browser UI
+    participant Proxy as Next.js 16 Proxy (src/proxy.ts)
+    participant BFF as BFF (/api/auth/[...path])
+    participant Backend as zentrix-backend-go (:8080)
+
+    Admin->>Browser: Open /login & submit credentials + 2FA TOTP
+    Browser->>BFF: POST /api/auth/admin/login
+    BFF->>Backend: Forward to /api/v1/auth/admin/login
+    Backend-->>BFF: Access Token + Refresh Token (RS256)
+    BFF-->>Browser: Set httpOnly cookies (access & refresh)
+
+    Admin->>Browser: Navigate to /withdrawals (or any dashboard route)
+    Browser->>Proxy: GET /withdrawals
+    alt Access token valid (or dev sim login enabled)
+        Proxy-->>Browser: Allow request -> Render page
+    else Access token missing/expired & Refresh token present
+        Proxy->>Backend: POST /api/v1/auth/token/refresh
+        alt Refresh succeeds
+            Backend-->>Proxy: New token pair
+            Proxy-->>Browser: Update cookies & allow request
+        else Refresh fails
+            Proxy-->>Browser: Clear cookies & redirect /login
+        end
+    else No valid token
+        Proxy-->>Browser: Clear cookies & redirect /login
+    end
+```
+
+### 2. BFF Gateway Proxy & Feature Data Flow
+
+Browser code never calls backend microservices directly or holds upstream API keys. All requests flow through `src/app/api/*/[...path]/route.ts` using `SERVICE_CONFIGS` in `src/lib/gateway/constants.ts`.
+
+```mermaid
+flowchart LR
+    subgraph Client["Browser (React 19 + TanStack Query)"]
+        Page["Dashboard Pages\nsrc/app/(dashboard)/*"]
+        Feature["Feature Modules\nsrc/features/*/ (types -> service -> queries)"]
+        Page --> Feature
+    end
+
+    subgraph BFF["Next.js 16 BFF Gateway (:3001)"]
+        AuthAPI["/api/auth/[...path]"]
+        WalletAPI["/api/wallet/[...path]"]
+        PayoutAPI["/api/payout/[...path]"]
+        BrokerAPI["/api/broker/[...path]"]
+    end
+
+    subgraph Upstream["Upstream Services"]
+        GoBE["zentrix-backend-go (:8080)\n/api/v1/auth | /wallet | /payouts | /analytics | /stream"]
+        BrokerSvc["zentrix-broker\n/api/v1/brokers"]
+    end
+
+    Feature --> AuthAPI & WalletAPI & PayoutAPI & BrokerAPI
+    AuthAPI & WalletAPI & PayoutAPI -->|"JWT + optional X-*-API-Key"| GoBE
+    BrokerAPI -->|"JWT + optional X-Broker-API-Key"| BrokerSvc
+```
+
+---
+
+## Routes & Feature Modules
+
+| Group | Route | Purpose |
+|---|---|---|
+| **Auth** | `/login` | Admin login form with TOTP 2FA input |
+| **Analytics** | `/` | Platform overview (commissions, volume, members, withdrawals) |
+| **Analytics** | `/agents` | F1 agent leaderboard by rebate, volume, and traders |
+| **Operations** | `/tenants`, `/tenants/new`, `/tenants/[code]` | Partner broker tenants, connectivity, hot wallets, F0 setup |
+| **Operations** | `/withdrawals` | Monitor on-chain withdrawals, confirm or refund |
+| **Operations** | `/statements` | Daily broker statements, re-pull or upload CSV |
+| **Operations** | `/members` | Lookup F0/F1/F2 hierarchy and trading accounts |
+| **System** | `/team`, `/audit` | Operator team, roles, tenant scope, and audit log |
+| **System** | `/notifications` | Email & in-app notification templates |
+| **Commercial** | `/plans`, `/usage`, `/billing`, `/feature-flags` | SaaS plans, usage metering, billing, and feature flags |
+
+---
+
+## Project Structure
+
+```text
+src/
+├── proxy.ts                    # Next.js 16 route protection & silent token refresh
+├── app/
+│   ├── login/                  # Login + TOTP UI
+│   ├── (dashboard)/            # Authenticated operator console routes
+│   └── api/                    # BFF proxy routes: auth, broker, payout, wallet
+├── components/                 # Shared UI primitives (ui/, layout/, kbar/, zentrix/)
+├── config/                     # Navigation & route constants (admin-nav-config.ts)
+├── features/                   # Domain modules (agents, analytics, billing, flags, members, ...)
+├── hooks/                      # Auth, mobile, and clock hooks
+├── i18n/ & locales/            # next-intl config + vi.json / en.json
+└── lib/                        # Auth cookies/JWT helpers, gateway proxy, query client, utils
+tests/unit/                     # Unit tests (admin-auth, gateway-proxy, proxy-auth)
+docs/business/                  # Admin functional spec & functional tree
+```
+
+---
 
 ## Getting Started
 
-First, install the dependencies:
+### 1. Install & Run Locally
 
 ```bash
 pnpm install
-# or
-bun install
+pnpm dev          # Starts Next.js dev server on http://localhost:3001
 ```
 
-Then, run the development server:
+### 2. Environment Variables
+
+Configure upstream targets (defaults to `http://localhost:8080` via `BACKEND_API_URL`):
+
+```env
+BACKEND_API_URL=http://localhost:8080
+AUTH_SERVICE_URL=http://localhost:8080
+WALLET_SERVICE_URL=http://localhost:8080
+PAYOUT_SERVICE_URL=http://localhost:8080
+BROKER_SERVICE_URL=http://localhost:8080
+ANALYTICS_SERVICE_URL=http://localhost:8080
+STREAM_SERVICE_URL=http://localhost:8080
+# Optional server-side API keys (X-*-API-Key)
+AUTH_SERVICE_API_KEY=
+WALLET_SERVICE_API_KEY=
+PAYOUT_SERVICE_API_KEY=
+BROKER_SERVICE_API_KEY=
+```
+
+### 3. Run via Docker Compose (LAN)
 
 ```bash
-pnpm dev
-# or
-bun dev
+docker compose -f docker-compose.lan.yml up -d --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The container exposes port `3001` and points upstream service URLs to `http://host.docker.internal:8080`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available Scripts
 
-## Learn More
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start development server on port `3001` |
+| `pnpm build` | Build production Next.js bundle |
+| `pnpm start` | Start production server on port `3001` |
+| `pnpm lint` | Run `oxlint` |
+| `pnpm lint:eslint` | Run `next lint` |
+| `pnpm lint:strict` | Run `oxlint --deny-warnings` |
+| `pnpm lint:fix` | Run `oxlint --fix` and format |
+| `pnpm format` | Format codebase with `oxfmt` |
+| `pnpm format:check` | Check formatting with `oxfmt` |
 
-To learn more about Next.js, take a look at the following resources:
+Unit tests live under `tests/unit/` and can be executed with Bun (`bun test`) if installed locally.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Related Documentation
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Admin Functional Spec](docs/business/zentrix-admin-functional-spec.md)
+- [Engineering Conventions (AGENTS.md)](AGENTS.md)
+- Backend API: `zentrix-backend-go`
+- Broker Service: `zentrix-broker`

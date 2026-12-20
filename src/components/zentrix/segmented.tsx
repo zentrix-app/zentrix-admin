@@ -15,16 +15,33 @@ export interface ZSegmentedProps<T extends string> {
   onValueChange: (value: T) => void;
   options: ZSegmentOption<T>[];
   ariaLabel: string;
+  // xs: compact tabs inside card headers
+  size?: 'md' | 'xs';
   className?: string;
 }
+
+const SEG_SIZE = {
+  md: {
+    root: 'rounded-xl p-1',
+    pill: 'top-1 bottom-1 rounded-[9px]',
+    btn: 'h-8 rounded-[9px] px-3.5 text-[13px]'
+  },
+  xs: {
+    root: 'rounded-[10px] p-[3px]',
+    pill: 'top-[3px] bottom-[3px] rounded-[7px]',
+    btn: 'h-[26px] rounded-[7px] px-2.5 text-[12px]'
+  }
+} as const;
 
 export function ZSegmented<T extends string>({
   value,
   onValueChange,
   options,
   ariaLabel,
+  size = 'md',
   className
 }: ZSegmentedProps<T>) {
+  const sz = SEG_SIZE[size];
   const root = React.useRef<HTMLDivElement>(null);
   const pill = React.useRef<HTMLSpanElement>(null);
   // Until measured, the active button paints its own background (SSR / first frame)
@@ -69,7 +86,9 @@ export function ZSegmented<T extends string>({
       role='group'
       aria-label={ariaLabel}
       className={cn(
-        'border-z-line bg-z-surface relative inline-flex gap-0.5 rounded-xl border p-1',
+        // Scrolls inside its box instead of overflowing narrow parents
+        'bg-z-surface border-z-line relative inline-flex max-w-full gap-0.5 overflow-x-auto border [scrollbar-width:none]',
+        sz.root,
         className
       )}
     >
@@ -77,7 +96,8 @@ export function ZSegmented<T extends string>({
         ref={pill}
         aria-hidden='true'
         className={cn(
-          'bg-z-surface2 pointer-events-none absolute top-1 bottom-1 left-0 rounded-[9px]',
+          'bg-z-surface2 pointer-events-none absolute left-0',
+          sz.pill,
           !ready && 'opacity-0'
         )}
       />
@@ -90,7 +110,8 @@ export function ZSegmented<T extends string>({
             aria-pressed={on}
             onClick={() => onValueChange(opt.value)}
             className={cn(
-              'relative z-[1] h-8 shrink-0 cursor-pointer rounded-[9px] border-0 bg-transparent px-3.5 text-[13px] font-medium transition-colors duration-200',
+              'relative z-[1] shrink-0 cursor-pointer border-0 bg-transparent font-medium transition-colors duration-200',
+              sz.btn,
               on ? 'text-z-fg font-semibold' : 'text-z-muted hover:text-z-fg',
               on && !ready && 'bg-z-surface2'
             )}

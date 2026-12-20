@@ -7,39 +7,11 @@
  * It is deliberately kept in a separate file so it can be cleanly detached later.
  */
 
-import {
-  ChainType,
-  CreatePayoutWalletPayload,
-  CreateWithdrawalPayload,
-  CreateWithdrawalResponseDto,
-  PayoutWalletDto,
-  WalletBalanceDto,
-  WithdrawalRecordDto,
-  WithdrawalStatus
-} from './types';
-
-export const MOCK_WALLET_BALANCES: WalletBalanceDto = {
-  tenantId: 'default',
-  userId: 'usr-001',
-  currency: 'USD',
-  availableBalance: 15240.5,
-  pendingBalance: 0.0,
-  totalWithdrawn: 8500.0,
-  updatedAt: new Date().toISOString()
-};
-
-export const MOCK_PAYOUT_WALLETS: PayoutWalletDto[] = [
-  {
-    id: 'pw-001',
-    userId: 'user-001',
-    chainType: ChainType.EVM,
-    address: '0x71C8F69c6B1512AFEF75583b28A3bAF8a9D68971',
-    isDefault: true,
-    createdAt: '2026-05-01T08:00:00Z'
-  }
-];
+import { WithdrawalRecordDto, WithdrawalStatus } from './types';
+import { MOCK_ADMIN_QUEUE_WITHDRAWALS } from './admin-queue-mock';
 
 export const MOCK_WITHDRAWALS: WithdrawalRecordDto[] = [
+  ...MOCK_ADMIN_QUEUE_WITHDRAWALS,
   {
     id: 'wd-001',
     tenantId: 'default',
@@ -85,69 +57,7 @@ export const MOCK_WITHDRAWALS: WithdrawalRecordDto[] = [
 ];
 
 export const walletFallbackAdapter = {
-  getBalances(tenantId: string = 'default', userId: string = 'me'): WalletBalanceDto {
-    return {
-      ...MOCK_WALLET_BALANCES,
-      tenantId,
-      userId
-    };
-  },
-
-  getPayoutWallets(): PayoutWalletDto[] {
-    return MOCK_PAYOUT_WALLETS;
-  },
-
-  createPayoutWallet(payload: CreatePayoutWalletPayload): PayoutWalletDto {
-    const newWallet: PayoutWalletDto = {
-      id: `pw-${Date.now()}`,
-      userId: 'user-001',
-      chainType: payload.chainType,
-      address: payload.address,
-      isDefault: !!payload.isDefault,
-      createdAt: new Date().toISOString()
-    };
-    if (payload.isDefault) {
-      MOCK_PAYOUT_WALLETS.forEach((w) => {
-        w.isDefault = false;
-      });
-    }
-    MOCK_PAYOUT_WALLETS.push(newWallet);
-    return newWallet;
-  },
-
-  setDefaultPayoutWallet(walletId: string): { success: boolean; defaultWalletId: string } {
-    MOCK_PAYOUT_WALLETS.forEach((w) => {
-      w.isDefault = w.id === walletId;
-    });
-    return { success: true, defaultWalletId: walletId };
-  },
-
   getWithdrawals(): WithdrawalRecordDto[] {
     return MOCK_WITHDRAWALS;
-  },
-
-  createWithdrawal(payload: CreateWithdrawalPayload): CreateWithdrawalResponseDto {
-    const newRecord: WithdrawalRecordDto = {
-      id: `wd-${Date.now()}`,
-      tenantId: 'default',
-      userId: 'user-001',
-      payoutWalletId: payload.payoutWalletId,
-      amount: payload.amount,
-      fee: 0,
-      netAmount: payload.amount,
-      currency: 'USD',
-      status: WithdrawalStatus.REQUESTED,
-      createdAt: new Date().toISOString()
-    };
-    MOCK_WITHDRAWALS.unshift(newRecord);
-    return {
-      id: newRecord.id,
-      status: WithdrawalStatus.REQUESTED,
-      amount: newRecord.amount,
-      fee: 0,
-      netAmount: newRecord.netAmount,
-      payoutWalletId: newRecord.payoutWalletId,
-      createdAt: newRecord.createdAt
-    };
   }
 };

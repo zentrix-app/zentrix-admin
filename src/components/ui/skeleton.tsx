@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 const SKELETON_VARIANTS = {
   line: 'rounded-md',
-  card: 'rounded-[20px] border border-z-line-soft bg-z-surface',
+  card: 'rounded-xl border border-z-line-soft bg-z-surface',
   circle: 'rounded-full'
 } as const;
 
