@@ -6,7 +6,6 @@ import { useHotWalletBalance } from '@/features/payout/api/queries';
 import type { HotWalletBalanceDto } from '@/features/payout/api/types';
 import { formatAmount } from '@/lib/format-number';
 import { TenantStatus, type TenantDto } from '../../api/types';
-import { ToastButton } from '../shared/toast-button';
 import { PanelError } from './panel-error';
 
 const SKELETON_ROWS = 4;
@@ -60,14 +59,7 @@ export function HotWalletCard({ tenant }: { tenant: TenantDto }) {
 
   return (
     <ZCard aria-label='Ví nóng'>
-      <ZCardHeader
-        title='Ví nóng'
-        action={
-          <ToastButton size='sm' message='Nạp gas cho ví nóng' disabled={!data}>
-            Nạp gas
-          </ToastButton>
-        }
-      />
+      <ZCardHeader title='Ví nóng' />
       <ZCardBody className='gap-4'>{body}</ZCardBody>
     </ZCard>
   );

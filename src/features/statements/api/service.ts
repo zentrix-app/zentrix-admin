@@ -1,4 +1,6 @@
-import { MOCK_STATEMENTS } from './mock';
+import { adminService, ADMIN_MAX_PAGE_SIZE } from '@/lib/services/admin.service';
+import { fetchAll } from '@/lib/services/fetch-all';
+import { toStatementRow } from './mapper';
 import { UPLOAD_ENDPOINT, pullEndpoint } from '../constants';
 import type {
   PullStatementPayload,
@@ -29,9 +31,12 @@ async function readResult<T>(res: Response, fallback: string): Promise<T> {
 }
 
 export const statementService = {
-  // No list endpoint in broker-svc yet; resolves design sample data
+  // Every tenant's statements, newest day first
   async list(): Promise<StatementRow[]> {
-    return MOCK_STATEMENTS;
+    const rows = await fetchAll((page) =>
+      adminService.statements({ page, page_size: ADMIN_MAX_PAGE_SIZE })
+    );
+    return rows.map(toStatementRow);
   },
 
   // Real upload: broker-svc POST /brokers/reports/csv via the admin gateway

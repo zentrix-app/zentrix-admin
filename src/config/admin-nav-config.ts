@@ -30,6 +30,7 @@ export const ADMIN_ROUTES = {
   billing: '/billing',
   flags: '/feature-flags',
   withdrawals: '/withdrawals',
+  vault: '/vault',
   statements: '/statements',
   members: '/members',
   team: '/team',
@@ -38,7 +39,7 @@ export const ADMIN_ROUTES = {
   login: '/login'
 } as const;
 
-// Sidebar groups follow the Redesign canvas; "Thương mại" keeps the SaaS pages reachable
+// Sidebar groups; SaaS pages (team, notifications, plans, usage, billing, flags) run on sample data and stay out of the menu
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: 'Phân tích',
@@ -77,6 +78,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         mobile: true
       },
       {
+        title: 'Vault chi trả',
+        url: ADMIN_ROUTES.vault,
+        icon: 'lock',
+        description: 'Trạng thái vault on-chain, ví giữ quyền và sự kiện gần đây'
+      },
+      {
         title: 'Sao kê',
         url: ADMIN_ROUTES.statements,
         icon: 'page',
@@ -88,52 +95,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         url: ADMIN_ROUTES.members,
         icon: 'zUsers',
         description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn'
-      }
-    ]
-  },
-  {
-    label: 'Hệ thống',
-    items: [
-      {
-        title: 'Nhóm & quyền',
-        url: ADMIN_ROUTES.team,
-        icon: 'shieldCheck',
-        description: 'Thành viên vận hành, vai trò, phạm vi sàn và nhật ký'
-      },
-      {
-        title: 'Mẫu thông báo',
-        url: ADMIN_ROUTES.notifications,
-        icon: 'zBell',
-        description: 'Email và thông báo trong app gửi cho đại lý, trader'
-      }
-    ]
-  },
-  {
-    label: 'Thương mại',
-    items: [
-      {
-        title: 'Gói dịch vụ',
-        url: ADMIN_ROUTES.plans,
-        icon: 'stack2',
-        description: 'Bảng giá, giới hạn và tính năng của từng gói'
-      },
-      {
-        title: 'Usage & giới hạn',
-        url: ADMIN_ROUTES.usage,
-        icon: 'trendingUp',
-        description: 'Mức sử dụng của từng sàn so với hạn mức gói'
-      },
-      {
-        title: 'Billing',
-        url: ADMIN_ROUTES.billing,
-        icon: 'creditCard',
-        description: 'Hoá đơn, MRR và công nợ của các sàn'
-      },
-      {
-        title: 'Feature flags',
-        url: ADMIN_ROUTES.flags,
-        icon: 'adjustments',
-        description: 'Bật tắt tính năng toàn hệ thống hoặc theo sàn'
       }
     ]
   }

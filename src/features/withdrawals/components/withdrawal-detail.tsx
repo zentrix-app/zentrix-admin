@@ -21,12 +21,11 @@ export const DETAIL_HEADER_CLASS =
 
 interface WithdrawalDetailProps {
   view: WithdrawalView;
-  now: Date;
   onConfirm: () => void;
   onRefund: () => void;
 }
 
-export function WithdrawalDetail({ view, now, onConfirm, onRefund }: WithdrawalDetailProps) {
+export function WithdrawalDetail({ view, onConfirm, onRefund }: WithdrawalDetailProps) {
   const subtitle = [view.user.name, view.user.tier, view.tenant.name].filter(Boolean).join(' · ');
   return (
     <ZCard span={4} aria-label={`Chi tiết ${view.code}`} className='self-start'>
@@ -55,7 +54,7 @@ export function WithdrawalDetail({ view, now, onConfirm, onRefund }: WithdrawalD
             )}
           </div>
         </div>
-        <WithdrawalTimeline view={view} now={now} />
+        <WithdrawalTimeline view={view} />
         <div className='border-z-line-soft bg-z-sunken rounded-[14px] border px-3.5 py-3 text-[12px]'>
           <div className='flex items-center justify-between gap-2'>
             <b className='font-semibold'>BscScan</b>

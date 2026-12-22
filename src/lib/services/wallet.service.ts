@@ -1,26 +1,10 @@
-import { walletFallbackAdapter } from '@/features/wallet/api/fallback';
 import { toWalletTree } from '@/features/wallet/api/tree-mapper';
-import { WalletTreeDto, WalletTreeRaw, WithdrawalRecordDto } from '@/features/wallet/api/types';
+import { WalletTreeDto, WalletTreeRaw } from '@/features/wallet/api/types';
 import { BaseService } from './base.service';
 
 export class WalletService extends BaseService {
   constructor() {
     super('/api/wallet');
-  }
-
-  /**
-   * Fetch user withdrawal history
-   * Matches Go backend: GET /api/v1/wallet/withdrawals
-   */
-  async getWithdrawals(): Promise<WithdrawalRecordDto[]> {
-    try {
-      return await this.get<WithdrawalRecordDto[]>('/withdrawals');
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.getWithdrawals();
-      }
-      throw err;
-    }
   }
 
   /**

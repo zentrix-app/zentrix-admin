@@ -113,11 +113,7 @@ export function RefundDialog({ view, open, onOpenChange }: RefundDialogProps) {
         <form.Field name='nonceUnused'>
           {(field) => (
             <ChecklistItem checked={field.state.value} onChange={field.handleChange}>
-              Nonce{' '}
-              {view.chain.nonce !== undefined && (
-                <span className='font-mono'>{view.chain.nonce} </span>
-              )}
-              của ví nóng chưa được dùng cho tx khác
+              Nonce của ví nóng chưa được dùng cho tx khác
             </ChecklistItem>
           )}
         </form.Field>

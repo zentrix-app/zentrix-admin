@@ -32,7 +32,7 @@ export function TenantScopeSwitcher() {
   const current = tenants.find((t) => t.code === scope);
   const running = tenants.filter((t) => t.status === TenantStatus.ACTIVE).length;
   const summary = isPending ? LOADING_LABEL : `${tenants.length} sàn · ${running} đang chạy`;
-  const sub = current ? current.domain : summary;
+  const sub = current ? current.code : summary;
 
   return (
     <DropdownMenu>
@@ -71,7 +71,7 @@ export function TenantScopeSwitcher() {
             <ZTenantMark initial={t.initial} tone={t.markTone} />
             <span className='min-w-0 flex-1'>
               <span className='block truncate font-semibold'>{t.name}</span>
-              <span className='text-z-muted block font-mono text-[11px]'>{t.domain}</span>
+              <span className='text-z-muted block font-mono text-[11px]'>{t.code}</span>
             </span>
             {scope === t.code && <Icons.check className='text-z-primary size-4' />}
           </DropdownMenuItem>

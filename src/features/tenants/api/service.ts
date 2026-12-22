@@ -1,17 +1,21 @@
-import { MOCK_TENANT_STATEMENTS, MOCK_TENANTS } from './mock';
-import { TenantDto, TenantStatementDto } from './types';
+import { adminService, ADMIN_MAX_PAGE_SIZE } from '@/lib/services/admin.service';
+import { toTenant, toTenantStatement } from './mapper';
+import type { TenantDto, TenantStatementDto } from './types';
 
-// No tenant admin API in the backend yet; resolves design sample data
+// Statements shown on a tenant page
+const TENANT_STATEMENT_LIMIT = 60;
+
 export const tenantService = {
   async list(): Promise<TenantDto[]> {
-    return MOCK_TENANTS;
+    const now = Date.now();
+    return (await adminService.tenants()).map((raw) => toTenant(raw, now));
   },
 
-  async get(code: string): Promise<TenantDto | null> {
-    return MOCK_TENANTS.find((t) => t.code === code) ?? null;
-  },
-
-  async statements(code: string): Promise<TenantStatementDto[]> {
-    return MOCK_TENANT_STATEMENTS[code] ?? [];
+  async statements(tenantId: string): Promise<TenantStatementDto[]> {
+    const page = await adminService.statements({
+      tenant_id: tenantId,
+      page_size: Math.min(TENANT_STATEMENT_LIMIT, ADMIN_MAX_PAGE_SIZE)
+    });
+    return page.items.map(toTenantStatement);
   }
 };

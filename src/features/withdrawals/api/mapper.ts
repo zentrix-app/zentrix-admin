@@ -1,62 +1,68 @@
 import type { TenantDto } from '@/features/tenants/api/types';
-import { WithdrawalRecordDto, WithdrawalStatus } from '@/features/wallet/api/types';
+import { WithdrawalStatus } from '@/features/wallet/api/types';
+import { initialsOf, num, toneOf } from '@/lib/identity';
+import type { AdminWithdrawalRaw } from '@/lib/services/admin.types';
 import { PAYOUT_ASSET, STATUS_CHAIN_STATE, STATUS_TAB } from '../constants';
 import { withdrawalCode } from '../lib/format';
-import type { WithdrawalTenantView, WithdrawalUserSample, WithdrawalView } from '../types';
-import { CHAIN_SAMPLES, USER_SAMPLES } from './mock';
+import { UserTier, type WithdrawalTenantView, type WithdrawalView } from '../types';
 
-const FALLBACK_AVATAR_TONE = 5;
-const USER_ID_PREVIEW = 8;
-const BROADCAST_STATUSES = new Set([WithdrawalStatus.BROADCAST, WithdrawalStatus.NEEDS_REVIEW]);
-const SETTLED_STATUSES = new Set([WithdrawalStatus.CONFIRMED, WithdrawalStatus.FAILED]);
+const TIERS = new Set<string>(Object.values(UserTier));
 
-// Lookup by tenant UUID and by tenant code
+// Lookup by tenant code
 export function indexTenants(tenants: TenantDto[]): Map<string, TenantDto> {
-  return new Map(tenants.flatMap((t) => [[t.id, t] as const, [t.code, t] as const]));
+  return new Map(tenants.map((t) => [t.code, t] as const));
 }
 
-function resolveTenant(tenantId: string, tenants: Map<string, TenantDto>): WithdrawalTenantView {
-  const tenant = tenants.get(tenantId);
+function resolveTenant(code: string, tenants: Map<string, TenantDto>): WithdrawalTenantView {
+  const tenant = tenants.get(code);
   if (tenant) {
-    return { code: tenant.code, name: tenant.name, initial: tenant.initial, tone: tenant.markTone };
+    return { code, name: tenant.name, initial: tenant.initial, tone: tenant.markTone };
   }
-  return { code: tenantId, name: tenantId, initial: tenantId.charAt(0).toUpperCase() };
+  return { code, name: code, initial: code.charAt(0).toUpperCase() };
 }
 
-function resolveUser(userId: string): WithdrawalUserSample {
-  const sample = USER_SAMPLES[userId];
-  if (sample) return sample;
-  const preview = userId.slice(0, USER_ID_PREVIEW);
-  return { name: preview, initials: preview.slice(0, 2).toUpperCase(), tone: FALLBACK_AVATAR_TONE };
-}
-
-const toDate = (value?: string) => (value ? new Date(value) : undefined);
+const toDate = (value?: string | null) => (value ? new Date(value) : undefined);
 
 export function toWithdrawalView(
-  record: WithdrawalRecordDto,
+  raw: AdminWithdrawalRaw,
   tenants: Map<string, TenantDto>
 ): WithdrawalView {
+  const status = raw.status as WithdrawalStatus;
   // Unknown statuses from the backend are treated as running rather than dropped
-  const tab = STATUS_TAB[record.status] ?? STATUS_TAB[WithdrawalStatus.BROADCAST];
-  const lastChange = toDate(record.updatedAt);
+  const tab = STATUS_TAB[status] ?? STATUS_TAB[WithdrawalStatus.BROADCAST];
+  const txHash = raw.tx_hash ?? raw.payout?.tx_hash ?? undefined;
   return {
-    id: record.id,
-    code: withdrawalCode(record.id),
-    record,
+    id: raw.id,
+    code: withdrawalCode(raw.id),
+    status,
     tab,
-    tenant: resolveTenant(record.tenantId, tenants),
-    user: resolveUser(record.userId),
-    amount: record.amount,
-    netAmount: record.netAmount,
-    currency: record.currency || PAYOUT_ASSET,
-    address: record.payoutAddress,
-    txHash: record.txHash,
-    createdAt: new Date(record.createdAt),
-    broadcastAt: BROADCAST_STATUSES.has(record.status) && record.txHash ? lastChange : undefined,
-    settledAt: SETTLED_STATUSES.has(record.status) ? lastChange : undefined,
-    chain: CHAIN_SAMPLES[record.id] ?? {
-      state: STATUS_CHAIN_STATE[record.status] ?? STATUS_CHAIN_STATE[WithdrawalStatus.BROADCAST]
+    tenant: resolveTenant(raw.tenant_code, tenants),
+    user: {
+      id: raw.tenant_user_id,
+      name: raw.user_name,
+      email: raw.user_email,
+      initials: initialsOf(raw.user_name),
+      tone: toneOf(raw.tenant_user_id),
+      tier: TIERS.has(raw.role) ? (raw.role as UserTier) : undefined
     },
-    settleable: record.status === WithdrawalStatus.NEEDS_REVIEW
+    amount: num(raw.amount),
+    fee: num(raw.fee),
+    netAmount: num(raw.receive_amount),
+    currency: PAYOUT_ASSET,
+    network: raw.network,
+    address: raw.wallet_address,
+    txHash: txHash || undefined,
+    createdAt: new Date(raw.requested_at),
+    broadcastAt: toDate(raw.broadcast_at ?? raw.payout?.broadcast_at),
+    settledAt: toDate(raw.completed_at),
+    chain: {
+      state: STATUS_CHAIN_STATE[status] ?? STATUS_CHAIN_STATE[WithdrawalStatus.BROADCAST],
+      payoutStatus: raw.payout?.status,
+      block: raw.confirmed_block ?? raw.payout?.confirmed_block ?? undefined,
+      failureReason: raw.failure_reason ?? raw.payout?.failure_reason ?? undefined,
+      checkedAt: toDate(raw.payout?.updated_at)
+    },
+    // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
+    settleable: status === WithdrawalStatus.NEEDS_REVIEW
   };
 }

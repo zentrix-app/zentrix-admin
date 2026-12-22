@@ -1,5 +1,5 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
-import type { WithdrawalRecordDto } from '@/features/wallet/api/types';
+import type { WithdrawalStatus } from '@/features/wallet/api/types';
 
 export enum WithdrawalTab {
   REVIEW = 'review',
@@ -19,6 +19,7 @@ export enum ChainState {
 }
 
 export enum UserTier {
+  F0 = 'F0',
   F1 = 'F1',
   F2 = 'F2'
 }
@@ -29,20 +30,22 @@ export enum RefundReason {
   PRE_BROADCAST = 'pre_broadcast'
 }
 
-// Fields the withdrawal DTO lacks; sample-backed until admin endpoints expose them
-export interface WithdrawalUserSample {
+export interface WithdrawalUser {
+  id: string;
   name: string;
+  email: string;
   initials: string;
   tone: ZAvatarTone;
   tier?: UserTier;
 }
 
-export interface WithdrawalChainSample {
+// What payout-svc last recorded for the payout tx
+export interface WithdrawalChain {
   state: ChainState;
-  confirmations?: number;
-  checkCount?: number;
-  lastCheckMinAgo?: number;
-  nonce?: number;
+  payoutStatus?: string;
+  block?: number;
+  failureReason?: string;
+  checkedAt?: Date;
 }
 
 export interface WithdrawalTenantView {
@@ -55,19 +58,21 @@ export interface WithdrawalTenantView {
 export interface WithdrawalView {
   id: string;
   code: string;
-  record: WithdrawalRecordDto;
+  status: WithdrawalStatus;
   tab: WithdrawalTab;
   tenant: WithdrawalTenantView;
-  user: WithdrawalUserSample;
+  user: WithdrawalUser;
   amount: number;
+  fee: number;
   netAmount: number;
   currency: string;
+  network: string;
   address?: string;
   txHash?: string;
   createdAt: Date;
   broadcastAt?: Date;
   settledAt?: Date;
-  chain: WithdrawalChainSample;
+  chain: WithdrawalChain;
   // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
   settleable: boolean;
 }

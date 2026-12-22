@@ -17,11 +17,11 @@ export function shortAddress(address: string, head = 6, tail = 4): string {
     : address;
 }
 
-export function tenantDomain(code: string): string {
-  return `${code}.${TENANT_DOMAIN_SUFFIX}`;
-}
-
 // First letter or digit, skipping brackets in placeholder names like "[Sàn C]"
 export function markInitial(name: string): string {
   return (name.match(/[\p{L}\d]/u)?.[0] ?? '?').toUpperCase();
+}
+
+export function tenantDomain(code: string): string {
+  return `${code}.${TENANT_DOMAIN_SUFFIX}`;
 }

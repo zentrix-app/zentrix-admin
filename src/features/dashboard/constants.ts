@@ -91,20 +91,17 @@ export const DIM_META: Record<Dim, DimMeta> = {
     linkLabel: 'Mở bảng đại lý F1'
   },
   [Dim.SYMBOL]: { label: 'Symbol', noun: 'symbol', search: 'Tìm symbol…' },
-  [Dim.COUNTRY]: { label: 'Quốc gia', noun: 'quốc gia', search: 'Tìm quốc gia…' },
-  [Dim.CITY]: { label: 'Thành phố', noun: 'thành phố', search: 'Tìm thành phố…' },
   [Dim.ACCOUNT]: { label: 'Loại tài khoản', noun: 'loại tài khoản', search: 'Tìm loại…' },
   [Dim.WD_SIZE]: { label: 'Lệnh rút', noun: 'mức rút', search: 'Tìm mức…' },
   [Dim.KIND]: { label: 'Loại hoa hồng', noun: 'loại', search: 'Tìm loại…' }
 };
 
-// Dimensions offered in the add-filter dialog (city is reachable from the breakdown)
+// Dimensions offered in the add-filter dialog
 export const FILTER_DIMS = [
   Dim.TENANT,
   Dim.TIER,
   Dim.AGENT,
   Dim.SYMBOL,
-  Dim.COUNTRY,
   Dim.ACCOUNT,
   Dim.WD_SIZE,
   Dim.KIND

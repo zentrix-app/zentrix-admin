@@ -51,7 +51,7 @@ function UsageRow({
           <span>
             <span className='block text-[13px] font-semibold'>{name}</span>
             <span className='text-z-muted font-mono text-[11.5px]'>
-              {row.tenant?.domain ?? row.code}
+              {row.tenant?.code ?? row.code}
             </span>
           </span>
         </button>

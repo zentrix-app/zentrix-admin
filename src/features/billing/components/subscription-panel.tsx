@@ -100,7 +100,7 @@ export function SubscriptionPanel(props: SubscriptionPanelProps) {
                 >
                   {tenant.name}
                 </Link>
-                <span className={cn(zText.mono, 'text-z-muted')}>{tenant.domain}</span>
+                <span className={cn(zText.mono, 'text-z-muted')}>{tenant.code}</span>
               </span>
               <PlanPill info={info} />
             </div>

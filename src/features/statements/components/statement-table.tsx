@@ -2,10 +2,9 @@
 
 import { ZPill, ZTable, ZTd, ZTenantMark, ZTh } from '@/components/zentrix/primitives';
 import type { TenantDto } from '@/features/tenants/api/types';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../constants';
-import { formatStatementDate } from '../lib/format';
+import { formatStatementDate, formatVnDayTime } from '../lib/format';
 import type { StatementRow } from '../types';
 
 interface StatementTableProps {
@@ -15,10 +14,6 @@ interface StatementTableProps {
   activeId?: string;
   onActivate: (id: string) => void;
 }
-
-const EMPTY = '—';
-const show = (value: number | undefined, format: (n: number) => string = String) =>
-  value === undefined ? EMPTY : format(value);
 
 export function StatementTable({
   rows,
@@ -34,10 +29,10 @@ export function StatementTable({
           <ZTh>Ngày</ZTh>
           {showTenant && <ZTh>Sàn</ZTh>}
           <ZTh>Trạng thái</ZTh>
-          <ZTh align='right'>Lệnh</ZTh>
-          <ZTh align='right'>Thu hồi</ZTh>
-          <ZTh align='right'>Hoa hồng</ZTh>
+          <ZTh align='right'>Dòng nhận</ZTh>
+          <ZTh align='right'>Từ chối</ZTh>
           <ZTh>Nguồn</ZTh>
+          <ZTh>Nhận lúc</ZTh>
         </tr>
       </thead>
       <tbody>
@@ -83,14 +78,17 @@ export function StatementTable({
                   {STATUS_LABEL[row.status]}
                 </ZPill>
               </ZTd>
-              <ZTd align='right'>{show(row.tradeCount)}</ZTd>
-              <ZTd align='right'>{show(row.revokedCount)}</ZTd>
-              <ZTd align='right' className='font-semibold'>
-                {show(row.commissionUsd, (n) => formatAmount(n))}
+              <ZTd align='right'>
+                {row.linesAccepted}/{row.linesTotal}
               </ZTd>
-              <ZTd className='text-z-muted text-[12px]'>
-                {[SOURCE_LABEL[row.source], row.sourceNote].filter(Boolean).join(' · ')}
+              <ZTd
+                align='right'
+                className={cn(row.linesRejected > 0 && 'text-z-down-text font-semibold')}
+              >
+                {row.linesRejected}
               </ZTd>
+              <ZTd className='text-z-muted text-[12px]'>{SOURCE_LABEL[row.source]}</ZTd>
+              <ZTd className='text-z-muted text-[12px]'>{formatVnDayTime(row.receivedAt)}</ZTd>
             </tr>
           );
         })}

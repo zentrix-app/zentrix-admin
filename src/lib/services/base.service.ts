@@ -17,6 +17,22 @@ export class ApiError extends Error {
   }
 }
 
+// Backend pagination block, passed through by the gateway proxy
+export interface PaginationDto {
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
 export interface RequestOptions extends RequestInit {
   params?: Record<string, unknown>;
   signal?: AbortSignal;
@@ -93,7 +109,7 @@ export class BaseService {
     this.interceptors = interceptors;
   }
 
-  protected async handleResponse<T>(res: Response): Promise<T> {
+  protected async handleResponse<T>(res: Response, envelope = false): Promise<T> {
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json.success === false) {
       const errorObj = json.error;
@@ -121,6 +137,8 @@ export class BaseService {
       throw apiError;
     }
 
+    if (envelope) return json as T;
+
     // Unwrapping Next.js Gateway Response shape: { success: true, data: T }
     if (json && typeof json === 'object' && json.success === true && 'data' in json) {
       return json.data as T;
@@ -132,7 +150,8 @@ export class BaseService {
   protected async request<T>(
     endpoint: string,
     options?: RequestOptions,
-    isRetry: boolean = false
+    isRetry: boolean = false,
+    envelope: boolean = false
   ): Promise<T> {
     const url = buildUrl(this.baseURL, endpoint, options?.params);
 
@@ -153,11 +172,30 @@ export class BaseService {
     ) {
       const refreshed = await executeSingleFlightRefresh();
       if (refreshed) {
-        return this.request<T>(endpoint, options, true);
+        return this.request<T>(endpoint, options, true, envelope);
       }
     }
 
-    return this.handleResponse<T>(res);
+    return this.handleResponse<T>(res, envelope);
+  }
+
+  // GET a paginated list, keeping the backend pagination block
+  public async getPage<T>(endpoint: string, params?: Record<string, unknown>): Promise<Page<T>> {
+    const json = await this.request<{ data?: T[]; pagination?: PaginationDto }>(
+      endpoint,
+      { method: 'GET', params },
+      false,
+      true
+    );
+    const items = json.data ?? [];
+    const p = json.pagination;
+    return {
+      items,
+      page: p?.page ?? 1,
+      pageSize: p?.page_size ?? items.length,
+      total: p?.total_items ?? items.length,
+      totalPages: p?.total_pages ?? 1
+    };
   }
 
   public async get<T>(

@@ -1,13 +1,12 @@
-import { CHAIN_LABEL, REQUIRED_CONFIRMATIONS } from '../constants';
+import { CHAIN_LABEL } from '../constants';
 import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
 import { formatDayTime, formatDuration, minutesBetween } from './format';
 
 export function chainLabel(view: WithdrawalView): string {
-  const { state, confirmations } = view.chain;
-  if (state === ChainState.PENDING && confirmations !== undefined) {
-    return `${CHAIN_LABEL[state]} · ${confirmations}/${REQUIRED_CONFIRMATIONS}`;
-  }
-  return CHAIN_LABEL[state];
+  const { state, block } = view.chain;
+  return state === ChainState.CONFIRMED && block
+    ? `${CHAIN_LABEL[state]} · #${block}`
+    : CHAIN_LABEL[state];
 }
 
 export interface SentHint {

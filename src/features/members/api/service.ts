@@ -1,13 +1,18 @@
-import { MOCK_MEMBERS, MOCK_UNOWNED_MT_ACCOUNTS } from './mock';
-import { MemberDto, UnownedMtAccountDto } from './types';
+import { adminService, ADMIN_MAX_PAGE_SIZE } from '@/lib/services/admin.service';
+import { fetchAll } from '@/lib/services/fetch-all';
+import { toMember, toUnownedAccount } from './mapper';
+import type { MemberDto, UnownedMtAccountDto } from './types';
 
-// No member admin API in the backend yet; resolves design sample data
 export const memberService = {
   async list(): Promise<MemberDto[]> {
-    return MOCK_MEMBERS;
+    const rows = await fetchAll((page) =>
+      adminService.members({ page, page_size: ADMIN_MAX_PAGE_SIZE })
+    );
+    return rows.map(toMember);
   },
 
   async unownedMtAccounts(): Promise<UnownedMtAccountDto[]> {
-    return MOCK_UNOWNED_MT_ACCOUNTS;
+    const rows = await adminService.unownedAccounts({ page_size: ADMIN_MAX_PAGE_SIZE });
+    return rows.map(toUnownedAccount);
   }
 };

@@ -18,8 +18,7 @@ import { StatementTable } from './statement-table';
 import { UploadStatementDialog } from './upload-statement-dialog';
 
 const ALL_TENANTS_LABEL = 'Tất cả sàn';
-// List is design sample until broker-svc exposes a statement list
-const LIST_NOTE = 'Danh sách mẫu · Đơn vị USD';
+const LIST_NOTE = 'Kết quả xử lý sao kê từ broker-svc';
 
 export function StatementsView() {
   const now = useNow();

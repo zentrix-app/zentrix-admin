@@ -5,13 +5,7 @@ import { ADMIN_ROUTES } from '@/config/admin-nav-config';
 import type { TenantTreeCounts } from '../../api/types';
 import { EMPTY_VALUE } from '../../constants';
 
-interface TreeCardProps {
-  counts: TenantTreeCounts;
-  // Extra line under the hint, e.g. the sample-data marker
-  footer?: React.ReactNode;
-}
-
-export function TreeCard({ counts, footer }: TreeCardProps) {
+export function TreeCard({ counts }: { counts: TenantTreeCounts }) {
   const rows = [
     { label: 'Đại lý F1', value: counts.f1 },
     { label: 'Trader F2', value: counts.f2 },
@@ -38,7 +32,6 @@ export function TreeCard({ counts, footer }: TreeCardProps) {
         <p className='text-z-muted m-0 text-[12px]'>
           Trader chưa liên kết được tính cho F0 giữ 100% cho tới khi vào cây.
         </p>
-        {footer}
       </ZCardBody>
     </ZCard>
   );

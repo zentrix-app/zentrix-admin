@@ -1,15 +1,24 @@
-// Live activity card; sample numbers until a realtime feed exists
-const LIVE_ONLINE = 37;
-const LIVE_ORDERS_PER_MIN = 12;
-const LIVE_WINDOW = '30 phút';
-// One bar per minute, % of the busiest minute
-const LIVE_BARS = [
-  48, 93, 87, 34, 65, 95, 78, 98, 92, 26, 95, 19, 78, 51, 88, 47, 42, 78, 87, 88, 78, 68, 99, 37,
-  47, 99, 37, 84, 67, 19
-];
+'use client';
 
-// Hidden on short screens so the nav keeps room
+import { useQuery } from '@tanstack/react-query';
+import { adminService } from '@/lib/services/admin.service';
+
+const LIVE_MINUTES = 30;
+const LIVE_REFRESH_MS = 30_000;
+// Keeps an empty minute visible as a sliver
+const MIN_BAR_PCT = 4;
+
+// Trades the backend received in the last half hour, one bar per minute; hidden on short screens
 export function SidebarLive() {
+  const { data } = useQuery({
+    queryKey: ['admin', 'activity', LIVE_MINUTES],
+    queryFn: () => adminService.activity(LIVE_MINUTES),
+    refetchInterval: LIVE_REFRESH_MS
+  });
+  const buckets = data?.buckets ?? [];
+  const peak = Math.max(1, ...buckets.map((b) => b.trades));
+  const perMinute = data ? (data.trades / data.window_minutes).toFixed(1) : '—';
+
   return (
     <div className='border-z-card-line bg-z-surface shrink-0 rounded-[14px] border p-3 [@media(max-height:720px)]:hidden'>
       <div className='flex items-center justify-between'>
@@ -20,20 +29,18 @@ export function SidebarLive() {
           />
           Trực tiếp
         </span>
-        <span className='text-z-muted text-[11px]'>{LIVE_WINDOW}</span>
+        <span className='text-z-muted text-[11px]'>{LIVE_MINUTES} phút</span>
       </div>
       <div className='mt-1.5 mb-2 flex items-baseline gap-1.5' role='status' aria-live='polite'>
-        <span className='num text-xl font-bold'>{LIVE_ONLINE}</span>
-        <span className='text-z-muted text-[11px]'>
-          đang online · {LIVE_ORDERS_PER_MIN} lệnh/phút
-        </span>
+        <span className='num text-xl font-bold'>{data?.active_accounts ?? '—'}</span>
+        <span className='text-z-muted text-[11px]'>tài khoản có lệnh · {perMinute} lệnh/phút</span>
       </div>
       <div aria-hidden='true' className='flex h-9 items-end gap-0.5'>
-        {LIVE_BARS.map((h, i) => (
+        {buckets.map((b) => (
           <span
-            key={i}
+            key={b.at}
             className='bg-z-primary flex-1 rounded-[2px] opacity-85'
-            style={{ height: `${h}%` }}
+            style={{ height: `${Math.max(MIN_BAR_PCT, (b.trades / peak) * 100)}%` }}
           />
         ))}
       </div>

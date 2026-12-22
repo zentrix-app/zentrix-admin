@@ -1,10 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { Icons } from '@/components/icons';
-import { ZButton, ZCard, ZCardBody, ZSegmented } from '@/components/zentrix/primitives';
-import { ADMIN_ROUTES } from '@/config/admin-nav-config';
+import { ZCard, ZCardBody, ZSegmented } from '@/components/zentrix/primitives';
 import { TenantStatus, type TenantDto } from '../../api/types';
 import { TenantTable } from './tenant-table';
 
@@ -18,7 +16,7 @@ enum TenantFilter {
 const FILTER_META: Record<TenantFilter, { label: string; status: TenantStatus | null }> = {
   [TenantFilter.ALL]: { label: 'Tất cả', status: null },
   [TenantFilter.ACTIVE]: { label: 'Hoạt động', status: TenantStatus.ACTIVE },
-  [TenantFilter.SETUP]: { label: 'Thiết lập', status: TenantStatus.SETUP },
+  [TenantFilter.SETUP]: { label: 'Thiếu cấu hình', status: TenantStatus.SETUP },
   [TenantFilter.PAUSED]: { label: 'Tạm ngưng', status: TenantStatus.PAUSED }
 };
 
@@ -29,7 +27,7 @@ const FILTER_OPTIONS = Object.values(TenantFilter).map((f) => ({
 
 const matches = (tenant: TenantDto, filter: TenantFilter, needle: string): boolean => {
   const status = FILTER_META[filter].status;
-  const text = `${tenant.name} ${tenant.code} ${tenant.domain}`.toLowerCase();
+  const text = `${tenant.name} ${tenant.code} ${tenant.f0?.name ?? ''}`.toLowerCase();
   return (status === null || tenant.status === status) && (!needle || text.includes(needle));
 };
 
@@ -39,11 +37,10 @@ function EmptyTenants() {
       <ZCardBody className='items-center gap-3 py-14 text-center'>
         <Icons.zLayers size={28} className='text-z-muted' />
         <div className='font-medium'>Chưa có sàn đối tác nào</div>
-        <ZButton asChild variant='primary' size='sm'>
-          <Link href={ADMIN_ROUTES.tenantNew}>
-            <Icons.add /> Thêm sàn
-          </Link>
-        </ZButton>
+        <p className='text-z-muted m-0 max-w-[420px] text-[13px]'>
+          Sàn xuất hiện ở đây khi backend có tenant và broker-svc được cấu hình nhận dữ liệu của
+          sàn.
+        </p>
       </ZCardBody>
     </ZCard>
   );
@@ -71,7 +68,7 @@ export function TenantListCard({ tenants }: { tenants: TenantDto[] }) {
             type='search'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder='Tên sàn, tên miền, mã'
+            placeholder='Tên sàn, mã, F0'
             aria-label='Tìm sàn'
             className='border-z-line bg-z-surface text-z-fg placeholder:text-z-ph focus-visible:outline-z-primary h-10 w-full rounded-[12px] border pr-3.5 pl-10 text-sm focus-visible:outline-2'
           />

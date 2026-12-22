@@ -23,7 +23,7 @@ const toCsvRow = (a: AgentDto, tenant: string) => [
   a.traders,
   a.lots,
   a.commissionUsd,
-  a.changePct,
+  a.changePct ?? '',
   a.clawbackPct
 ];
 

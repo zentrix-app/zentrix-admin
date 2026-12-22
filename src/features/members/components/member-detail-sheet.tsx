@@ -67,6 +67,29 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                 }
               />
               <ZKv label={`Lot ${PERIOD_LABEL}`} value={formatAmount(member.monthLots)} />
+              <ZKv
+                label='Tổng lot · lệnh'
+                value={`${formatAmount(member.totalLots)} · ${member.trades} lệnh`}
+              />
+              <ZKv label='Hoa hồng đã nhận' value={`${formatAmount(member.commissionUsd)} USD`} />
+              <ZKv
+                label='Số dư khả dụng'
+                value={
+                  <span
+                    className={cn(member.availableBalance < 0 && 'text-z-down-text font-semibold')}
+                  >
+                    {formatAmount(member.availableBalance)} USD
+                  </span>
+                }
+              />
+              <ZKv label='Đang chờ' value={`${formatAmount(member.pendingBalance)} USD`} />
+              <ZKv label='Đã rút' value={`${formatAmount(member.totalWithdrawn)} USDT`} />
+              <ZKv
+                label='Lệnh gần nhất'
+                value={
+                  member.lastTradeAt ? formatDate(member.lastTradeAt.slice(0, 10)) : EMPTY_CELL
+                }
+              />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
           </>

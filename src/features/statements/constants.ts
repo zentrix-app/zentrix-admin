@@ -30,8 +30,7 @@ export const STATUS_LABEL: Record<StatementStatus, string> = {
 
 export const SOURCE_LABEL: Record<StatementSource, string> = {
   [StatementSource.AUTO]: 'Tự kéo',
-  [StatementSource.ADMIN_UPLOAD]: 'Admin tải lên',
-  [StatementSource.HOLIDAY]: 'Ngày nghỉ'
+  [StatementSource.ADMIN_UPLOAD]: 'Tải lên'
 };
 
 // Statuses that can be pulled again

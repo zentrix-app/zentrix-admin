@@ -34,10 +34,10 @@ export function shortHash(value: string): string {
   return `${value.slice(0, HASH_HEAD)}…${value.slice(-HASH_TAIL)}`;
 }
 
-// Human code admins retype to confirm: wd-8812 → WD-8812, uuid → WD-1A2B3C4D
+// Human code admins retype to confirm: wd-8812 → WD-8812, uuid → WD + last 8 hex (random in v4 and v7)
 export function withdrawalCode(id: string): string {
   if (id.toUpperCase().startsWith(CODE_PREFIX)) return id.toUpperCase();
-  return `${CODE_PREFIX}${id.replace(/-/g, '').slice(0, UUID_CODE_LENGTH).toUpperCase()}`;
+  return `${CODE_PREFIX}${id.replace(/-/g, '').slice(-UUID_CODE_LENGTH).toUpperCase()}`;
 }
 
 export function minutesAgo(minutes: number, now: Date): Date {

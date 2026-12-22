@@ -5,7 +5,7 @@ import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { AgentDto } from '../api/types';
 import { CLAWBACK_ALERT_PCT } from '../constants';
-import { changeWord, formatChange, formatPct, tenantLabel } from '../utils';
+import { changeWord, formatChange, formatPct, isDown, tenantLabel } from '../utils';
 
 interface AgentRowProps {
   agent: AgentDto;
@@ -16,7 +16,7 @@ interface AgentRowProps {
 }
 
 export function AgentRow({ agent, tenant, selected, href, onSelect }: AgentRowProps) {
-  const down = agent.changePct < 0;
+  const down = isDown(agent.changePct);
   return (
     <tr
       aria-current={selected || undefined}

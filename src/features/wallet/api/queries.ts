@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { walletService } from './service';
-import { WalletTreeDto, WithdrawalRecordDto } from './types';
+import { WalletTreeDto } from './types';
 
 export const walletKeys = {
   all: ['wallet'] as const,
@@ -9,13 +9,6 @@ export const walletKeys = {
   tree: (tenantId: string, tenantUserId: string) =>
     [...walletKeys.trees(), tenantId, tenantUserId] as const
 };
-
-export function useWithdrawalsHistory() {
-  return useQuery<WithdrawalRecordDto[]>({
-    queryKey: walletKeys.withdrawals(),
-    queryFn: () => walletService.getWithdrawals()
-  });
-}
 
 export function useWalletTree(tenantId: string, tenantUserId?: string) {
   return useQuery<WalletTreeDto>({

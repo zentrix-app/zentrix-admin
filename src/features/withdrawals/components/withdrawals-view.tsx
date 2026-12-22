@@ -89,7 +89,6 @@ export function WithdrawalsView() {
         {active ? (
           <WithdrawalDetail
             view={active}
-            now={now}
             onConfirm={() => selection.openDialog(SettleDialog.CONFIRM)}
             onRefund={() => selection.openDialog(SettleDialog.REFUND)}
           />

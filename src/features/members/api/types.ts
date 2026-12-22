@@ -10,12 +10,6 @@ export enum MemberStatus {
   UNLINKED = 'UNLINKED'
 }
 
-export enum MtPlatform {
-  MT4 = 'MT4',
-  MT4_CENT = 'MT4 Cent',
-  MT5 = 'MT5'
-}
-
 export interface MemberDto {
   id: string;
   tenantCode: string;
@@ -29,6 +23,14 @@ export interface MemberDto {
   mtAccounts: string[];
   // Traded lots in the current month
   monthLots: number;
+  totalLots: number;
+  trades: number;
+  // Commission this member received, net of clawbacks
+  commissionUsd: number;
+  availableBalance: number;
+  pendingBalance: number;
+  totalWithdrawn: number;
+  lastTradeAt?: string;
   // Date the member joined the referral tree (YYYY-MM-DD)
   joinedAt?: string;
   status: MemberStatus;
@@ -37,7 +39,11 @@ export interface MemberDto {
 export interface UnownedMtAccountDto {
   account: string;
   tenantCode: string;
-  platform: MtPlatform;
+  // "MT5 · STANDARD · USD"
+  platform: string;
   lastTradeAt?: string;
   monthLots: number;
+  trades: number;
+  // Rebate the F0 keeps while the account has no owner
+  rebateUsd: number;
 }

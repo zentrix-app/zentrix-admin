@@ -7,11 +7,7 @@ const TAB_LABELS: Record<TenantTab, string> = {
   [TenantTab.STATEMENTS]: 'Sao kê',
   [TenantTab.TREE]: 'Cây & F0',
   [TenantTab.WALLET]: 'Ví nóng',
-  [TenantTab.NOTIFICATIONS]: 'Mẫu thông báo',
-  [TenantTab.SETTINGS]: 'Cài đặt sàn',
-  [TenantTab.PLAN]: 'Gói & usage',
-  [TenantTab.DEVELOPERS]: 'API & webhook',
-  [TenantTab.FEATURES]: 'Tính năng'
+  [TenantTab.SETTINGS]: 'Cài đặt sàn'
 };
 
 const TAB_VALUES = new Set<string>(Object.values(TenantTab));

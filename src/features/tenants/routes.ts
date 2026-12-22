@@ -1,17 +1,13 @@
 import { ADMIN_ROUTES } from '@/config/admin-nav-config';
 
-// Declaration order is the tab order: design tabs first, SaaS tabs appended
+// Declaration order is the tab order
 export enum TenantTab {
   OVERVIEW = 'overview',
   CONNECTIONS = 'connections',
   STATEMENTS = 'statements',
   TREE = 'tree',
   WALLET = 'wallet',
-  NOTIFICATIONS = 'notifications',
-  SETTINGS = 'settings',
-  PLAN = 'plan',
-  DEVELOPERS = 'developers',
-  FEATURES = 'features'
+  SETTINGS = 'settings'
 }
 
 export const TENANT_TAB_PARAM = 'tab';

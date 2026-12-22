@@ -13,9 +13,10 @@ export enum SymbolSeg {
   ACCOUNT = 'account'
 }
 
-export enum GeoSeg {
-  COUNTRY = 'country',
-  CITY = 'city'
+// Tier card: split of the selected KPI or of the current headcount
+export enum TierSeg {
+  KPI = 'kpi',
+  MEMBERS = 'members'
 }
 
 export const TENANT_SEG: Record<TenantSeg, { label: string; measure: Measure }> = {
@@ -34,16 +35,16 @@ export const SYMBOL_SEG: Record<SymbolSeg, { label: string; dim: Dim }> = {
   [SymbolSeg.ACCOUNT]: { label: 'Loại tài khoản', dim: Dim.ACCOUNT }
 };
 
-export const GEO_SEG: Record<GeoSeg, { label: string; dim: Dim }> = {
-  [GeoSeg.COUNTRY]: { label: 'Quốc gia', dim: Dim.COUNTRY },
-  [GeoSeg.CITY]: { label: 'Thành phố', dim: Dim.CITY }
+export const TIER_SEG: Record<TierSeg, { label: string; measure?: Measure }> = {
+  [TierSeg.KPI]: { label: 'Theo KPI' },
+  [TierSeg.MEMBERS]: { label: 'Thành viên', measure: Measure.MEMBER_TOTAL }
 };
 
 export const BREAKDOWN_FOOTER = {
   tenant: { label: 'Mở bảng sàn', href: ADMIN_ROUTES.tenants },
   agent: { label: 'Mở bảng đại lý F1', href: ADMIN_ROUTES.agents },
   symbol: { label: 'Xem tất cả symbol', collapseLabel: 'Thu gọn' },
-  geo: { label: 'Xem tất cả khu vực', collapseLabel: 'Thu gọn' }
+  tier: { label: 'Mở danh sách thành viên', href: ADMIN_ROUTES.members }
 } as const;
 
 export const segOptions = <T extends string>(table: Record<T, { label: string }>) =>

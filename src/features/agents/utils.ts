@@ -1,13 +1,12 @@
 import { AgentDto } from './api/types';
-import { AgentSortKey, SortDir, TENANT_SHORT_LABEL } from './constants';
+import { AgentSortKey, EMPTY_CELL, SortDir } from './constants';
 
 export interface AgentSort {
   key: AgentSortKey;
   dir: SortDir;
 }
 
-export const tenantLabel = (code: string, fallback?: string): string =>
-  TENANT_SHORT_LABEL[code] ?? fallback ?? code;
+export const tenantLabel = (code: string, name?: string): string => name ?? code;
 
 const SORT_VALUE: Record<AgentSortKey, (a: AgentDto) => string | number> = {
   [AgentSortKey.NAME]: (a) => a.name,
@@ -15,7 +14,7 @@ const SORT_VALUE: Record<AgentSortKey, (a: AgentDto) => string | number> = {
   [AgentSortKey.TRADERS]: (a) => a.traders,
   [AgentSortKey.LOTS]: (a) => a.lots,
   [AgentSortKey.COMMISSION]: (a) => a.commissionUsd,
-  [AgentSortKey.CHANGE]: (a) => a.changePct,
+  [AgentSortKey.CHANGE]: (a) => a.changePct ?? Number.NEGATIVE_INFINITY,
   [AgentSortKey.CLAWBACK]: (a) => a.clawbackPct
 };
 
@@ -50,10 +49,15 @@ export function matchesAgent(agent: AgentDto, query: string): boolean {
   return [agent.name, agent.referralCode].some((field) => normalize(field).includes(q));
 }
 
-// 11.2 → "▲ 11.2%", -3.1 → "▼ 3.1%"
-export const formatChange = (pct: number): string =>
-  `${pct < 0 ? '▼' : '▲'} ${Math.abs(pct).toFixed(1)}%`;
+// 11.2 → "▲ 11.2%", -3.1 → "▼ 3.1%", null → "mới"
+export const formatChange = (pct: number | null): string =>
+  pct === null ? 'mới' : `${pct < 0 ? '▼' : '▲'} ${Math.abs(pct).toFixed(1)}%`;
 
-export const changeWord = (pct: number): string => (pct < 0 ? 'giảm' : 'tăng');
+export const changeWord = (pct: number | null): string =>
+  pct === null ? 'kỳ trước chưa có' : pct < 0 ? 'giảm' : 'tăng';
+
+export const isDown = (pct: number | null): boolean => pct !== null && pct < 0;
+
+export const formatRate = (pct: number | null): string => (pct === null ? EMPTY_CELL : `${pct}%`);
 
 export const formatPct = (pct: number): string => `${pct.toFixed(1)}%`;

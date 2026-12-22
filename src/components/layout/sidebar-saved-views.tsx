@@ -3,7 +3,6 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import {
   RANGE_SHORT,
@@ -54,15 +53,7 @@ export function SidebarSavedViews({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label='Chế độ xem đã lưu'>
       <div className={cn(sideLabelClass, 'flex items-center justify-between')}>
-        Chế độ xem đã lưu
-        <button
-          type='button'
-          aria-label='Lưu chế độ xem hiện tại'
-          onClick={() => toast.info('Bản mẫu: chưa lưu được chế độ xem')}
-          className='text-z-muted hover:text-z-fg cursor-pointer border-0 bg-transparent p-0 text-sm leading-none'
-        >
-          +
-        </button>
+        Chế độ xem nhanh
       </div>
       {/* useSearchParams needs a Suspense boundary */}
       <React.Suspense fallback={null}>

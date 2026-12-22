@@ -1,4 +1,3 @@
-import { payoutFallbackAdapter } from '@/features/payout/api/fallback';
 import {
   HotWalletBalanceDto,
   HotWalletBalanceRaw,
@@ -16,14 +15,7 @@ export class PayoutService extends BaseService {
    * Matches Go backend: GET /api/v1/payouts/:withdrawal_id
    */
   async getPayoutStatus(withdrawalId: string): Promise<PayoutDetailDto> {
-    try {
-      return await this.get<PayoutDetailDto>(`/${withdrawalId}`);
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return payoutFallbackAdapter.getPayoutStatus(withdrawalId);
-      }
-      throw err;
-    }
+    return this.get<PayoutDetailDto>(`/${encodeURIComponent(withdrawalId)}`);
   }
 
   /**

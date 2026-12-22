@@ -4,7 +4,7 @@ import { ZAvatar, ZBarList, ZButton, zText } from '@/components/zentrix/primitiv
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { AgentDto } from '../api/types';
-import { changeWord, formatChange, formatPct } from '../utils';
+import { changeWord, formatChange, formatPct, formatRate, isDown } from '../utils';
 import { AgentTrend } from './agent-trend';
 
 export interface AgentDetailProps {
@@ -34,7 +34,7 @@ export function AgentDetail({
   Title = 'div',
   ...actions
 }: AgentDetailProps) {
-  const down = agent.changePct < 0;
+  const down = isDown(agent.changePct);
   const topTraders = agent.topTraders.map((t) => ({
     key: t.name,
     label: t.name,
@@ -63,7 +63,7 @@ export function AgentDetail({
       </div>
       <div className='flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[18px] py-4'>
         <div>
-          <div className='text-z-muted text-[11px]'>Hoa hồng nhánh · {periodLabel}</div>
+          <div className='text-z-muted text-[11px]'>Hoa hồng F1 nhận · {periodLabel}</div>
           <div className='flex items-baseline gap-2'>
             <span className='num text-[26px] font-bold tracking-[-0.02em]'>
               {formatAmount(agent.commissionUsd)}
@@ -80,8 +80,11 @@ export function AgentDetail({
           <AgentTrend values={agent.trend} />
         </div>
         <div className='grid grid-cols-2 gap-2'>
-          <StatTile label='R1 · R2' value={`${agent.r1Pct}% · ${agent.r2Pct}%`} />
-          <StatTile label='Trader' value={agent.traders} />
+          <StatTile
+            label='R1 · R2'
+            value={`${formatRate(agent.r1Pct)} · ${formatRate(agent.r2Pct)}`}
+          />
+          <StatTile label='Trader' value={`${agent.activeTraders}/${agent.traders} có lệnh`} />
           <StatTile label='Lot' value={formatAmount(agent.lots)} />
           <StatTile label='Tỉ lệ thu hồi' value={formatPct(agent.clawbackPct)} />
         </div>

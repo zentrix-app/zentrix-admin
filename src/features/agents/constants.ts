@@ -56,13 +56,7 @@ export const AGENT_SCOPE_PREDICATE: Record<AgentScopeFilter, (a: AgentDto) => bo
   [AgentScopeFilter.CLAWBACK]: (a) => a.clawbackPct > 0
 };
 
-// Short tenant names used in dense table cells
-export const TENANT_SHORT_LABEL: Record<string, string> = {
-  exness: 'Exness',
-  sanb: '[Sàn B]',
-  sanc: '[Sàn C]'
-};
-
+export const EMPTY_CELL = '—';
 export const DEFAULT_SORT = { key: AgentSortKey.COMMISSION, dir: SortDir.DESC } as const;
 export const DEFAULT_RANGE = ZRange.DAYS_30;
 export const PAGE_SIZE = 8;

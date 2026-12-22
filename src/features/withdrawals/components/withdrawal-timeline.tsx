@@ -2,8 +2,7 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
 import { cn } from '@/lib/utils';
-import { REQUIRED_CONFIRMATIONS } from '../constants';
-import { formatDayTime, formatTime, minutesAgo } from '../lib/format';
+import { formatDayTime, formatTime } from '../lib/format';
 import { ChainState, type WithdrawalView } from '../types';
 
 enum StepTone {
@@ -37,36 +36,37 @@ interface Step {
   detail: React.ReactNode;
 }
 
-function chainStep(view: WithdrawalView, now: Date): Step {
-  const { state, checkCount, lastCheckMinAgo, confirmations } = view.chain;
+function chainStep(view: WithdrawalView): Step {
+  const { state, block, failureReason, checkedAt, payoutStatus } = view.chain;
   const settled = view.settledAt ? formatDayTime(view.settledAt) : '—';
-  const lastCheck =
-    lastCheckMinAgo === undefined
-      ? ''
-      : ` · lần cuối ${formatTime(minutesAgo(lastCheckMinAgo, now))}`;
+  const lastCheck = checkedAt ? `payout-svc cập nhật ${formatDayTime(checkedAt)}` : '';
   const steps: Record<ChainState, Omit<Step, 'key'>> = {
     [ChainState.NOT_FOUND]: {
       tone: StepTone.WARN,
-      title: 'Chưa thấy trên chain',
-      detail: checkCount ? `Tự kiểm tra ${checkCount} lần${lastCheck}` : 'Chờ watcher kiểm tra'
+      title: 'Cần xem xét',
+      detail: failureReason ?? (lastCheck || 'Watcher chưa xác nhận được tx')
     },
     [ChainState.PENDING]: {
       tone: StepTone.INFO,
       title: 'Đang chờ xác nhận',
-      detail: `${confirmations ?? 0}/${REQUIRED_CONFIRMATIONS} block${lastCheck}`
+      detail: [payoutStatus, lastCheck].filter(Boolean).join(' · ') || 'Chờ watcher kiểm tra'
     },
     [ChainState.CONFIRMED]: {
       tone: StepTone.DONE,
-      title: `Đủ ${REQUIRED_CONFIRMATIONS} block`,
+      title: block ? `Đã xác nhận ở block #${block}` : 'Đã xác nhận',
       detail: settled
     },
-    [ChainState.FAILED]: { tone: StepTone.DOWN, title: 'Thất bại, đã hoàn tiền', detail: settled },
+    [ChainState.FAILED]: {
+      tone: StepTone.DOWN,
+      title: 'Thất bại, đã hoàn tiền',
+      detail: failureReason ? `${failureReason} · ${settled}` : settled
+    },
     [ChainState.NOT_SENT]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' }
   };
   return { key: 'chain', ...steps[state] };
 }
 
-function buildSteps(view: WithdrawalView, now: Date): Step[] {
+function buildSteps(view: WithdrawalView): Step[] {
   const sent: Step = view.txHash
     ? {
         key: 'sent',
@@ -93,15 +93,15 @@ function buildSteps(view: WithdrawalView, now: Date): Step[] {
       detail: formatDayTime(view.createdAt)
     },
     sent,
-    chainStep(view, now)
+    chainStep(view)
   ];
 }
 
 // Detail card steps drawn as `.chk` round markers
-export function WithdrawalTimeline({ view, now }: { view: WithdrawalView; now: Date }) {
+export function WithdrawalTimeline({ view }: { view: WithdrawalView }) {
   return (
     <ol className='flex flex-col gap-3'>
-      {buildSteps(view, now).map((step) => {
+      {buildSteps(view).map((step) => {
         const Icon = STEP_ICON[step.tone];
         return (
           <li key={step.key} className='flex gap-2.5'>

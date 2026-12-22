@@ -17,7 +17,7 @@ export const STATUS_TAB: Record<WithdrawalStatus, WithdrawalTab> = {
   [WithdrawalStatus.FAILED]: WithdrawalTab.FAILED
 };
 
-// Chain state assumed when no watcher sample exists for a row
+// Chain state shown for each withdrawal status
 export const STATUS_CHAIN_STATE: Record<WithdrawalStatus, ChainState> = {
   [WithdrawalStatus.NEEDS_REVIEW]: ChainState.NOT_FOUND,
   [WithdrawalStatus.REQUESTED]: ChainState.NOT_SENT,

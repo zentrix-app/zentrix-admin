@@ -1,6 +1,5 @@
-import { Dim, Measure } from '@/features/analytics/api/types';
-import { sum } from '@/features/analytics/lib/apportion';
-import { totalOf } from '@/features/analytics/lib/engine';
+import { Dim, GoalFact, Measure } from '@/features/analytics/api/types';
+import { goalTotal, totalOf } from '@/features/analytics/lib/engine';
 import { selectedTenants, withoutDim } from '@/features/analytics/lib/filters';
 import type { OverviewModel } from './hooks/use-overview-data';
 
@@ -18,6 +17,7 @@ const LINKED_TARGET = 0.9;
 const FAST_WD_TARGET = 0.98;
 const CLAWBACK_CAP = 0.03;
 const PERCENT = 100;
+const PROCESSED = 'PROCESSED';
 
 const pct = (ratio: number): string => `${(ratio * PERCENT).toFixed(1)}%`;
 const ratioOf = (part: number, whole: number): number => (whole > 0 ? part / whole : 0);
@@ -29,26 +29,20 @@ export function computeGoals(model: OverviewModel): Goal[] {
   const tenants = ds.tenants.filter((t) => codes.has(t.code));
 
   const linked = ratioOf(
-    sum(tenants.map((t) => t.linkedCount)),
-    sum(tenants.map((t) => t.memberCount))
+    goalTotal(ds, query, GoalFact.LINKED, cur),
+    totalOf(ds, query, Measure.MEMBER_TOTAL, cur)
   );
 
-  const issues = new Set(
-    tenants.flatMap((t) => t.statementIssueDays).filter((d) => d >= win.from && d <= win.to)
-  );
-  const okDays = win.length - issues.size;
+  // A day counts when every selected tenant has a fully processed statement for it
+  const okDays = ds.days
+    .slice(cur.start, cur.end)
+    .filter(
+      (d) => tenants.length > 0 && tenants.every((t) => t.statements[d] === PROCESSED)
+    ).length;
 
-  const wdCounts = tenants.map((t) =>
-    totalOf(
-      ds,
-      { ...query, filters: { ...query.filters, [Dim.TENANT]: [t.code] } },
-      Measure.WD_COUNT,
-      cur
-    )
-  );
   const fast = ratioOf(
-    sum(tenants.map((t, i) => t.fastWithdrawalRatio * wdCounts[i])),
-    sum(wdCounts)
+    goalTotal(ds, query, GoalFact.WD_FAST, cur),
+    goalTotal(ds, query, GoalFact.WD_CONFIRMED, cur)
   );
 
   const noKind = { ...query, filters: withoutDim(query.filters, Dim.KIND) };

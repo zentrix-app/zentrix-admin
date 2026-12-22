@@ -9,6 +9,11 @@ export interface ServiceConfig {
 const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8080';
 
 export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
+  ADMIN: {
+    name: 'Admin Read API',
+    baseUrl: process.env.ADMIN_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/admin'
+  },
   AUTH: {
     name: 'Auth & User Service',
     baseUrl: process.env.AUTH_SERVICE_URL ?? DEFAULT_BACKEND_URL,

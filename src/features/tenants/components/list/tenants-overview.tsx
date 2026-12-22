@@ -19,12 +19,12 @@ function hasConnectionIssue(t: TenantDto): boolean {
 
 function buildStats(tenants: TenantDto[]): KpiStripItem[] {
   const count = (status: TenantStatus) => tenants.filter((t) => t.status === status).length;
-  const commission = tenants.reduce((sum, t) => sum + (t.commission30dUsd ?? 0), 0);
+  const commission = tenants.reduce((sum, t) => sum + t.commission30dUsd, 0);
   return [
     { key: 'active', label: 'Đang hoạt động', value: count(TenantStatus.ACTIVE) },
     {
       key: 'setup',
-      label: 'Đang thiết lập',
+      label: 'Thiếu cấu hình',
       value: count(TenantStatus.SETUP),
       tone: KpiTone.INFO
     },

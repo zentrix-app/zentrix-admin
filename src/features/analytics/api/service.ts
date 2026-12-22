@@ -1,12 +1,9 @@
-import { buildDataset } from './mock';
+import { adminService } from '@/lib/services/admin.service';
+import { toDataset } from './dataset';
 import type { AnalyticsDataset } from './types';
 
-let cached: AnalyticsDataset | null = null;
-
-// No metrics API in the backend yet; resolves a deterministic sample dataset
 export const analyticsService = {
   async dataset(): Promise<AnalyticsDataset> {
-    cached ??= buildDataset();
-    return cached;
+    return toDataset(await adminService.analytics());
   }
 };

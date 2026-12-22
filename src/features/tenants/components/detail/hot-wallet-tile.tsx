@@ -42,8 +42,7 @@ export function HotWalletTile({ tenant }: { tenant: TenantDto }) {
         key: 'wallet',
         title: 'Ví nóng',
         icon: <Icons.zWallet size={16} />,
-        signal,
-        action: 'Nạp gas'
+        signal
       }}
     />
   );

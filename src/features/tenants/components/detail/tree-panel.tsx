@@ -4,11 +4,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ZCard, ZCardBody, ZGrid, zSpan, type ZSpan } from '@/components/zentrix/primitives';
 import { useWalletTree } from '@/features/wallet/api/queries';
 import type { TenantDto, TenantF0Dto, TenantTreeCounts } from '../../api/types';
-import { sampleTreeCounts, summarizeTree, treeViewerToF0 } from '../../utils/tree';
+import { summarizeTree, treeViewerToF0 } from '../../utils/tree';
 import { SetF0Form } from '../set-f0-form';
 import { F0Card } from './f0-card';
 import { PanelError } from './panel-error';
-import { SampleNote } from './sample-note';
 import { TreeCard } from './tree-card';
 
 const SKELETON_ROWS = 3;
@@ -19,17 +18,16 @@ interface TreeLayoutProps {
   tenant: TenantDto;
   f0: TenantF0Dto;
   counts: TenantTreeCounts;
-  footer?: React.ReactNode;
 }
 
-function TreeLayout({ tenant, f0, counts, footer }: TreeLayoutProps) {
+function TreeLayout({ tenant, f0, counts }: TreeLayoutProps) {
   return (
     <ZGrid>
       <div className={zSpan(5)}>
         <F0Card tenant={tenant} f0={f0} hideAssign />
       </div>
       <div className={zSpan(7)}>
-        <TreeCard counts={counts} footer={footer} />
+        <TreeCard counts={counts} />
       </div>
     </ZGrid>
   );
@@ -74,20 +72,10 @@ function LiveTree({ tenant, tenantUserId }: { tenant: TenantDto; tenantUserId: s
   );
 }
 
-// Real wallet-svc tree when the F0 tenant_user is known, sample otherwise
+// wallet-svc tree under the F0; the assign form while the tenant has none
 export function TreePanel({ tenant }: { tenant: TenantDto }) {
   if (tenant.f0TenantUserId) {
     return <LiveTree tenant={tenant} tenantUserId={tenant.f0TenantUserId} />;
-  }
-  if (tenant.f0) {
-    return (
-      <TreeLayout
-        tenant={tenant}
-        f0={tenant.f0}
-        counts={sampleTreeCounts(tenant)}
-        footer={<SampleNote>Dữ liệu mẫu · sàn chưa có F0 trong backend</SampleNote>}
-      />
-    );
   }
   return (
     <ZGrid>
