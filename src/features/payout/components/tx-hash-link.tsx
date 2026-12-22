@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 
 export enum ExplorerChain {
   BSC = 'bsc',
+  BSC_TESTNET = 'bsc-testnet',
   ETHEREUM = 'ethereum',
   ARBITRUM = 'arbitrum',
   POLYGON = 'polygon'
@@ -14,6 +15,7 @@ export enum ExplorerChain {
 
 const EXPLORER_TX_URL: Record<ExplorerChain, string> = {
   [ExplorerChain.BSC]: 'https://bscscan.com/tx/',
+  [ExplorerChain.BSC_TESTNET]: 'https://testnet.bscscan.com/tx/',
   [ExplorerChain.ETHEREUM]: 'https://etherscan.io/tx/',
   [ExplorerChain.ARBITRUM]: 'https://arbiscan.io/tx/',
   [ExplorerChain.POLYGON]: 'https://polygonscan.com/tx/'
