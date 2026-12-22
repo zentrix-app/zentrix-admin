@@ -14,6 +14,8 @@ export const tenantService = {
   async statements(tenantId: string): Promise<TenantStatementDto[]> {
     const page = await adminService.statements({
       tenant_id: tenantId,
+      // One row per day: a re-pull replaces the receipt it retried
+      latest: true,
       page_size: Math.min(TENANT_STATEMENT_LIMIT, ADMIN_MAX_PAGE_SIZE)
     });
     return page.items.map(toTenantStatement);

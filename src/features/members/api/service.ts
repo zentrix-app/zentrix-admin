@@ -1,18 +1,22 @@
 import { adminService, ADMIN_MAX_PAGE_SIZE } from '@/lib/services/admin.service';
-import { fetchAll } from '@/lib/services/fetch-all';
+import { fetchAll, type FetchedAll } from '@/lib/services/fetch-all';
 import { toMember, toUnownedAccount } from './mapper';
 import type { MemberDto, UnownedMtAccountDto } from './types';
 
 export const memberService = {
-  async list(): Promise<MemberDto[]> {
-    const rows = await fetchAll((page) =>
-      adminService.members({ page, page_size: ADMIN_MAX_PAGE_SIZE })
+  async list(): Promise<FetchedAll<MemberDto>> {
+    const { items, total } = await fetchAll(
+      (page) => adminService.members({ page, page_size: ADMIN_MAX_PAGE_SIZE }),
+      (m) => m.tenant_user_id
     );
-    return rows.map(toMember);
+    return { items: items.map(toMember), total };
   },
 
-  async unownedMtAccounts(): Promise<UnownedMtAccountDto[]> {
-    const rows = await adminService.unownedAccounts({ page_size: ADMIN_MAX_PAGE_SIZE });
-    return rows.map(toUnownedAccount);
+  async unownedMtAccounts(): Promise<FetchedAll<UnownedMtAccountDto>> {
+    const { items, total } = await fetchAll(
+      (page) => adminService.unownedAccounts({ page, page_size: ADMIN_MAX_PAGE_SIZE }),
+      (a) => a.id
+    );
+    return { items: items.map(toUnownedAccount), total };
   }
 };

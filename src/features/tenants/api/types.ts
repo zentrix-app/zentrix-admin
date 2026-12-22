@@ -1,3 +1,5 @@
+import { StatementSource } from '@/features/statements/types';
+
 export enum TenantStatus {
   ACTIVE = 'ACTIVE',
   SETUP = 'SETUP',
@@ -91,7 +93,7 @@ export interface TenantStatementDto {
   id: string;
   date: string;
   status: StatementStatus;
-  source: 'PULL' | 'UPLOAD';
+  source: StatementSource;
   linesTotal: number;
   linesAccepted: number;
   linesRejected: number;

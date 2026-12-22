@@ -1,6 +1,7 @@
 import { Dim, GoalFact, Measure } from '@/features/analytics/api/types';
 import { goalTotal, totalOf } from '@/features/analytics/lib/engine';
 import { selectedTenants, withoutDim } from '@/features/analytics/lib/filters';
+import { StatementStatus } from '@/features/tenants/api/types';
 import type { OverviewModel } from './hooks/use-overview-data';
 
 export interface Goal {
@@ -17,14 +18,13 @@ const LINKED_TARGET = 0.9;
 const FAST_WD_TARGET = 0.98;
 const CLAWBACK_CAP = 0.03;
 const PERCENT = 100;
-const PROCESSED = 'PROCESSED';
 
 const pct = (ratio: number): string => `${(ratio * PERCENT).toFixed(1)}%`;
 const ratioOf = (part: number, whole: number): number => (whole > 0 ? part / whole : 0);
 
 // Operating goals over the selected tenants and period
 export function computeGoals(model: OverviewModel): Goal[] {
-  const { ds, query, cur, win } = model;
+  const { ds, query, cur } = model;
   const codes = new Set(selectedTenants(ds, query));
   const tenants = ds.tenants.filter((t) => codes.has(t.code));
 
@@ -33,12 +33,12 @@ export function computeGoals(model: OverviewModel): Goal[] {
     totalOf(ds, query, Measure.MEMBER_TOTAL, cur)
   );
 
+  // Today's statement only arrives tomorrow, so the goal covers days up to yesterday
+  const statementDays = ds.days.slice(cur.start, cur.end).filter((d) => d < ds.asOf);
   // A day counts when every selected tenant has a fully processed statement for it
-  const okDays = ds.days
-    .slice(cur.start, cur.end)
-    .filter(
-      (d) => tenants.length > 0 && tenants.every((t) => t.statements[d] === PROCESSED)
-    ).length;
+  const okDays = statementDays.filter(
+    (d) => tenants.length > 0 && tenants.every((t) => t.statements[d] === StatementStatus.PROCESSED)
+  ).length;
 
   const fast = ratioOf(
     goalTotal(ds, query, GoalFact.WD_FAST, cur),
@@ -63,10 +63,10 @@ export function computeGoals(model: OverviewModel): Goal[] {
     {
       key: 'statements',
       label: 'Sao kê xử lý đủ',
-      target: `mục tiêu ${win.length}/${win.length}`,
-      value: `${okDays}/${win.length} ngày`,
-      met: okDays === win.length,
-      bar: ratioOf(okDays, win.length) * PERCENT
+      target: `mục tiêu ${statementDays.length}/${statementDays.length}`,
+      value: `${okDays}/${statementDays.length} ngày`,
+      met: okDays === statementDays.length,
+      bar: ratioOf(okDays, statementDays.length) * PERCENT
     },
     {
       key: 'fast-wd',

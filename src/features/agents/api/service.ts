@@ -1,9 +1,8 @@
 import { ZRange } from '@/components/zentrix/range-select';
+import { reportDaysAgo } from '@/lib/report-day';
 import { adminService } from '@/lib/services/admin.service';
 import { toAgent } from './mapper';
 import type { AgentDto } from './types';
-
-const DAY_MS = 86_400_000;
 
 export const RANGE_DAYS: Record<ZRange, number> = {
   [ZRange.DAYS_7]: 7,
@@ -15,7 +14,8 @@ export const RANGE_DAYS: Record<ZRange, number> = {
 
 export const agentService = {
   async list(range: ZRange): Promise<AgentDto[]> {
-    const from = new Date(Date.now() - RANGE_DAYS[range] * DAY_MS).toISOString();
+    // N report days ending today, starting at 00:00 Vietnam time like the backend's day buckets
+    const from = reportDaysAgo(RANGE_DAYS[range] - 1);
     return (await adminService.agents({ from })).map(toAgent);
   }
 };

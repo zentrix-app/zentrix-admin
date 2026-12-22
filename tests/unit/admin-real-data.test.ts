@@ -11,9 +11,19 @@ import {
 } from '@/features/analytics/api/types';
 import { breakdown, goalTotal, totalOf } from '@/features/analytics/lib/engine';
 import { toMember } from '@/features/members/api/mapper';
-import { MemberStatus } from '@/features/members/api/types';
-import { toTenant } from '@/features/tenants/api/mapper';
-import { HealthLevel, TenantSetupGap, TenantStatus } from '@/features/tenants/api/types';
+import { MemberLevel, MemberStatus } from '@/features/members/api/types';
+import { statementSourceOf } from '@/features/statements/api/mapper';
+import { StatementSource } from '@/features/statements/types';
+import { statementStatusOf, toTenant } from '@/features/tenants/api/mapper';
+import {
+  HealthLevel,
+  StatementStatus,
+  TenantSetupGap,
+  TenantStatus
+} from '@/features/tenants/api/types';
+import { reportDay, reportDaysAgo } from '@/lib/report-day';
+import type { Page } from '@/lib/services/base.service';
+import { fetchAll, isTruncated } from '@/lib/services/fetch-all';
 import { toWithdrawalView } from '@/features/withdrawals/api/mapper';
 import { ChainState, UserTier, WithdrawalTab } from '@/features/withdrawals/types';
 import type {
@@ -134,6 +144,54 @@ describe('member mapper', () => {
       MemberStatus.NEGATIVE_BALANCE
     );
     expect(toMember(memberRaw()).joinedAt).toBe('2026-12-03');
+  });
+
+  it('dates members in Vietnam time and tolerates unknown roles', () => {
+    // 20:00 UTC on the 2nd is already the 3rd in Ho Chi Minh City
+    const late = toMember(
+      memberRaw({ linked_at: '2026-12-02T20:00:00Z', last_trade_at: '2026-12-20T18:30:00Z' })
+    );
+    expect(late.joinedAt).toBe('2026-12-03');
+    expect(late.lastTradeAt).toBe('2026-12-21');
+    expect(toMember(memberRaw({ role: 'IB' })).level).toBe(MemberLevel.F2);
+  });
+});
+
+describe('statement mappers', () => {
+  it('normalizes wire status and source', () => {
+    expect(statementStatusOf('PROCESSED')).toBe(StatementStatus.PROCESSED);
+    expect(statementStatusOf('QUEUED')).toBe(StatementStatus.PENDING);
+    expect(statementSourceOf('UPLOAD')).toBe(StatementSource.ADMIN_UPLOAD);
+    expect(statementSourceOf('PULL')).toBe(StatementSource.AUTO);
+  });
+});
+
+describe('fetchAll', () => {
+  const page = (n: number, ids: string[]): Page<{ id: string }> => ({
+    items: ids.map((id) => ({ id })),
+    total: 3,
+    page: n,
+    pageSize: 2,
+    totalPages: 2
+  });
+
+  it('drops rows that shift onto the next page and reports the backend total', async () => {
+    // A new row arrived between the two requests, pushing b onto page 2 as well
+    const all = await fetchAll(
+      (n) => Promise.resolve(n === 1 ? page(1, ['a', 'b']) : page(2, ['b', 'c'])),
+      (r) => r.id
+    );
+    expect(all.items.map((r) => r.id)).toEqual(['a', 'b', 'c']);
+    expect(isTruncated(all)).toBe(false);
+    expect(isTruncated({ items: [{ id: 'a' }], total: 5 })).toBe(true);
+  });
+});
+
+describe('report day', () => {
+  it('counts days in Vietnam time', () => {
+    const now = new Date('2026-12-21T18:00:00Z');
+    expect(reportDay(now)).toBe('2026-12-22');
+    expect(reportDaysAgo(6, now)).toBe('2026-12-16');
   });
 });
 

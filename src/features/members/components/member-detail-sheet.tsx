@@ -86,9 +86,7 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
               <ZKv label='Đã rút' value={`${formatAmount(member.totalWithdrawn)} USDT`} />
               <ZKv
                 label='Lệnh gần nhất'
-                value={
-                  member.lastTradeAt ? formatDate(member.lastTradeAt.slice(0, 10)) : EMPTY_CELL
-                }
+                value={member.lastTradeAt ? formatDate(member.lastTradeAt) : EMPTY_CELL}
               />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>

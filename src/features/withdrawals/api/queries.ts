@@ -28,9 +28,9 @@ export function useWithdrawalViews() {
   const { data: tenants = [] } = useTenants();
   const rows = React.useMemo<WithdrawalView[]>(() => {
     const index = indexTenants(tenants);
-    return (history.data ?? []).map((raw) => toWithdrawalView(raw, index));
+    return (history.data?.items ?? []).map((raw) => toWithdrawalView(raw, index));
   }, [history.data, tenants]);
-  return { ...history, rows };
+  return { ...history, rows, total: history.data?.total ?? 0 };
 }
 
 export interface RecheckResult {

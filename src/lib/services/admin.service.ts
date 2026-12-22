@@ -35,8 +35,8 @@ export class AdminService extends BaseService {
     return this.getPage('/members', params(p));
   }
 
-  unownedAccounts(p?: AdminListParams): Promise<AdminUnownedAccountRaw[]> {
-    return this.get('/trading-accounts/unowned', params(p));
+  unownedAccounts(p?: AdminListParams): Promise<Page<AdminUnownedAccountRaw>> {
+    return this.getPage('/trading-accounts/unowned', params(p));
   }
 
   withdrawals(p?: AdminListParams): Promise<Page<AdminWithdrawalRaw>> {

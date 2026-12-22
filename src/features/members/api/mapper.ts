@@ -1,6 +1,13 @@
 import { initialsOf, num, toneOf } from '@/lib/identity';
+import { reportDay } from '@/lib/report-day';
 import type { AdminMemberRaw, AdminUnownedAccountRaw } from '@/lib/services/admin.types';
 import { MemberLevel, MemberStatus, type MemberDto, type UnownedMtAccountDto } from './types';
+
+const LEVELS = new Set<string>(Object.values(MemberLevel));
+
+// An unknown role is shown as the lowest level rather than dropped
+const levelOf = (role: string): MemberLevel =>
+  LEVELS.has(role) ? (role as MemberLevel) : MemberLevel.F2;
 
 function statusOf(raw: AdminMemberRaw): MemberStatus {
   if (raw.role === MemberLevel.F2 && !raw.parent_tenant_user_id) return MemberStatus.UNLINKED;
@@ -14,7 +21,7 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   name: raw.name,
   initials: initialsOf(raw.name),
   avatarTone: toneOf(raw.tenant_user_id),
-  level: raw.role as MemberLevel,
+  level: levelOf(raw.role),
   uplineName: raw.parent_name ?? undefined,
   email: raw.email,
   referralCode: raw.referral_code ?? undefined,
@@ -26,8 +33,8 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   availableBalance: num(raw.available_balance),
   pendingBalance: num(raw.pending_balance),
   totalWithdrawn: num(raw.total_withdrawn),
-  lastTradeAt: raw.last_trade_at ?? undefined,
-  joinedAt: (raw.linked_at ?? raw.created_at).slice(0, 10),
+  lastTradeAt: raw.last_trade_at ? reportDay(raw.last_trade_at) : undefined,
+  joinedAt: reportDay(raw.linked_at ?? raw.created_at),
   status: statusOf(raw)
 });
 
@@ -35,7 +42,7 @@ export const toUnownedAccount = (raw: AdminUnownedAccountRaw): UnownedMtAccountD
   account: raw.account_number,
   tenantCode: raw.tenant_code,
   platform: [raw.platform, raw.account_type, raw.currency].filter(Boolean).join(' · '),
-  lastTradeAt: raw.last_trade_at?.slice(0, 10),
+  lastTradeAt: raw.last_trade_at ? reportDay(raw.last_trade_at) : undefined,
   monthLots: num(raw.month_lots),
   trades: raw.trades,
   rebateUsd: num(raw.rebate_usd)

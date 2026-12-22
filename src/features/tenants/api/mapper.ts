@@ -1,3 +1,4 @@
+import { StatementSource } from '@/features/statements/types';
 import type { AdminStatementRaw, AdminTenantRaw } from '@/lib/services/admin.types';
 import { initialsOf, num, toneOf } from '@/lib/identity';
 import { hoursSince, timeAgo } from '@/lib/relative-time';
@@ -86,7 +87,7 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     brokerCode: raw.code,
     name: raw.name,
     initial: markInitial(raw.name),
-    markTone: toneOf(raw.id),
+    markTone: toneOf(raw.code),
     status: statusOf(raw, gaps),
     setupGaps: gaps,
     createdAt: raw.created_at,
@@ -125,13 +126,18 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
 
 const STATEMENT_STATUSES = new Set<string>(Object.values(StatementStatus));
 
+// Statuses the admin does not know yet read as pending, never as processed
+export const statementStatusOf = (status: string): StatementStatus =>
+  STATEMENT_STATUSES.has(status) ? (status as StatementStatus) : StatementStatus.PENDING;
+
 export const toTenantStatement = (raw: AdminStatementRaw): TenantStatementDto => ({
   id: raw.id,
   date: raw.date,
-  status: STATEMENT_STATUSES.has(raw.status)
-    ? (raw.status as StatementStatus)
-    : StatementStatus.PENDING,
-  source: raw.source,
+  status: statementStatusOf(raw.status),
+  source:
+    raw.source === StatementSource.ADMIN_UPLOAD
+      ? StatementSource.ADMIN_UPLOAD
+      : StatementSource.AUTO,
   linesTotal: raw.lines_total,
   linesAccepted: raw.lines_accepted,
   linesRejected: raw.lines_rejected,

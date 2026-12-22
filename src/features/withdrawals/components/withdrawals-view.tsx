@@ -25,7 +25,10 @@ const STAT_SKELETON = <Skeleton className='h-[31px] w-24' />;
 
 export function WithdrawalsView() {
   const now = useNow();
-  const { rows, isLoading, isError, refetch } = useWithdrawalViews();
+  const { rows, total, isLoading, isError, refetch } = useWithdrawalViews();
+  // The page cap keeps only the newest rows; say so rather than show partial totals silently
+  const eyebrow =
+    total > rows.length ? `${PAGE_EYEBROW} · ${rows.length}/${total} lệnh mới nhất` : PAGE_EYEBROW;
   const { data: tenants = [] } = useTenants();
   const filters = useWithdrawalFilters(rows);
   const selection = useRowSelection(filters.visible);
@@ -50,7 +53,7 @@ export function WithdrawalsView() {
 
   return (
     <PageContainer
-      pageEyebrow={PAGE_EYEBROW}
+      pageEyebrow={eyebrow}
       pageTitle='Lệnh rút'
       pageHeaderAction={
         <ZButton

@@ -8,7 +8,9 @@ import { useTenants } from '@/features/tenants/api/queries';
 import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
 import { StatStrip } from '@/components/zentrix/stat-strip';
 import { useNow } from '@/hooks/use-now';
+import { isTruncated } from '@/lib/services/fetch-all';
 import { useStatements } from '../api/queries';
+import type { StatementRow } from '../types';
 import { PULL_SCHEDULE_NOTE } from '../constants';
 import { exportStatementsCsv } from '../lib/export';
 import { brokerCodeOf } from '../lib/broker-code';
@@ -19,11 +21,16 @@ import { UploadStatementDialog } from './upload-statement-dialog';
 
 const ALL_TENANTS_LABEL = 'Tất cả sàn';
 const LIST_NOTE = 'Kết quả xử lý sao kê từ broker-svc';
+const EMPTY_ROWS: StatementRow[] = [];
 
 export function StatementsView() {
   const now = useNow();
   const { scope } = useTenantScope();
-  const { data: statements = [], isLoading } = useStatements();
+  const { data, isLoading } = useStatements();
+  const statements = data?.items ?? EMPTY_ROWS;
+  const listNote = isTruncated(data)
+    ? `${LIST_NOTE} · ${statements.length}/${data?.total} sao kê mới nhất`
+    : LIST_NOTE;
   const { data: tenants = [] } = useTenants();
   const [activeId, setActiveId] = React.useState<string>();
   const [uploadOpen, setUploadOpen] = React.useState(false);
@@ -66,7 +73,7 @@ export function StatementsView() {
         <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận'>
           <ZCardHeader
             title='Sao kê đã nhận'
-            action={<span className='text-z-muted text-[11px]'>{LIST_NOTE}</span>}
+            action={<span className='text-z-muted text-[11px]'>{listNote}</span>}
           />
           <StatementTable
             rows={rows}

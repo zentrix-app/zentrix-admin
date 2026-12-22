@@ -1,14 +1,17 @@
-import { StatementStatus } from '@/features/tenants/api/types';
+import { statementStatusOf } from '@/features/tenants/api/mapper';
 import type { AdminStatementRaw } from '@/lib/services/admin.types';
 import { StatementSource, type StatementRow } from '../types';
+
+export const statementSourceOf = (source: string): StatementSource =>
+  source === StatementSource.ADMIN_UPLOAD ? StatementSource.ADMIN_UPLOAD : StatementSource.AUTO;
 
 export const toStatementRow = (raw: AdminStatementRaw): StatementRow => ({
   id: raw.id,
   tenantId: raw.tenant_id,
   tenantCode: raw.tenant_code,
   date: raw.date,
-  status: raw.status as StatementStatus,
-  source: raw.source === 'UPLOAD' ? StatementSource.ADMIN_UPLOAD : StatementSource.AUTO,
+  status: statementStatusOf(raw.status),
+  source: statementSourceOf(raw.source),
   receivedAt: raw.received_at,
   linesTotal: raw.lines_total,
   linesAccepted: raw.lines_accepted,

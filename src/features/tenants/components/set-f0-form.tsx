@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { tenantKeys } from '@/features/tenants/api/queries';
 import { walletKeys } from '@/features/wallet/api/queries';
 import { Icons } from '@/components/icons';
 import {
@@ -87,6 +88,8 @@ export function SetF0Form({
       });
       // New F0 changes the tree root, so drop every cached tree
       void queryClient.invalidateQueries({ queryKey: walletKeys.trees() });
+      // The tenant's F0 and setup gaps change too
+      void queryClient.invalidateQueries({ queryKey: tenantKeys.all });
       toast.success(
         `Thành công! Đã gán tài khoản ${tenantUserId} làm F0 Master cho sàn với tỷ lệ ${rateValue}`
       );

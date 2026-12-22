@@ -11,6 +11,7 @@ import {
 import { formatAmount } from '@/lib/format-number';
 import type { VaultSnapshotDto } from '../api/types';
 import { LOW_GAS_BNB, ROLE_LABEL, ROLE_TONE } from '../constants';
+import { cn } from '@/lib/utils';
 import { VaultAddress } from './vault-address';
 
 const GAS_DIGITS = 4;
@@ -56,7 +57,7 @@ export function VaultAccountsCard({
                 </ZTd>
                 <ZTd
                   align='right'
-                  className={Number(a.gasBnb) < LOW_GAS_BNB ? 'text-z-warn-text' : undefined}
+                  className={cn(Number(a.gasBnb) < LOW_GAS_BNB && 'text-z-warn-text')}
                 >
                   {formatAmount(a.gasBnb, GAS_DIGITS)}
                 </ZTd>

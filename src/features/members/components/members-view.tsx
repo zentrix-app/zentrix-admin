@@ -47,11 +47,12 @@ export function MembersView({ initialQuery }: { initialQuery?: string }) {
   const eyebrow = data.isLoading
     ? data.scopeLabel
     : `${data.scopeLabel} · ${data.memberTotal} thành viên`;
+  const note = data.truncated ? ' · danh sách bị giới hạn, dùng ô tìm kiếm để thu hẹp' : '';
 
   return (
     <PageContainer
       isLoading={data.isLoading}
-      pageEyebrow={eyebrow}
+      pageEyebrow={`${eyebrow}${note}`}
       pageTitle='Đại lý & trader'
       pageHeaderAction={
         <ZButton onClick={() => exportMembers(data.rows, tenantName)} disabled={!data.rows.length}>

@@ -1,11 +1,13 @@
 // Raw /api/v1/admin/* payloads (backend-go admin-svc); money and lots are decimal strings
 export type Decimal = string;
 
+// Status, role and source fields stay plain strings: they are unvalidated wire values that each mapper normalizes to its domain enum
+
 export interface AdminTenantRaw {
   id: string;
   code: string;
   name: string;
-  status: 'ACTIVE' | 'SUSPENDED' | 'DISABLED';
+  status: string;
   created_at: string;
   sso_configured: boolean;
   members: { f0: number; f1: number; f2: number; total: number; unlinked: number };
@@ -43,7 +45,7 @@ export interface AdminMemberRaw {
   user_id: number;
   name: string;
   email: string;
-  role: 'F0' | 'F1' | 'F2';
+  role: string;
   status: string;
   referral_code: string | null;
   parent_tenant_user_id: string | null;
@@ -100,7 +102,7 @@ export interface AdminWithdrawalRaw {
   receive_amount: Decimal;
   network: string;
   wallet_address: string;
-  status: 'PENDING' | 'BROADCAST' | 'CONFIRMED' | 'FAILED' | 'NEEDS_REVIEW';
+  status: string;
   tx_hash: string | null;
   requested_at: string;
   broadcast_at: string | null;
@@ -123,8 +125,8 @@ export interface AdminStatementRaw {
   tenant_code: string;
   tenant_name: string;
   date: string;
-  source: 'PULL' | 'UPLOAD';
-  status: 'PROCESSED' | 'PARTIAL' | 'FAILED';
+  source: string;
+  status: string;
   lines_total: number;
   lines_accepted: number;
   lines_rejected: number;
@@ -199,6 +201,8 @@ export interface AdminListParams {
   search?: string;
   from?: string;
   to?: string;
+  // Statements only: newest receipt per tenant and day
+  latest?: boolean;
   page?: number;
   page_size?: number;
 }

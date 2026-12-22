@@ -5,15 +5,12 @@ import { Icons } from '@/components/icons';
 import { ZButton, ZCard, ZPill, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import { RepullButton } from '@/features/statements/components/repull-button';
 import { UploadStatementDialog } from '@/features/statements/components/upload-statement-dialog';
+import { SOURCE_LABEL } from '@/features/statements/constants';
 import { downloadCsv } from '@/lib/csv';
+import { cn } from '@/lib/utils';
 import type { TenantDto, TenantStatementDto } from '../../api/types';
 import { EMPTY_VALUE, STATEMENT_STATUS_META } from '../../constants';
 import { formatDayMonth } from '../../utils/format';
-
-const SOURCE_LABEL: Record<TenantStatementDto['source'], string> = {
-  PULL: 'Tự kéo',
-  UPLOAD: 'Tải lên'
-};
 
 function StatementRow({ row, brokerCode }: { row: TenantStatementDto; brokerCode: string }) {
   const meta = STATEMENT_STATUS_META[row.status];
@@ -29,7 +26,7 @@ function StatementRow({ row, brokerCode }: { row: TenantStatementDto; brokerCode
       <ZTd align='right'>
         {row.linesAccepted}/{row.linesTotal}
       </ZTd>
-      <ZTd align='right' className={row.linesRejected ? 'text-z-down-text font-semibold' : ''}>
+      <ZTd align='right' className={cn(row.linesRejected > 0 && 'text-z-down-text font-semibold')}>
         {row.linesRejected}
       </ZTd>
       <ZTd className='text-z-muted max-w-[320px] truncate' title={row.error}>
@@ -52,8 +49,8 @@ function exportCsv(tenant: TenantDto, rows: TenantStatementDto[]) {
     ['Ngày', 'Trạng thái', 'Nguồn', 'Dòng nhận', 'Tổng dòng', 'Dòng từ chối', 'Lỗi', 'Nhận lúc'],
     rows.map((r) => [
       r.date,
-      r.status,
-      r.source,
+      STATEMENT_STATUS_META[r.status].label,
+      SOURCE_LABEL[r.source],
       r.linesAccepted,
       r.linesTotal,
       r.linesRejected,
