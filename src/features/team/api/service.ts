@@ -1,27 +1,37 @@
-import {
-  MOCK_AUDIT_AS_OF,
-  MOCK_AUDIT_LOG,
-  MOCK_ROLE_PERMISSIONS,
-  MOCK_TEAM_MEMBERS,
-  MOCK_TEAM_SETTINGS
-} from './mock';
-import { AuditLogDto, RolePermissionMatrix, TeamMemberDto, TeamSettingsDto } from './types';
+import type { Page } from '@/lib/services/base.service';
+import { platformApi } from '@/lib/services/platform.service';
+import { teamApi } from '@/lib/services/team.service';
+import type {
+  ChangePasswordBody,
+  CreateAdminBody,
+  UpdateAdminBody
+} from '@/lib/services/team.types';
+import { toAuditEntry, toAuditParams, toCredentials, toTeamMember } from './mapper';
+import type { AdminCredentials, AuditEntryDto, AuditFilters, TeamMemberDto } from './types';
 
-// No team/roles/audit endpoint in the backend yet; resolves design sample data
 export const teamService = {
   async members(): Promise<TeamMemberDto[]> {
-    return MOCK_TEAM_MEMBERS;
+    return (await teamApi.admins()).map(toTeamMember);
   },
 
-  async settings(): Promise<TeamSettingsDto> {
-    return MOCK_TEAM_SETTINGS;
+  async create(body: CreateAdminBody): Promise<AdminCredentials> {
+    return toCredentials(await teamApi.createAdmin(body));
   },
 
-  async rolePermissions(): Promise<RolePermissionMatrix> {
-    return MOCK_ROLE_PERMISSIONS;
+  async resetCredentials(id: string): Promise<AdminCredentials> {
+    return toCredentials(await teamApi.resetCredentials(id));
   },
 
-  async auditLog(): Promise<AuditLogDto> {
-    return { asOf: MOCK_AUDIT_AS_OF, entries: MOCK_AUDIT_LOG };
+  update: (id: string, body: UpdateAdminBody) => teamApi.updateAdmin(id, body),
+
+  changePassword: (body: ChangePasswordBody) => teamApi.changePassword(body),
+
+  async auditLog(
+    filters: AuditFilters,
+    page: number,
+    pageSize: number
+  ): Promise<Page<AuditEntryDto>> {
+    const result = await platformApi.auditLogs(toAuditParams(filters, page, pageSize));
+    return { ...result, items: result.items.map(toAuditEntry) };
   }
 };

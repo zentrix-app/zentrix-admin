@@ -16,6 +16,10 @@ const LEVEL_TEXT: Partial<Record<HealthLevel, string>> = {
 // Table cell: compact value / limit with a thin bar
 export function UsageCellMeter({ usage }: { usage: MetricUsage }) {
   const unlimited = usage.limit === null;
+  // Without a plan there is no cap to compare with, which is not the same as unlimited
+  if (usage.level === HealthLevel.NONE) {
+    return <span className='num text-[12.5px] font-semibold'>{formatCount(usage.value)}</span>;
+  }
   return (
     <div
       className='min-w-[112px]'
@@ -54,7 +58,9 @@ export function UsageDetailMeter({ usage }: { usage: MetricUsage }) {
           <span className={cn('font-semibold', LEVEL_TEXT[usage.level])}>
             {formatCount(usage.value)}
           </span>
-          <span className='text-z-muted'> / {formatLimit(usage.limit)}</span>
+          {usage.level !== HealthLevel.NONE && (
+            <span className='text-z-muted'> / {formatLimit(usage.limit)}</span>
+          )}
         </span>
       </div>
       {!unlimited && (

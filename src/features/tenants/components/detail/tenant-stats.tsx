@@ -20,8 +20,8 @@ function buildStats(t: TenantDto): KpiStripItem[] {
       key: 'withdrawals',
       label: 'Rút đang chạy',
       value: t.runningWithdrawalCount,
-      hint: `${formatAmount(t.runningWithdrawalUsdt)} USDT · ${t.reviewWithdrawalCount} chờ duyệt`,
-      tone: t.reviewWithdrawalCount > 0 ? KpiTone.WARN : KpiTone.DEFAULT
+      hint: `${formatAmount(t.runningWithdrawalUsdt)} USDT · ${t.pendingApprovalCount} chờ duyệt · ${t.reviewWithdrawalCount} cần xem xét`,
+      tone: t.pendingApprovalCount + t.reviewWithdrawalCount > 0 ? KpiTone.WARN : KpiTone.DEFAULT
     },
     {
       key: 'unlinked',

@@ -1,3 +1,4 @@
+import { WalletAccountStatus } from '@/features/wallet/api/types';
 import { initialsOf, num, toneOf } from '@/lib/identity';
 import { reportDay } from '@/lib/report-day';
 import type { AdminMemberRaw, AdminUnownedAccountRaw } from '@/lib/services/admin.types';
@@ -17,6 +18,7 @@ function statusOf(raw: AdminMemberRaw): MemberStatus {
 
 export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   id: raw.tenant_user_id,
+  tenantId: raw.tenant_id,
   tenantCode: raw.tenant_code,
   name: raw.name,
   initials: initialsOf(raw.name),
@@ -35,7 +37,9 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   totalWithdrawn: num(raw.total_withdrawn),
   lastTradeAt: raw.last_trade_at ? reportDay(raw.last_trade_at) : undefined,
   joinedAt: reportDay(raw.linked_at ?? raw.created_at),
-  status: statusOf(raw)
+  status: statusOf(raw),
+  walletFrozen: raw.wallet_status === WalletAccountStatus.FROZEN,
+  frozenReason: raw.frozen_reason ?? undefined
 });
 
 export const toUnownedAccount = (raw: AdminUnownedAccountRaw): UnownedMtAccountDto => ({

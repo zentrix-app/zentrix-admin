@@ -3,7 +3,8 @@ import type { AdminAgentRaw } from '@/lib/services/admin.types';
 import type { AgentDto } from './types';
 
 const pct = (part: number, whole: number): number => (whole ? (part / whole) * 100 : 0);
-const rate = (value: string | null): number | null => (value === null ? null : num(value));
+// Null or absent means no rate applies, never a default one
+const rate = (value?: string | null): number | null => (value ? num(value) : null);
 
 export function toAgent(raw: AdminAgentRaw): AgentDto {
   const commission = num(raw.commission_usd);

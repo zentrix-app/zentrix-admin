@@ -15,6 +15,9 @@ const DEFAULT_LOOKBACK_BLOCKS = 200_000;
 export const RPC_MAX_BLOCK_RANGE = 10_000;
 export const RPC_PARALLEL_QUERIES = 4;
 export const MAX_EVENTS = 50;
+// Bounds one scan so a slow RPC cannot hold back the vault state
+export const MAX_LOG_QUERIES = 40;
+export const LOG_SCAN_BUDGET_MS = 15_000;
 
 export interface VaultAccountConfig {
   label: string;

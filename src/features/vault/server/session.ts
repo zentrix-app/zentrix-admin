@@ -1,4 +1,5 @@
 import { SIM_ACCESS_TOKEN, SIM_LOGIN_ENABLED } from '@/lib/auth/constants';
+import { isEnded } from '@/lib/auth/ended-sessions';
 import { isUsableAccessToken } from '@/lib/auth/jwt';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 
@@ -10,7 +11,7 @@ const PROBE_TIMEOUT_MS = 5_000;
 export async function isAdminSession(token: string | undefined): Promise<boolean> {
   if (!token) return false;
   if (SIM_LOGIN_ENABLED && token === SIM_ACCESS_TOKEN) return true;
-  if (!isUsableAccessToken(token)) return false;
+  if (!isUsableAccessToken(token) || isEnded(token)) return false;
   const { baseUrl, prefix } = SERVICE_CONFIGS.ADMIN;
   try {
     const res = await fetch(`${baseUrl}${prefix}${PROBE_PATH}`, {

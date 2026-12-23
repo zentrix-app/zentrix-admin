@@ -36,9 +36,16 @@ export function MemberRow({ member, tenant, onView }: MemberRowProps) {
       <ZTd align='right'>{formatAmount(member.monthLots)}</ZTd>
       <ZTd className='num text-z-muted'>{formatDate(member.joinedAt)}</ZTd>
       <ZTd>
-        <ZPill tone={status.tone} dot>
-          {status.label}
-        </ZPill>
+        <span className='flex flex-wrap gap-1.5'>
+          <ZPill tone={status.tone} dot>
+            {status.label}
+          </ZPill>
+          {member.walletFrozen && (
+            <span title={member.frozenReason}>
+              <ZPill tone='down'>Ví bị khóa</ZPill>
+            </span>
+          )}
+        </span>
       </ZTd>
       <ZTd align='right'>
         <ZButton size='sm' onClick={() => onView(member)} aria-label={`Xem ${member.name}`}>

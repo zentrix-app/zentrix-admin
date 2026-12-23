@@ -3,7 +3,6 @@ import type { TenantDto } from '../../api/types';
 import { EMPTY_VALUE, TENANT_STATUS_META } from '../../constants';
 import { formatDate } from '../../utils/format';
 
-// Read-only: tenant settings are managed in the backend config, not from here
 export function SettingsCard({ tenant }: { tenant: TenantDto }) {
   const rows = [
     { label: 'Tên sàn', value: tenant.name },
@@ -20,8 +19,8 @@ export function SettingsCard({ tenant }: { tenant: TenantDto }) {
     { label: 'Tạo lúc', value: formatDate(tenant.createdAt) }
   ];
   return (
-    <ZCard aria-label='Cài đặt sàn'>
-      <ZCardHeader title='Cài đặt sàn' subtitle='Chỉ xem · thay đổi qua cấu hình backend' />
+    <ZCard aria-label='Thông tin sàn'>
+      <ZCardHeader title='Thông tin sàn' />
       <ZCardBody className='text-[13px]'>
         {rows.map((row) => (
           <ZKv key={row.label} label={row.label} value={row.value} />

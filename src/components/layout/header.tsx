@@ -9,17 +9,24 @@ import { useHeaderSlot } from './header-slot';
 import { MobileMenu } from './mobile-nav';
 import { ThemeToggle } from './theme-toggle';
 
+const FAILED_TEXT = 'Không đọc được số việc cần xử lý';
+const LOADING_TEXT = 'Đang đếm việc cần xử lý';
+const NONE_TEXT = 'Không có việc cần xử lý';
+
 // Bell points at whatever needs an operator: withdrawals under review first, then statements
 function AttentionBell() {
   const counts = useNavCounts();
-  const withdrawals = counts[NavCountKey.WITHDRAWALS] ?? 0;
-  const statements = counts[NavCountKey.STATEMENTS] ?? 0;
+  const sources = [counts[NavCountKey.WITHDRAWALS], counts[NavCountKey.STATEMENTS]];
+  const [withdrawals, statements] = sources.map((count) => count ?? 0);
   const pending = withdrawals + statements;
   const href = withdrawals > 0 || !statements ? ADMIN_ROUTES.withdrawals : ADMIN_ROUTES.statements;
+  const partial = sources.includes(undefined) ? LOADING_TEXT : NONE_TEXT;
+  const idle = sources.includes(null) ? FAILED_TEXT : partial;
   return (
     <Link
       href={href}
-      aria-label={pending ? `${pending} việc cần xử lý` : 'Không có việc cần xử lý'}
+      aria-label={pending ? `${pending} việc cần xử lý` : idle}
+      title={pending ? undefined : idle}
       className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-[34px] items-center justify-center rounded-xl border'
     >
       <Icons.zBell size={16} />

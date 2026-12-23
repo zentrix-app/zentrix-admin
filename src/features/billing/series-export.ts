@@ -7,15 +7,14 @@ const SERIES_CSV_HEADER = [
   'Chia sẻ doanh thu (USD)',
   'MRR (USD)',
   'Sàn trả phí',
-  'Quá hạn (USD)',
-  'Dùng thử'
+  'Quá hạn (USD)'
 ];
 
 // Monthly billing figures for the selected range as CSV
 export function exportBillingSeries(series: BillingSeries, asOf: string): void {
   const { single } = series;
   downloadCsv(
-    `zentrix-billing-${asOf}.csv`,
+    `zentrix-doanh-thu-${asOf}.csv`,
     SERIES_CSV_HEADER,
     series.mrr.map((p, i) => [
       p.month,
@@ -23,8 +22,7 @@ export function exportBillingSeries(series: BillingSeries, asOf: string): void {
       p.revenueShareUsd,
       p.totalUsd,
       single[BillingKpi.PAYING][i]?.value,
-      single[BillingKpi.OVERDUE][i]?.value,
-      single[BillingKpi.TRIALS][i]?.value
+      single[BillingKpi.OVERDUE][i]?.value
     ])
   );
 }

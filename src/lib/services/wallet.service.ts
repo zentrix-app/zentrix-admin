@@ -1,6 +1,21 @@
+import { toLedgerEntry, toWalletAccount } from '@/features/wallet/api/account-mapper';
 import { toWalletTree } from '@/features/wallet/api/tree-mapper';
-import { WalletTreeDto, WalletTreeRaw } from '@/features/wallet/api/types';
-import { BaseService } from './base.service';
+import {
+  AdjustBalanceInput,
+  ConfirmWithdrawalInput,
+  CreateF0Input,
+  LedgerEntryDto,
+  LedgerEntryRaw,
+  WalletAccountDto,
+  WalletAccountRaw,
+  WalletRef,
+  WalletTreeDto,
+  WalletTreeRaw
+} from '@/features/wallet/api/types';
+import { BaseService, type Page } from './base.service';
+
+const refPath = ({ tenantId, tenantUserId }: WalletRef) =>
+  `${encodeURIComponent(tenantId)}/${encodeURIComponent(tenantUserId)}`;
 
 export class WalletService extends BaseService {
   constructor() {
@@ -17,18 +32,89 @@ export class WalletService extends BaseService {
   }
 
   /**
-   * Admin: approve a requested withdrawal and trigger payout.
-   * No dev fallback on purpose: a mocked success must never look like a real approval.
+   * Admin: make a member the tenant's F0. Matches Go backend: POST /api/v1/wallet/tree/f0
    */
-  async confirmWithdrawal(withdrawalId: string): Promise<unknown> {
-    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/confirm`, {});
+  async createF0({ tenantId, userId, referralCode }: CreateF0Input): Promise<unknown> {
+    return this.post('/tree/f0', {
+      tenant_id: tenantId,
+      user_id: userId,
+      referral_code: referralCode
+    });
   }
 
   /**
-   * Admin: reject a withdrawal and refund the balance.
+   * Admin: settle a NEEDS_REVIEW withdrawal as paid, recording its on-chain tx.
+   * No dev fallback on purpose: a mocked success must never look like a real approval.
    */
-  async failWithdrawal(withdrawalId: string, reason: string): Promise<unknown> {
-    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/fail`, { reason });
+  async confirmWithdrawal(withdrawalId: string, input: ConfirmWithdrawalInput): Promise<unknown> {
+    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/confirm`, {
+      tx_hash: input.txHash,
+      block_number: input.blockNumber,
+      ...(input.overrideChainCheck && { override_chain_check: true })
+    });
+  }
+
+  /**
+   * Admin: refund a NEEDS_REVIEW withdrawal once the chain check passes.
+   * The override is for super admins and never works after a proven payment.
+   */
+  async failWithdrawal(
+    withdrawalId: string,
+    reason: string,
+    overrideChainCheck = false
+  ): Promise<unknown> {
+    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/fail`, {
+      reason,
+      ...(overrideChainCheck && { override_chain_check: true })
+    });
+  }
+
+  /**
+   * Admin: release a PENDING_APPROVAL withdrawal to payout-svc.
+   */
+  async approveWithdrawal(withdrawalId: string): Promise<unknown> {
+    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/approve`);
+  }
+
+  /**
+   * Admin: turn down a PENDING_APPROVAL withdrawal and refund the held balance.
+   */
+  async rejectWithdrawal(withdrawalId: string, reason: string): Promise<unknown> {
+    return this.post(`/withdrawals/${encodeURIComponent(withdrawalId)}/reject`, { reason });
+  }
+
+  /**
+   * Balances and freeze state of one member's wallet.
+   */
+  async getAccount(ref: WalletRef): Promise<WalletAccountDto> {
+    return toWalletAccount(await this.get<WalletAccountRaw>(`/balances/${refPath(ref)}`));
+  }
+
+  async getLedger(ref: WalletRef, page: number, pageSize: number): Promise<Page<LedgerEntryDto>> {
+    const result = await this.getPage<LedgerEntryRaw>(`/accounts/${refPath(ref)}/ledger`, {
+      page,
+      page_size: pageSize
+    });
+    return { ...result, items: result.items.map(toLedgerEntry) };
+  }
+
+  async freezeAccount(ref: WalletRef, reason: string): Promise<unknown> {
+    return this.post(`/accounts/${refPath(ref)}/freeze`, { reason });
+  }
+
+  async unfreezeAccount(ref: WalletRef, reason: string): Promise<unknown> {
+    return this.post(`/accounts/${refPath(ref)}/unfreeze`, { reason });
+  }
+
+  /**
+   * Super admin: change the available balance; the key makes a retry safe.
+   */
+  async adjustBalance(input: AdjustBalanceInput): Promise<unknown> {
+    return this.post(`/accounts/${refPath(input)}/adjust`, {
+      amount: input.amount,
+      reason: input.reason,
+      idempotency_key: input.idempotencyKey
+    });
   }
 }
 

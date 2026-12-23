@@ -1,4 +1,5 @@
 import { adminService, ADMIN_MAX_PAGE_SIZE } from '@/lib/services/admin.service';
+import { ApiError, fetchWithRefresh } from '@/lib/services/base.service';
 import { fetchAll, type FetchedAll } from '@/lib/services/fetch-all';
 import { toStatementRow } from './mapper';
 import { UPLOAD_ENDPOINT, pullEndpoint } from '../constants';
@@ -26,7 +27,10 @@ const errorMessage = (body: GatewayEnvelope<unknown> | null, status: number, fal
 async function readResult<T>(res: Response, fallback: string): Promise<T> {
   const json = (await res.json().catch(() => null)) as GatewayEnvelope<T> | null;
   if (!res.ok || json?.success === false || !json?.data)
-    throw new Error(errorMessage(json, res.status, fallback));
+    throw new ApiError({
+      message: errorMessage(json, res.status, fallback),
+      statusCode: res.status
+    });
   return json.data;
 }
 
@@ -45,13 +49,13 @@ export const statementService = {
     const body = new FormData();
     body.append('tenant_id', tenantId);
     body.append('file', file);
-    const res = await fetch(UPLOAD_ENDPOINT, { method: 'POST', body });
+    const res = await fetchWithRefresh(UPLOAD_ENDPOINT, { method: 'POST', body });
     return readResult(res, 'Tải sao kê thất bại');
   },
 
   // Real re-pull: broker-svc POST /brokers/{broker}/statements/pull via the admin gateway
   async pullStatement({ brokerCode, date }: PullStatementPayload): Promise<PullStatementResult> {
-    const res = await fetch(pullEndpoint(brokerCode, date), { method: 'POST' });
+    const res = await fetchWithRefresh(pullEndpoint(brokerCode, date), { method: 'POST' });
     return readResult(res, 'Kéo lại sao kê thất bại');
   }
 };

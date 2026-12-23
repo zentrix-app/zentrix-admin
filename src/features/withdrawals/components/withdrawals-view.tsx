@@ -5,18 +5,24 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZButton, ZGrid, ZNote } from '@/components/zentrix/primitives';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { StatStrip } from '@/components/zentrix/stat-strip';
 import { useTenants } from '@/features/tenants/api/queries';
+import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { ALL_TENANTS } from '@/features/tenants/tenant-scope';
 import { useNow } from '@/hooks/use-now';
+import { hasFailed } from '@/lib/query-group';
 import { useRecheckOnChain, useWithdrawalViews } from '../api/queries';
 import { PAGE_EYEBROW } from '../constants';
 import { SettleDialog, useRowSelection } from '../hooks/use-row-selection';
 import { useWithdrawalFilters } from '../hooks/use-withdrawal-filters';
 import { exportWithdrawalsCsv } from '../lib/export';
 import { buildWithdrawalStats } from '../lib/stats';
+import { WithdrawalTab } from '../types';
+import { ApproveDialog } from './approve-dialog';
 import { ConfirmSuccessDialog } from './confirm-success-dialog';
 import { RefundDialog } from './refund-dialog';
+import { RejectDialog } from './reject-dialog';
 import { WithdrawalDetail } from './withdrawal-detail';
 import { WithdrawalDetailPlaceholder } from './withdrawal-detail-placeholder';
 import { WithdrawalListCard } from './withdrawal-list-card';
@@ -25,11 +31,14 @@ const STAT_SKELETON = <Skeleton className='h-[31px] w-24' />;
 
 export function WithdrawalsView() {
   const now = useNow();
-  const { rows, total, isLoading, isError, refetch } = useWithdrawalViews();
+  const list = useWithdrawalViews();
+  const { rows, total, isLoading, isError, refetch } = list;
+  const failed = hasFailed(list);
   // The page cap keeps only the newest rows; say so rather than show partial totals silently
   const eyebrow =
     total > rows.length ? `${PAGE_EYEBROW} · ${rows.length}/${total} lệnh mới nhất` : PAGE_EYEBROW;
-  const { data: tenants = [] } = useTenants();
+  const tenantsQuery = useTenants();
+  const { data: tenants = [] } = tenantsQuery;
   const filters = useWithdrawalFilters(rows);
   const selection = useRowSelection(filters.visible);
   const recheck = useRecheckOnChain();
@@ -50,6 +59,13 @@ export function WithdrawalsView() {
     });
 
   const closeDialog = (open: boolean) => !open && selection.closeDialog();
+  // The row may have left this tab, so look it up among all of them
+  const showCurrentState = () => {
+    selection.closeDialog();
+    if (!dialogView) return;
+    filters.setTab(WithdrawalTab.ALL);
+    selection.setActiveId(dialogView.id);
+  };
 
   return (
     <PageContainer
@@ -64,54 +80,74 @@ export function WithdrawalsView() {
         </ZButton>
       }
     >
-      {isError && (
+      <TenantsLoadNote query={tenantsQuery} />
+      {failed && <LoadErrorCard title='Không tải được danh sách lệnh rút' query={list} />}
+      {isError && !failed && (
         <ZNote className='border-z-down-soft bg-z-down-soft text-z-down-text items-center'>
           <Icons.alertCircle className='size-4 shrink-0' />
-          <span className='flex-1'>Không tải được danh sách lệnh rút.</span>
+          <span className='flex-1'>
+            Không cập nhật được danh sách lệnh rút, đang hiện số liệu cũ.
+          </span>
           <ZButton size='sm' onClick={() => refetch()}>
             <Icons.refresh /> Thử lại
           </ZButton>
         </ZNote>
       )}
-      <StatStrip ariaLabel='Số liệu' items={stats} />
-      <ZGrid>
-        <WithdrawalListCard
-          filters={filters}
-          tenantOptions={tenantOptions}
-          showTenantFilter={filters.scope === ALL_TENANTS}
-          now={now}
-          loading={isLoading}
-          activeId={active?.id}
-          onActivate={selection.setActiveId}
-          checked={selection.checked}
-          checkedCount={selection.checkedIds.length}
-          onToggle={selection.toggle}
-          onRecheck={handleRecheck}
-          rechecking={recheck.isPending}
-        />
-        {active ? (
-          <WithdrawalDetail
-            view={active}
-            onConfirm={() => selection.openDialog(SettleDialog.CONFIRM)}
-            onRefund={() => selection.openDialog(SettleDialog.REFUND)}
-          />
-        ) : (
-          <WithdrawalDetailPlaceholder loading={isLoading} />
-        )}
-      </ZGrid>
+      {!failed && (
+        <>
+          <StatStrip ariaLabel='Số liệu' items={stats} />
+          <ZGrid>
+            <WithdrawalListCard
+              filters={filters}
+              tenantOptions={tenantOptions}
+              showTenantFilter={filters.scope === ALL_TENANTS}
+              now={now}
+              loading={isLoading}
+              activeId={active?.id}
+              onActivate={selection.setActiveId}
+              checked={selection.checked}
+              checkedCount={selection.checkedIds.length}
+              onToggle={selection.toggle}
+              onRecheck={handleRecheck}
+              rechecking={recheck.isPending}
+            />
+            {active ? (
+              <WithdrawalDetail view={active} onAction={selection.openDialog} />
+            ) : (
+              <WithdrawalDetailPlaceholder loading={isLoading} />
+            )}
+          </ZGrid>
+        </>
+      )}
       {dialogView && (
         <>
+          <ApproveDialog
+            key={`approve-${dialogView.id}`}
+            view={dialogView}
+            open={dialog === SettleDialog.APPROVE}
+            onOpenChange={closeDialog}
+            onStale={showCurrentState}
+          />
+          <RejectDialog
+            key={`reject-${dialogView.id}`}
+            view={dialogView}
+            open={dialog === SettleDialog.REJECT}
+            onOpenChange={closeDialog}
+            onStale={showCurrentState}
+          />
           <ConfirmSuccessDialog
             key={`confirm-${dialogView.id}`}
             view={dialogView}
             open={dialog === SettleDialog.CONFIRM}
             onOpenChange={closeDialog}
+            onStale={showCurrentState}
           />
           <RefundDialog
             key={`refund-${dialogView.id}`}
             view={dialogView}
             open={dialog === SettleDialog.REFUND}
             onOpenChange={closeDialog}
+            onStale={showCurrentState}
           />
         </>
       )}

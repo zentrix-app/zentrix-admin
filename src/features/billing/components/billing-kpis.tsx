@@ -1,33 +1,9 @@
-import * as React from 'react';
-import { Icons } from '@/components/icons';
 import { ZTrend, type ZDeltaValue, type ZKpiItem } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { MONEY_UNIT, TRIAL_WINDOW_DAYS } from '../constants';
+import { MONEY_UNIT } from '../constants';
 import { BillingKpi, type BillingSeries, type KpiPoint } from '../kpi-series';
 import type { BillingMetrics } from '../metrics';
-import { formatDayMonth } from '../utils';
-
-// Signed percent change with a trend icon, colored by direction (also used by the dashboard)
-export function MrrDelta({ pct, against }: { pct: number; against: string }) {
-  const up = pct >= 0;
-  const Icon = up ? Icons.trendingUp : Icons.trendingDown;
-  return (
-    <span className='inline-flex items-center gap-1'>
-      <span
-        className={cn(
-          'inline-flex items-center gap-0.5 font-semibold',
-          up ? 'text-z-up-text' : 'text-z-down-text'
-        )}
-      >
-        <Icon className='size-3.5' aria-hidden='true' />
-        {up ? '+' : '−'}
-        {Math.abs(pct).toFixed(1)}%
-      </span>
-      so với {against}
-    </span>
-  );
-}
 
 const trendOf = (diff: number): ZTrend =>
   diff > 0 ? ZTrend.UP : diff < 0 ? ZTrend.DOWN : ZTrend.FLAT;
@@ -56,7 +32,7 @@ export interface BillingKpiView {
 }
 
 const count = (n: number) => String(n);
-const money = (n: number) => formatAmount(n, 0);
+const money = (n: number) => formatAmount(n);
 
 export function buildKpiViews(
   m: BillingMetrics,
@@ -64,14 +40,15 @@ export function buildKpiViews(
   tenantName: (code: string) => string
 ): BillingKpiView[] {
   const pct = m.mrrDeltaPct;
-  const mrrDelta: ZDeltaValue = {
-    label: `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}% so với ${m.prevLabel}`,
-    trend: trendOf(pct),
-    positive: pct >= 0
-  };
-  const trials = series.single[BillingKpi.TRIALS];
-  const trial = m.trialsEnding[0];
-  const split = `${formatAmount(m.subscriptionMrrUsd)} gói + ${formatAmount(m.revenueShareUsd)} chia sẻ doanh thu / tháng`;
+  const mrrDelta: ZDeltaValue | undefined =
+    pct === undefined
+      ? undefined
+      : {
+          label: `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct).toFixed(1)}% so với ${m.prevLabel}`,
+          trend: trendOf(pct),
+          positive: pct >= 0
+        };
+  const split = `${formatAmount(m.subscriptionMrrUsd)} gói + ${formatAmount(m.revenueShareUsd)} chia sẻ doanh thu tháng này`;
   return [
     {
       item: {
@@ -100,7 +77,9 @@ export function buildKpiViews(
         value: m.payingCount,
         delta: seriesDelta(series.single[BillingKpi.PAYING], count, true)
       },
-      note: m.pastDueCount ? `${m.pastDueCount} sàn quá hạn thanh toán` : 'Tất cả sàn đúng hạn'
+      note: m.pastDueCount
+        ? `${m.pastDueCount} sàn quá hạn thanh toán`
+        : 'Không có sàn nào quá hạn thanh toán'
     },
     {
       item: {
@@ -115,17 +94,6 @@ export function buildKpiViews(
       note: m.overdueInvoices.length
         ? `${m.overdueInvoices.length} hoá đơn · ${m.overdueInvoices.map((i) => tenantName(i.tenantCode)).join(', ')}`
         : 'Không có hoá đơn quá hạn'
-    },
-    {
-      item: {
-        key: BillingKpi.TRIALS,
-        label: 'Dùng thử',
-        value: trials[trials.length - 1]?.value ?? 0,
-        delta: seriesDelta(trials, count, true)
-      },
-      note: trial
-        ? `${m.trialsEnding.length} sắp chuyển đổi · ${tenantName(trial.subscription.tenantCode)} hết hạn ${formatDayMonth(trial.subscription.trialEndsAt ?? '')} · +${formatAmount(trial.potentialMrrUsd)} MRR`
-        : `Không có sàn hết dùng thử trong ${TRIAL_WINDOW_DAYS} ngày tới`
     }
   ];
 }

@@ -6,6 +6,7 @@ import { formatDayMonth, markInitial } from '../utils/format';
 import {
   HealthLevel,
   StatementStatus,
+  TenantBackendStatus,
   TenantSetupGap,
   type TenantDto,
   type TenantSignal,
@@ -75,7 +76,7 @@ function setupGaps(raw: AdminTenantRaw): TenantSetupGap[] {
 }
 
 function statusOf(raw: AdminTenantRaw, gaps: TenantSetupGap[]): TenantStatus {
-  if (raw.status !== 'ACTIVE') return TenantStatus.PAUSED;
+  if (raw.status !== TenantBackendStatus.ACTIVE) return TenantStatus.PAUSED;
   return gaps.length ? TenantStatus.SETUP : TenantStatus.ACTIVE;
 }
 
@@ -89,6 +90,7 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     initial: markInitial(raw.name),
     markTone: toneOf(raw.code),
     status: statusOf(raw, gaps),
+    isActive: raw.status === TenantBackendStatus.ACTIVE,
     setupGaps: gaps,
     createdAt: raw.created_at,
     memberCount: raw.members.total,
@@ -106,6 +108,7 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     runningWithdrawalUsdt: num(raw.withdrawals_in_progress_amount),
     runningWithdrawalCount: raw.withdrawals_in_progress,
     reviewWithdrawalCount: raw.withdrawals_in_review,
+    pendingApprovalCount: raw.withdrawals_pending_approval ?? 0,
     lastTradeAt: raw.last_trade_received_at ?? undefined,
     sso: ssoSignal(raw),
     webhook: webhookSignal(raw, now),

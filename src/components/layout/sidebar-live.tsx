@@ -1,7 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { hasFailed } from '@/lib/query-group';
 import { adminService } from '@/lib/services/admin.service';
+import { cn } from '@/lib/utils';
 
 const LIVE_MINUTES = 30;
 const LIVE_REFRESH_MS = 30_000;
@@ -10,13 +12,14 @@ const MIN_BAR_PCT = 4;
 
 // Trades the backend received in the last half hour, one bar per minute; hidden on short screens
 export function SidebarLive() {
-  const { data } = useQuery({
+  const { data, error } = useQuery({
     queryKey: ['admin', 'activity', LIVE_MINUTES],
     queryFn: () => adminService.activity(LIVE_MINUTES),
     refetchInterval: LIVE_REFRESH_MS
   });
   const buckets = data?.buckets ?? [];
   const peak = Math.max(1, ...buckets.map((b) => b.trades));
+  const failed = hasFailed({ data, error });
   const perMinute = data ? (data.trades / data.window_minutes).toFixed(1) : '—';
 
   return (
@@ -25,7 +28,10 @@ export function SidebarLive() {
         <span className='flex items-center gap-1.5 text-[11px] font-semibold'>
           <span
             aria-hidden='true'
-            className='bg-z-up size-[7px] rounded-full shadow-[0_0_0_3px_var(--z-up-soft)]'
+            className={cn(
+              'size-[7px] rounded-full',
+              failed ? 'bg-z-muted' : 'bg-z-up shadow-[0_0_0_3px_var(--z-up-soft)]'
+            )}
           />
           Trực tiếp
         </span>
@@ -33,7 +39,9 @@ export function SidebarLive() {
       </div>
       <div className='mt-1.5 mb-2 flex items-baseline gap-1.5' role='status' aria-live='polite'>
         <span className='num text-xl font-bold'>{data?.active_accounts ?? '—'}</span>
-        <span className='text-z-muted text-[11px]'>tài khoản có lệnh · {perMinute} lệnh/phút</span>
+        <span className='text-z-muted text-[11px]'>
+          {failed ? 'không đọc được số liệu' : `tài khoản có lệnh · ${perMinute} lệnh/phút`}
+        </span>
       </div>
       <div aria-hidden='true' className='flex h-9 items-end gap-0.5'>
         {buckets.map((b) => (

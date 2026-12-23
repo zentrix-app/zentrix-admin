@@ -37,6 +37,7 @@ describe('admin login simulation', () => {
   it('does not accept hardcoded credentials when the backend is offline', async () => {
     const req = new NextRequest('http://localhost:3001/api/auth/login', {
       method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost:3001' },
       body: JSON.stringify({ email: 'admin@sim.local', password: 'anything' })
     });
     const res = await authPost(req, { params: Promise.resolve({ path: ['login'] }) });

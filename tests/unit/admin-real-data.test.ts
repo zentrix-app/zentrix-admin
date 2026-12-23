@@ -73,6 +73,7 @@ const tenantRaw = (over: Partial<AdminTenantRaw> = {}): AdminTenantRaw => ({
     month_commission_usd: '38.5'
   },
   withdrawals_in_review: 1,
+  withdrawals_pending_approval: 3,
   withdrawals_in_progress: 2,
   withdrawals_in_progress_amount: '150.25',
   ...over
@@ -85,6 +86,7 @@ describe('tenant mapper', () => {
     expect(t.brokerCode).toBe('sim');
     expect(t.monthCommissionUsd).toBe(38.5);
     expect(t.runningWithdrawalUsdt).toBe(150.25);
+    expect(t.pendingApprovalCount).toBe(3);
     expect(t.webhook.level).toBe(HealthLevel.OK);
     expect(t.statement.level).toBe(HealthLevel.OK);
     expect(t.f0?.initials).toBe('MN');
@@ -144,6 +146,13 @@ describe('member mapper', () => {
       MemberStatus.NEGATIVE_BALANCE
     );
     expect(toMember(memberRaw()).joinedAt).toBe('2026-12-03');
+  });
+
+  it('marks frozen wallets and accepts members without a wallet', () => {
+    const frozen = toMember(memberRaw({ wallet_status: 'FROZEN', frozen_reason: 'nghi gian lận' }));
+    expect([frozen.walletFrozen, frozen.frozenReason]).toEqual([true, 'nghi gian lận']);
+    const none = toMember(memberRaw({ wallet_status: null, frozen_reason: null }));
+    expect([none.walletFrozen, none.frozenReason]).toEqual([false, undefined]);
   });
 
   it('dates members in Vietnam time and tolerates unknown roles', () => {
@@ -380,13 +389,18 @@ describe('withdrawal mapper', () => {
   };
 
   it('uses the real user and payout fields', () => {
+    const exact = toWithdrawalView(
+      { ...wd, amount: '1234.123456', receive_amount: '1233.900001' },
+      new Map()
+    );
+    expect([exact.amountText, exact.netAmountText]).toEqual(['1,234.123456', '1,233.900001']);
     const v = toWithdrawalView(wd, new Map());
     expect(v.user.name).toBe('Trần Thị Lan');
     expect(v.user.tier).toBe(UserTier.F1);
     expect(v.tab).toBe(WithdrawalTab.SUCCESS);
     expect(v.chain.state).toBe(ChainState.CONFIRMED);
     expect(v.chain.block).toBe(123);
-    expect(v.netAmount).toBe(99);
+    expect(v.netAmountText).toBe('99.00');
     expect(v.settleable).toBe(false);
   });
 });

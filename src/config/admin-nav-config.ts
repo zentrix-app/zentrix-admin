@@ -11,6 +11,8 @@ export interface AdminNavItem {
   icon: keyof typeof Icons;
   description?: string;
   countKey?: NavCountKey;
+  // Hidden from operators; the page itself is guarded too
+  superAdminOnly?: boolean;
   // Shown in the phone bottom tab bar
   mobile?: boolean;
 }
@@ -34,12 +36,11 @@ export const ADMIN_ROUTES = {
   statements: '/statements',
   members: '/members',
   team: '/team',
-  audit: '/team#audit',
-  notifications: '/notifications',
+  audit: '/audit',
   login: '/login'
 } as const;
 
-// Sidebar groups; SaaS pages (team, notifications, plans, usage, billing, flags) run on sample data and stay out of the menu
+// Sidebar groups
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: 'Phân tích',
@@ -97,8 +98,62 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn'
       }
     ]
+  },
+  {
+    label: 'Nền tảng',
+    items: [
+      {
+        title: 'Gói dịch vụ',
+        url: ADMIN_ROUTES.plans,
+        icon: 'pro',
+        description: 'Gói, giá và gói đang dùng của từng sàn'
+      },
+      {
+        title: 'Mức sử dụng',
+        url: ADMIN_ROUTES.usage,
+        icon: 'adjustments',
+        description: 'Thành viên, lệnh và lệnh rút của từng sàn so với hạn mức gói'
+      },
+      {
+        title: 'Hoá đơn & doanh thu',
+        url: ADMIN_ROUTES.billing,
+        icon: 'billing',
+        description: 'Hoá đơn theo tháng, ghi nhận thanh toán và doanh thu từ các sàn'
+      }
+    ]
+  },
+  {
+    label: 'Hệ thống',
+    items: [
+      {
+        title: 'Cờ tính năng',
+        url: ADMIN_ROUTES.flags,
+        icon: 'settings',
+        description: 'Bật tắt tính năng cho mọi sàn hoặc tắt riêng từng sàn'
+      },
+      {
+        title: 'Nhóm & quyền',
+        url: ADMIN_ROUTES.team,
+        icon: 'shieldCheck',
+        description: 'Thêm người, phân quyền theo sàn và cấp lại đăng nhập',
+        superAdminOnly: true
+      },
+      {
+        title: 'Nhật ký thao tác',
+        url: ADMIN_ROUTES.audit,
+        icon: 'history',
+        description: 'Ai đã làm gì, lúc nào, trên sàn nào'
+      }
+    ]
   }
 ];
+
+// Groups an admin may open; until the role is known, super-admin pages stay hidden
+export const visibleNavGroups = (isSuperAdmin: boolean): AdminNavGroup[] =>
+  ADMIN_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => isSuperAdmin || !item.superAdminOnly)
+  })).filter((group) => group.items.length > 0);
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
 

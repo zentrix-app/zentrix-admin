@@ -1,4 +1,4 @@
-import { CSV_FILENAME, TAB_LABEL } from '../constants';
+import { CSV_FILENAME, SOURCE_LABEL, TAB_LABEL } from '../constants';
 import type { WithdrawalView } from '../types';
 import { downloadCsv } from '@/lib/csv';
 import { chainLabel } from './labels';
@@ -15,8 +15,12 @@ const HEADER = [
   'Tx hash',
   'Tạo lúc',
   'Trạng thái',
-  'Trên chain'
+  'Trên chain',
+  'Nguồn'
 ];
+
+// Without thousands separators, so spreadsheets read a number
+const plainAmount = (text: string) => text.replaceAll(',', '');
 
 export function exportWithdrawalsCsv(rows: WithdrawalView[]): void {
   downloadCsv(
@@ -27,14 +31,15 @@ export function exportWithdrawalsCsv(rows: WithdrawalView[]): void {
       row.user.name,
       row.user.tier,
       row.tenant.name,
-      row.amount.toFixed(2),
-      row.netAmount.toFixed(2),
+      plainAmount(row.amountText),
+      plainAmount(row.netAmountText),
       row.currency,
       row.address,
       row.txHash,
       row.createdAt.toISOString(),
       TAB_LABEL[row.tab],
-      chainLabel(row)
+      chainLabel(row),
+      SOURCE_LABEL[row.source]
     ])
   );
 }

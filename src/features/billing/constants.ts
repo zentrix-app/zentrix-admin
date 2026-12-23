@@ -1,21 +1,22 @@
 import type { Icons } from '@/components/icons';
 import type { ZTone } from '@/components/zentrix/primitives';
-import { BillingCycle } from '@/features/subscriptions/api/types';
-import { InvoiceLineKind, InvoiceStatus, PaymentMethodKind, PaymentOutcome } from './api/types';
+import { InvoiceLineKind, InvoiceStatus, PaymentMethodKind } from './api/types';
 
 export const MONEY_UNIT = 'USD';
 export const EMPTY_CELL = '—';
-// Appended to toasts for actions that have no billing endpoint yet
-export const SAMPLE_NOTE = 'Chưa nối API billing, chưa có thay đổi nào được lưu.';
-// Trials ending within this window count as converting soon
-export const TRIAL_WINDOW_DAYS = 30;
+// Months of history asked from the backend, the longest chart range
+export const OVERVIEW_MONTHS = 12;
+// Ended months offered when generating invoices
+export const GENERATE_MONTHS = 12;
+// Set by the backend when an invoice is issued
+export const PAYMENT_TERM_DAYS = 14;
 
 export const INVOICE_STATUS_META: Record<InvoiceStatus, { label: string; tone: ZTone }> = {
   [InvoiceStatus.DRAFT]: { label: 'Nháp', tone: 'neu' },
-  [InvoiceStatus.SENT]: { label: 'Đã gửi', tone: 'info' },
+  [InvoiceStatus.SENT]: { label: 'Đã phát hành', tone: 'info' },
   [InvoiceStatus.PAID]: { label: 'Đã thanh toán', tone: 'up' },
   [InvoiceStatus.OVERDUE]: { label: 'Quá hạn', tone: 'down' },
-  [InvoiceStatus.VOID]: { label: 'Huỷ', tone: 'neu' }
+  [InvoiceStatus.VOID]: { label: 'Đã huỷ', tone: 'neu' }
 };
 
 export const STATUS_ALL = 'ALL' as const;
@@ -35,8 +36,7 @@ export const statusFilterLabel = (filter: InvoiceStatusFilter): string =>
 
 export const LINE_KIND_LABEL: Record<InvoiceLineKind, string> = {
   [InvoiceLineKind.PLAN_FEE]: 'Phí gói',
-  [InvoiceLineKind.REVENUE_SHARE]: 'Chia sẻ doanh thu',
-  [InvoiceLineKind.ADJUSTMENT]: 'Điều chỉnh'
+  [InvoiceLineKind.REVENUE_SHARE]: 'Chia sẻ doanh thu'
 };
 
 export const PAYMENT_METHOD_META: Record<
@@ -44,18 +44,7 @@ export const PAYMENT_METHOD_META: Record<
   { label: string; icon: keyof typeof Icons }
 > = {
   [PaymentMethodKind.CARD]: { label: 'Thẻ', icon: 'creditCard' },
-  [PaymentMethodKind.BANK_TRANSFER]: { label: 'Chuyển khoản', icon: 'billing' },
-  [PaymentMethodKind.NONE]: { label: 'Chưa có', icon: 'alertCircle' }
-};
-
-export const PAYMENT_OUTCOME_META: Record<PaymentOutcome, { label: string; tone: ZTone }> = {
-  [PaymentOutcome.SUCCEEDED]: { label: 'Thành công', tone: 'up' },
-  [PaymentOutcome.FAILED]: { label: 'Thất bại', tone: 'down' }
-};
-
-export const BILLING_CYCLE_LABEL: Record<BillingCycle, string> = {
-  [BillingCycle.MONTHLY]: 'Hằng tháng',
-  [BillingCycle.YEARLY]: 'Hằng năm'
+  [PaymentMethodKind.BANK_TRANSFER]: { label: 'Chuyển khoản', icon: 'billing' }
 };
 
 export const INVOICE_CSV_HEADER = [
@@ -65,8 +54,8 @@ export const INVOICE_CSV_HEADER = [
   'Kỳ đến',
   'Phí gói (USD)',
   'Chia sẻ doanh thu (USD)',
-  'Điều chỉnh (USD)',
   'Tổng (USD)',
+  'Đã thu (USD)',
   'Trạng thái',
   'Hạn thanh toán'
 ];

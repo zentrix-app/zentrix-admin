@@ -110,6 +110,7 @@ function snapshot(
     accounts,
     events: [],
     scannedFromBlock: 0,
+    missingRanges: [],
     headBlock: 0,
     readAt: '',
     ...over

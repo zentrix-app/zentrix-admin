@@ -11,18 +11,10 @@ export enum TenantTab {
 }
 
 export const TENANT_TAB_PARAM = 'tab';
-export const WIZARD_STEP_PARAM = 'step';
-export const WIZARD_CODE_PARAM = 'code';
 
 export function tenantDetailHref(code: string, tab: TenantTab = TenantTab.OVERVIEW): string {
   const base = `${ADMIN_ROUTES.tenants}/${code}`;
   return tab === TenantTab.OVERVIEW ? base : `${base}?${TENANT_TAB_PARAM}=${tab}`;
-}
-
-export function tenantWizardHref(step: number, code?: string): string {
-  const params = new URLSearchParams({ [WIZARD_STEP_PARAM]: String(step) });
-  if (code) params.set(WIZARD_CODE_PARAM, code);
-  return `${ADMIN_ROUTES.tenantNew}?${params.toString()}`;
 }
 
 // Next search params can be repeated; keep the first value

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { tenantService } from './service';
 
 // Tenant figures move with every trade; refresh in the background
@@ -16,6 +16,19 @@ export function useTenants() {
     queryFn: () => tenantService.list(),
     refetchInterval: TENANT_REFRESH_MS
   });
+}
+
+// Read again right before a save, to notice another admin's change
+export function useLatestTenantName(tenantId: string) {
+  const queryClient = useQueryClient();
+  return async () => {
+    const tenants = await queryClient.fetchQuery({
+      queryKey: tenantKeys.list(),
+      queryFn: () => tenantService.list(),
+      staleTime: 0
+    });
+    return tenants.find((t) => t.id === tenantId)?.name;
+  };
 }
 
 // One tenant by code, read from the shared list query

@@ -3,9 +3,10 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZCard, ZCardBody, ZGrid, zSpan, type ZSpan } from '@/components/zentrix/primitives';
 import { useWalletTree } from '@/features/wallet/api/queries';
+import { apiErrorMessage } from '@/lib/api-error';
 import type { TenantDto, TenantF0Dto, TenantTreeCounts } from '../../api/types';
 import { summarizeTree, treeViewerToF0 } from '../../utils/tree';
-import { SetF0Form } from '../set-f0-form';
+import { F0AssignPanel } from '../f0-assign-panel';
 import { F0Card } from './f0-card';
 import { PanelError } from './panel-error';
 import { TreeCard } from './tree-card';
@@ -59,7 +60,7 @@ function LiveTree({ tenant, tenantUserId }: { tenant: TenantDto; tenantUserId: s
         <ZCardBody>
           <PanelError
             title='Không tải được cây từ backend'
-            detail={error.message}
+            detail={apiErrorMessage(error, 'Có lỗi khi tải dữ liệu')}
             onRetry={() => refetch()}
             retrying={isFetching}
           />
@@ -72,7 +73,7 @@ function LiveTree({ tenant, tenantUserId }: { tenant: TenantDto; tenantUserId: s
   );
 }
 
-// wallet-svc tree under the F0; the assign form while the tenant has none
+// wallet-svc tree under the F0; the assign panel while the tenant has none
 export function TreePanel({ tenant }: { tenant: TenantDto }) {
   if (tenant.f0TenantUserId) {
     return <LiveTree tenant={tenant} tenantUserId={tenant.f0TenantUserId} />;
@@ -83,7 +84,7 @@ export function TreePanel({ tenant }: { tenant: TenantDto }) {
         <F0Card tenant={tenant} hideAssign />
       </div>
       <div className={zSpan(12)}>
-        <SetF0Form tenantId={tenant.id} />
+        <F0AssignPanel tenantId={tenant.id} />
       </div>
     </ZGrid>
   );

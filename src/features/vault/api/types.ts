@@ -37,6 +37,12 @@ export interface VaultEventDto {
   paused?: boolean;
 }
 
+// Inclusive block range
+export interface BlockRangeDto {
+  from: number;
+  to: number;
+}
+
 export interface VaultAccountDto {
   label: string;
   address: string;
@@ -64,6 +70,8 @@ export interface VaultSnapshotDto {
   accounts: VaultAccountDto[];
   events: VaultEventDto[];
   scannedFromBlock: number;
+  // Ranges the RPC could not serve; events there are unknown, not absent
+  missingRanges: BlockRangeDto[];
   headBlock: number;
   readAt: string;
 }

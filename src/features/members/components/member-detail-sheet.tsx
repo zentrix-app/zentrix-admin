@@ -18,6 +18,7 @@ import {
   PERIOD_LABEL,
   formatDate
 } from '../constants';
+import { MemberWalletPanel } from './member-wallet-panel';
 
 interface MemberDetailSheetProps {
   member: MemberDto | null;
@@ -28,7 +29,7 @@ interface MemberDetailSheetProps {
 export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailSheetProps) {
   return (
     <Sheet open={!!member} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className='bg-z-surface border-z-line text-z-fg shadow-z-pop w-full p-5 sm:max-w-md'>
+      <SheetContent className='bg-z-surface border-z-line text-z-fg shadow-z-pop w-full overflow-y-auto p-5 sm:max-w-md'>
         {member && (
           <>
             <SheetHeader className='flex-row items-center gap-3 pt-0 pr-8'>
@@ -73,23 +74,12 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
               />
               <ZKv label='Hoa hồng đã nhận' value={`${formatAmount(member.commissionUsd)} USD`} />
               <ZKv
-                label='Số dư khả dụng'
-                value={
-                  <span
-                    className={cn(member.availableBalance < 0 && 'text-z-down-text font-semibold')}
-                  >
-                    {formatAmount(member.availableBalance)} USD
-                  </span>
-                }
-              />
-              <ZKv label='Đang chờ' value={`${formatAmount(member.pendingBalance)} USD`} />
-              <ZKv label='Đã rút' value={`${formatAmount(member.totalWithdrawn)} USDT`} />
-              <ZKv
                 label='Lệnh gần nhất'
                 value={member.lastTradeAt ? formatDate(member.lastTradeAt) : EMPTY_CELL}
               />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
+            <MemberWalletPanel key={member.id} member={member} />
           </>
         )}
       </SheetContent>

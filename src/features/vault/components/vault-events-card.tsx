@@ -14,9 +14,12 @@ import { ExplorerChain, TxHashLink } from '@/features/payout/components/tx-hash-
 import type { VaultSnapshotDto } from '../api/types';
 import { EVENT_LABEL, EVENT_TONE } from '../constants';
 import { VaultEventDetail } from './vault-event-detail';
+import { VaultMissingNote } from './vault-missing-note';
 
 const BSC_TESTNET_CHAIN_ID = 97;
 const MS_PER_SECOND = 1000;
+const EMPTY_FULL = 'Chưa có sự kiện nào trong khoảng này.';
+const EMPTY_PARTIAL = 'Không có sự kiện nào trong phần đã đọc được.';
 
 const vnDateTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -40,9 +43,10 @@ export function VaultEventsCard({ snapshot, span }: { snapshot: VaultSnapshotDto
     <ZCard span={span} aria-label='Sự kiện gần đây của vault'>
       <ZCardHeader title='Sự kiện gần đây' subtitle={subtitle} />
       <ZCardBody className='px-0 pb-2'>
+        <VaultMissingNote ranges={snapshot.missingRanges} />
         {snapshot.events.length === 0 ? (
           <p className='text-z-muted m-0 px-6 py-4 text-[13px]'>
-            Chưa có sự kiện nào trong khoảng này.
+            {snapshot.missingRanges.length > 0 ? EMPTY_PARTIAL : EMPTY_FULL}
           </p>
         ) : (
           <ZTable>

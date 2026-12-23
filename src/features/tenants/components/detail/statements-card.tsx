@@ -3,10 +3,13 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { ZButton, ZCard, ZPill, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
+import { LoadError } from '@/components/zentrix/load-error';
 import { RepullButton } from '@/features/statements/components/repull-button';
+import { UploadStatementButton } from '@/features/statements/components/upload-statement-button';
 import { UploadStatementDialog } from '@/features/statements/components/upload-statement-dialog';
 import { SOURCE_LABEL } from '@/features/statements/constants';
 import { downloadCsv } from '@/lib/csv';
+import { hasFailed, type QueryLike } from '@/lib/query-group';
 import { cn } from '@/lib/utils';
 import type { TenantDto, TenantStatementDto } from '../../api/types';
 import { EMPTY_VALUE, STATEMENT_STATUS_META } from '../../constants';
@@ -63,9 +66,10 @@ function exportCsv(tenant: TenantDto, rows: TenantStatementDto[]) {
 interface StatementsCardProps {
   tenant: TenantDto;
   statements: TenantStatementDto[];
+  query: QueryLike;
 }
 
-export function StatementsCard({ tenant, statements }: StatementsCardProps) {
+export function StatementsCard({ tenant, statements, query }: StatementsCardProps) {
   const [uploading, setUploading] = React.useState(false);
   return (
     <ZCard aria-label='Sao kê gần đây'>
@@ -76,10 +80,8 @@ export function StatementsCard({ tenant, statements }: StatementsCardProps) {
             Kéo lại chỉ thêm dòng mới, dòng đã nhận không tính lại
           </div>
         </div>
-        <div className='flex gap-2'>
-          <ZButton size='sm' onClick={() => setUploading(true)}>
-            <Icons.upload /> Tải sao kê lên
-          </ZButton>
+        <div className='flex flex-wrap items-center gap-2'>
+          <UploadStatementButton size='sm' onClick={() => setUploading(true)} />
           <ZButton
             size='sm'
             disabled={!statements.length}
@@ -89,8 +91,14 @@ export function StatementsCard({ tenant, statements }: StatementsCardProps) {
           </ZButton>
         </div>
       </div>
-      {statements.length === 0 ? (
-        <p className='text-z-muted m-0 px-5 pt-4 pb-6 text-[13px]'>Chưa có sao kê nào.</p>
+      {hasFailed(query) ? (
+        <div className='px-6 pt-4 pb-6 max-[760px]:px-4'>
+          <LoadError title='Không tải được sao kê' query={query} />
+        </div>
+      ) : statements.length === 0 ? (
+        <p className='text-z-muted m-0 px-5 pt-4 pb-6 text-[13px]'>
+          {query.isLoading ? 'Đang tải sao kê…' : 'Chưa có sao kê nào.'}
+        </p>
       ) : (
         <ZTable wrapperClassName='mt-3'>
           <thead>

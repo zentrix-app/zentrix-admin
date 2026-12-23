@@ -1,5 +1,5 @@
 import type { ZTone } from '@/components/zentrix/primitives';
-import { WithdrawalStatus } from '@/features/wallet/api/types';
+import { WithdrawalSource, WithdrawalStatus } from '@/features/wallet/api/types';
 import { ChainState, RefundReason, UserTier, WithdrawalTab } from './types';
 
 export const REQUIRED_CONFIRMATIONS = 15;
@@ -10,6 +10,7 @@ export const CSV_FILENAME = 'lenh-rut.csv';
 
 export const STATUS_TAB: Record<WithdrawalStatus, WithdrawalTab> = {
   [WithdrawalStatus.NEEDS_REVIEW]: WithdrawalTab.REVIEW,
+  [WithdrawalStatus.PENDING_APPROVAL]: WithdrawalTab.APPROVAL,
   [WithdrawalStatus.REQUESTED]: WithdrawalTab.RUNNING,
   [WithdrawalStatus.PENDING]: WithdrawalTab.RUNNING,
   [WithdrawalStatus.BROADCAST]: WithdrawalTab.RUNNING,
@@ -20,6 +21,7 @@ export const STATUS_TAB: Record<WithdrawalStatus, WithdrawalTab> = {
 // Chain state shown for each withdrawal status
 export const STATUS_CHAIN_STATE: Record<WithdrawalStatus, ChainState> = {
   [WithdrawalStatus.NEEDS_REVIEW]: ChainState.NOT_FOUND,
+  [WithdrawalStatus.PENDING_APPROVAL]: ChainState.NOT_SENT,
   [WithdrawalStatus.REQUESTED]: ChainState.NOT_SENT,
   [WithdrawalStatus.PENDING]: ChainState.NOT_SENT,
   [WithdrawalStatus.BROADCAST]: ChainState.PENDING,
@@ -29,6 +31,7 @@ export const STATUS_CHAIN_STATE: Record<WithdrawalStatus, ChainState> = {
 
 export const TAB_LABEL: Record<WithdrawalTab, string> = {
   [WithdrawalTab.REVIEW]: 'Cần xem xét',
+  [WithdrawalTab.APPROVAL]: 'Chờ duyệt',
   [WithdrawalTab.RUNNING]: 'Đang chạy',
   [WithdrawalTab.SUCCESS]: 'Thành công',
   [WithdrawalTab.FAILED]: 'Thất bại',
@@ -37,6 +40,7 @@ export const TAB_LABEL: Record<WithdrawalTab, string> = {
 
 export const TAB_ORDER: WithdrawalTab[] = [
   WithdrawalTab.REVIEW,
+  WithdrawalTab.APPROVAL,
   WithdrawalTab.RUNNING,
   WithdrawalTab.SUCCESS,
   WithdrawalTab.FAILED,
@@ -44,10 +48,15 @@ export const TAB_ORDER: WithdrawalTab[] = [
 ];
 
 // Tabs that show a count badge, as in the design
-export const COUNTED_TABS = new Set([WithdrawalTab.REVIEW, WithdrawalTab.RUNNING]);
+export const COUNTED_TABS = new Set([
+  WithdrawalTab.REVIEW,
+  WithdrawalTab.APPROVAL,
+  WithdrawalTab.RUNNING
+]);
 
 export const TAB_TONE: Record<WithdrawalTab, ZTone> = {
   [WithdrawalTab.REVIEW]: 'warn',
+  [WithdrawalTab.APPROVAL]: 'warn',
   [WithdrawalTab.RUNNING]: 'info',
   [WithdrawalTab.SUCCESS]: 'up',
   [WithdrawalTab.FAILED]: 'down',
@@ -86,6 +95,11 @@ export const REFUND_REASON_LABEL: Record<RefundReason, string> = {
   [RefundReason.PRE_BROADCAST]: 'Lỗi trước khi gửi'
 };
 
+export const SOURCE_LABEL: Record<WithdrawalSource, string> = {
+  [WithdrawalSource.MANUAL]: 'Người dùng tạo',
+  [WithdrawalSource.AUTO]: 'Tự động'
+};
+
 export const REFUND_REASONS = Object.values(RefundReason);
 
 // Skeleton rows while wallet-svc history loads
@@ -100,6 +114,10 @@ export const EMPTY_COPY: Record<WithdrawalTab, EmptyCopy> = {
   [WithdrawalTab.REVIEW]: {
     title: 'Không có lệnh cần xem xét',
     hint: 'Lệnh chỉ vào đây khi tự xác nhận không được. Các lệnh khác vẫn đang tự chạy.'
+  },
+  [WithdrawalTab.APPROVAL]: {
+    title: 'Không có lệnh chờ duyệt',
+    hint: 'Khi tổng rút trong 24 giờ của một người vượt ngưỡng, lệnh dừng ở đây cho tới khi được duyệt, kể cả lệnh nhỏ.'
   },
   [WithdrawalTab.RUNNING]: {
     title: 'Không có lệnh đang chạy',

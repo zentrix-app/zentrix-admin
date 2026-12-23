@@ -12,6 +12,7 @@ export enum MemberStatus {
 
 export interface MemberDto {
   id: string;
+  tenantId: string;
   tenantCode: string;
   name: string;
   initials: string;
@@ -34,6 +35,8 @@ export interface MemberDto {
   // Date the member joined the referral tree (YYYY-MM-DD)
   joinedAt?: string;
   status: MemberStatus;
+  walletFrozen: boolean;
+  frozenReason?: string;
 }
 
 export interface UnownedMtAccountDto {

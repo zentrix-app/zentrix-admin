@@ -103,6 +103,7 @@ export async function readVaultSnapshot(): Promise<VaultSnapshotDto> {
     accounts,
     events: events.events,
     scannedFromBlock: events.scannedFromBlock,
+    missingRanges: events.missingRanges,
     headBlock: head,
     readAt: new Date().toISOString()
   };

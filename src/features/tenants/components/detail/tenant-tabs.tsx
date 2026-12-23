@@ -19,8 +19,8 @@ export function parseTenantTab(value: string | undefined): TenantTab {
 interface TenantTabsProps {
   code: string;
   active: TenantTab;
-  // Statements needing attention, shown as a badge
-  statementAlerts: number;
+  // Statements needing attention, shown as a badge; absent while unknown
+  statementAlerts?: number;
 }
 
 export function TenantTabs({ code, active, statementAlerts }: TenantTabsProps) {

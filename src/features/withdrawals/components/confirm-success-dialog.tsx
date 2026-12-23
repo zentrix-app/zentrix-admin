@@ -1,45 +1,78 @@
 'use client';
 
+import * as React from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { ZButton } from '@/components/zentrix/primitives';
+import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { useConfirmWithdrawal } from '@/features/wallet/api/queries';
-import { formatAmount } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
+import { canOverrideCheck, handleSettleError, type SettleProblem } from '../lib/settle-error';
 import type { WithdrawalView } from '../types';
+import { ChainOverride, OverrideKind } from './chain-override';
 import { CodeConfirmInput, codeMatches } from './code-confirm-input';
 import { ChecklistItem } from './settle-fields';
 import { SettleBanner, SettleDialogShell } from './settle-dialog-shell';
+import { SettleProblemNotice } from './settle-problem-notice';
 
 interface ConfirmSuccessDialogProps {
   view: WithdrawalView;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  // The withdrawal was already handled elsewhere
+  onStale: () => void;
 }
 
-const DEFAULT_VALUES = { seenOnChain: false, code: '' };
+const TX_HASH_RE = /^0x[0-9a-fA-F]{64}$/;
+const BLOCK_RE = /^[1-9]\d*$/;
 
-export function ConfirmSuccessDialog({ view, open, onOpenChange }: ConfirmSuccessDialogProps) {
+const txHashValid = (value: string) => TX_HASH_RE.test(value.trim());
+const blockValid = (value: string) => BLOCK_RE.test(value.trim());
+
+const txFieldsValid = (v: { seenOnChain: boolean; txHash: string; blockNumber: string }) =>
+  v.seenOnChain && txHashValid(v.txHash) && blockValid(v.blockNumber);
+
+export function ConfirmSuccessDialog({
+  view,
+  open,
+  onOpenChange,
+  onStale
+}: ConfirmSuccessDialogProps) {
   const confirmWithdrawal = useConfirmWithdrawal();
-  const amountLabel = `${formatAmount(view.amount)} ${view.currency}`;
+  const { isSuperAdmin } = useCurrentAdmin();
+  const amountLabel = `${view.amountText} ${view.currency}`;
+  // Why the backend refused, shown in the dialog until the next try
+  const [problem, setProblem] = React.useState<SettleProblem | null>(null);
   const form = useAppForm({
-    defaultValues: DEFAULT_VALUES,
-    onSubmit: async () => {
-      try {
-        await confirmWithdrawal.mutateAsync(view.id);
-        toast.success(`Đã xác nhận ${view.code} thành công`);
-        form.reset();
-        onOpenChange(false);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Xác nhận thất bại');
-      }
-    }
+    defaultValues: { seenOnChain: false, code: '', txHash: view.txHash ?? '', blockNumber: '' },
+    onSubmit: () => confirm(false)
   });
+  const confirm = async (overrideChainCheck: boolean) => {
+    const { txHash, blockNumber } = form.state.values;
+    try {
+      await confirmWithdrawal.mutateAsync({
+        withdrawalId: view.id,
+        txHash: txHash.trim(),
+        blockNumber: Number(blockNumber.trim()),
+        overrideChainCheck
+      });
+      toast.success(`Đã xác nhận ${view.code} thành công`);
+      form.reset();
+      setProblem(null);
+      onOpenChange(false);
+    } catch (err) {
+      setProblem(handleSettleError(err, view.code, 'Xác nhận thất bại', onStale));
+    }
+  };
 
   const handleOpenChange = (next: boolean) => {
     if (confirmWithdrawal.isPending) return;
-    if (!next) form.reset();
+    if (!next) {
+      form.reset();
+      setProblem(null);
+    }
     onOpenChange(next);
   };
 
@@ -61,7 +94,7 @@ export function ConfirmSuccessDialog({ view, open, onOpenChange }: ConfirmSucces
               <ZButton
                 variant='primary'
                 disabled={
-                  !values.seenOnChain ||
+                  !txFieldsValid(values) ||
                   !codeMatches(values.code, view.code) ||
                   confirmWithdrawal.isPending
                 }
@@ -75,6 +108,14 @@ export function ConfirmSuccessDialog({ view, open, onOpenChange }: ConfirmSucces
         </>
       }
     >
+      {problem && (
+        <SettleProblemNotice
+          problem={problem}
+          title='Chưa xác nhận được'
+          hint='Lệnh chưa thay đổi và tiền vẫn đang được giữ.'
+          provenHint='Kiểm tra lại Tx hash. Nếu đúng, hãy đóng hộp này và chọn Hoàn tiền.'
+        />
+      )}
       <SettleBanner tone='up' icon={<Icons.zInfo />}>
         Lệnh chuyển sang Thành công và tiền đang giữ được tính là đã rút. Chỉ làm khi tx{' '}
         <TxHashLink hash={view.txHash} /> đã thành công trên BscScan.
@@ -84,6 +125,46 @@ export function ConfirmSuccessDialog({ view, open, onOpenChange }: ConfirmSucces
           <ChecklistItem checked={field.state.value} onChange={field.handleChange}>
             Đã thấy tx <b>Success</b> trên BscScan, đúng ví và đúng số tiền
           </ChecklistItem>
+        )}
+      </form.Field>
+      <form.Field name='txHash'>
+        {(field) => (
+          <div>
+            <label htmlFor='confirm-tx-hash' className={zText.label}>
+              Tx hash
+            </label>
+            <input
+              id='confirm-tx-hash'
+              autoComplete='off'
+              spellCheck={false}
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+              onBlur={field.handleBlur}
+              placeholder='0x…'
+              aria-invalid={field.state.value.length > 0 && !txHashValid(field.state.value)}
+              className={cn(zFieldClass, 'font-mono text-[12px]')}
+            />
+          </div>
+        )}
+      </form.Field>
+      <form.Field name='blockNumber'>
+        {(field) => (
+          <div>
+            <label htmlFor='confirm-block' className={zText.label}>
+              Block xác nhận
+            </label>
+            <input
+              id='confirm-block'
+              inputMode='numeric'
+              autoComplete='off'
+              value={field.state.value}
+              onChange={(e) => field.handleChange(e.target.value)}
+              onBlur={field.handleBlur}
+              placeholder='38192011'
+              aria-invalid={field.state.value.length > 0 && !blockValid(field.state.value)}
+              className={cn(zFieldClass, 'font-mono')}
+            />
+          </div>
         )}
       </form.Field>
       <form.Field name='code'>
@@ -97,6 +178,21 @@ export function ConfirmSuccessDialog({ view, open, onOpenChange }: ConfirmSucces
           />
         )}
       </form.Field>
+      {problem && canOverrideCheck(problem) && isSuperAdmin && (
+        <form.Subscribe selector={(s) => s.values}>
+          {(values) => (
+            <ChainOverride
+              problem={problem}
+              kind={OverrideKind.CONFIRM}
+              code={view.code}
+              amountLabel={amountLabel}
+              blocked={!txFieldsValid(values)}
+              busy={confirmWithdrawal.isPending}
+              onOverride={() => confirm(true)}
+            />
+          )}
+        </form.Subscribe>
+      )}
     </SettleDialogShell>
   );
 }

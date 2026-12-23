@@ -5,10 +5,10 @@ import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZCard, ZCardBody, ZKpiTabs } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
+import { formatReportDay } from '@/lib/report-day';
 import { MONEY_UNIT } from '../constants';
 import { BillingKpi, type BillingSeries, type SingleKpi } from '../kpi-series';
 import type { BillingMetrics, MrrPoint } from '../metrics';
-import { formatDate } from '../utils';
 import { buildKpiViews } from './billing-kpis';
 import { MRR_CHART_CONFIG, type MrrSeriesKey } from './mrr-chart-config';
 
@@ -27,14 +27,12 @@ const CHART_TITLE: Record<BillingKpi, string> = {
   [BillingKpi.MRR]: 'MRR theo tháng',
   [BillingKpi.ARR]: 'ARR theo tháng (MRR × 12)',
   [BillingKpi.PAYING]: 'Sàn trả phí cuối tháng',
-  [BillingKpi.OVERDUE]: 'Công nợ quá hạn cuối tháng (USD)',
-  [BillingKpi.TRIALS]: 'Sàn đang dùng thử cuối tháng'
+  [BillingKpi.OVERDUE]: 'Công nợ quá hạn cuối tháng (USD)'
 };
 
 const SINGLE_FORMAT: Record<SingleKpi, (n: number) => string> = {
   [BillingKpi.PAYING]: String,
-  [BillingKpi.OVERDUE]: (n) => formatAmount(n, 0),
-  [BillingKpi.TRIALS]: String
+  [BillingKpi.OVERDUE]: (n) => formatAmount(n, 0)
 };
 
 const scaleSeries = (series: MrrPoint[], factor: number): MrrPoint[] =>
@@ -120,8 +118,8 @@ export function BillingOverviewCard({
         <p className='text-z-muted mt-2 text-[12px]'>{note}</p>
         {first && last && (
           <p className='text-z-muted mt-0.5 text-[11px]'>
-            {first.label}–{last.label} · cột {last.label} tạm tính đến {formatDate(asOf)} · chia sẻ
-            doanh thu tính trên hoa hồng đã xử lý
+            {first.label}–{last.label} · cột {last.label} tạm tính đến {formatReportDay(asOf)} ·
+            chia sẻ doanh thu tính trên hoa hồng đã xử lý
           </p>
         )}
       </ZCardBody>

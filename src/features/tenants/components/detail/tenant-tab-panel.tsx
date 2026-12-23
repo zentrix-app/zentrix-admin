@@ -1,11 +1,13 @@
 import * as React from 'react';
 import { ZGrid, zSpan } from '@/components/zentrix/primitives';
+import type { QueryLike } from '@/lib/query-group';
 import type { TenantDto, TenantStatementDto } from '../../api/types';
 import { TenantTab } from '../../routes';
 import { ConnectionCard } from './connection-card';
+import { ConnectionPanel } from './connection-panel';
 import { F0Card } from './f0-card';
 import { HotWalletCard } from './hot-wallet-card';
-import { SettingsCard } from './settings-card';
+import { SettingsPanel } from './settings-panel';
 import { StatementsCard } from './statements-card';
 import { TenantStats } from './tenant-stats';
 import { TreePanel } from './tree-panel';
@@ -13,10 +15,11 @@ import { TreePanel } from './tree-panel';
 interface PanelProps {
   tenant: TenantDto;
   statements: TenantStatementDto[];
+  statementsQuery: QueryLike;
 }
 
 const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
-  [TenantTab.OVERVIEW]: ({ tenant, statements }) => (
+  [TenantTab.OVERVIEW]: ({ tenant, statements, statementsQuery }) => (
     <>
       <TenantStats tenant={tenant} />
       <ZGrid>
@@ -27,18 +30,18 @@ const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
           <F0Card tenant={tenant} />
         </div>
         <div className={zSpan(12)}>
-          <StatementsCard tenant={tenant} statements={statements} />
+          <StatementsCard tenant={tenant} statements={statements} query={statementsQuery} />
         </div>
       </ZGrid>
     </>
   ),
-  [TenantTab.CONNECTIONS]: ({ tenant }) => <ConnectionCard tenant={tenant} />,
-  [TenantTab.STATEMENTS]: ({ tenant, statements }) => (
-    <StatementsCard tenant={tenant} statements={statements} />
+  [TenantTab.CONNECTIONS]: ({ tenant }) => <ConnectionPanel tenant={tenant} />,
+  [TenantTab.STATEMENTS]: ({ tenant, statements, statementsQuery }) => (
+    <StatementsCard tenant={tenant} statements={statements} query={statementsQuery} />
   ),
   [TenantTab.TREE]: ({ tenant }) => <TreePanel tenant={tenant} />,
   [TenantTab.WALLET]: ({ tenant }) => <HotWalletCard tenant={tenant} />,
-  [TenantTab.SETTINGS]: ({ tenant }) => <SettingsCard tenant={tenant} />
+  [TenantTab.SETTINGS]: ({ tenant }) => <SettingsPanel tenant={tenant} />
 };
 
 export function TenantTabPanel({ tab, ...props }: PanelProps & { tab: TenantTab }) {

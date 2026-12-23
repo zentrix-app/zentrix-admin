@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { PageHeaderSlot } from '@/components/layout/header-slot';
 import PageContainer from '@/components/layout/page-container';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { ADMIN_ROUTES } from '@/config/admin-nav-config';
+import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { downloadCsv } from '@/lib/csv';
 import { AgentDto } from '../api/types';
 import { CSV_FILENAME, CSV_HEADER, MEMBERS_QUERY_PARAM, rangeShortLabel } from '../constants';
@@ -63,12 +65,17 @@ export function AgentsView() {
         <AgentsHeader table={table} onExport={exportCsv} />
       </PageHeaderSlot>
       <PageContainer isLoading={table.isLoading}>
-        <AgentsTableCard
-          table={table}
-          selectedId={selected?.id ?? null}
-          hrefFor={hrefFor}
-          onSelect={select}
-        />
+        <TenantsLoadNote query={table.tenantList} />
+        {table.agents.error ? (
+          <LoadErrorCard title='Không tải được danh sách đại lý' query={table.agents} />
+        ) : (
+          <AgentsTableCard
+            table={table}
+            selectedId={selected?.id ?? null}
+            hrefFor={hrefFor}
+            onSelect={select}
+          />
+        )}
         {selected && (
           <AgentPanel
             agent={selected}

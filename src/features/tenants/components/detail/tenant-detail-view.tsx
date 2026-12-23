@@ -1,7 +1,8 @@
 'use client';
 
 import { notFound } from 'next/navigation';
-import { StatementStatus, TenantStatus } from '../../api/types';
+import { apiErrorMessage } from '@/lib/api-error';
+import { StatementStatus } from '../../api/types';
 import { useTenant, useTenantStatements } from '../../api/queries';
 import type { TenantTab } from '../../routes';
 import { PanelError } from './panel-error';
@@ -22,7 +23,7 @@ export function TenantDetailView({ code, tab }: { code: string; tab: TenantTab }
     return (
       <PanelError
         title='Không tải được sàn'
-        detail={error.message}
+        detail={apiErrorMessage(error, 'Có lỗi khi tải dữ liệu')}
         onRetry={() => refetch()}
         retrying={isFetching}
       />
@@ -31,13 +32,13 @@ export function TenantDetailView({ code, tab }: { code: string; tab: TenantTab }
   if (!tenant) notFound();
 
   const rows = statements.data ?? [];
-  const alerts = rows.filter((s) => ATTENTION_STATEMENTS.has(s.status)).length;
+  const alerts = statements.data && rows.filter((s) => ATTENTION_STATEMENTS.has(s.status)).length;
   return (
     <>
       <TenantHead tenant={tenant} />
       <TenantTabs code={tenant.code} active={tab} statementAlerts={alerts} />
-      {tenant.status === TenantStatus.SETUP && <SetupNotice tenant={tenant} />}
-      <TenantTabPanel tab={tab} tenant={tenant} statements={rows} />
+      {tenant.setupGaps.length > 0 && <SetupNotice tenant={tenant} />}
+      <TenantTabPanel tab={tab} tenant={tenant} statements={rows} statementsQuery={statements} />
     </>
   );
 }

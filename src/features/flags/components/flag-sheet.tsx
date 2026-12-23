@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Icons } from '@/components/icons';
+import { toast } from 'sonner';
 import {
   Sheet,
   SheetContent,
@@ -9,62 +9,37 @@ import {
   SheetHeader,
   SheetTitle
 } from '@/components/ui/sheet';
-import { ZNote, ZPill, zText } from '@/components/zentrix/primitives';
+import { ZConfirm } from '@/components/zentrix/z-confirm';
 import { ZSwitch } from '@/components/zentrix/z-switch';
-import type { PlanDto, PlanFeature } from '@/features/subscriptions/api/types';
-import { PLAN_FEATURE_LABEL } from '@/features/subscriptions/constants';
-import type { TenantDto } from '@/features/tenants/api/types';
 import { useRetained } from '@/features/usage/hooks/use-retained';
-import { cn } from '@/lib/utils';
-import { FlagOverride, FlagType, type FeatureFlagDto } from '../api/types';
-import { FLAG_TYPE_META, FLAGS_SAMPLE_NOTE, ROLLOUT_MAX } from '../constants';
-import type { FlagPatch } from '../hooks/use-flag-store';
-import { withOverride } from '../utils';
-import { FlagTenantOverrides } from './flag-tenant-overrides';
-import { RolloutControl } from './rollout-control';
-
-const SECTION_TITLE = 'mb-2 text-[13px] font-semibold';
+import { apiErrorMessage } from '@/lib/api-error';
+import { useSetFlag } from '../api/queries';
+import type { FeatureFlagDto } from '../api/types';
+import { flagImpact } from '../constants';
+import { FlagTenantList } from './flag-tenant-list';
 
 interface FlagSheetProps {
   flag: FeatureFlagDto | null;
-  tenants: TenantDto[];
-  plans: PlanDto[];
-  planFeatures: Record<string, PlanFeature[]>;
+  canEdit: boolean;
   onClose: () => void;
-  onUpdate: (key: string, patch: FlagPatch) => void;
 }
 
-function PlanCoverage({ feature, plans }: { feature: PlanFeature; plans: PlanDto[] }) {
-  return (
-    <section>
-      <h3 className={SECTION_TITLE}>Gói có {PLAN_FEATURE_LABEL[feature]}</h3>
-      <div className='flex flex-wrap gap-1.5'>
-        {plans.map((p) => {
-          const has = p.features.includes(feature);
-          return (
-            <ZPill key={p.id} tone={has ? 'up' : 'neu'}>
-              {has ? <Icons.zCheck size={12} aria-hidden='true' /> : null}
-              {p.name}
-              <span className='sr-only'>{has ? ': có' : ': không'}</span>
-            </ZPill>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-export function FlagSheet({
-  flag: current,
-  tenants,
-  plans,
-  planFeatures,
-  onClose,
-  onUpdate
-}: FlagSheetProps) {
+export function FlagSheet({ flag: current, canEdit, onClose }: FlagSheetProps) {
   const flag = useRetained(current);
-  const setOverride = (tenantCode: string, value: FlagOverride) =>
-    flag && onUpdate(flag.key, { overrides: withOverride(flag.overrides, tenantCode, value) });
+  const setFlag = useSetFlag();
+  // Target value waiting for confirmation
+  const [asking, setAsking] = React.useState<boolean | null>(null);
+
+  const confirm = async () => {
+    if (!flag || asking === null) return;
+    try {
+      await setFlag.mutateAsync({ key: flag.key, enabled: asking });
+      toast.success(asking ? `Đã bật ${flag.name}` : `Đã tắt ${flag.name}`);
+      setAsking(null);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, `Chưa đổi được ${flag.name}`));
+    }
+  };
 
   return (
     <Sheet open={!!current} onOpenChange={(open) => !open && onClose()}>
@@ -72,63 +47,48 @@ export function FlagSheet({
         {flag && (
           <>
             <SheetHeader className='gap-1 pt-0 pr-8'>
-              <div className='flex items-center gap-2'>
-                <ZPill tone={FLAG_TYPE_META[flag.type].tone}>
-                  {FLAG_TYPE_META[flag.type].label}
-                </ZPill>
-              </div>
-              <SheetTitle className={cn(zText.mono, 'text-z-fg text-[15px] font-semibold')}>
-                {flag.key}
-              </SheetTitle>
+              <SheetTitle className='text-z-fg text-[16px] font-semibold'>{flag.name}</SheetTitle>
               <SheetDescription className='text-z-muted text-[13px]'>
-                {flag.name} · {flag.description}
+                {flag.description}
               </SheetDescription>
             </SheetHeader>
-
             <section className='border-z-line flex items-start justify-between gap-4 rounded-xl border px-3.5 py-3'>
               <div>
                 <label htmlFor='flag-global' className='text-[13px] font-semibold'>
-                  {flag.type === FlagType.PLAN ? 'Công tắc tổng' : 'Bật toàn hệ thống'}
+                  Bật toàn hệ thống
                 </label>
-                <p className='text-z-muted m-0 text-[12px]'>{FLAG_TYPE_META[flag.type].hint}</p>
+                <p className='text-z-muted m-0 text-[12px]'>
+                  Tắt ở đây là tắt cho mọi sàn. Muốn thử với một sàn, hãy bật toàn hệ thống rồi tắt
+                  riêng các sàn còn lại.
+                </p>
               </div>
               <ZSwitch
                 id='flag-global'
                 checked={flag.enabled}
-                onCheckedChange={(enabled) => onUpdate(flag.key, { enabled })}
+                disabled={!canEdit}
+                onCheckedChange={setAsking}
               />
             </section>
-
-            {flag.type === FlagType.RELEASE && (
-              <section>
-                <h3 className={SECTION_TITLE}>Tỷ lệ phát hành</h3>
-                <RolloutControl
-                  value={flag.rolloutPct ?? ROLLOUT_MAX}
-                  disabled={!flag.enabled}
-                  onChange={(rolloutPct) => onUpdate(flag.key, { rolloutPct })}
-                />
-                <p className='text-z-muted mt-1.5 mb-0 text-[12px]'>
-                  Mỗi sàn giữ cố định vị trí trong nhóm phát hành khi tăng %.
-                </p>
-              </section>
-            )}
-
-            {flag.planFeature && <PlanCoverage feature={flag.planFeature} plans={plans} />}
-
             <section>
-              <h3 className={SECTION_TITLE}>Ghi đè theo sàn</h3>
-              <FlagTenantOverrides
-                flag={flag}
-                tenants={tenants}
-                planFeatures={planFeatures}
-                onChange={setOverride}
-              />
+              <h3 className='mb-2 text-[13px] font-semibold'>Theo từng sàn</h3>
+              <FlagTenantList flag={flag} canEdit={canEdit} />
             </section>
-
-            <ZNote>
-              <Icons.zInfo size={15} className='text-z-muted mt-px shrink-0' aria-hidden='true' />
-              {FLAGS_SAMPLE_NOTE}
-            </ZNote>
+            {!canEdit && (
+              <p className='text-z-muted m-0 text-[12px]'>
+                Chỉ quản trị cấp cao đổi được cờ tính năng.
+              </p>
+            )}
+            {asking !== null && (
+              <ZConfirm
+                open
+                onOpenChange={(open) => !open && setAsking(null)}
+                title={asking ? `Bật ${flag.name}?` : `Tắt ${flag.name}?`}
+                description={flagImpact(flag.key, asking)}
+                confirmLabel={asking ? 'Bật' : 'Tắt'}
+                pending={setFlag.isPending}
+                onConfirm={() => void confirm()}
+              />
+            )}
           </>
         )}
       </SheetContent>

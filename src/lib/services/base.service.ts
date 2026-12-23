@@ -7,15 +7,24 @@ export interface ApiErrorResponse {
 export class ApiError extends Error {
   statusCode: number;
   error?: string;
+  // Stable backend code, when the service sends one
+  code?: string;
 
   constructor(response: ApiErrorResponse) {
     const errorMsg = typeof response.error === 'object' ? response.error?.message : response.error;
     super(response.message || errorMsg || 'An unknown error occurred');
     this.statusCode = response.statusCode;
     this.error = errorMsg;
+    this.code = typeof response.error === 'object' ? response.error?.code : undefined;
     this.name = 'ApiError';
   }
 }
+
+const CONFLICT = 409;
+
+// The backend refused because the record already changed state
+export const isConflict = (err: unknown): err is ApiError =>
+  err instanceof ApiError && err.statusCode === CONFLICT;
 
 // Backend pagination block, passed through by the gateway proxy
 export interface PaginationDto {
@@ -72,6 +81,9 @@ function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unk
   return fullUrl.includes('?') ? `${fullUrl}&${queryString}` : `${fullUrl}?${queryString}`;
 }
 
+// These answer 401 for bad credentials, so a refresh-and-retry would submit them twice
+const SESSION_ROUTE_RE = /\/api\/auth\/(?!admin\/(?!me\/password))/;
+
 // Shared promise across all BaseService instances to prevent Token Rotation collisions
 let activeRefreshPromise: Promise<boolean> | null = null;
 
@@ -92,6 +104,13 @@ export async function executeSingleFlightRefresh(): Promise<boolean> {
   })();
 
   return activeRefreshPromise;
+}
+
+// Plain fetch for bodies BaseService cannot send (multipart); retries once after a 401
+export async function fetchWithRefresh(url: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(url, init);
+  if (res.status !== 401 || !(await executeSingleFlightRefresh())) return res;
+  return fetch(url, init);
 }
 
 /**
@@ -168,7 +187,7 @@ export class BaseService {
       res.status === 401 &&
       !isRetry &&
       typeof window !== 'undefined' &&
-      !url.includes('/api/auth/')
+      !SESSION_ROUTE_RE.test(url)
     ) {
       const refreshed = await executeSingleFlightRefresh();
       if (refreshed) {
@@ -225,7 +244,9 @@ export class BaseService {
   public async post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'POST',
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...(body !== undefined && {
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+      }),
       ...options
     });
   }
@@ -233,7 +254,9 @@ export class BaseService {
   public async put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PUT',
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...(body !== undefined && {
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+      }),
       ...options
     });
   }
@@ -241,7 +264,9 @@ export class BaseService {
   public async patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PATCH',
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...(body !== undefined && {
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+      }),
       ...options
     });
   }

@@ -2,7 +2,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { withForm } from '@/components/ui/tanstack-form';
 import { USAGE_METRIC_LABEL } from '@/features/subscriptions/constants';
 import { planToFormValues } from '../api/service';
-import { METRIC_ORDER, UNLIMITED_LABEL } from '../constants';
+import { LIMITS_NOTE, METRIC_ORDER, UNLIMITED_LABEL } from '../constants';
 import { CHECKBOX_CLASS, NumberInput, SECTION_LEGEND, firstError } from './plan-form-parts';
 
 const LIMIT_STEP = 1;
@@ -12,7 +12,8 @@ export const PlanLimitFields = withForm({
   render: function PlanLimitFieldsRender({ form }) {
     return (
       <fieldset className='m-0 border-0 p-0'>
-        <legend className={SECTION_LEGEND}>Giới hạn mỗi kỳ</legend>
+        <legend className={SECTION_LEGEND}>Hạn mức mỗi tháng</legend>
+        <p className='text-z-muted m-0 mb-2.5 text-[12px]'>{LIMITS_NOTE}</p>
         <div className='flex flex-col gap-2.5'>
           {METRIC_ORDER.map((metric) => (
             <form.AppField key={metric} name={`limits.${metric}`}>
@@ -28,7 +29,7 @@ export const PlanLimitFields = withForm({
                     <div className='max-[520px]:order-last max-[520px]:col-span-2'>
                       <NumberInput
                         id={inputId}
-                        min={1}
+                        min={0}
                         step={LIMIT_STEP}
                         value={field.state.value}
                         disabled={unlimited}

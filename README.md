@@ -30,7 +30,7 @@ sequenceDiagram
     participant Backend as zentrix-backend-go (:8080)
 
     Admin->>Browser: Open /login & submit credentials + 2FA TOTP
-    Browser->>BFF: POST /api/auth/admin/login
+    Browser->>BFF: POST /api/auth/login
     BFF->>Backend: Forward to /api/v1/auth/admin/login
     Backend-->>BFF: Access Token + Refresh Token (RS256)
     BFF-->>Browser: Set httpOnly cookies (access & refresh)
@@ -45,12 +45,14 @@ sequenceDiagram
             Backend-->>Proxy: New token pair
             Proxy-->>Browser: Update cookies & allow request
         else Refresh fails
-            Proxy-->>Browser: Clear cookies & redirect /login
+            Proxy-->>Browser: Redirect /login (cookies kept)
         end
     else No valid token
-        Proxy-->>Browser: Clear cookies & redirect /login
+        Proxy-->>Browser: Redirect /login
     end
 ```
+
+Parallel requests with the same refresh token share one renewal per server process. `/login` asks `auth-svc` whether the session is still live: a live one goes to `/`, a dead one gets its cookies cleared and sees the form.
 
 ### 2. BFF Gateway Proxy & Feature Data Flow
 
@@ -85,18 +87,18 @@ flowchart LR
 
 ## Routes & Feature Modules
 
-| Group | Route | Purpose |
-|---|---|---|
-| **Auth** | `/login` | Admin login form with TOTP 2FA input |
-| **Analytics** | `/` | Platform overview (commissions, volume, members, withdrawals) |
-| **Analytics** | `/agents` | F1 agent leaderboard by rebate, volume, and traders |
-| **Operations** | `/tenants`, `/tenants/new`, `/tenants/[code]` | Partner broker tenants, connectivity, hot wallets, F0 setup |
-| **Operations** | `/withdrawals` | Monitor on-chain withdrawals, confirm or refund |
-| **Operations** | `/statements` | Daily broker statements, re-pull or upload CSV |
-| **Operations** | `/members` | Lookup F0/F1/F2 hierarchy and trading accounts |
-| **System** | `/team`, `/audit` | Operator team, roles, tenant scope, and audit log |
-| **System** | `/notifications` | Email & in-app notification templates |
-| **Commercial** | `/plans`, `/usage`, `/billing`, `/feature-flags` | SaaS plans, usage metering, billing, and feature flags |
+| Group          | Route                                            | Purpose                                                       |
+| -------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| **Auth**       | `/login`                                         | Admin login form with TOTP 2FA input                          |
+| **Analytics**  | `/`                                              | Platform overview (commissions, volume, members, withdrawals) |
+| **Analytics**  | `/agents`                                        | F1 agent leaderboard by rebate, volume, and traders           |
+| **Operations** | `/tenants`, `/tenants/new`, `/tenants/[code]`    | Partner broker tenants, connectivity, hot wallets, F0 setup   |
+| **Operations** | `/withdrawals`                                   | Monitor on-chain withdrawals, confirm or refund               |
+| **Operations** | `/statements`                                    | Daily broker statements, re-pull or upload CSV                |
+| **Operations** | `/members`                                       | Lookup F0/F1/F2 hierarchy and trading accounts                |
+| **System**     | `/team`, `/audit`                                | Operator team, roles, tenant scope, and audit log             |
+| **System**     | `/notifications`                                 | Email & in-app notification templates                         |
+| **Commercial** | `/plans`, `/usage`, `/billing`, `/feature-flags` | SaaS plans, usage metering, billing, and feature flags        |
 
 ---
 
@@ -139,7 +141,8 @@ BACKEND_API_URL=http://localhost:8080
 AUTH_SERVICE_URL=http://localhost:8080
 WALLET_SERVICE_URL=http://localhost:8080
 PAYOUT_SERVICE_URL=http://localhost:8080
-BROKER_SERVICE_URL=http://localhost:8080
+# broker-svc (zentrix-broker), not the monolith
+BROKER_SERVICE_URL=http://localhost:8082
 ANALYTICS_SERVICE_URL=http://localhost:8080
 STREAM_SERVICE_URL=http://localhost:8080
 # Optional server-side API keys (X-*-API-Key)
@@ -149,29 +152,40 @@ PAYOUT_SERVICE_API_KEY=
 BROKER_SERVICE_API_KEY=
 ```
 
+#### Security settings
+
+| Variable                   | Purpose                                                                                                                                                                                                                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_APP_ORIGIN`         | Exact origin(s) admins open, comma-separated. Writes, login and logout from elsewhere get `403`. A default port may be written or left out. Required in production: without it every write is refused, and each invalid entry is ignored with an error at startup. Development defaults to localhost. |
+| `TRUSTED_CLIENT_IP_HEADER` | Header that carries the client IP set by your ingress. Empty by default: no client address is forwarded, and the audit log shows this server's address.                                                                                                                                               |
+
+Before setting `TRUSTED_CLIENT_IP_HEADER`, the ingress must overwrite that header on every request with the address of the connecting client (nginx: `proxy_set_header X-Real-IP $remote_addr;`), and port `3001` must be reachable only through the ingress. The value must be one IP address; lists are ignored. A setting that is not a valid header name is ignored with an error at startup.
+
+Session cookies are `Secure` in production, so any address other than `localhost` needs HTTPS.
+
 ### 3. Run via Docker Compose (LAN)
 
 ```bash
 docker compose -f docker-compose.lan.yml up -d --build
 ```
 
-The container exposes port `3001` and points upstream service URLs to `http://host.docker.internal:8080`.
+The container exposes port `3001` and points upstream service URLs to `http://host.docker.internal:8080` (broker-svc: `:8082`).
 
 ---
 
 ## Available Scripts
 
-| Command | Description |
-|---|---|
-| `pnpm dev` | Start development server on port `3001` |
-| `pnpm build` | Build production Next.js bundle |
-| `pnpm start` | Start production server on port `3001` |
-| `pnpm lint` | Run `oxlint` |
-| `pnpm lint:eslint` | Run `next lint` |
-| `pnpm lint:strict` | Run `oxlint --deny-warnings` |
-| `pnpm lint:fix` | Run `oxlint --fix` and format |
-| `pnpm format` | Format codebase with `oxfmt` |
-| `pnpm format:check` | Check formatting with `oxfmt` |
+| Command             | Description                             |
+| ------------------- | --------------------------------------- |
+| `pnpm dev`          | Start development server on port `3001` |
+| `pnpm build`        | Build production Next.js bundle         |
+| `pnpm start`        | Start production server on port `3001`  |
+| `pnpm lint`         | Run `oxlint`                            |
+| `pnpm lint:eslint`  | Run `next lint`                         |
+| `pnpm lint:strict`  | Run `oxlint --deny-warnings`            |
+| `pnpm lint:fix`     | Run `oxlint --fix` and format           |
+| `pnpm format`       | Format codebase with `oxfmt`            |
+| `pnpm format:check` | Check formatting with `oxfmt`           |
 
 Unit tests live under `tests/unit/` and can be executed with Bun (`bun test`) if installed locally.
 

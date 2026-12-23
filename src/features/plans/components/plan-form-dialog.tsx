@@ -12,14 +12,14 @@ import {
   DialogTitle
 } from '@/components/ui/dialog';
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { ZButton, ZNote } from '@/components/zentrix/primitives';
+import { ZButton } from '@/components/zentrix/primitives';
 import type { PlanDto } from '@/features/subscriptions/api/types';
+import { apiErrorMessage } from '@/lib/api-error';
 import { useSavePlan } from '../api/queries';
 import { planToFormValues } from '../api/service';
-import { SAMPLE_NOTE } from '../constants';
 import { planFormSchema } from '../schema';
 import { PlanBasicFields } from './plan-basic-fields';
-import { PlanFeatureFields } from './plan-feature-fields';
+import { PlanEditNote } from './plan-edit-note';
 import { PlanLimitFields } from './plan-limit-fields';
 
 interface PlanFormDialogProps {
@@ -36,9 +36,13 @@ export function PlanFormDialog({ open, plan, onOpenChange }: PlanFormDialogProps
     validators: { onSubmit: planFormSchema },
     onSubmit: async ({ value }) => {
       const values = planFormSchema.parse(value);
-      await savePlan.mutateAsync({ values, id: plan?.id });
-      toast.info(`Bản mẫu: gói ${values.name} chưa lưu`, { description: SAMPLE_NOTE });
-      onOpenChange(false);
+      try {
+        await savePlan.mutateAsync({ values, plan });
+        toast.success(plan ? `Đã lưu gói ${values.name}` : `Đã tạo gói ${values.name}`);
+        onOpenChange(false);
+      } catch (err) {
+        toast.error(apiErrorMessage(err, 'Chưa lưu được gói'));
+      }
     }
   });
 
@@ -56,23 +60,20 @@ export function PlanFormDialog({ open, plan, onOpenChange }: PlanFormDialogProps
             {plan ? `Sửa gói ${plan.name}` : 'Tạo gói'}
           </DialogTitle>
           <DialogDescription className='text-z-muted text-[13px]'>
-            Giá, chia sẻ doanh thu, hạn mức và tính năng áp dụng cho các sàn thuộc gói.
+            Giá, tỷ lệ chia sẻ doanh thu và hạn mức áp dụng cho các sàn dùng gói này.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className='flex flex-col gap-5' noValidate>
           <PlanBasicFields form={form} />
           <PlanLimitFields form={form} />
-          <PlanFeatureFields form={form} />
-          <ZNote>
-            <Icons.info className='text-z-muted mt-px size-4 shrink-0' aria-hidden='true' />
-            <span className='text-z-text2'>{SAMPLE_NOTE}</span>
-          </ZNote>
+          {plan && <PlanEditNote tenantCount={plan.tenantCount} />}
           <DialogFooter className='gap-2.5'>
             <ZButton onClick={() => onOpenChange(false)}>Huỷ</ZButton>
             <form.Subscribe selector={(s) => s.isSubmitting}>
               {(isSubmitting) => (
                 <ZButton type='submit' variant='primary' disabled={isSubmitting}>
-                  <Icons.check className='size-4' aria-hidden='true' /> Lưu bản mẫu
+                  <Icons.check className='size-4' aria-hidden='true' />{' '}
+                  {isSubmitting ? 'Đang lưu…' : 'Lưu gói'}
                 </ZButton>
               )}
             </form.Subscribe>

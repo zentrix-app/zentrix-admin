@@ -1,23 +1,16 @@
 import type { ZTone } from '@/components/zentrix/primitives';
-import { PlanFeature, SubscriptionStatus, UsageMetric } from './api/types';
+import { BillingCycle, SubscriptionStatus, UsageMetric } from './api/types';
 
 export const USAGE_METRIC_LABEL: Record<UsageMetric, string> = {
   [UsageMetric.MEMBERS]: 'Thành viên',
   [UsageMetric.TRADES]: 'Lệnh / tháng',
-  [UsageMetric.API_CALLS]: 'API call / tháng',
   [UsageMetric.PAYOUTS]: 'Lệnh rút / tháng',
-  [UsageMetric.OPERATORS]: 'Người vận hành'
+  [UsageMetric.OPERATORS]: 'Người vận hành (hiện tại)'
 };
 
-export const PLAN_FEATURE_LABEL: Record<PlanFeature, string> = {
-  [PlanFeature.CUSTOM_DOMAIN]: 'Tên miền riêng',
-  [PlanFeature.SSO_SAML]: 'SSO SAML',
-  [PlanFeature.WEBHOOKS]: 'Webhook',
-  [PlanFeature.API_ACCESS]: 'API truy cập',
-  [PlanFeature.MULTI_WALLET]: 'Nhiều ví nóng',
-  [PlanFeature.WHITE_LABEL]: 'White-label',
-  [PlanFeature.PRIORITY_SUPPORT]: 'Hỗ trợ ưu tiên',
-  [PlanFeature.AUDIT_EXPORT]: 'Xuất nhật ký'
+export const BILLING_CYCLE_LABEL: Record<BillingCycle, string> = {
+  [BillingCycle.MONTHLY]: 'Hằng tháng',
+  [BillingCycle.YEARLY]: 'Hằng năm'
 };
 
 export const SUBSCRIPTION_STATUS_META: Record<SubscriptionStatus, { label: string; tone: ZTone }> =

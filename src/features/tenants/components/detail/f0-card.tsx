@@ -10,19 +10,24 @@ import {
   ZPill,
   zText
 } from '@/components/zentrix/primitives';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { cn } from '@/lib/utils';
 import type { TenantDto, TenantF0Dto } from '../../api/types';
-import { EMPTY_VALUE } from '../../constants';
+import { EMPTY_VALUE, F0_SUPER_ADMIN_ONLY } from '../../constants';
 import { TenantTab, tenantDetailHref } from '../../routes';
 import { formatDate } from '../../utils/format';
 
 const KV_LABEL = 'text-[12px]';
 
 function F0Empty({ code, hideAssign }: { code: string; hideAssign?: boolean }) {
+  const { admin, isSuperAdmin } = useCurrentAdmin();
   return (
     <div className='flex flex-1 flex-col items-start gap-3'>
       <p className='text-z-muted m-0 text-[13px]'>Sàn chưa có tổng đại lý F0.</p>
-      {!hideAssign && (
+      {!hideAssign && admin && !isSuperAdmin && (
+        <p className='text-z-muted m-0 text-[12px]'>{F0_SUPER_ADMIN_ONLY}.</p>
+      )}
+      {!hideAssign && isSuperAdmin && (
         <ZButton asChild size='sm'>
           <Link href={tenantDetailHref(code, TenantTab.TREE)}>
             <Icons.zUserPlus size={16} /> Gán F0

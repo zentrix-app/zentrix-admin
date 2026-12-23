@@ -45,7 +45,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 // Per-tenant totals for one metric
 function MetricByTenantCard({ rows }: { rows: TenantUsageRow[] }) {
-  const [metric, setMetric] = React.useState<UsageMetric>(UsageMetric.API_CALLS);
+  const [metric, setMetric] = React.useState<UsageMetric>(UsageMetric.TRADES);
   const items: ZBarListItem[] = rows
     .map((row) => ({ row, value: row.metrics.find((m) => m.metric === metric)?.value ?? 0 }))
     .filter((r) => r.value > 0)
@@ -73,7 +73,11 @@ function MetricByTenantCard({ rows }: { rows: TenantUsageRow[] }) {
         }
       />
       <ZCardBody>
-        {items.length ? <ZBarList items={items} /> : <Empty>Chưa có số liệu kỳ này.</Empty>}
+        {items.length ? (
+          <ZBarList items={items} />
+        ) : (
+          <Empty>Chưa có số liệu trong tháng này.</Empty>
+        )}
       </ZCardBody>
     </ZCard>
   );

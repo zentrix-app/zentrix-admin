@@ -1,68 +1,78 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
 
-export enum TeamRole {
-  OWNER = 'OWNER',
-  OPERATIONS = 'OPERATIONS',
-  ACCOUNTING = 'ACCOUNTING',
-  SUPPORT = 'SUPPORT'
+export enum AdminRole {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  OPERATOR = 'OPERATOR'
 }
 
-export enum Permission {
-  VIEW_DATA = 'VIEW_DATA',
-  APPROVE_WITHDRAWAL = 'APPROVE_WITHDRAWAL',
-  MANAGE_STATEMENTS = 'MANAGE_STATEMENTS',
-  EDIT_CONNECTION = 'EDIT_CONNECTION',
-  ADD_TENANT = 'ADD_TENANT',
-  MANAGE_TEAM = 'MANAGE_TEAM'
-}
-
-export enum MemberStatus {
+export enum AdminStatus {
   ACTIVE = 'ACTIVE',
-  INVITED = 'INVITED'
+  DISABLED = 'DISABLED'
+}
+
+export interface CurrentAdmin {
+  id: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+  allTenants: boolean;
+  // Tenant UUIDs; only meaningful when allTenants is false
+  tenantIds: string[];
+}
+
+export interface TeamMemberDto extends CurrentAdmin {
+  initials: string;
+  avatarTone: ZAvatarTone;
+  status: AdminStatus;
+  twoFactorEnabled: boolean;
+  lastLoginAt?: string;
+}
+
+// Shown once after creating an admin or resetting their credentials
+export interface AdminCredentials {
+  email: string;
+  temporaryPassword: string;
+  totpUri: string;
+  // Key for typing into an authenticator app by hand
+  totpSecret?: string;
 }
 
 export enum AuditCategory {
-  STATEMENT = 'STATEMENT',
   WITHDRAWAL = 'WITHDRAWAL',
+  WALLET = 'WALLET',
+  STATEMENT = 'STATEMENT',
+  TENANT = 'TENANT',
   CONNECTION = 'CONNECTION',
   TEAM = 'TEAM',
-  SUPPORT = 'SUPPORT'
+  BILLING = 'BILLING',
+  FLAG = 'FLAG'
 }
-
-export interface TeamMemberDto {
-  id: string;
-  // Empty until an invited member accepts and sets a name
-  name?: string;
-  initials: string;
-  avatarTone: ZAvatarTone;
-  email: string;
-  role: TeamRole;
-  // Empty list means every tenant
-  tenantCodes: string[];
-  twoFactorEnabled: boolean;
-  status: MemberStatus;
-  lastActiveLabel: string;
-}
-
-export interface TeamSettingsDto {
-  requireTwoFactor: boolean;
-}
-
-export type RolePermissionMatrix = Record<TeamRole, ReadonlySet<Permission>>;
 
 export interface AuditEntryDto {
   id: string;
-  // ISO timestamp
   at: string;
   actorId: string;
+  actorName: string;
   action: string;
-  // Absent for platform-wide actions (team, settings)
+  // Raw category, kept when the backend adds one this build does not know
+  category: string;
+  // Absent for platform-wide actions (team, plans)
   tenantCode?: string;
-  category: AuditCategory;
+  target: string;
+  changes: AuditChange[];
 }
 
-export interface AuditLogDto {
-  // ISO timestamp the log was read at; anchors "today" in time labels
-  asOf: string;
-  entries: AuditEntryDto[];
+export interface AuditChange {
+  field: string;
+  before?: string;
+  after?: string;
+}
+
+export interface AuditFilters {
+  category?: AuditCategory;
+  adminId?: string;
+  tenantId?: string;
+  // Calendar days in the report time zone, both inclusive
+  fromDay?: string;
+  toDay?: string;
 }

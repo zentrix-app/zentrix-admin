@@ -7,8 +7,8 @@ import { PLAN_TIER_LABEL, TIER_ORDER } from '../constants';
 import { FieldError, FieldLabel, NumberInput, firstError } from './plan-form-parts';
 
 const TIER_OPTIONS = TIER_ORDER.map((tier) => ({ value: tier, label: PLAN_TIER_LABEL[tier] }));
-const PRICE_STEP = 1;
-const SHARE_STEP = 0.1;
+const PRICE_STEP = 0.01;
+const SHARE_STEP = 0.01;
 const GRID_2 = 'grid grid-cols-2 gap-3 max-[520px]:grid-cols-1';
 
 export const PlanBasicFields = withForm({

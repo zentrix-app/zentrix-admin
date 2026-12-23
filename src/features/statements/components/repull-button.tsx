@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton, type ZButtonProps } from '@/components/zentrix/primitives';
 import { usePullStatement } from '../api/queries';
+import { pullErrorText } from '../lib/error-text';
 import { formatShortDate } from '../lib/format';
 import { toastStatementResult } from '../lib/toast-result';
 
@@ -31,7 +32,7 @@ export function RepullButton({
         onSuccess: (result) => toastStatementResult(result, `Đã kéo lại sao kê ${day}`),
         onError: (err) =>
           toast.error(`Không kéo lại được sao kê ${day}`, {
-            description: err instanceof Error ? err.message : undefined
+            description: pullErrorText(err)
           })
       }
     );

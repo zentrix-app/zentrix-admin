@@ -38,8 +38,7 @@ function EmptyTenants() {
         <Icons.zLayers size={28} className='text-z-muted' />
         <div className='font-medium'>Chưa có sàn đối tác nào</div>
         <p className='text-z-muted m-0 max-w-[420px] text-[13px]'>
-          Sàn xuất hiện ở đây khi backend có tenant và broker-svc được cấu hình nhận dữ liệu của
-          sàn.
+          Sàn được thêm sẽ xuất hiện ở đây.
         </p>
       </ZCardBody>
     </ZCard>

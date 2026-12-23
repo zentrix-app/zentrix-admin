@@ -6,6 +6,12 @@ export enum TenantStatus {
   PAUSED = 'PAUSED'
 }
 
+// tenants.status values the admin can set
+export enum TenantBackendStatus {
+  ACTIVE = 'ACTIVE',
+  SUSPENDED = 'SUSPENDED'
+}
+
 // Shared health scale for SSO, webhook, statement and wallet signals
 export enum HealthLevel {
   OK = 'OK',
@@ -49,7 +55,9 @@ export interface TenantDto {
   initial: string;
   markTone: 1 | 2 | 3 | 4 | 5;
   status: TenantStatus;
-  // Why a SETUP tenant is not live yet
+  // Backend status alone: members can log in
+  isActive: boolean;
+  // What is still missing before the tenant works
   setupGaps: TenantSetupGap[];
   createdAt: string;
   memberCount: number;
@@ -68,6 +76,7 @@ export interface TenantDto {
   runningWithdrawalUsdt: number;
   runningWithdrawalCount: number;
   reviewWithdrawalCount: number;
+  pendingApprovalCount: number;
   lastTradeAt?: string;
   sso: TenantSignal;
   webhook: TenantSignal;

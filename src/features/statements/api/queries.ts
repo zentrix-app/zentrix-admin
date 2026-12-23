@@ -1,5 +1,6 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NAV_COUNTS_KEY } from '@/features/navigation/use-nav-counts';
+import { CURRENT_ADMIN_KEY } from '@/features/team/hooks/use-current-admin';
 import { tenantKeys } from '@/features/tenants/api/queries';
 import { statementService } from './service';
 import type { PullStatementPayload, UploadReportPayload } from '../types';
@@ -26,7 +27,9 @@ export function useUploadStatement() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: UploadReportPayload) => statementService.uploadReport(payload),
-    onSuccess: () => invalidateStatementViews(queryClient)
+    onSuccess: () => invalidateStatementViews(queryClient),
+    // A refusal can mean this admin was just demoted
+    onError: () => queryClient.invalidateQueries({ queryKey: CURRENT_ADMIN_KEY })
   });
 }
 

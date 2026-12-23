@@ -1,22 +1,33 @@
 'use client';
 
+import * as React from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { ZButton, zText } from '@/components/zentrix/primitives';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { useFailWithdrawal } from '@/features/wallet/api/queries';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
-import { formatAmount } from '@/lib/format-number';
 import { REFUND_REASON_LABEL } from '../constants';
+import {
+  canOverrideCheck,
+  handleSettleError,
+  SettleFailure,
+  type SettleProblem
+} from '../lib/settle-error';
 import { RefundReason, type WithdrawalView } from '../types';
 import { CodeConfirmInput, codeMatches } from './code-confirm-input';
+import { ChainOverride, OverrideKind } from './chain-override';
 import { ChecklistItem, ReasonSelect } from './settle-fields';
 import { SettleBanner, SettleDialogShell } from './settle-dialog-shell';
+import { SettleProblemNotice } from './settle-problem-notice';
 
 interface RefundDialogProps {
   view: WithdrawalView;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  // The withdrawal was already handled elsewhere
+  onStale: () => void;
 }
 
 interface RefundValues {
@@ -33,29 +44,42 @@ const DEFAULT_VALUES: RefundValues = {
   code: ''
 };
 
-export function RefundDialog({ view, open, onOpenChange }: RefundDialogProps) {
+const HELD_NOTE = 'Lệnh chưa thay đổi và tiền vẫn đang được giữ an toàn trong hệ thống.';
+const ASK_SUPER_ADMIN = 'Nếu thử lại vẫn không được, hãy nhờ quản trị cấp cao xem.';
+
+export function RefundDialog({ view, open, onOpenChange, onStale }: RefundDialogProps) {
   const failWithdrawal = useFailWithdrawal();
-  const amountLabel = `${formatAmount(view.amount)} ${view.currency}`;
+  const { isSuperAdmin } = useCurrentAdmin();
+  const amountLabel = `${view.amountText} ${view.currency}`;
+  // Why the backend refused, shown in the dialog until the next try
+  const [problem, setProblem] = React.useState<SettleProblem | null>(null);
   const form = useAppForm({
     defaultValues: DEFAULT_VALUES,
-    onSubmit: async ({ value }) => {
-      try {
-        await failWithdrawal.mutateAsync({
-          withdrawalId: view.id,
-          reason: REFUND_REASON_LABEL[value.reason]
-        });
-        toast.success(`Đã hoàn ${amountLabel} cho ${view.user.name} (${view.code})`);
-        form.reset();
-        onOpenChange(false);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Hoàn tiền thất bại');
-      }
-    }
+    onSubmit: ({ value }) => refund(value.reason, false)
   });
+  const refund = async (reason: RefundReason, overrideChainCheck: boolean) => {
+    try {
+      await failWithdrawal.mutateAsync({
+        withdrawalId: view.id,
+        reason: REFUND_REASON_LABEL[reason],
+        overrideChainCheck
+      });
+      toast.success(`Đã hoàn ${amountLabel} cho ${view.user.name} (${view.code})`);
+      form.reset();
+      setProblem(null);
+      onOpenChange(false);
+    } catch (err) {
+      setProblem(handleSettleError(err, view.code, 'Hoàn tiền thất bại', onStale));
+    }
+  };
+  const overridable = !!problem && canOverrideCheck(problem);
 
   const handleOpenChange = (next: boolean) => {
     if (failWithdrawal.isPending) return;
-    if (!next) form.reset();
+    if (!next) {
+      form.reset();
+      setProblem(null);
+    }
     onOpenChange(next);
   };
 
@@ -84,11 +108,13 @@ export function RefundDialog({ view, open, onOpenChange }: RefundDialogProps) {
               return (
                 <ZButton
                   className='bg-z-down text-z-bg hover:bg-z-down hover:text-z-bg border-transparent hover:opacity-90'
-                  disabled={!ready || failWithdrawal.isPending}
+                  disabled={
+                    !ready || problem?.failure === SettleFailure.PAID || failWithdrawal.isPending
+                  }
                   onClick={() => form.handleSubmit()}
                 >
                   {failWithdrawal.isPending && <Icons.spinner className='size-4 animate-spin' />}
-                  Hoàn {amountLabel}
+                  {problem ? 'Kiểm tra lại và hoàn' : 'Hoàn'} {amountLabel}
                 </ZButton>
               );
             }}
@@ -96,6 +122,14 @@ export function RefundDialog({ view, open, onOpenChange }: RefundDialogProps) {
         </>
       }
     >
+      {problem && (
+        <SettleProblemNotice
+          problem={problem}
+          title='Chưa hoàn tiền'
+          hint={overridable && !isSuperAdmin ? `${HELD_NOTE} ${ASK_SUPER_ADMIN}` : HELD_NOTE}
+          provenHint='Người rút đã nhận được tiền nên không hoàn nữa. Hãy đóng hộp này và chọn Xác nhận thành công.'
+        />
+      )}
       <SettleBanner tone='down' icon={<Icons.zInfo />}>
         Tiền trả về số dư Khả dụng của người rút. Nếu tx <TxHashLink hash={view.txHash} /> vẫn lên
         chain sau đó, người dùng nhận tiền <b className='text-z-fg'>hai lần</b> và không thu hồi tự
@@ -132,6 +166,16 @@ export function RefundDialog({ view, open, onOpenChange }: RefundDialogProps) {
           />
         )}
       </form.Field>
+      {overridable && isSuperAdmin && (
+        <ChainOverride
+          problem={problem}
+          kind={OverrideKind.REFUND}
+          code={view.code}
+          amountLabel={amountLabel}
+          busy={failWithdrawal.isPending}
+          onOverride={() => refund(form.state.values.reason, true)}
+        />
+      )}
     </SettleDialogShell>
   );
 }

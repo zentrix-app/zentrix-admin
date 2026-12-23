@@ -34,6 +34,8 @@ export interface AdminTenantRaw {
     month_commission_usd: Decimal;
   };
   withdrawals_in_review: number;
+  // Missing from a backend without the approval step
+  withdrawals_pending_approval?: number;
   withdrawals_in_progress: number;
   withdrawals_in_progress_amount: Decimal;
 }
@@ -62,6 +64,9 @@ export interface AdminMemberRaw {
   pending_balance: Decimal;
   total_withdrawn: Decimal;
   last_trade_at: string | null;
+  // Null while the member has no wallet yet
+  wallet_status?: string | null;
+  frozen_reason?: string | null;
 }
 
 export interface AdminUnownedAccountRaw {
@@ -110,6 +115,9 @@ export interface AdminWithdrawalRaw {
   completed_at: string | null;
   failure_reason: string | null;
   reviewed_by: string | null;
+  source?: string;
+  approved_by?: string | null;
+  approved_at?: string | null;
   payout: AdminPayoutRaw | null;
 }
 

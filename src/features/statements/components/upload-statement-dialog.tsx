@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { ZModal } from '@/features/withdrawals/components/z-modal';
 import { useUploadStatement } from '../api/queries';
 import { CSV_ACCEPT, CSV_COLUMNS_NOTE } from '../constants';
+import { uploadErrorText } from '../lib/error-text';
 import { toastStatementResult } from '../lib/toast-result';
 
 interface UploadStatementDialogProps {
@@ -39,7 +40,7 @@ export function UploadStatementDialog({
         form.reset();
         onOpenChange(false);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Tải sao kê thất bại');
+        toast.error(uploadErrorText(err));
       }
     }
   });

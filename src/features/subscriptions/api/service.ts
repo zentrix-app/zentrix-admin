@@ -1,25 +1,22 @@
-import { MOCK_PLANS, MOCK_SUBSCRIPTIONS, MOCK_USAGE } from './mock';
-import { PlanDto, SubscriptionDto, UsageDto } from './types';
+import { platformApi } from '@/lib/services/platform.service';
+import type { SubscriptionBody } from '@/lib/services/platform.types';
+import { toPlan, toSubscription, toUsage } from './mapper';
+import type { PlanDto, SubscriptionDto, UsageDto } from './types';
 
-// No billing/subscription API in the backend yet; resolves sample data
 export const subscriptionService = {
   async plans(): Promise<PlanDto[]> {
-    return MOCK_PLANS;
+    return ((await platformApi.plans()) ?? []).map(toPlan);
   },
 
   async subscriptions(): Promise<SubscriptionDto[]> {
-    return MOCK_SUBSCRIPTIONS;
+    return ((await platformApi.subscriptions()) ?? []).map(toSubscription);
   },
 
-  async subscription(tenantCode: string): Promise<SubscriptionDto | null> {
-    return MOCK_SUBSCRIPTIONS.find((s) => s.tenantCode === tenantCode) ?? null;
+  async usage(month: string): Promise<UsageDto[]> {
+    return ((await platformApi.usage(month)) ?? []).map(toUsage);
   },
 
-  async usage(): Promise<UsageDto[]> {
-    return MOCK_USAGE;
-  },
+  save: (tenantId: string, body: SubscriptionBody) => platformApi.saveSubscription(tenantId, body),
 
-  async tenantUsage(tenantCode: string): Promise<UsageDto | null> {
-    return MOCK_USAGE.find((u) => u.tenantCode === tenantCode) ?? null;
-  }
+  cancel: (tenantId: string) => platformApi.cancelSubscription(tenantId)
 };

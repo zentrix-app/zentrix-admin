@@ -35,7 +35,7 @@ export function VaultView() {
         </ZNote>
       )}
       {data && <VaultWarnings warnings={buildVaultWarnings(data)} />}
-      <VaultStats snapshot={data} />
+      {(data || !error) && <VaultStats snapshot={data} />}
       {data ? (
         <ZGrid>
           <VaultAccountsCard snapshot={data} span={7} />

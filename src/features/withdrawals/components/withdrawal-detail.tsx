@@ -1,10 +1,11 @@
-import { Icons } from '@/components/icons';
-import { ZButton, ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
+import { ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
+import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
-import { CHAIN_TONE, EXPLORER_LABEL, TAB_LABEL, TAB_TONE } from '../constants';
+import { CHAIN_TONE, EXPLORER_LABEL, SOURCE_LABEL, TAB_LABEL, TAB_TONE } from '../constants';
+import type { SettleDialog } from '../hooks/use-row-selection';
 import { shortHash } from '../lib/format';
-import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
+import { ChainState, type WithdrawalView } from '../types';
+import { WithdrawalActions } from './withdrawal-actions';
 import { WithdrawalTimeline } from './withdrawal-timeline';
 
 const EXPLORER_NOTE: Record<ChainState, string> = {
@@ -15,17 +16,21 @@ const EXPLORER_NOTE: Record<ChainState, string> = {
   [ChainState.NOT_SENT]: 'Chưa có tx để kiểm tra.'
 };
 
+const NEVER_SENT_NOTE = 'Lệnh chưa từng gửi lên chain, chỉ gửi sau khi được duyệt.';
+
 // `.ch` header with a two-line title block
 export const DETAIL_HEADER_CLASS =
   'flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4';
 
 interface WithdrawalDetailProps {
   view: WithdrawalView;
-  onConfirm: () => void;
-  onRefund: () => void;
+  onAction: (dialog: SettleDialog) => void;
 }
 
-export function WithdrawalDetail({ view, onConfirm, onRefund }: WithdrawalDetailProps) {
+export function WithdrawalDetail({ view, onAction }: WithdrawalDetailProps) {
+  // A rejected request never had a transaction, so the explorer has nothing to report
+  const noTx = view.chain.state === ChainState.FAILED && !view.txHash;
+  const explorerState = noTx ? ChainState.NOT_SENT : view.chain.state;
   const subtitle = [view.user.name, view.user.tier, view.tenant.name].filter(Boolean).join(' · ');
   return (
     <ZCard span={4} aria-label={`Chi tiết ${view.code}`} className='self-start'>
@@ -34,16 +39,20 @@ export function WithdrawalDetail({ view, onConfirm, onRefund }: WithdrawalDetail
           <h2 className='m-0 font-mono text-[15px] font-semibold'>{view.code}</h2>
           <div className='text-z-muted truncate text-[11px]'>{subtitle}</div>
         </div>
-        <ZPill tone={TAB_TONE[view.tab]}>{TAB_LABEL[view.tab]}</ZPill>
+        <div className='flex flex-wrap gap-1.5'>
+          {view.source === WithdrawalSource.AUTO && (
+            <ZPill tone='info'>{SOURCE_LABEL[view.source]}</ZPill>
+          )}
+          <ZPill tone={TAB_TONE[view.tab]}>{TAB_LABEL[view.tab]}</ZPill>
+        </div>
       </div>
       <ZCardBody className='gap-4'>
         <div>
           <div className={zText.mid}>
-            {formatAmount(view.amount)}{' '}
-            <span className={cn(zText.unit, 'text-[13px]')}>{view.currency}</span>
+            {view.amountText} <span className={cn(zText.unit, 'text-[13px]')}>{view.currency}</span>
           </div>
           <div className='text-z-muted text-[11px]'>
-            Nhận {formatAmount(view.netAmount)}
+            Nhận {view.netAmountText}
             {view.address && (
               <>
                 {' · ví '}
@@ -58,25 +67,13 @@ export function WithdrawalDetail({ view, onConfirm, onRefund }: WithdrawalDetail
         <div className='border-z-line-soft bg-z-sunken rounded-[14px] border px-3.5 py-3 text-[12px]'>
           <div className='flex items-center justify-between gap-2'>
             <b className='font-semibold'>BscScan</b>
-            <ZPill tone={CHAIN_TONE[view.chain.state]}>{EXPLORER_LABEL[view.chain.state]}</ZPill>
+            <ZPill tone={CHAIN_TONE[explorerState]}>{EXPLORER_LABEL[explorerState]}</ZPill>
           </div>
-          <div className='text-z-muted mt-1 text-[11px]'>{EXPLORER_NOTE[view.chain.state]}</div>
+          <div className='text-z-muted mt-1 text-[11px]'>
+            {view.approvable ? NEVER_SENT_NOTE : EXPLORER_NOTE[view.chain.state]}
+          </div>
         </div>
-        <ZButton className='w-full' disabled={!view.settleable} onClick={onConfirm}>
-          <Icons.zCheck /> Xác nhận thành công…
-        </ZButton>
-        <ZButton
-          className='text-z-down-text border-z-down-soft hover:text-z-down-text w-full'
-          disabled={!view.settleable}
-          onClick={onRefund}
-        >
-          Hoàn tiền…
-        </ZButton>
-        <div className='text-z-muted text-[11px]'>
-          {view.tab === WithdrawalTab.REVIEW
-            ? 'Cả hai đều mở hộp xác nhận, cần nhập lại mã lệnh và được ghi vào nhật ký.'
-            : 'Chỉ lệnh Cần xem xét mới được xác nhận hoặc hoàn tiền thủ công.'}
-        </div>
+        <WithdrawalActions view={view} onAction={onAction} />
       </ZCardBody>
     </ZCard>
   );

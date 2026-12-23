@@ -1,49 +1,48 @@
-import { PlanDto, PlanTier, UsageMetric } from '@/features/subscriptions/api/types';
-import { DRAFT_PLAN_ID_PREFIX } from '../constants';
+import { fromLimits, toLimits } from '@/features/subscriptions/api/mapper';
+import { PlanTier, type PlanDto } from '@/features/subscriptions/api/types';
+import { platformApi } from '@/lib/services/platform.service';
+import type { PlanBody } from '@/lib/services/platform.types';
 import type { PlanFormValues } from '../schema';
 import type { SavePlanInput } from './types';
 
-const EMPTY_LIMITS: Record<UsageMetric, number | null> = {
-  [UsageMetric.MEMBERS]: null,
-  [UsageMetric.TRADES]: null,
-  [UsageMetric.API_CALLS]: null,
-  [UsageMetric.PAYOUTS]: null,
-  [UsageMetric.OPERATORS]: null
-};
-
-const EMPTY_FORM: PlanFormValues = {
-  name: '',
-  description: '',
-  tier: PlanTier.STARTER,
-  monthlyPriceUsd: 0,
-  revenueSharePct: 0,
-  limits: EMPTY_LIMITS,
-  features: []
-};
-
 export function planToFormValues(plan: PlanDto | null): PlanFormValues {
-  if (!plan) return { ...EMPTY_FORM, limits: { ...EMPTY_LIMITS } };
-  const { name, description, tier, monthlyPriceUsd, revenueSharePct, limits, features } = plan;
   return {
-    name,
-    description,
-    tier,
-    monthlyPriceUsd,
-    revenueSharePct,
-    limits: { ...limits },
-    features: [...features]
+    name: plan?.name ?? '',
+    description: plan?.description ?? '',
+    tier: plan?.tier ?? PlanTier.STARTER,
+    monthlyPriceUsd: plan?.monthlyPriceUsd ?? 0,
+    revenueSharePct: plan?.revenueSharePct ?? 0,
+    limits: plan ? { ...plan.limits } : toLimits(null)
   };
 }
 
-// No billing API yet: returns the next catalog for the client cache only
+export const toPlanBody = (values: PlanFormValues): PlanBody => ({
+  tier: values.tier,
+  name: values.name.trim(),
+  description: values.description.trim(),
+  monthly_price_usd: String(values.monthlyPriceUsd),
+  revenue_share_pct: String(values.revenueSharePct),
+  limits: fromLimits(values.limits)
+});
+
+// Only edited fields; limits travel as one block because the backend replaces them together
+export function changedPlan(plan: PlanDto, values: PlanFormValues): Partial<PlanBody> {
+  const before = toPlanBody(planToFormValues(plan));
+  const entries = Object.entries(toPlanBody(values)).filter(
+    ([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key as keyof PlanBody])
+  );
+  return Object.fromEntries(entries);
+}
+
 export const planService = {
-  async save(current: PlanDto[], { values, id }: SavePlanInput): Promise<PlanDto[]> {
-    if (id) return current.map((p) => (p.id === id ? { ...p, ...values } : p));
-    const draft: PlanDto = {
-      ...values,
-      id: `${DRAFT_PLAN_ID_PREFIX}${Date.now()}`,
-      isPublic: false
-    };
-    return [...current, draft];
-  }
+  async save({ values, plan }: SavePlanInput): Promise<void> {
+    if (!plan) {
+      await platformApi.createPlan(toPlanBody(values));
+      return;
+    }
+    const body = changedPlan(plan, values);
+    if (Object.keys(body).length) await platformApi.updatePlan(plan.id, body);
+  },
+
+  archive: (id: string) => platformApi.archivePlan(id)
 };

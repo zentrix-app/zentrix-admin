@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch } from 'kbar';
 import { useRouter } from 'next/navigation';
-import { ADMIN_NAV_GROUPS } from '@/config/admin-nav-config';
+import { visibleNavGroups } from '@/config/admin-nav-config';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import RenderResults from './render-result';
 
 export interface KBarProps {
@@ -12,10 +13,11 @@ export interface KBarProps {
 
 export default function KBar({ children }: KBarProps) {
   const router = useRouter();
+  const { isSuperAdmin } = useCurrentAdmin();
 
   const actions = React.useMemo(
     () =>
-      ADMIN_NAV_GROUPS.flatMap((group) =>
+      visibleNavGroups(isSuperAdmin).flatMap((group) =>
         group.items.map((item) => ({
           id: `nav:${item.url}`,
           name: item.title,
@@ -25,7 +27,7 @@ export default function KBar({ children }: KBarProps) {
           perform: () => router.push(item.url)
         }))
       ),
-    [router]
+    [router, isSuperAdmin]
   );
 
   return (

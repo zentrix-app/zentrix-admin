@@ -1,7 +1,8 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
-import type { WithdrawalStatus } from '@/features/wallet/api/types';
+import type { WithdrawalSource, WithdrawalStatus } from '@/features/wallet/api/types';
 
 export enum WithdrawalTab {
+  APPROVAL = 'approval',
   REVIEW = 'review',
   RUNNING = 'running',
   SUCCESS = 'success',
@@ -60,11 +61,15 @@ export interface WithdrawalView {
   code: string;
   status: WithdrawalStatus;
   tab: WithdrawalTab;
+  source: WithdrawalSource;
+  tenantId: string;
   tenant: WithdrawalTenantView;
   user: WithdrawalUser;
+  // For totals only; show and export the exact text below
   amount: number;
+  amountText: string;
   fee: number;
-  netAmount: number;
+  netAmountText: string;
   currency: string;
   network: string;
   address?: string;
@@ -72,7 +77,10 @@ export interface WithdrawalView {
   createdAt: Date;
   broadcastAt?: Date;
   settledAt?: Date;
+  approvedAt?: Date;
   chain: WithdrawalChain;
   // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
   settleable: boolean;
+  // Approve/reject is only accepted for PENDING_APPROVAL, which was never sent on chain
+  approvable: boolean;
 }

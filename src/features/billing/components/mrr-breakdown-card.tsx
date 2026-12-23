@@ -14,9 +14,9 @@ import type { TenantDto } from '@/features/tenants/api/types';
 import { tenantDetailHref } from '@/features/tenants/routes';
 import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
 import { formatAmount } from '@/lib/format-number';
-import type { BillingOverviewDto } from '../api/types';
-import type { BillingMetrics } from '../metrics';
-import { monthLabel } from '../utils';
+import { monthLabel } from '@/lib/report-day';
+import type { BillingOverviewDto, MrrSegmentDto } from '../api/types';
+import { measuredAt, mrrAt, sum } from '../utils';
 
 enum MrrPart {
   PLAN = 'PLAN',
@@ -28,23 +28,34 @@ const PART_LABEL: Record<MrrPart, string> = {
   [MrrPart.SHARE]: 'Chia sẻ doanh thu'
 };
 
+function feesByTenant(segments: MrrSegmentDto[], at: number): Map<string, number> {
+  const byTenant = Map.groupBy(segments, (s) => s.tenantCode);
+  return new Map([...byTenant].map(([code, own]) => [code, mrrAt(own, at)]));
+}
+
+// A rate change mid-month gives one tenant several shares
+function sharesByTenant({ revenueShare }: BillingOverviewDto, month: string): Map<string, number> {
+  const byTenant = Map.groupBy(
+    revenueShare.filter((r) => r.month === month),
+    (r) => r.tenantCode
+  );
+  return new Map([...byTenant].map(([code, own]) => [code, sum(own.map((r) => r.amountUsd))]));
+}
+
 interface MrrBreakdownCardProps {
-  metrics: BillingMetrics;
   overview: BillingOverviewDto;
   tenantByCode: Map<string, TenantDto>;
 }
 
 // Current-month MRR per tenant, split by plan fee or revenue share
-export function MrrBreakdownCard({ metrics, overview, tenantByCode }: MrrBreakdownCardProps) {
+export function MrrBreakdownCard({ overview, tenantByCode }: MrrBreakdownCardProps) {
   const { scope } = useTenantScope();
   const [part, setPart] = React.useState<MrrPart>(MrrPart.PLAN);
-  const month = overview.months[overview.months.length - 1] ?? '';
+  const month = overview.months.at(-1) ?? '';
 
   const totals: Record<MrrPart, [string, number][]> = {
-    [MrrPart.PLAN]: Object.entries(metrics.tenantMrr),
-    [MrrPart.SHARE]: overview.revenueShare
-      .filter((r) => r.month === month)
-      .map((r) => [r.tenantCode, r.amountUsd])
+    [MrrPart.PLAN]: [...feesByTenant(overview.segments, measuredAt(month, overview.asOf))],
+    [MrrPart.SHARE]: [...sharesByTenant(overview, month)]
   };
 
   const items: ZBarListItem[] = totals[part]
@@ -91,7 +102,9 @@ export function MrrBreakdownCard({ metrics, overview, tenantByCode }: MrrBreakdo
         {items.length ? (
           <ZBarList items={items} />
         ) : (
-          <p className='text-z-muted py-6 text-center text-[13px]'>Chưa có doanh thu trong kỳ.</p>
+          <p className='text-z-muted py-6 text-center text-[13px]'>
+            Chưa có doanh thu trong tháng này.
+          </p>
         )}
       </ZCardBody>
     </ZCard>

@@ -1,5 +1,6 @@
 import type { TenantDto } from '@/features/tenants/api/types';
-import { WithdrawalStatus } from '@/features/wallet/api/types';
+import { WithdrawalSource, WithdrawalStatus } from '@/features/wallet/api/types';
+import { formatDecimal } from '@/lib/decimal';
 import { initialsOf, num, toneOf } from '@/lib/identity';
 import type { AdminWithdrawalRaw } from '@/lib/services/admin.types';
 import { PAYOUT_ASSET, STATUS_CHAIN_STATE, STATUS_TAB } from '../constants';
@@ -36,6 +37,8 @@ export function toWithdrawalView(
     code: withdrawalCode(raw.id),
     status,
     tab,
+    source: raw.source === WithdrawalSource.AUTO ? WithdrawalSource.AUTO : WithdrawalSource.MANUAL,
+    tenantId: raw.tenant_id,
     tenant: resolveTenant(raw.tenant_code, tenants),
     user: {
       id: raw.tenant_user_id,
@@ -46,8 +49,9 @@ export function toWithdrawalView(
       tier: TIERS.has(raw.role) ? (raw.role as UserTier) : undefined
     },
     amount: num(raw.amount),
+    amountText: formatDecimal(raw.amount),
     fee: num(raw.fee),
-    netAmount: num(raw.receive_amount),
+    netAmountText: formatDecimal(raw.receive_amount),
     currency: PAYOUT_ASSET,
     network: raw.network,
     address: raw.wallet_address,
@@ -55,6 +59,7 @@ export function toWithdrawalView(
     createdAt: new Date(raw.requested_at),
     broadcastAt: toDate(raw.broadcast_at ?? raw.payout?.broadcast_at),
     settledAt: toDate(raw.completed_at),
+    approvedAt: toDate(raw.approved_at),
     chain: {
       state: STATUS_CHAIN_STATE[status] ?? STATUS_CHAIN_STATE[WithdrawalStatus.BROADCAST],
       payoutStatus: raw.payout?.status,
@@ -63,6 +68,7 @@ export function toWithdrawalView(
       checkedAt: toDate(raw.payout?.updated_at)
     },
     // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
-    settleable: status === WithdrawalStatus.NEEDS_REVIEW
+    settleable: status === WithdrawalStatus.NEEDS_REVIEW,
+    approvable: status === WithdrawalStatus.PENDING_APPROVAL
   };
 }

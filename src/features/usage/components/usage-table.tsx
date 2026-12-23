@@ -75,7 +75,7 @@ function UsageRow({
         <button
           type='button'
           onClick={() => onSelect(row.code)}
-          aria-label={`Xem chi tiết usage của ${name}`}
+          aria-label={`Xem chi tiết mức sử dụng của ${name}`}
           className={cn(
             zText.link,
             'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[13px]'

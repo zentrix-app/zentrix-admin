@@ -12,35 +12,35 @@ import { ZButton, ZKv, ZNote, ZPill, ZTenantMark } from '@/components/zentrix/pr
 import type { TenantDto } from '@/features/tenants/api/types';
 import { useRetained } from '@/features/usage/hooks/use-retained';
 import { formatAmount } from '@/lib/format-number';
-import { InvoiceDto, InvoiceStatus } from '../api/types';
-import { INVOICE_STATUS_META, MONEY_UNIT } from '../constants';
-import { INVOICE_ACTION_META, INVOICE_ACTIONS, canRun, runInvoiceAction } from '../invoice-actions';
-import { amountPaid, formatDate, invoiceTotal, round2 } from '../utils';
+import { formatLastDay, formatReportDay } from '@/lib/report-day';
+import { InvoiceStatus, type InvoiceDto } from '../api/types';
+import { EMPTY_CELL, INVOICE_STATUS_META, MONEY_UNIT } from '../constants';
+import { availableActions, INVOICE_ACTION_META, type InvoiceAction } from '../invoice-actions';
 import { InvoiceLines, PaymentHistory } from './invoice-lines';
+import { ShareCheckNotice } from './share-check-notice';
 
 interface InvoiceSheetProps {
   invoice: InvoiceDto | null;
   tenantByCode: Map<string, TenantDto>;
   onClose: () => void;
+  onAction?: (action: InvoiceAction, invoice: InvoiceDto) => void;
 }
 
 const UNBILLED = new Set([InvoiceStatus.DRAFT, InvoiceStatus.VOID]);
 
+const dayOrEmpty = (at?: string): string => (at ? formatReportDay(at) : EMPTY_CELL);
+
 function Summary({ invoice }: { invoice: InvoiceDto }) {
-  const paid = amountPaid(invoice);
-  const outstanding = UNBILLED.has(invoice.status) ? 0 : round2(invoiceTotal(invoice) - paid);
+  const outstanding = UNBILLED.has(invoice.status) ? 0 : invoice.outstandingUsd;
   return (
     <div className='text-[13px]'>
       <ZKv
         label='Kỳ'
-        value={`${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`}
+        value={`${formatReportDay(invoice.periodStart)} – ${formatLastDay(invoice.periodEnd)}`}
       />
-      <ZKv
-        label={invoice.status === InvoiceStatus.DRAFT ? 'Dự kiến phát hành' : 'Phát hành'}
-        value={formatDate(invoice.issuedAt)}
-      />
-      <ZKv label='Hạn thanh toán' value={formatDate(invoice.dueAt)} />
-      <ZKv label='Đã thanh toán' value={`${formatAmount(paid)} ${MONEY_UNIT}`} />
+      <ZKv label='Phát hành' value={dayOrEmpty(invoice.issuedAt)} />
+      <ZKv label='Hạn thanh toán' value={dayOrEmpty(invoice.dueAt)} />
+      <ZKv label='Đã thu' value={`${formatAmount(invoice.paidUsd)} ${MONEY_UNIT}`} />
       <ZKv
         label='Còn phải thu'
         value={
@@ -53,8 +53,10 @@ function Summary({ invoice }: { invoice: InvoiceDto }) {
   );
 }
 
-export function InvoiceSheet({ invoice: current, tenantByCode, onClose }: InvoiceSheetProps) {
+export function InvoiceSheet(props: InvoiceSheetProps) {
+  const { invoice: current, tenantByCode, onClose, onAction } = props;
   const invoice = useRetained(current);
+  const actions = invoice && onAction ? availableActions(invoice) : [];
   const tenant = invoice ? tenantByCode.get(invoice.tenantCode) : undefined;
   return (
     <Sheet open={!!current} onOpenChange={(open) => !open && onClose()}>
@@ -82,24 +84,22 @@ export function InvoiceSheet({ invoice: current, tenantByCode, onClose }: Invoic
                 {invoice.note}
               </ZNote>
             )}
+            <ShareCheckNotice invoiceId={invoice.id} />
             <InvoiceLines invoice={invoice} />
             <PaymentHistory invoice={invoice} />
-            <div className='border-z-line-soft mt-auto flex flex-wrap gap-2 border-t pt-4'>
-              {INVOICE_ACTIONS.map((action) => {
-                const meta = INVOICE_ACTION_META[action];
-                const Icon = Icons[meta.icon];
-                return (
-                  <ZButton
-                    key={action}
-                    size='sm'
-                    disabled={!canRun(action, invoice)}
-                    onClick={() => runInvoiceAction(action, invoice)}
-                  >
-                    <Icon className='size-4' /> {meta.label}
-                  </ZButton>
-                );
-              })}
-            </div>
+            {actions.length > 0 && (
+              <div className='border-z-line-soft mt-auto flex flex-wrap gap-2 border-t pt-4'>
+                {actions.map((action) => {
+                  const meta = INVOICE_ACTION_META[action];
+                  const Icon = Icons[meta.icon];
+                  return (
+                    <ZButton key={action} size='sm' onClick={() => onAction?.(action, invoice)}>
+                      <Icon className='size-4' /> {meta.label}
+                    </ZButton>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </SheetContent>

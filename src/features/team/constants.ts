@@ -1,62 +1,74 @@
 import type { ZTone } from '@/components/zentrix/primitives';
-import { AuditCategory, Permission, TeamRole } from './api/types';
+import { AdminRole, AdminStatus, AuditCategory } from './api/types';
 
-export const ROLE_ORDER: TeamRole[] = [
-  TeamRole.OWNER,
-  TeamRole.OPERATIONS,
-  TeamRole.ACCOUNTING,
-  TeamRole.SUPPORT
+export const ROLE_ORDER: AdminRole[] = [AdminRole.SUPER_ADMIN, AdminRole.OPERATOR];
+
+export const ROLE_LABEL: Record<AdminRole, string> = {
+  [AdminRole.SUPER_ADMIN]: 'Quản trị cấp cao',
+  [AdminRole.OPERATOR]: 'Vận hành'
+};
+
+export const ROLE_TONE: Record<AdminRole, ZTone> = {
+  [AdminRole.SUPER_ADMIN]: 'pri',
+  [AdminRole.OPERATOR]: 'neu'
+};
+
+export const ADMIN_STATUS_META: Record<AdminStatus, { label: string; tone: ZTone }> = {
+  [AdminStatus.ACTIVE]: { label: 'Đang hoạt động', tone: 'up' },
+  [AdminStatus.DISABLED]: { label: 'Đã khoá', tone: 'down' }
+};
+
+export enum Access {
+  FULL = 'FULL',
+  SCOPED = 'SCOPED',
+  NONE = 'NONE'
+}
+
+export const ACCESS_LABEL: Record<Access, string> = {
+  [Access.FULL]: 'Mọi sàn',
+  [Access.SCOPED]: 'Sàn được giao',
+  [Access.NONE]: 'Không'
+};
+
+// Mirrors the Quyền column of backend-go docs/api/admin-operations-api.md
+export const CAPABILITIES: { label: string; operator: Access }[] = [
+  { label: 'Xem số liệu, thành viên, lệnh rút', operator: Access.SCOPED },
+  { label: 'Duyệt, từ chối, xác nhận lệnh rút', operator: Access.SCOPED },
+  { label: 'Khoá và mở khoá ví', operator: Access.SCOPED },
+  {
+    label: 'Xem gói, hoá đơn, mức sử dụng, cờ tính năng',
+    operator: Access.SCOPED
+  },
+  { label: 'Xem nhật ký thao tác của sàn', operator: Access.SCOPED },
+  { label: 'Kéo lại sao kê từ nguồn của sàn', operator: Access.SCOPED },
+  { label: 'Tải file sao kê lên', operator: Access.NONE },
+  { label: 'Điều chỉnh số dư ví', operator: Access.NONE },
+  { label: 'Gán tổng đại lý F0 cho sàn', operator: Access.NONE },
+  {
+    label: 'Thêm sàn, đổi trạng thái và kết nối của sàn',
+    operator: Access.NONE
+  },
+  {
+    label: 'Sửa gói, gán gói, lập hoá đơn, ghi nhận tiền',
+    operator: Access.NONE
+  },
+  { label: 'Bật hoặc tắt cờ tính năng', operator: Access.NONE },
+  { label: 'Quản lý tài khoản quản trị', operator: Access.NONE }
 ];
-
-export const ROLE_LABEL: Record<TeamRole, string> = {
-  [TeamRole.OWNER]: 'Chủ sở hữu',
-  [TeamRole.OPERATIONS]: 'Vận hành',
-  [TeamRole.ACCOUNTING]: 'Kế toán',
-  [TeamRole.SUPPORT]: 'Hỗ trợ'
-};
-
-export const ROLE_TONE: Record<TeamRole, ZTone> = {
-  [TeamRole.OWNER]: 'pri',
-  [TeamRole.OPERATIONS]: 'neu',
-  [TeamRole.ACCOUNTING]: 'neu',
-  [TeamRole.SUPPORT]: 'neu'
-};
-
-export const PERMISSION_ORDER: Permission[] = [
-  Permission.VIEW_DATA,
-  Permission.APPROVE_WITHDRAWAL,
-  Permission.MANAGE_STATEMENTS,
-  Permission.EDIT_CONNECTION,
-  Permission.ADD_TENANT,
-  Permission.MANAGE_TEAM
-];
-
-export const PERMISSION_LABEL: Record<Permission, string> = {
-  [Permission.VIEW_DATA]: 'Xem dữ liệu đại lý & lệnh',
-  [Permission.APPROVE_WITHDRAWAL]: 'Duyệt lệnh rút / hoàn tiền',
-  [Permission.MANAGE_STATEMENTS]: 'Kéo lại & tải sao kê',
-  [Permission.EDIT_CONNECTION]: 'Sửa kết nối sàn (SSO, webhook)',
-  [Permission.ADD_TENANT]: 'Thêm sàn mới',
-  [Permission.MANAGE_TEAM]: 'Quản lý nhóm & quyền'
-};
 
 export const AUDIT_CATEGORY_LABEL: Record<AuditCategory, string> = {
-  [AuditCategory.STATEMENT]: 'sao kê',
-  [AuditCategory.WITHDRAWAL]: 'lệnh rút',
-  [AuditCategory.CONNECTION]: 'kết nối',
-  [AuditCategory.TEAM]: 'nhóm',
-  [AuditCategory.SUPPORT]: 'hỗ trợ'
+  [AuditCategory.WITHDRAWAL]: 'Lệnh rút',
+  [AuditCategory.WALLET]: 'Ví',
+  [AuditCategory.STATEMENT]: 'Sao kê',
+  [AuditCategory.TENANT]: 'Sàn',
+  [AuditCategory.CONNECTION]: 'Kết nối',
+  [AuditCategory.TEAM]: 'Nhóm',
+  [AuditCategory.BILLING]: 'Gói và hoá đơn',
+  [AuditCategory.FLAG]: 'Cờ tính năng'
 };
 
 export const ALL_TENANTS_LABEL = 'Tất cả sàn';
+export const NO_TENANTS_LABEL = 'Chưa giao sàn nào';
 export const EMPTY_CELL = '—';
-export const UNNAMED_MEMBER = 'Chưa có tên';
-export const SAMPLE_MESSAGES = {
-  require2fa: 'Bản mẫu: cài đặt bắt buộc 2FA chưa lưu',
-  editMember: 'Bản mẫu: chỉnh sửa thành viên chưa lưu',
-  newRole: 'Bản mẫu: vai trò mới chưa lưu',
-  invite: (email: string) => `Bản mẫu: lời mời tới ${email} chưa gửi`
-} as const;
-
-// Anchor of the audit card; /audit redirects here
-export const AUDIT_ANCHOR = 'audit';
+export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_BYTES = 72;

@@ -1,10 +1,12 @@
 import { QueryClient, defaultShouldDehydrateQuery, isServer } from '@tanstack/react-query';
+import { defaultRetry } from './query-retry';
 
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000
+        staleTime: 60 * 1000,
+        retry: defaultRetry
       },
       dehydrate: {
         shouldDehydrateQuery: (query) =>

@@ -1,11 +1,10 @@
 import * as React from 'react';
 import { ZCard, ZCardHeader, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
-import { PLAN_FEATURE_LABEL, USAGE_METRIC_LABEL } from '@/features/subscriptions/constants';
+import { USAGE_METRIC_LABEL } from '@/features/subscriptions/constants';
 import type { PlanDto } from '@/features/subscriptions/api/types';
 import { formatPercent } from '@/lib/format-number';
-import { FEATURE_ORDER, METRIC_ORDER } from '../constants';
+import { METRIC_ORDER } from '../constants';
 import { formatLimit, formatUsd } from '../utils';
-import { FeatureMark } from './feature-mark';
 
 interface CompareRow {
   key: string;
@@ -27,19 +26,11 @@ const COMPARE_GROUPS: CompareGroup[] = [
     ]
   },
   {
-    title: 'Giới hạn',
+    title: 'Hạn mức',
     rows: METRIC_ORDER.map((metric) => ({
       key: metric,
       label: USAGE_METRIC_LABEL[metric],
       render: (p) => formatLimit(p.limits[metric])
-    }))
-  },
-  {
-    title: 'Tính năng',
-    rows: FEATURE_ORDER.map((feature) => ({
-      key: feature,
-      label: PLAN_FEATURE_LABEL[feature],
-      render: (p) => <FeatureMark on={p.features.includes(feature)} />
     }))
   }
 ];

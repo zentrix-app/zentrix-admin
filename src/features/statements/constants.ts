@@ -9,6 +9,8 @@ export const BROKER_API_BASE = '/api/broker';
 export const UPLOAD_ENDPOINT = `${BROKER_API_BASE}/reports/csv`;
 export const pullEndpoint = (brokerCode: string, date: string) =>
   `${BROKER_API_BASE}/${encodeURIComponent(brokerCode)}/statements/pull?date=${encodeURIComponent(date)}`;
+export const UPLOAD_SUPER_ADMIN_ONLY = 'Chỉ quản trị cấp cao được tải sao kê lên';
+export const PULL_FORBIDDEN = 'Bạn không được giao sàn này nên không kéo được sao kê';
 export const CSV_ACCEPT = '.csv,text/csv';
 export const CSV_COLUMNS_NOTE =
   'Cột bắt buộc: account, ticket, symbol, lots, close_time (UTC), rebate; currency tuỳ chọn (mặc định USD).';

@@ -1,16 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
+import { PLATFORM_KEY, usePlatformMutation } from '@/features/subscriptions/api/queries';
+import { OVERVIEW_MONTHS } from '../constants';
 import { billingService } from './service';
 
 export const billingKeys = {
-  all: ['billing'] as const,
+  all: [...PLATFORM_KEY, 'billing'] as const,
   overview: () => [...billingKeys.all, 'overview'] as const,
-  invoices: () => [...billingKeys.all, 'invoices'] as const
+  invoices: () => [...billingKeys.all, 'invoices'] as const,
+  shareCheck: (id: string) => [...billingKeys.all, 'share-check', id] as const
 };
 
-export function useBillingOverview() {
+// Super admins only; the backend refuses operators
+export function useBillingOverview(enabled: boolean) {
   return useQuery({
     queryKey: billingKeys.overview(),
-    queryFn: () => billingService.overview()
+    queryFn: () => billingService.overview(OVERVIEW_MONTHS),
+    enabled
   });
 }
 
@@ -20,3 +25,20 @@ export function useInvoices() {
     queryFn: () => billingService.invoices()
   });
 }
+
+// Trades can change at any time, so every opening of an invoice asks again
+export function useShareCheck(invoiceId: string) {
+  return useQuery({
+    queryKey: billingKeys.shareCheck(invoiceId),
+    queryFn: () => billingService.shareCheck(invoiceId),
+    staleTime: 0
+  });
+}
+
+export const useGenerateInvoices = () => usePlatformMutation(billingService.generate);
+
+export const useIssueInvoice = () => usePlatformMutation(billingService.issue);
+
+export const useVoidInvoice = () => usePlatformMutation(billingService.void);
+
+export const useRecordPayment = () => usePlatformMutation(billingService.recordPayment);

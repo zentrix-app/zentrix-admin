@@ -1,10 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { tenantKeys } from '@/features/tenants/api/queries';
-import { walletKeys } from '@/features/wallet/api/queries';
 import { Icons } from '@/components/icons';
 import {
   ZButton,
@@ -13,90 +11,49 @@ import {
   ZCardHeader,
   zFieldClass
 } from '@/components/zentrix/primitives';
+import { walletKeys } from '@/features/wallet/api/queries';
+import { walletService } from '@/features/wallet/api/service';
 import { cn } from '@/lib/utils';
-import {
-  DEFAULT_F0_RATE,
-  DEFAULT_F0_TENANT_ID,
-  DEFAULT_F0_TENANT_USER_ID,
-  MAX_F0_RATE,
-  MIN_F0_RATE
-} from '../constants';
+import { apiErrorMessage } from '@/lib/api-error';
+import { useF0Candidates } from '../api/f0-candidates';
+import { tenantKeys } from '../api/queries';
+import { REFERRAL_CODE_MAX, REFERRAL_CODE_RE } from '../constants';
+import { f0ErrorText } from '../utils/f0-error';
+import { PanelError } from './detail/panel-error';
 
-const FIELD_CLASS = cn(zFieldClass, 'h-10 text-xs font-mono');
+const FIELD_CLASS = cn(zFieldClass, 'h-10 text-xs');
 const LABEL_CLASS = 'text-xs font-semibold text-z-muted uppercase';
+const EMPTY_TEXT =
+  'Chưa có thành viên nào gán được. Người làm F0 cần đăng nhập Zentrix qua sàn ít nhất một lần và chưa nhập mã giới thiệu.';
 
-interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  id: string;
-  label: string;
-}
-
-function Field({ id, label, ...inputProps }: FieldProps) {
-  return (
-    <div className='space-y-1.5'>
-      <label htmlFor={id} className={LABEL_CLASS}>
-        {label}
-      </label>
-      <input id={id} required className={FIELD_CLASS} {...inputProps} />
-    </div>
-  );
-}
-
-async function postSetF0(payload: {
-  tenant_id: string;
-  tenant_user_id: string;
-  rate: number;
-}): Promise<void> {
-  const res = await fetch('/api/broker/tenants/set-f0', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  if (res.ok) return;
-  const json = await res.json().catch(() => null);
-  throw new Error(json?.error?.message || json?.message || 'Lỗi khi gán F0 Master');
-}
-
-export function SetF0Form({
-  tenantId: initialTenantId = DEFAULT_F0_TENANT_ID
-}: {
-  tenantId?: string;
-}) {
-  const [tenantId, setTenantId] = React.useState(initialTenantId);
-  const [tenantUserId, setTenantUserId] = React.useState(DEFAULT_F0_TENANT_USER_ID);
-  const [rate, setRate] = React.useState(DEFAULT_F0_RATE);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+export function SetF0Form({ tenantId }: { tenantId: string }) {
+  const [userId, setUserId] = React.useState('');
+  const [referralCode, setReferralCode] = React.useState('');
   const queryClient = useQueryClient();
+  const candidates = useF0Candidates(tenantId);
+  const createF0 = useMutation({
+    mutationFn: walletService.createF0.bind(walletService)
+  });
+
+  const code = referralCode.trim();
+  const selected = candidates.data?.find((c) => String(c.userId) === userId);
+  const isEmpty = candidates.data?.length === 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const rateValue = Number.parseFloat(rate);
-    if (!tenantId.trim() || !tenantUserId.trim()) {
-      toast.error('Vui lòng nhập đầy đủ Tenant ID và Tenant User ID');
-      return;
-    }
-    if (!Number.isFinite(rateValue) || rateValue < MIN_F0_RATE || rateValue > MAX_F0_RATE) {
-      toast.error(`Tỷ lệ hoa hồng phải trong khoảng ${MIN_F0_RATE} - ${MAX_F0_RATE}`);
-      return;
-    }
-
-    setIsSubmitting(true);
+    if (!selected || !REFERRAL_CODE_RE.test(code)) return;
     try {
-      await postSetF0({
-        tenant_id: tenantId.trim(),
-        tenant_user_id: tenantUserId.trim(),
-        rate: rateValue
+      await createF0.mutateAsync({
+        tenantId,
+        userId: selected.userId,
+        referralCode: code
       });
-      // New F0 changes the tree root, so drop every cached tree
+      toast.success(`Đã gán ${selected.name} làm F0 với mã ${code}`);
+      // New F0 changes the tree root, the tenant's F0 and its setup gaps
       void queryClient.invalidateQueries({ queryKey: walletKeys.trees() });
-      // The tenant's F0 and setup gaps change too
       void queryClient.invalidateQueries({ queryKey: tenantKeys.all });
-      toast.success(
-        `Thành công! Đã gán tài khoản ${tenantUserId} làm F0 Master cho sàn với tỷ lệ ${rateValue}`
-      );
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Lỗi kết nối tới Gateway');
-    } finally {
-      setIsSubmitting(false);
+      toast.error(f0ErrorText(err));
     }
   };
 
@@ -105,54 +62,84 @@ export function SetF0Form({
       <ZCardHeader
         title={
           <div className='flex items-center gap-2'>
-            <Icons.shieldCheck className='size-4 text-z-primary' />
-            <span>Cấu Hình F0 Master Cho Sàn</span>
+            <Icons.shieldCheck className='text-z-primary size-4' />
+            <span>Gán tổng đại lý F0</span>
           </div>
         }
         className='pb-2'
       />
       <ZCardBody className='pt-2'>
-        <form onSubmit={handleSubmit} className='space-y-4'>
-          <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
-            <Field
-              id='tenant-id-input'
-              label='Tenant ID'
-              type='text'
-              value={tenantId}
-              onChange={(e) => setTenantId(e.target.value)}
-              placeholder='UUID của Tenant'
-            />
-            <Field
-              id='f0-user-id-input'
-              label='F0 Tenant User ID'
-              type='text'
-              value={tenantUserId}
-              onChange={(e) => setTenantUserId(e.target.value)}
-              placeholder='ID tài khoản gốc'
-            />
-            <Field
-              id='rate-input'
-              label={`Tỷ Lệ Hoa Hồng (${MIN_F0_RATE} - ${MAX_F0_RATE})`}
-              type='number'
-              step='0.01'
-              min={MIN_F0_RATE}
-              max={MAX_F0_RATE}
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-            />
-          </div>
-
-          <div className='pt-2 flex justify-end'>
-            <ZButton type='submit' variant='primary' disabled={isSubmitting} className='gap-2'>
-              {isSubmitting ? (
-                <Icons.spinner className='size-3.5 animate-spin' />
-              ) : (
-                <Icons.shieldCheck className='size-3.5' />
-              )}
-              <span>Xác Nhận Thiết Lập F0 Master</span>
-            </ZButton>
-          </div>
-        </form>
+        {candidates.error ? (
+          <PanelError
+            title='Không tải được danh sách thành viên'
+            detail={apiErrorMessage(candidates.error, 'Có lỗi khi tải dữ liệu')}
+            onRetry={() => candidates.refetch()}
+            retrying={candidates.isFetching}
+          />
+        ) : (
+          <form onSubmit={handleSubmit} className='space-y-4'>
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+              <div className='space-y-1.5'>
+                <label htmlFor='f0-member' className={LABEL_CLASS}>
+                  Thành viên
+                </label>
+                <select
+                  id='f0-member'
+                  required
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                  disabled={candidates.isPending || isEmpty}
+                  className={FIELD_CLASS}
+                >
+                  <option value=''>
+                    {candidates.isPending ? 'Đang tải…' : 'Chọn thành viên làm F0'}
+                  </option>
+                  {candidates.data?.map((c) => (
+                    <option key={c.tenantUserId} value={c.userId}>
+                      {c.name} · {c.email}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className='space-y-1.5'>
+                <label htmlFor='f0-referral-code' className={LABEL_CLASS}>
+                  Mã giới thiệu
+                </label>
+                <input
+                  id='f0-referral-code'
+                  required
+                  autoComplete='off'
+                  maxLength={REFERRAL_CODE_MAX}
+                  value={referralCode}
+                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                  placeholder='MINH888'
+                  aria-invalid={code.length > 0 && !REFERRAL_CODE_RE.test(code)}
+                  className={cn(FIELD_CLASS, 'font-mono')}
+                />
+              </div>
+            </div>
+            <p className='text-z-muted m-0 text-[12px]'>
+              {isEmpty
+                ? EMPTY_TEXT
+                : 'Mã gồm 3–20 ký tự A–Z, 0–9 hoặc dấu gạch ngang. F0 không đổi được sau khi đã có cây.'}
+            </p>
+            <div className='flex justify-end'>
+              <ZButton
+                type='submit'
+                variant='primary'
+                disabled={!selected || !REFERRAL_CODE_RE.test(code) || createF0.isPending}
+                className='gap-2'
+              >
+                {createF0.isPending ? (
+                  <Icons.spinner className='size-3.5 animate-spin' />
+                ) : (
+                  <Icons.shieldCheck className='size-3.5' />
+                )}
+                <span>Gán F0</span>
+              </ZButton>
+            </div>
+          </form>
+        )}
       </ZCardBody>
     </ZCard>
   );

@@ -5,6 +5,7 @@ import { useTenants } from '@/features/tenants/api/queries';
 import { TenantDto } from '@/features/tenants/api/types';
 import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
 import { isTruncated } from '@/lib/services/fetch-all';
+import { queryGroup } from '@/lib/query-group';
 import { useMembers, useUnownedMtAccounts } from './api/queries';
 import { MemberDto, UnownedMtAccountDto } from './api/types';
 import {
@@ -63,10 +64,14 @@ export function useMembersData(initialQuery = '') {
     showTenant: scope === ALL_TENANTS,
     scopedTenant,
     scopeLabel: scopedTenant?.name ?? ALL_TENANTS_LABEL,
-    memberTotal: sumOf(tenants, (t) => t.memberCount),
+    // Unknown while the tenant list is missing, never zero
+    memberTotal: tenantsQuery.data && sumOf(tenants, (t) => t.memberCount),
     unlinkedTotal: sumOf(tenants, (t) => t.unlinkedCount),
     tenantByCode,
     rows,
+    tenantList: queryGroup([tenantsQuery]),
+    members: queryGroup([membersQuery]),
+    unowned: queryGroup([accountsQuery]),
     accounts,
     query,
     setQuery,

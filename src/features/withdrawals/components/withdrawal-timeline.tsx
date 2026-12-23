@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
+import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
 import { formatDayTime, formatTime } from '../lib/format';
-import { ChainState, type WithdrawalView } from '../types';
+import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
 
 enum StepTone {
   DONE = 'done',
@@ -36,6 +37,13 @@ interface Step {
   detail: React.ReactNode;
 }
 
+// Second line of the "not sent" step where waiting for a signature would be wrong
+const UNSENT_DETAIL: Partial<Record<WithdrawalTab, string>> = {
+  [WithdrawalTab.APPROVAL]: 'Chỉ gửi sau khi được duyệt',
+  [WithdrawalTab.REVIEW]: 'Không có tx hash, nhưng vẫn có thể đã gửi',
+  [WithdrawalTab.FAILED]: 'Không có tx nào được ghi nhận'
+};
+
 function chainStep(view: WithdrawalView): Step {
   const { state, block, failureReason, checkedAt, payoutStatus } = view.chain;
   const settled = view.settledAt ? formatDayTime(view.settledAt) : '—';
@@ -66,8 +74,31 @@ function chainStep(view: WithdrawalView): Step {
   return { key: 'chain', ...steps[state] };
 }
 
-function buildSteps(view: WithdrawalView): Step[] {
-  const sent: Step = view.txHash
+// Only withdrawals that take the user's 24-hour total over the threshold go through this step
+function approvalStep(view: WithdrawalView): Step[] {
+  if (view.approvable) {
+    return [
+      {
+        key: 'approval',
+        tone: StepTone.WARN,
+        title: 'Chờ quản trị viên duyệt',
+        detail: 'Tổng rút trong 24 giờ vượt ngưỡng duyệt tay, tiền đang được giữ'
+      }
+    ];
+  }
+  if (!view.approvedAt) return [];
+  return [
+    {
+      key: 'approval',
+      tone: StepTone.DONE,
+      title: 'Đã duyệt',
+      detail: formatDayTime(view.approvedAt)
+    }
+  ];
+}
+
+function sentStep(view: WithdrawalView): Step {
+  return view.txHash
     ? {
         key: 'sent',
         tone: StepTone.DONE,
@@ -83,16 +114,23 @@ function buildSteps(view: WithdrawalView): Step[] {
         key: 'sent',
         tone: StepTone.IDLE,
         title: 'Chưa gửi lên chain',
-        detail: 'Đang chờ ký và gửi'
+        detail: UNSENT_DETAIL[view.tab] ?? 'Đang chờ ký và gửi'
       };
+}
+
+function buildSteps(view: WithdrawalView): Step[] {
   return [
     {
       key: 'created',
       tone: StepTone.DONE,
-      title: 'Tạo lệnh, giữ tiền',
+      title:
+        view.source === WithdrawalSource.AUTO
+          ? 'Hệ thống tự tạo lệnh, giữ tiền'
+          : 'Tạo lệnh, giữ tiền',
       detail: formatDayTime(view.createdAt)
     },
-    sent,
+    ...approvalStep(view),
+    sentStep(view),
     chainStep(view)
   ];
 }

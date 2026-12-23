@@ -3,7 +3,9 @@
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { cn } from '@/lib/utils';
+import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { MemberDto } from '../api/types';
 import { CSV_HEADER, MEMBER_STATUS_META } from '../constants';
 import { useMembersData } from '../use-members-data';
@@ -44,9 +46,10 @@ export function MembersView({ initialQuery }: { initialQuery?: string }) {
   const tenantName = (code: string) => data.tenantByCode.get(code)?.name ?? code;
   const layout = LAYOUT[data.showTenant ? 'all' : 'scoped'];
   // Count only once loaded: the sidebar may have fetched tenants before this hydrates
-  const eyebrow = data.isLoading
-    ? data.scopeLabel
-    : `${data.scopeLabel} · ${data.memberTotal} thành viên`;
+  const eyebrow =
+    data.isLoading || data.memberTotal === undefined
+      ? data.scopeLabel
+      : `${data.scopeLabel} · ${data.memberTotal} thành viên`;
   const note = data.truncated ? ' · danh sách bị giới hạn, dùng ô tìm kiếm để thu hẹp' : '';
 
   return (
@@ -60,25 +63,38 @@ export function MembersView({ initialQuery }: { initialQuery?: string }) {
         </ZButton>
       }
     >
+      <TenantsLoadNote query={data.tenantList} />
       <ZGrid className='max-[760px]:gap-3.5'>
-        <MembersTable
-          rows={data.rows}
-          query={data.query}
-          onQueryChange={data.setQuery}
-          filter={data.filter}
-          onFilterChange={data.setFilter}
-          unlinkedTotal={data.unlinkedTotal}
-          showTenant={data.showTenant}
-          tenantByCode={data.tenantByCode}
-          className={layout.table}
-        />
+        {data.members.error ? (
+          <LoadErrorCard
+            title='Không tải được danh sách thành viên'
+            query={data.members}
+            className={layout.table}
+          />
+        ) : (
+          <MembersTable
+            rows={data.rows}
+            query={data.query}
+            onQueryChange={data.setQuery}
+            filter={data.filter}
+            onFilterChange={data.setFilter}
+            unlinkedTotal={data.unlinkedTotal}
+            showTenant={data.showTenant}
+            tenantByCode={data.tenantByCode}
+            className={layout.table}
+          />
+        )}
         <div
           className={cn(
             'col-span-12 grid min-w-0 content-start items-start gap-5 max-[760px]:gap-3.5 min-[761px]:grid-cols-2',
             layout.side
           )}
         >
-          <UnownedMtCard accounts={data.accounts} tenantName={data.scopedTenant?.name} />
+          <UnownedMtCard
+            query={data.unowned}
+            accounts={data.accounts}
+            tenantName={data.scopedTenant?.name}
+          />
           <NoBranchTransferCard />
         </div>
       </ZGrid>

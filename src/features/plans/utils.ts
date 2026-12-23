@@ -1,31 +1,24 @@
+import type { SubscriptionDto } from '@/features/subscriptions/api/types';
 import { formatAmount } from '@/lib/format-number';
-import type { PlanDto, SubscriptionDto } from '@/features/subscriptions/api/types';
 import { BILLABLE_STATUSES, UNLIMITED_LABEL } from './constants';
 
 export interface PlanStats {
-  tenantCount: number;
   billableCount: number;
-  mrrUsd: number;
+  // Monthly plan fees in force, revenue share not included
+  feesUsd: number;
 }
 
-const EMPTY_STATS: PlanStats = { tenantCount: 0, billableCount: 0, mrrUsd: 0 };
+const EMPTY_STATS: PlanStats = { billableCount: 0, feesUsd: 0 };
 
-// Negotiated price wins over the list price
-export function monthlyPriceUsd(sub: SubscriptionDto, plan: PlanDto): number {
-  return sub.customPriceUsd ?? plan.monthlyPriceUsd;
-}
-
-export function buildPlanStats(plans: PlanDto[], subs: SubscriptionDto[]): Map<string, PlanStats> {
-  const planById = new Map(plans.map((p) => [p.id, p]));
-  const stats = new Map<string, PlanStats>(plans.map((p) => [p.id, { ...EMPTY_STATS }]));
+export function buildPlanStats(subs: SubscriptionDto[]): Map<string, PlanStats> {
+  const stats = new Map<string, PlanStats>();
   for (const sub of subs) {
-    const plan = planById.get(sub.planId);
-    const entry = stats.get(sub.planId);
-    if (!plan || !entry) continue;
-    entry.tenantCount += 1;
     if (!BILLABLE_STATUSES.has(sub.status)) continue;
-    entry.billableCount += 1;
-    entry.mrrUsd += monthlyPriceUsd(sub, plan);
+    const entry = stats.get(sub.planId) ?? EMPTY_STATS;
+    stats.set(sub.planId, {
+      billableCount: entry.billableCount + 1,
+      feesUsd: entry.feesUsd + sub.monthlyPriceUsd
+    });
   }
   return stats;
 }
@@ -38,8 +31,9 @@ export function formatCount(value: number): string {
   return formatAmount(value, 0);
 }
 
+// Cents are always shown: 99.5 must never read as $100
 export function formatUsd(value: number): string {
-  return `$${formatAmount(value, 0)}`;
+  return `$${formatAmount(value)}`;
 }
 
 export function formatLimit(limit: number | null): string {

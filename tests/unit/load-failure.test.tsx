@@ -1,0 +1,220 @@
+import { describe, expect, it } from 'bun:test';
+import * as React from 'react';
+import {
+  hashKey,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+  type QueryState
+} from '@tanstack/react-query';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import {
+  PathnameContext,
+  SearchParamsContext
+} from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
+import { renderToStaticMarkup } from 'react-dom/server';
+import Header from '@/components/layout/header';
+import { HeaderSlotProvider } from '@/components/layout/header-slot';
+import { SidebarLive } from '@/components/layout/sidebar-live';
+import { SidebarNav } from '@/components/layout/sidebar-nav';
+import { TenantScopeSwitcher } from '@/components/layout/tenant-scope-switcher';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { AgentsView } from '@/features/agents/components/agents-view';
+import { BillingView } from '@/features/billing/components/billing-view';
+import { OverviewView } from '@/features/dashboard/components/overview-view';
+import { FlagTenantList } from '@/features/flags/components/flag-tenant-list';
+import { FlagsView } from '@/features/flags/components/flags-view';
+import { MembersView } from '@/features/members/components/members-view';
+import { memberKeys } from '@/features/members/api/queries';
+import { sumCounts } from '@/features/navigation/use-nav-counts';
+import { PlansView } from '@/features/plans/components/plans-view';
+import { StatementsView } from '@/features/statements/components/statements-view';
+import { AuditFiltersBar } from '@/features/team/components/audit-filters';
+import { AuditView } from '@/features/team/components/audit-view';
+import { TenantScopeField } from '@/features/team/components/tenant-scope-field';
+import { tenantKeys } from '@/features/tenants/api/queries';
+import { TenantStatus, type TenantDto } from '@/features/tenants/api/types';
+import { SetF0Form } from '@/features/tenants/components/set-f0-form';
+import { StatementsCard } from '@/features/tenants/components/detail/statements-card';
+import { StatusCard } from '@/features/tenants/components/detail/status-card';
+import { TenantsView } from '@/features/tenants/components/list/tenants-view';
+import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
+import { UsageView } from '@/features/usage/components/usage-view';
+import { VaultView } from '@/features/vault/components/vault-view';
+import { WithdrawalsView } from '@/features/withdrawals/components/withdrawals-view';
+import { queryGroup } from '@/lib/query-group';
+import { ApiError } from '@/lib/services/base.service';
+
+const failure = new ApiError({ statusCode: 502, message: 'bad gateway' });
+const router = {} as React.ContextType<typeof AppRouterContext>;
+
+// Every request has already failed, except the keys that are given data
+function failingCache(loaded: Map<string, unknown>): QueryCache {
+  const cache = new QueryCache();
+  const build = cache.build.bind(cache) as (...args: unknown[]) => unknown;
+  const seeded = (client: unknown, options: { queryKey: readonly unknown[] }, state?: unknown) => {
+    const hash = hashKey(options.queryKey);
+    const ok = loaded.has(hash);
+    const settled: QueryState = {
+      data: loaded.get(hash),
+      dataUpdateCount: ok ? 1 : 0,
+      dataUpdatedAt: ok ? Date.now() : 0,
+      error: ok ? null : failure,
+      errorUpdateCount: ok ? 0 : 1,
+      errorUpdatedAt: ok ? 0 : Date.now(),
+      fetchFailureCount: 0,
+      fetchFailureReason: null,
+      fetchMeta: null,
+      isInvalidated: false,
+      status: ok ? 'success' : 'error',
+      fetchStatus: 'idle'
+    };
+    return build(client, options, state ?? settled);
+  };
+  return Object.assign(cache, { build: seeded }) as QueryCache;
+}
+
+function render(node: React.ReactNode, loaded: [readonly unknown[], unknown][] = []): string {
+  const client = new QueryClient({
+    queryCache: failingCache(new Map(loaded.map(([key, data]) => [hashKey(key), data]))),
+    defaultOptions: { queries: { retryOnMount: false, staleTime: Infinity } }
+  });
+  return renderToStaticMarkup(
+    <AppRouterContext.Provider value={router}>
+      <PathnameContext.Provider value='/'>
+        <SearchParamsContext.Provider value={new URLSearchParams()}>
+          <QueryClientProvider client={client}>
+            <TenantScopeProvider>
+              <SidebarProvider>
+                <HeaderSlotProvider>{node}</HeaderSlotProvider>
+              </SidebarProvider>
+            </TenantScopeProvider>
+          </QueryClientProvider>
+        </SearchParamsContext.Provider>
+      </PathnameContext.Provider>
+    </AppRouterContext.Provider>
+  );
+}
+
+const EMPTY_WORDING =
+  /Chưa có (sàn|đại lý|sao kê|lệnh|thao tác|cờ|hoá đơn|gói|thành viên|doanh thu|số liệu)|Không có (việc|lệnh|sàn|hoá đơn|dữ liệu)|Không tìm thấy (thành viên|đại lý)|đều đã có chủ|\b0 (sàn|thành viên|gói|lệnh|tài khoản)/;
+const tenant = { id: 't1', code: 'sim', name: 'Sim', status: TenantStatus.PAUSED } as TenantDto;
+const flag = { key: 'k', name: 'K', enabled: true, offTenantIds: [] } as never;
+const noop = () => {};
+
+const SCREENS: [string, React.ReactNode, string][] = [
+  ['members', <MembersView key='s' />, 'Không tải được danh sách thành viên'],
+  ['agents', <AgentsView key='s' />, 'Không tải được danh sách đại lý'],
+  ['overview', <OverviewView key='s' />, 'Không tải được số liệu tổng quan'],
+  ['statements', <StatementsView key='s' />, 'Không tải được danh sách sao kê'],
+  ['withdrawals', <WithdrawalsView key='s' />, 'Không tải được danh sách lệnh rút'],
+  ['tenants', <TenantsView key='s' />, 'Không tải được danh sách sàn'],
+  ['billing', <BillingView key='s' />, 'Không tải được số liệu thu phí'],
+  ['plans', <PlansView key='s' />, 'Không tải được gói dịch vụ'],
+  ['usage', <UsageView key='s' />, 'Không tải được mức sử dụng'],
+  ['flags', <FlagsView key='s' />, 'Không tải được cờ tính năng'],
+  ['audit', <AuditView key='s' />, 'Không tải được nhật ký'],
+  ['vault', <VaultView key='s' />, 'bad gateway'],
+  ['flag tenants', <FlagTenantList key='s' flag={flag} canEdit />, 'Không tải được danh sách sàn'],
+  [
+    'admin tenant scope',
+    <TenantScopeField
+      key='s'
+      allTenants={false}
+      tenantIds={[]}
+      onAllChange={noop}
+      onIdsChange={noop}
+    />,
+    'Không tải được danh sách sàn'
+  ],
+  [
+    'audit admin select',
+    <AuditFiltersBar key='s' value={{}} onChange={noop} canPickAdmin />,
+    'Không tải được danh sách người thao tác'
+  ],
+  ['F0 select', <SetF0Form key='s' tenantId='t1' />, 'Không tải được danh sách thành viên'],
+  ['tenant status', <StatusCard key='s' tenant={tenant} />, 'Không đọc được cấu hình SSO'],
+  [
+    'tenant statements',
+    <StatementsCard
+      key='s'
+      tenant={tenant}
+      statements={[]}
+      query={{
+        data: undefined,
+        error: failure,
+        isLoading: false,
+        isFetching: false,
+        refetch: noop
+      }}
+    />,
+    'Không tải được sao kê'
+  ]
+];
+
+describe('a failed request', () => {
+  it.each(SCREENS)('%s shows an error with a retry, never an empty state', (_, node, title) => {
+    const html = render(node);
+    expect(html).toContain(title);
+    expect(html).toMatch(/Thử lại|Làm mới/);
+    expect(html).not.toContain('internal server error');
+    expect(html.match(EMPTY_WORDING)?.[0]).toBeUndefined();
+  });
+
+  it('is not counted as zero in the page frame', () => {
+    expect(render(<TenantScopeSwitcher />)).toContain('Không tải được danh sách sàn');
+    expect(render(<SidebarLive />)).toContain('không đọc được số liệu');
+    expect(render(<SidebarNav />)).toContain('Không đọc được số việc cần xử lý');
+    const header = render(<Header />);
+    expect(header).toContain('Không đọc được số việc cần xử lý');
+    expect(header).not.toContain('Không có việc cần xử lý');
+  });
+
+  it('in one part of the members page leaves the rest usable', () => {
+    const members: [readonly unknown[], unknown] = [memberKeys.list(), { items: [], total: 0 }];
+    const html = render(<MembersView />, [members]);
+    expect(html).toContain('Không tìm thấy thành viên phù hợp');
+    expect(html).toContain('Không tải được tài khoản MT chưa có chủ');
+    expect(html).toContain('Không tải được danh sách sàn');
+    expect(html).not.toContain('đều đã có chủ');
+  });
+
+  it('is told apart from a list that is really empty', () => {
+    const none = { items: [], total: 0 };
+    const html = render(<MembersView />, [
+      [memberKeys.list(), none],
+      [memberKeys.unownedMt(), none],
+      [tenantKeys.list(), []]
+    ]);
+    expect(html).toContain('0 thành viên');
+    expect(html).toContain('đều đã có chủ');
+    expect(html).not.toContain('Không tải được');
+  });
+});
+
+describe('query helpers', () => {
+  it('keeps failed, loading and zero counts apart', () => {
+    const [zero, two] = [0, 2].map((data) => ({ data, error: null }));
+    expect(sumCounts([zero, two])).toBe(2);
+    expect(sumCounts([zero, zero])).toBe(0);
+    expect(sumCounts([two, { error: null }])).toBeUndefined();
+    expect(sumCounts([two, { error: failure }])).toBeNull();
+    expect(sumCounts([{ data: 2, error: failure }])).toBe(2);
+  });
+
+  it('retries only the queries that failed', async () => {
+    const calls: string[] = [];
+    const query = (name: string, data: unknown, error: unknown) => ({
+      data,
+      error,
+      isLoading: false,
+      isFetching: false,
+      refetch: () => calls.push(name)
+    });
+    const group = queryGroup([query('ok', [], null), query('bad', undefined, failure)]);
+    await group.refetch();
+    expect(calls).toEqual(['bad']);
+    expect(group.error).toBe(failure);
+    expect(queryGroup([query('stale', [], failure)]).error).toBeUndefined();
+  });
+});

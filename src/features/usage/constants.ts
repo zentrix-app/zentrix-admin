@@ -4,8 +4,8 @@ import { UsageFilter, UsageKpi } from './types';
 
 export const USAGE_FILTER_LABEL: Record<UsageFilter, string> = {
   [UsageFilter.ALL]: 'Tất cả',
-  [UsageFilter.NEAR]: 'Gần giới hạn',
-  [UsageFilter.OVER]: 'Vượt giới hạn'
+  [UsageFilter.NEAR]: 'Gần hết hạn mức',
+  [UsageFilter.OVER]: 'Hết hạn mức'
 };
 
 export const USAGE_FILTER_ORDER = Object.values(UsageFilter);
@@ -19,8 +19,9 @@ export const USAGE_FILTER_LEVELS: Record<UsageFilter, ReadonlySet<HealthLevel> |
 
 export const USAGE_LEVEL_LABEL: Partial<Record<HealthLevel, string>> = {
   [HealthLevel.OK]: 'Trong hạn mức',
-  [HealthLevel.WARN]: 'Gần giới hạn',
-  [HealthLevel.DOWN]: 'Vượt giới hạn'
+  [HealthLevel.WARN]: 'Gần hết hạn mức',
+  [HealthLevel.DOWN]: 'Hết hạn mức',
+  [HealthLevel.NONE]: 'Chưa có gói'
 };
 
 // CSS vars so bars follow the light/dark theme
@@ -43,20 +44,20 @@ export const LEVEL_RANK: Record<HealthLevel, number> = {
 
 export const NO_PLAN_LABEL = 'Chưa có gói';
 export const UNLIMITED_SHORT = '∞';
-export const SAMPLE_ACTION_NOTE = 'Chưa nối API billing, chưa có thay đổi nào được áp dụng.';
-export const USAGE_CSV_FILENAME = 'zentrix-usage.csv';
+export const ARCHIVED_PLAN_LABEL = 'Gói đã lưu trữ';
+// Months offered in the picker, newest first
+export const USAGE_MONTHS = 12;
 
 // Table column each KPI tab sorts by; null sorts by worst level
 export const USAGE_KPI_SORT: Record<UsageKpi, UsageMetric | null> = {
   [UsageKpi.NEAR]: null,
   [UsageKpi.OVER]: null,
-  [UsageKpi.API]: UsageMetric.API_CALLS,
+  [UsageKpi.MEMBERS]: UsageMetric.MEMBERS,
   [UsageKpi.TRADES]: UsageMetric.TRADES
 };
 
 // Metrics offered in the per-tenant breakdown card, with short tab labels
 export const BREAKDOWN_LABEL: Partial<Record<UsageMetric, string>> = {
-  [UsageMetric.API_CALLS]: 'API call',
   [UsageMetric.TRADES]: 'Lệnh',
   [UsageMetric.MEMBERS]: 'Thành viên',
   [UsageMetric.PAYOUTS]: 'Lệnh rút'
