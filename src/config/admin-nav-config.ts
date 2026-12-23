@@ -31,6 +31,7 @@ export const ADMIN_ROUTES = {
   usage: '/usage',
   billing: '/billing',
   flags: '/feature-flags',
+  emails: '/emails',
   withdrawals: '/withdrawals',
   vault: '/vault',
   statements: '/statements',
@@ -130,6 +131,13 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         url: ADMIN_ROUTES.flags,
         icon: 'settings',
         description: 'Bật tắt tính năng cho mọi sàn hoặc tắt riêng từng sàn'
+      },
+      {
+        title: 'Email',
+        url: ADMIN_ROUTES.emails,
+        icon: 'mail',
+        description: 'Nội dung, người gửi và lịch sử của mọi email hệ thống',
+        superAdminOnly: true
       },
       {
         title: 'Nhóm & quyền',

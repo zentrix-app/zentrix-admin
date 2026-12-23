@@ -44,7 +44,13 @@ const ACTION_LABEL = new Map<string, string>([
   ['invoice.payment', 'Ghi nhận thanh toán'],
   ['flag.update', 'Bật tắt cờ tính năng'],
   ['flag.override.set', 'Đặt cờ riêng cho sàn'],
-  ['flag.override.delete', 'Bỏ cờ riêng của sàn']
+  ['flag.override.delete', 'Bỏ cờ riêng của sàn'],
+  ['email.template.update', 'Sửa mẫu email'],
+  ['email.template.reset', 'Khôi phục mẫu email mặc định'],
+  ['email.template.toggle', 'Bật tắt loại email'],
+  ['email.settings.update', 'Đổi người gửi email'],
+  ['email.test', 'Gửi thử email'],
+  ['email.resend', 'Gửi lại email']
 ]);
 
 export const auditActionLabel = (action: string): string => ACTION_LABEL.get(action) ?? action;

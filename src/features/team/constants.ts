@@ -53,6 +53,7 @@ export const CAPABILITIES: { label: string; operator: Access }[] = [
     operator: Access.NONE
   },
   { label: 'Bật hoặc tắt cờ tính năng', operator: Access.NONE },
+  { label: 'Sửa mẫu email, người gửi và xem lịch sử gửi', operator: Access.NONE },
   { label: 'Quản lý tài khoản quản trị', operator: Access.NONE }
 ];
 
@@ -64,7 +65,8 @@ export const AUDIT_CATEGORY_LABEL: Record<AuditCategory, string> = {
   [AuditCategory.CONNECTION]: 'Kết nối',
   [AuditCategory.TEAM]: 'Nhóm',
   [AuditCategory.BILLING]: 'Gói và hoá đơn',
-  [AuditCategory.FLAG]: 'Cờ tính năng'
+  [AuditCategory.FLAG]: 'Cờ tính năng',
+  [AuditCategory.EMAIL]: 'Email'
 };
 
 export const ALL_TENANTS_LABEL = 'Tất cả sàn';

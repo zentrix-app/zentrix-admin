@@ -45,7 +45,8 @@ export enum AuditCategory {
   CONNECTION = 'CONNECTION',
   TEAM = 'TEAM',
   BILLING = 'BILLING',
-  FLAG = 'FLAG'
+  FLAG = 'FLAG',
+  EMAIL = 'EMAIL'
 }
 
 export interface AuditEntryDto {
