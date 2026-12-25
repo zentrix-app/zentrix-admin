@@ -19,7 +19,7 @@ export default function AdminLoginPage() {
             </ZPill>
             <h1 className='m-0 mt-3 text-2xl font-bold'>Đăng nhập quản trị</h1>
             <p className='text-z-muted m-0 mt-1.5 text-[12px]'>
-              Dành cho đội vận hành nền tảng Zentrix, không phải tài khoản sàn.
+              Dành cho đội vận hành Zentrix và sàn đối tác đã được cấp tài khoản.
             </p>
           </div>
           <LoginForm />
