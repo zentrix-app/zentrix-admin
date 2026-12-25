@@ -1,9 +1,11 @@
+import { enumLookup } from '@/lib/enum-lookup';
 import type { CurrentAdminRaw } from '@/lib/services/team.types';
 import { AdminRole, type CurrentAdmin } from '../api/types';
 
-// Unknown roles get the narrower one, so a new backend role never unlocks super-admin UI
-export const normalizeRole = (role: string): AdminRole =>
-  role === AdminRole.SUPER_ADMIN ? AdminRole.SUPER_ADMIN : AdminRole.OPERATOR;
+const ROLES = enumLookup(AdminRole);
+
+// Unknown roles get the narrowest one, so a new backend role never unlocks an action
+export const normalizeRole = (role: string): AdminRole => ROLES.get(role) ?? AdminRole.TENANT;
 
 export const mapCurrentAdmin = (raw: CurrentAdminRaw): CurrentAdmin => ({
   id: raw.id,

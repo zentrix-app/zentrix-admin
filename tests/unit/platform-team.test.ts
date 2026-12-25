@@ -3,17 +3,18 @@ import { FormApi } from '@tanstack/react-form';
 import { NextRequest } from 'next/server';
 import * as adminApi from '@/app/api/admin/[...path]/route';
 import * as adminAuth from '@/app/api/auth/admin/[...path]/route';
-import { ADMIN_ROUTES, visibleNavGroups } from '@/config/admin-nav-config';
+import { ADMIN_ROUTES, routeCapability, visibleNavGroups } from '@/config/admin-nav-config';
 import { auditActionLabel } from '@/features/team/audit-labels';
 import { auditChanges, toAuditParams, toCredentials } from '@/features/team/api/mapper';
 import { AdminRole } from '@/features/team/api/types';
+import { Capability, roleCan } from '@/features/team/capabilities';
 import {
   accessBody,
   changedAccess,
   changePasswordSchema,
   createAdminSchema
 } from '@/features/team/schema';
-import { hasTenantAccess, mapCurrentAdmin } from '@/features/team/utils/access';
+import { hasTenantAccess, mapCurrentAdmin, normalizeRole } from '@/features/team/utils/access';
 import { submitFresh } from '@/lib/form-submit';
 import { createProxyHandler } from '@/lib/gateway/generic-proxy';
 import { teamApi } from '@/lib/services/team.service';
@@ -64,17 +65,42 @@ describe('admin access', () => {
     expect(hasTenantAccess(undefined, T1)).toBe(false);
   });
 
-  it('hides only the team page from operators', () => {
-    const urls = (superAdmin: boolean) =>
-      visibleNavGroups(superAdmin).flatMap((g) => g.items.map((i) => i.url as string));
-    expect(urls(true)).toContain(ADMIN_ROUTES.team);
-    expect(urls(false)).not.toContain(ADMIN_ROUTES.team);
-    expect(urls(false)).toContain(ADMIN_ROUTES.audit);
+  it('opens each page only to the roles the backend serves it to', () => {
+    const urls = (role: string) =>
+      visibleNavGroups((c) => roleCan(normalizeRole(role), c)).flatMap((g) =>
+        g.items.map((i) => i.url as string)
+      );
+    const { team, emails, audit, vault, flags, kyc, support, settlements, statements } =
+      ADMIN_ROUTES;
+    expect(urls('SUPER_ADMIN')).toEqual(expect.arrayContaining([team, emails, audit]));
+    expect(urls('OPERATOR')).toEqual(expect.arrayContaining([audit, vault, flags, kyc, support]));
+    expect(urls('OPERATOR')).not.toContain(team);
+    for (const role of ['TENANT', 'OWNER']) {
+      expect(urls(role)).toEqual(expect.arrayContaining([settlements, statements]));
+      for (const url of [team, emails, audit, vault, flags, kyc, support]) {
+        expect(urls(role)).not.toContain(url);
+      }
+    }
+  });
+
+  it('guards a page under a public one by its own right', () => {
+    expect(routeCapability('/tenants/new')).toBe(Capability.MANAGE_TENANT);
+    expect(routeCapability('/tenants/acme')).toBeUndefined();
+    expect(routeCapability('/kyc/some-id')).toBe(Capability.REVIEW_KYC);
   });
 });
 
 describe('admin forms', () => {
   const base = { email: 'a@b.co', name: ' An ', role: AdminRole.OPERATOR };
+
+  it('never gives a broker account every tenant', () => {
+    const value = { ...base, role: AdminRole.TENANT, allTenants: true, tenantIds: [] };
+    expect(createAdminSchema.safeParse(value).success).toBe(false);
+    expect(accessBody({ ...value, tenantIds: [T1] })).toMatchObject({
+      all_tenants: false,
+      tenant_ids: [T1]
+    });
+  });
 
   it('needs a tenant scope for an operator but not for a super admin', () => {
     const none = { ...base, allTenants: false, tenantIds: [] };

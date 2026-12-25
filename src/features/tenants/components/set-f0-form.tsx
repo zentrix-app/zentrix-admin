@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import {
@@ -11,12 +10,10 @@ import {
   ZCardHeader,
   zFieldClass
 } from '@/components/zentrix/primitives';
-import { walletKeys } from '@/features/wallet/api/queries';
-import { walletService } from '@/features/wallet/api/service';
+import { useCreateF0 } from '@/features/members/api/queries';
 import { cn } from '@/lib/utils';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useF0Candidates } from '../api/f0-candidates';
-import { tenantKeys } from '../api/queries';
 import { REFERRAL_CODE_MAX, REFERRAL_CODE_RE } from '../constants';
 import { f0ErrorText } from '../utils/f0-error';
 import { PanelError } from './detail/panel-error';
@@ -29,11 +26,8 @@ const EMPTY_TEXT =
 export function SetF0Form({ tenantId }: { tenantId: string }) {
   const [userId, setUserId] = React.useState('');
   const [referralCode, setReferralCode] = React.useState('');
-  const queryClient = useQueryClient();
   const candidates = useF0Candidates(tenantId);
-  const createF0 = useMutation({
-    mutationFn: walletService.createF0.bind(walletService)
-  });
+  const createF0 = useCreateF0();
 
   const code = referralCode.trim();
   const selected = candidates.data?.find((c) => String(c.userId) === userId);
@@ -49,9 +43,6 @@ export function SetF0Form({ tenantId }: { tenantId: string }) {
         referralCode: code
       });
       toast.success(`Đã gán ${selected.name} làm F0 với mã ${code}`);
-      // New F0 changes the tree root, the tenant's F0 and its setup gaps
-      void queryClient.invalidateQueries({ queryKey: walletKeys.trees() });
-      void queryClient.invalidateQueries({ queryKey: tenantKeys.all });
     } catch (err: unknown) {
       toast.error(f0ErrorText(err));
     }
@@ -119,9 +110,7 @@ export function SetF0Form({ tenantId }: { tenantId: string }) {
               </div>
             </div>
             <p className='text-z-muted m-0 text-[12px]'>
-              {isEmpty
-                ? EMPTY_TEXT
-                : 'Mã gồm 3–20 ký tự A–Z, 0–9 hoặc dấu gạch ngang. F0 không đổi được sau khi đã có cây.'}
+              {isEmpty ? EMPTY_TEXT : 'Mã gồm 3–20 ký tự A–Z, 0–9 hoặc dấu gạch ngang.'}
             </p>
             <div className='flex justify-end'>
               <ZButton

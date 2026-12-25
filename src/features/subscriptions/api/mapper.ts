@@ -1,3 +1,4 @@
+import { enumLookup } from '@/lib/enum-lookup';
 import { num } from '@/lib/identity';
 import type {
   PlanLimitsRaw,
@@ -7,7 +8,6 @@ import type {
 } from '@/lib/services/platform.types';
 import {
   BillingCycle,
-  PlanFeature,
   PlanTier,
   SubscriptionStatus,
   UsageMetric,
@@ -17,13 +17,9 @@ import {
   type UsageDto
 } from './types';
 
-const lookup = <T extends string>(values: Record<string, T>) =>
-  new Map<string, T>(Object.values(values).map((v) => [v, v]));
-
-const TIERS = lookup(PlanTier);
-const CYCLES = lookup(BillingCycle);
-const STATUSES = lookup(SubscriptionStatus);
-const FEATURES = lookup(PlanFeature);
+const TIERS = enumLookup(PlanTier);
+const CYCLES = enumLookup(BillingCycle);
+const STATUSES = enumLookup(SubscriptionStatus);
 
 const tierOf = (tier: string): PlanTier => TIERS.get(tier) ?? PlanTier.STARTER;
 
@@ -49,7 +45,6 @@ export const toPlan = (raw: PlanRaw): PlanDto => ({
   monthlyPriceUsd: num(raw.monthly_price_usd),
   revenueSharePct: num(raw.revenue_share_pct),
   limits: toLimits(raw.limits),
-  features: (raw.features ?? []).flatMap((f) => FEATURES.get(f) ?? []),
   tenantCount: raw.tenant_count
 });
 

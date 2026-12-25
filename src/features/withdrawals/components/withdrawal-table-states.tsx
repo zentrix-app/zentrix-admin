@@ -8,12 +8,14 @@ export const COLUMN_COUNT = 6;
 const LOADING_ROWS = Array.from({ length: LOADING_ROW_COUNT }, (_, i) => `loading-${i}`);
 
 // Skeleton rows shaped like the real columns
-export function WithdrawalLoadingRows() {
+export function WithdrawalLoadingRows({ selectable }: { selectable: boolean }) {
   return LOADING_ROWS.map((key) => (
     <tr key={key} aria-hidden='true'>
-      <ZTd>
-        <Skeleton className='size-4 rounded' />
-      </ZTd>
+      {selectable && (
+        <ZTd>
+          <Skeleton className='size-4 rounded' />
+        </ZTd>
+      )}
       <ZTd>
         <span className='flex items-center gap-2.5'>
           <Skeleton variant='circle' className='size-7' />

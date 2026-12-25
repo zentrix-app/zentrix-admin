@@ -52,6 +52,8 @@ export interface TenantDto {
   // Backend broker code for /brokers/:broker/* endpoints; the tenant code by convention
   brokerCode: string;
   name: string;
+  // Where issued invoices are emailed; empty when they are not
+  billingEmail: string;
   initial: string;
   markTone: 1 | 2 | 3 | 4 | 5;
   status: TenantStatus;

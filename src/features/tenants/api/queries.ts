@@ -19,7 +19,7 @@ export function useTenants() {
 }
 
 // Read again right before a save, to notice another admin's change
-export function useLatestTenantName(tenantId: string) {
+export function useLatestTenant(tenantId: string) {
   const queryClient = useQueryClient();
   return async () => {
     const tenants = await queryClient.fetchQuery({
@@ -27,7 +27,7 @@ export function useLatestTenantName(tenantId: string) {
       queryFn: () => tenantService.list(),
       staleTime: 0
     });
-    return tenants.find((t) => t.id === tenantId)?.name;
+    return tenants.find((t) => t.id === tenantId);
   };
 }
 

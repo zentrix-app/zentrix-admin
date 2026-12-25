@@ -32,7 +32,9 @@ export enum SettleCode {
   WALLET_FROZEN = 'wallet_frozen',
   NEGATIVE_BALANCE = 'negative_balance',
   WITHDRAWALS_DISABLED = 'withdrawals_disabled',
-  ABOVE_MAX = 'above_max_amount'
+  ABOVE_MAX = 'above_max_amount',
+  ABOVE_OPERATOR_LIMIT = 'above_operator_limit',
+  KYC_REQUIRED = 'kyc_required'
 }
 
 // Codes missing here are plain refusals
@@ -68,7 +70,10 @@ export const CODE_REASON: Record<SettleCode, string> = {
   [SettleCode.WALLET_FROZEN]: 'ví của người rút đang bị khóa',
   [SettleCode.NEGATIVE_BALANCE]: 'số dư của người rút đang âm',
   [SettleCode.WITHDRAWALS_DISABLED]: 'chức năng rút tiền đang tạm tắt',
-  [SettleCode.ABOVE_MAX]: 'số tiền vượt mức tối đa cho một lệnh rút'
+  [SettleCode.ABOVE_MAX]: 'số tiền vượt mức tối đa cho một lệnh rút',
+  [SettleCode.ABOVE_OPERATOR_LIMIT]:
+    'số tiền vượt mức tài khoản vận hành được duyệt, cần quản trị cấp cao duyệt',
+  [SettleCode.KYC_REQUIRED]: 'thành viên chưa xác minh danh tính'
 };
 
 // Fallback for a backend that sends no code yet; the first match wins

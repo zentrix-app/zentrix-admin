@@ -24,12 +24,6 @@ export enum UsageMetric {
   OPERATORS = 'OPERATORS'
 }
 
-// Nothing enforces plan features yet, so no screen offers them; the unused developers panel reads two
-export enum PlanFeature {
-  WEBHOOKS = 'WEBHOOKS',
-  API_ACCESS = 'API_ACCESS'
-}
-
 // null means unlimited
 export type PlanLimits = Record<UsageMetric, number | null>;
 
@@ -42,7 +36,6 @@ export interface PlanDto {
   // Revenue share on processed commission, in percent
   revenueSharePct: number;
   limits: PlanLimits;
-  features: PlanFeature[];
   tenantCount: number;
 }
 

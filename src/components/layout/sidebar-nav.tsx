@@ -62,8 +62,8 @@ function NavGroup({ group, onNavigate }: { group: AdminNavGroup; onNavigate?: ()
 
 // Analytics group, saved views, then the remaining groups
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const { isSuperAdmin } = useCurrentAdmin();
-  const [first, ...rest] = visibleNavGroups(isSuperAdmin);
+  const { can } = useCurrentAdmin();
+  const [first, ...rest] = visibleNavGroups(can);
   return (
     <>
       <NavGroup group={first} onNavigate={onNavigate} />

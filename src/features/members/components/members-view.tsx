@@ -10,8 +10,8 @@ import { MemberDto } from '../api/types';
 import { CSV_HEADER, MEMBER_STATUS_META } from '../constants';
 import { useMembersData } from '../use-members-data';
 import { downloadCsv } from '@/lib/csv';
+import { BranchTransferCard } from './branch-transfer-card';
 import { MembersTable } from './members-table';
-import { NoBranchTransferCard } from './no-branch-transfer-card';
 import { UnownedMtCard } from './unowned-mt-card';
 
 const CSV_FILENAME = 'zentrix-thanh-vien.csv';
@@ -95,7 +95,7 @@ export function MembersView({ initialQuery }: { initialQuery?: string }) {
             accounts={data.accounts}
             tenantName={data.scopedTenant?.name}
           />
-          <NoBranchTransferCard />
+          <BranchTransferCard tenants={data.tenants} tenantId={data.scopedTenant?.id} />
         </div>
       </ZGrid>
     </PageContainer>

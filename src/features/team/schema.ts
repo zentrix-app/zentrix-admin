@@ -5,7 +5,7 @@ import { MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH } from './constants';
 
 const MAX_NAME_LENGTH = 120;
 const TOTP_RE = /^\d{6}$/;
-const NEED_TENANT = 'Chọn ít nhất một sàn, hoặc giao tất cả sàn';
+const NEED_TENANT = 'Chọn ít nhất một sàn';
 
 const access = {
   name: z.string().trim().min(1, 'Vui lòng nhập tên').max(MAX_NAME_LENGTH, 'Tên quá dài'),
@@ -16,8 +16,10 @@ const access = {
 
 type AccessValues = { role: AdminRole; allTenants: boolean; tenantIds: string[] };
 
-const hasScope = (v: AccessValues) =>
-  v.role === AdminRole.SUPER_ADMIN || v.allTenants || v.tenantIds.length > 0;
+// A super admin always reaches every tenant; a broker's own account only the ones picked
+const reachesAll = (v: AccessValues) =>
+  v.role === AdminRole.SUPER_ADMIN || (v.role === AdminRole.OPERATOR && v.allTenants);
+const hasScope = (v: AccessValues) => reachesAll(v) || v.tenantIds.length > 0;
 const scopeIssue = { message: NEED_TENANT, path: ['tenantIds'] };
 
 export const createAdminSchema = z
@@ -42,9 +44,9 @@ export const adminFormValues = (member: TeamMemberDto | null): AdminFormValues =
   tenantIds: member?.tenantIds ?? []
 });
 
-// Request scope; a super admin always reaches every tenant
+// Request scope
 export function accessBody(value: AdminFormValues) {
-  const allTenants = value.role === AdminRole.SUPER_ADMIN || value.allTenants;
+  const allTenants = reachesAll(value);
   return {
     name: value.name.trim(),
     role: value.role,
@@ -61,13 +63,13 @@ export function changedAccess(before: AdminFormValues, value: AdminFormValues): 
   const next = accessBody(value);
   const name = next.name === before.name.trim() ? undefined : { name: next.name };
   if (value.role !== before.role) {
-    // A new operator needs the scope picked here; a super admin has none to pick
+    // A new operator or broker account needs the scope picked here; a super admin has none to pick
     return { ...name, ...(value.role === AdminRole.SUPER_ADMIN ? { role: next.role } : next) };
   }
   if (value.role === AdminRole.SUPER_ADMIN) return { ...name };
   return {
     ...name,
-    ...(value.allTenants !== before.allTenants && { all_tenants: next.all_tenants }),
+    ...(next.all_tenants !== before.allTenants && { all_tenants: next.all_tenants }),
     ...(!sameIds(next.tenant_ids, before.tenantIds) && { tenant_ids: next.tenant_ids })
   };
 }

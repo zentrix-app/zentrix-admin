@@ -10,8 +10,12 @@ const LEVELS = new Set<string>(Object.values(MemberLevel));
 const levelOf = (role: string): MemberLevel =>
   LEVELS.has(role) ? (role as MemberLevel) : MemberLevel.F2;
 
+const isUnlinked = (raw: AdminMemberRaw): boolean =>
+  raw.role === MemberLevel.F2 && !raw.parent_tenant_user_id;
+
 function statusOf(raw: AdminMemberRaw): MemberStatus {
-  if (raw.role === MemberLevel.F2 && !raw.parent_tenant_user_id) return MemberStatus.UNLINKED;
+  if (raw.status === MemberStatus.SUSPENDED) return MemberStatus.SUSPENDED;
+  if (isUnlinked(raw)) return MemberStatus.UNLINKED;
   if (num(raw.available_balance) < 0) return MemberStatus.NEGATIVE_BALANCE;
   return MemberStatus.ACTIVE;
 }
@@ -24,6 +28,7 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   initials: initialsOf(raw.name),
   avatarTone: toneOf(raw.tenant_user_id),
   level: levelOf(raw.role),
+  unlinked: isUnlinked(raw),
   uplineName: raw.parent_name ?? undefined,
   email: raw.email,
   referralCode: raw.referral_code ?? undefined,
@@ -34,10 +39,12 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   commissionUsd: num(raw.commission_usd),
   availableBalance: num(raw.available_balance),
   pendingBalance: num(raw.pending_balance),
+  heldBalance: num(raw.held_balance),
   totalWithdrawn: num(raw.total_withdrawn),
   lastTradeAt: raw.last_trade_at ? reportDay(raw.last_trade_at) : undefined,
   joinedAt: reportDay(raw.linked_at ?? raw.created_at),
   status: statusOf(raw),
+  statusReason: raw.status_reason || undefined,
   walletFrozen: raw.wallet_status === WalletAccountStatus.FROZEN,
   frozenReason: raw.frozen_reason ?? undefined
 });

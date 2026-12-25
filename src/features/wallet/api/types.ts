@@ -23,7 +23,9 @@ export enum WalletAccountStatus {
 }
 
 export enum LedgerType {
+  // Earned but held until the broker has paid Zentrix for the trade
   COMMISSION = 'COMMISSION',
+  COMMISSION_RELEASE = 'COMMISSION_RELEASE',
   CLAWBACK = 'CLAWBACK',
   WITHDRAW_HOLD = 'WITHDRAW_HOLD',
   WITHDRAW_SUCCESS = 'WITHDRAW_SUCCESS',
@@ -43,6 +45,7 @@ export interface WalletAccountRaw {
   currency: string;
   available_balance: string;
   pending_balance: string;
+  held_balance: string;
   total_withdrawn: string;
   status: string;
   frozen_reason?: string | null;
@@ -53,7 +56,10 @@ export interface WalletAccountDto {
   id: string;
   currency: string;
   available: string;
+  // Held for withdrawals on their way out
   pending: string;
+  // Commission waiting for the broker's payment
+  held: string;
   withdrawn: string;
   status: WalletAccountStatus;
   frozenReason?: string;
@@ -68,8 +74,14 @@ export interface LedgerEntryRaw {
   available_after: string;
   pending_before: string;
   pending_after: string;
+  held_before: string;
+  held_after: string;
   reference_type: string;
   reference_id: string;
+  // Ticket or withdrawal id, or empty
+  ref: string;
+  // Clawback reason code or the text of an adjustment, or empty
+  reason: string;
   created_at: string;
 }
 
@@ -80,7 +92,10 @@ export interface LedgerEntryDto {
   availableAfter: string;
   pendingChange: string;
   pendingAfter: string;
-  referenceId: string;
+  heldChange: string;
+  heldAfter: string;
+  reference: string;
+  reason: string;
   createdAt: string;
 }
 
@@ -113,6 +128,21 @@ export interface ConfirmWithdrawalInput {
   blockNumber: number;
   // Super admins only, after the chain check refused
   overrideChainCheck?: boolean;
+}
+
+export interface MoveBranchInput {
+  tenantId: string;
+  fromF1Id: string;
+  toF1Id: string;
+  reason: string;
+}
+
+export interface ReplaceF0Input {
+  tenantId: string;
+  userId: number;
+  // Absent: the new F0 takes over the old one's code
+  referralCode?: string;
+  reason: string;
 }
 
 // Promotes a member who already logged in via SSO to the tenant's F0

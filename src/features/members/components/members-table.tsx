@@ -68,7 +68,8 @@ export function MembersTable({
         </tbody>
       </ZTable>
       <MemberDetailSheet
-        member={selected}
+        // The refreshed row, so a status change shows without reopening
+        member={selected && (rows.find((m) => m.id === selected.id) ?? selected)}
         tenantName={selected ? tenantByCode.get(selected.tenantCode)?.name : undefined}
         onClose={() => setSelected(null)}
       />

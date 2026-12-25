@@ -6,6 +6,8 @@ import {
   CreateF0Input,
   LedgerEntryDto,
   LedgerEntryRaw,
+  MoveBranchInput,
+  ReplaceF0Input,
   WalletAccountDto,
   WalletAccountRaw,
   WalletRef,
@@ -43,6 +45,38 @@ export class WalletService extends BaseService {
   }
 
   /**
+   * Super admin: hand every F2 of one F1 to another F1; only trades closed later follow it.
+   */
+  async moveBranch(input: MoveBranchInput): Promise<{ moved: number }> {
+    return this.post('/tree/move-branch', {
+      tenant_id: input.tenantId,
+      from_f1_id: input.fromF1Id,
+      to_f1_id: input.toF1Id,
+      reason: input.reason
+    });
+  }
+
+  /**
+   * Super admin: put another member at the top of the tenant's tree.
+   */
+  async replaceF0(input: ReplaceF0Input): Promise<unknown> {
+    return this.post('/tree/replace-f0', {
+      tenant_id: input.tenantId,
+      new_user_id: input.userId,
+      ...(input.referralCode && { referral_code: input.referralCode }),
+      reason: input.reason
+    });
+  }
+
+  async suspendMember(ref: WalletRef, reason: string): Promise<unknown> {
+    return this.post(`/members/${refPath(ref)}/suspend`, { reason });
+  }
+
+  async activateMember(ref: WalletRef, reason: string): Promise<unknown> {
+    return this.post(`/members/${refPath(ref)}/activate`, { reason });
+  }
+
+  /**
    * Admin: settle a NEEDS_REVIEW withdrawal as paid, recording its on-chain tx.
    * No dev fallback on purpose: a mocked success must never look like a real approval.
    */
@@ -67,6 +101,14 @@ export class WalletService extends BaseService {
       reason,
       ...(overrideChainCheck && { override_chain_check: true })
     });
+  }
+
+  /**
+   * Largest withdrawal an operator may approve, in USDT.
+   */
+  async operatorApprovalMax(): Promise<string | undefined> {
+    const limits = await this.get<{ operator_approval_max?: string }>('/withdrawals/limits');
+    return limits.operator_approval_max;
   }
 
   /**

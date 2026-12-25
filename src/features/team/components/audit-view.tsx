@@ -5,10 +5,10 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { ZPager } from '@/components/zentrix/z-pager';
-import { useTenants } from '@/features/tenants/api/queries';
 import { PanelError } from '@/features/tenants/components/detail/panel-error';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
-import { ALL_TENANTS, useTenantScope } from '@/features/tenants/tenant-scope';
+import { useScopedPage } from '@/features/tenants/hooks/use-scoped-page';
+import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { apiErrorMessage } from '@/lib/api-error';
 import { useAuditLog } from '../api/queries';
 import type { AuditFilters } from '../api/types';
@@ -22,23 +22,17 @@ import { SectionHeading } from './section-heading';
 // Admin actions, filtered and paged by the backend; the sidebar scope picks the tenant
 export function AuditView() {
   const { isSuperAdmin } = useCurrentAdmin();
-  const { scope } = useTenantScope();
-  const tenantsQuery = useTenants();
-  const tenantId = tenantsQuery.data?.find((t) => t.code === scope)?.id;
+  const { scope, tenantsQuery, tenant, scopeKnown } = useScopedTenant();
   const tenantNames = useTenantNames();
   const [filters, setFilters] = React.useState<AuditFilters>({});
-  const [paging, setPaging] = React.useState({ scope, page: 1 });
-  // A new scope starts from its first page
-  const page = paging.scope === scope ? paging.page : 1;
-  // Without its id the chosen tenant would silently turn into every tenant
-  const scopeKnown = scope === ALL_TENANTS || !!tenantId;
-  const log = useAuditLog({ ...filters, tenantId }, page, scopeKnown);
+  const [page, setPage] = useScopedPage(scope);
+  const log = useAuditLog({ ...filters, tenantId: tenant?.id }, page, scopeKnown);
   const rows = log.data?.items ?? [];
   const tenantName = (code?: string) => tenantCellLabel(tenantNames, code);
 
   const changeFilters = (next: AuditFilters) => {
     setFilters(next);
-    setPaging({ scope, page: 1 });
+    setPage(1);
   };
 
   return (
@@ -81,12 +75,12 @@ export function AuditView() {
               </p>
             )}
             <ZPager
-              page={page}
+              page={log.data?.page ?? 1}
               totalPages={log.data?.totalPages ?? 1}
               total={log.data?.total ?? 0}
               noun='thao tác'
               disabled={log.isPlaceholderData}
-              onPageChange={(next) => setPaging({ scope, page: next })}
+              onPageChange={setPage}
             />
           </>
         )}

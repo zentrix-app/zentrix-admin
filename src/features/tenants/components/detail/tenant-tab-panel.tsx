@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { ZGrid, zSpan } from '@/components/zentrix/primitives';
+import { DevelopersPanel } from '@/features/developers/components/developers-panel';
 import type { QueryLike } from '@/lib/query-group';
 import type { TenantDto, TenantStatementDto } from '../../api/types';
 import { TenantTab } from '../../routes';
@@ -41,6 +42,7 @@ const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
   ),
   [TenantTab.TREE]: ({ tenant }) => <TreePanel tenant={tenant} />,
   [TenantTab.WALLET]: ({ tenant }) => <HotWalletCard tenant={tenant} />,
+  [TenantTab.DEVELOPERS]: ({ tenant }) => <DevelopersPanel tenantId={tenant.id} />,
   [TenantTab.SETTINGS]: ({ tenant }) => <SettingsPanel tenant={tenant} />
 };
 

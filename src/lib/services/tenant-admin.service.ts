@@ -23,6 +23,7 @@ export interface CreateTenantBody extends TenantSsoBody {
 export interface UpdateTenantBody extends TenantSsoBody {
   name?: string;
   status?: string;
+  billing_email?: string;
 }
 
 export interface UpdateConnectionBody {

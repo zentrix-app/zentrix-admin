@@ -12,6 +12,7 @@ export const toWalletAccount = (raw: WalletAccountRaw): WalletAccountDto => ({
   currency: raw.currency,
   available: raw.available_balance,
   pending: raw.pending_balance,
+  held: raw.held_balance,
   withdrawn: raw.total_withdrawn,
   status:
     raw.status === WalletAccountStatus.FROZEN
@@ -30,6 +31,9 @@ export const toLedgerEntry = (raw: LedgerEntryRaw): LedgerEntryDto => ({
   availableAfter: raw.available_after,
   pendingChange: change(raw.pending_before, raw.pending_after),
   pendingAfter: raw.pending_after,
-  referenceId: raw.reference_id,
+  heldChange: change(raw.held_before, raw.held_after),
+  heldAfter: raw.held_after,
+  reference: raw.ref || raw.reference_id,
+  reason: raw.reason,
   createdAt: raw.created_at
 });

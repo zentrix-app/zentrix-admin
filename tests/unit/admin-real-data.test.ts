@@ -42,6 +42,7 @@ const tenantRaw = (over: Partial<AdminTenantRaw> = {}): AdminTenantRaw => ({
   code: 'sim',
   name: 'Sim Broker',
   status: 'ACTIVE',
+  billing_email: '',
   created_at: '2026-12-01T00:00:00Z',
   sso_configured: true,
   members: { f0: 1, f1: 1, f2: 2, total: 4, unlinked: 1 },

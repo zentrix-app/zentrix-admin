@@ -9,6 +9,7 @@ import { WithdrawalActions } from './withdrawal-actions';
 import { WithdrawalTimeline } from './withdrawal-timeline';
 
 const EXPLORER_NOTE: Record<ChainState, string> = {
+  [ChainState.QUEUED]: 'Tiền vẫn được giữ. Hệ thống tự gửi khi vault chi được, không cần thao tác.',
   [ChainState.NOT_FOUND]: 'Chưa đủ điều kiện hoàn tiền: cần báo Fail hoặc nonce chưa dùng.',
   [ChainState.PENDING]: 'Tự xác nhận khi đủ block, không cần thao tác.',
   [ChainState.CONFIRMED]: 'Giao dịch đã đủ block xác nhận.',

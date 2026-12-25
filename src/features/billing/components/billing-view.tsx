@@ -103,7 +103,13 @@ export function BillingView({ initialStatus }: { initialStatus?: InvoiceStatusFi
       {generating && (
         <GenerateDialog tenantName={tenantName} onClose={() => setGenerating(false)} />
       )}
-      {pending && <InvoiceActionDialog {...pending} onClose={() => setPending(null)} />}
+      {pending && (
+        <InvoiceActionDialog
+          {...pending}
+          billingEmail={tenantByCode.get(pending.invoice.tenantCode)?.billingEmail}
+          onClose={() => setPending(null)}
+        />
+      )}
     </PageContainer>
   );
 }

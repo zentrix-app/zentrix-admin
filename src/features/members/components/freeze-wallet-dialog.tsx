@@ -4,15 +4,9 @@ import * as React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
-import { useAppForm } from '@/components/ui/tanstack-form';
-import { ZButton } from '@/components/zentrix/primitives';
 import { useFreezeWallet } from '@/features/wallet/api/account-queries';
 import type { WalletRef } from '@/features/wallet/api/types';
-import { ReasonField, reasonValid } from '@/features/wallet/components/reason-field';
-import {
-  SettleBanner,
-  SettleDialogShell
-} from '@/features/withdrawals/components/settle-dialog-shell';
+import { SettleReasonDialog } from '@/features/withdrawals/components/settle-reason-dialog';
 import { memberKeys } from '../api/queries';
 import { isFreezeDone, walletErrorText } from '../lib/wallet-error';
 
@@ -48,68 +42,36 @@ export function FreezeWalletDialog({
   const copy = freeze ? FREEZE_COPY : UNFREEZE_COPY;
   const queryClient = useQueryClient();
   const mutation = useFreezeWallet();
-  const form = useAppForm({
-    defaultValues: { reason: '' },
-    onSubmit: async ({ value }) => {
-      try {
-        await mutation.mutateAsync({ ref: walletRef, freeze, reason: value.reason.trim() });
-        toast.success(`${copy.done} của ${memberName}`);
+
+  const confirm = async (reason: string) => {
+    try {
+      await mutation.mutateAsync({ ref: walletRef, freeze, reason });
+      toast.success(`${copy.done} của ${memberName}`);
+      onClose();
+    } catch (err) {
+      if (isFreezeDone(err)) {
+        toast.info(`Ví của ${memberName} ${copy.already}`);
         onClose();
-      } catch (err) {
-        if (isFreezeDone(err)) {
-          toast.info(`Ví của ${memberName} ${copy.already}`);
-          onClose();
-          return;
-        }
-        toast.error(walletErrorText(err, `${copy.action} thất bại`));
-      } finally {
-        void queryClient.invalidateQueries({ queryKey: memberKeys.all });
+        return;
       }
+      toast.error(walletErrorText(err, `${copy.action} thất bại`));
+    } finally {
+      void queryClient.invalidateQueries({ queryKey: memberKeys.all });
     }
-  });
-  const tone = freeze ? 'down' : 'up';
+  };
 
   return (
-    <SettleDialogShell
-      open
-      onOpenChange={(open) => !open && !mutation.isPending && onClose()}
-      tone={tone}
+    <SettleReasonDialog
+      id='freeze-reason'
+      tone={freeze ? 'down' : 'up'}
       icon={<Icons.lock className='size-4' />}
       title={`${copy.action} của ${memberName}?`}
       subtitle='Lý do được ghi vào nhật ký quản trị'
-      actions={
-        <>
-          <ZButton onClick={onClose} disabled={mutation.isPending}>
-            Huỷ
-          </ZButton>
-          <form.Subscribe selector={(s) => s.values.reason}>
-            {(reason) => (
-              <ZButton
-                variant='primary'
-                disabled={!reasonValid(reason) || mutation.isPending}
-                onClick={() => form.handleSubmit()}
-              >
-                {mutation.isPending && <Icons.spinner className='size-4 animate-spin' />}
-                {copy.action}
-              </ZButton>
-            )}
-          </form.Subscribe>
-        </>
-      }
-    >
-      <SettleBanner tone={tone} icon={<Icons.zInfo />}>
-        {copy.effect}
-      </SettleBanner>
-      <form.Field name='reason'>
-        {(field) => (
-          <ReasonField
-            id='freeze-reason'
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-          />
-        )}
-      </form.Field>
-    </SettleDialogShell>
+      effect={copy.effect}
+      confirmLabel={copy.action}
+      pending={mutation.isPending}
+      onConfirm={(reason) => void confirm(reason)}
+      onClose={onClose}
+    />
   );
 }

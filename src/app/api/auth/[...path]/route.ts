@@ -123,7 +123,7 @@ export async function POST(
       const adminProfile = {
         id: adminData.admin_id || 'admin',
         email,
-        role: adminData.role || 'SUPER_ADMIN'
+        role: adminData.role || ''
       };
 
       const res = successResponse({ admin: adminProfile });
@@ -205,7 +205,7 @@ export async function GET(
     const admin = {
       id: subjectFromClaims(claims) || stored.id || 'admin',
       email: stored.email || '',
-      role: claims?.role || stored.role || 'SUPER_ADMIN'
+      role: claims?.role || stored.role || ''
     };
 
     const res = successResponse({ admin });

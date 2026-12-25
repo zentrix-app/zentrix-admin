@@ -1,7 +1,8 @@
 'use client';
 
-import { ZPill, ZTable, ZTd, ZTenantMark, ZTh } from '@/components/zentrix/primitives';
+import { ZPill, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import type { TenantDto } from '@/features/tenants/api/types';
+import { TenantCell } from '@/features/tenants/components/shared/tenant-cell';
 import { cn } from '@/lib/utils';
 import { SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../constants';
 import { formatStatementDate, formatVnDayTime } from '../lib/format';
@@ -67,10 +68,7 @@ export function StatementTable({
               </ZTd>
               {showTenant && (
                 <ZTd>
-                  <span className='flex items-center gap-2 text-[12px]'>
-                    {tenant && <ZTenantMark initial={tenant.initial} tone={tenant.markTone} />}
-                    {tenant?.name ?? row.tenantCode}
-                  </span>
+                  <TenantCell code={row.tenantCode} tenant={tenant} />
                 </ZTd>
               )}
               <ZTd>

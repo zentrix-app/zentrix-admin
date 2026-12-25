@@ -87,6 +87,7 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     code: raw.code,
     brokerCode: raw.code,
     name: raw.name,
+    billingEmail: raw.billing_email,
     initial: markInitial(raw.name),
     markTone: toneOf(raw.code),
     status: statusOf(raw, gaps),

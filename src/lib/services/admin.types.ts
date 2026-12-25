@@ -8,6 +8,8 @@ export interface AdminTenantRaw {
   code: string;
   name: string;
   status: string;
+  // Empty: issued invoices are not emailed
+  billing_email: string;
   created_at: string;
   sso_configured: boolean;
   members: { f0: number; f1: number; f2: number; total: number; unlinked: number };
@@ -62,11 +64,14 @@ export interface AdminMemberRaw {
   commission_usd: Decimal;
   available_balance: Decimal;
   pending_balance: Decimal;
+  held_balance: Decimal;
   total_withdrawn: Decimal;
   last_trade_at: string | null;
   // Null while the member has no wallet yet
   wallet_status?: string | null;
   frozen_reason?: string | null;
+  // Why an admin last suspended or activated the member
+  status_reason?: string | null;
 }
 
 export interface AdminUnownedAccountRaw {
@@ -86,6 +91,9 @@ export interface AdminUnownedAccountRaw {
 }
 
 export interface AdminPayoutRaw {
+  // Only set while the payout is QUEUED
+  queue_reason?: string | null;
+  next_attempt_at?: string | null;
   status: string;
   tx_hash: string;
   confirmed_block: number | null;

@@ -70,7 +70,7 @@ export function EmailLogs() {
         <>
           <EmailLogTable rows={rows} names={names} onResend={setAsking} />
           <ZPager
-            page={page}
+            page={logs.data.page}
             totalPages={logs.data.totalPages}
             total={logs.data.total}
             noun='email'

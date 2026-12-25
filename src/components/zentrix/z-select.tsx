@@ -15,7 +15,7 @@ export interface ZSelectOption {
   label: string;
 }
 
-interface ZSelectProps {
+export interface ZSelectProps {
   id?: string;
   value: string;
   onValueChange: (value: string) => void;

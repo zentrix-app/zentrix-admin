@@ -16,6 +16,15 @@ export enum PaymentMethodKind {
   BANK_TRANSFER = 'BANK_TRANSFER'
 }
 
+// What the email history says about one invoice
+export enum EmailDelivery {
+  SENT = 'SENT',
+  // Issued a moment ago, the email is still on its way
+  PENDING = 'PENDING',
+  FAILED = 'FAILED',
+  NOT_FOUND = 'NOT_FOUND'
+}
+
 export interface InvoiceLineDto {
   kind: InvoiceLineKind;
   description: string;

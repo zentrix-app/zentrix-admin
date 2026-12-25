@@ -5,6 +5,29 @@ export enum StatementSource {
   ADMIN_UPLOAD = 'UPLOAD'
 }
 
+export enum SubmissionStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED'
+}
+
+// A statement a broker's own account sent for approval
+export interface StatementSubmission {
+  id: string;
+  tenantId: string;
+  // Statement business day, YYYY-MM-DD
+  date: string;
+  fileName: string;
+  tradeCount: number;
+  clawbackCount: number;
+  rebateUsd: string;
+  clawbackUsd: string;
+  status: SubmissionStatus;
+  rejectReason: string;
+  submittedBy: string;
+  createdAt: string;
+}
+
 export interface RejectedLine {
   kind: string;
   ref: string;

@@ -115,6 +115,7 @@ describe('wallet account', () => {
       currency: 'USD',
       available_balance: '-1.5',
       pending_balance: '0',
+      held_balance: '0',
       total_withdrawn: '0'
     };
     const frozen = toWalletAccount({ ...raw, status: 'FROZEN', frozen_reason: 'nghi gian lận' });
@@ -132,11 +133,19 @@ describe('wallet account', () => {
       available_after: '20.2',
       pending_before: '0',
       pending_after: '10.1',
+      held_before: '4.5',
+      held_after: '4.5',
       reference_type: 'WITHDRAWAL',
       reference_id: 'w1',
+      ref: 'w1',
+      reason: '',
       created_at: '2026-12-22T00:00:00Z'
     });
-    expect([entry.availableChange, entry.pendingChange]).toEqual(['-10.1', '10.1']);
+    expect([entry.availableChange, entry.pendingChange, entry.heldChange]).toEqual([
+      '-10.1',
+      '10.1',
+      '0'
+    ]);
   });
 
   it('sends the signed amount and the idempotency key', async () => {

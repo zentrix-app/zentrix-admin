@@ -2,6 +2,9 @@
 
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { NavCountKey } from '@/config/admin-nav-config';
+import { IngestStatus } from '@/features/ingest/api/types';
+import { Capability } from '@/features/team/capabilities';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { StatementStatus } from '@/features/tenants/api/types';
 import { walletKeys } from '@/features/wallet/api/queries';
 import { WithdrawalStatus } from '@/features/wallet/api/types';
@@ -9,6 +12,7 @@ import { hasFailed } from '@/lib/query-group';
 import { reportDaysAgo } from '@/lib/report-day';
 import { adminService } from '@/lib/services/admin.service';
 import type { AdminWithdrawalSummaryRaw } from '@/lib/services/admin.types';
+import { financeReadApi } from '@/lib/services/finance.service';
 
 export const NAV_COUNTS_KEY = ['nav-counts'] as const;
 
@@ -41,10 +45,20 @@ export function sumCounts(queries: CountQuery[]): NavCount {
 }
 
 export function useNavCounts(): Partial<Record<NavCountKey, NavCount>> {
+  const { admin, can, isError } = useCurrentAdmin();
+  const settles = can(Capability.SETTLE_WITHDRAWAL);
+  const resolves = can(Capability.RESOLVE_INGEST);
+  // Work this admin cannot do is not waiting for them; until the role is known nothing is counted
+  const mine = (allowed: boolean, count: NavCount): NavCount => {
+    if (allowed) return count;
+    if (admin) return 0;
+    return isError ? null : undefined;
+  };
   const withdrawals = useQuery({
     queryKey: walletKeys.withdrawalSummary(),
     queryFn: () => adminService.withdrawalSummary(),
     select: countAttention,
+    enabled: settles,
     refetchInterval: WITHDRAWAL_REFRESH_MS
   });
   const statements = useQueries({
@@ -58,8 +72,17 @@ export function useNavCounts(): Partial<Record<NavCountKey, NavCount>> {
     }))
   });
 
+  const failures = useQuery({
+    queryKey: [...NAV_COUNTS_KEY, 'ingest-failures'],
+    queryFn: async () =>
+      (await financeReadApi.ingestFailures({ status: IngestStatus.OPEN, page: 1, page_size: 1 }))
+        .total,
+    enabled: resolves
+  });
+
   return {
-    [NavCountKey.WITHDRAWALS]: sumCounts([withdrawals]),
-    [NavCountKey.STATEMENTS]: sumCounts(statements)
+    [NavCountKey.WITHDRAWALS]: mine(settles, sumCounts([withdrawals])),
+    [NavCountKey.STATEMENTS]: sumCounts(statements),
+    [NavCountKey.INGEST_FAILURES]: mine(resolves, sumCounts([failures]))
   };
 }

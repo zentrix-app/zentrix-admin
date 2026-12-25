@@ -1,8 +1,16 @@
 export enum PayoutStatus {
   REQUESTED = 'REQUESTED',
+  // Unsigned, waiting for the next daily limit or for money in the vault
+  QUEUED = 'QUEUED',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
   FAILED = 'FAILED'
+}
+
+export enum QueueReason {
+  DAILY_LIMIT = 'DAILY_LIMIT',
+  VAULT_FUNDS = 'VAULT_FUNDS',
+  VAULT_PAUSED = 'VAULT_PAUSED'
 }
 
 export interface PayoutDetailDto {

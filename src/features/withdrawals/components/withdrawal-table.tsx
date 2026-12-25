@@ -17,7 +17,8 @@ interface WithdrawalTableProps {
   activeId?: string;
   onActivate: (id: string) => void;
   checked: Set<string>;
-  onToggle: (id: string) => void;
+  // Absent hides the selection column
+  onToggle?: (id: string) => void;
 }
 
 export function WithdrawalTable({
@@ -34,9 +35,11 @@ export function WithdrawalTable({
     <ZTable aria-busy={loading || undefined}>
       <thead>
         <tr>
-          <ZTh className='w-11'>
-            <span className='sr-only'>Chọn</span>
-          </ZTh>
+          {onToggle && (
+            <ZTh className='w-11'>
+              <span className='sr-only'>Chọn</span>
+            </ZTh>
+          )}
           <ZTh>Người rút</ZTh>
           <ZTh>Sàn</ZTh>
           <ZTh align='right'>Số tiền</ZTh>
@@ -45,7 +48,7 @@ export function WithdrawalTable({
         </tr>
       </thead>
       <tbody>
-        {loading && <WithdrawalLoadingRows />}
+        {loading && <WithdrawalLoadingRows selectable={!!onToggle} />}
         {!loading && rows.length === 0 && <WithdrawalEmptyRow copy={emptyCopy} />}
         {rows.map((row) => {
           const hint = sentHint(row, now);
@@ -56,17 +59,19 @@ export function WithdrawalTable({
               onClick={() => onActivate(row.id)}
               className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
             >
-              <ZTd onClick={(e) => e.stopPropagation()}>
-                <input
-                  type='checkbox'
-                  aria-label={`Chọn ${row.code}`}
-                  checked={checked.has(row.id)}
-                  // Never sent on chain, so there is nothing to recheck
-                  disabled={row.approvable}
-                  onChange={() => onToggle(row.id)}
-                  className='accent-z-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed disabled:opacity-40'
-                />
-              </ZTd>
+              {onToggle && (
+                <ZTd onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type='checkbox'
+                    aria-label={`Chọn ${row.code}`}
+                    checked={checked.has(row.id)}
+                    // Never sent on chain, so there is nothing to recheck
+                    disabled={row.approvable}
+                    onChange={() => onToggle(row.id)}
+                    className='accent-z-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed disabled:opacity-40'
+                  />
+                </ZTd>
+              )}
               <ZTd>
                 <button
                   type='button'

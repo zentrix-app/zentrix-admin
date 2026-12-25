@@ -7,10 +7,11 @@ import { ZButton, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import { PanelError } from '@/features/tenants/components/detail/panel-error';
 import { useWalletLedger } from '@/features/wallet/api/account-queries';
 import type { LedgerEntryDto, WalletRef } from '@/features/wallet/api/types';
-import { ledgerLabel } from '@/features/wallet/constants';
+import { ledgerLabel, ledgerReason } from '@/features/wallet/constants';
 import { ZModal } from '@/features/withdrawals/components/z-modal';
-import { formatDecimal } from '@/lib/decimal';
+import { formatDecimal, toMicro, ZERO_MICRO } from '@/lib/decimal';
 import { apiErrorMessage } from '@/lib/api-error';
+import { EMPTY_CELL } from '../constants';
 
 const vnDateTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -19,9 +20,12 @@ const vnDateTime = new Intl.DateTimeFormat('en-GB', {
 });
 
 function MoneyCell({ change, after }: { change: string; after: string }) {
+  const untouched = toMicro(change) === ZERO_MICRO;
   return (
     <ZTd align='right'>
-      <div className='font-semibold'>{formatDecimal(change, true)}</div>
+      <div className={untouched ? 'text-z-muted' : 'font-semibold'}>
+        {untouched ? EMPTY_CELL : formatDecimal(change, true)}
+      </div>
       <div className='text-z-muted text-[11px]'>còn {formatDecimal(after)}</div>
     </ZTd>
   );
@@ -34,19 +38,33 @@ function LedgerTable({ entries }: { entries: LedgerEntryDto[] }) {
         <tr>
           <ZTh>Thời gian</ZTh>
           <ZTh>Loại</ZTh>
+          <ZTh align='right'>Chờ đối soát</ZTh>
           <ZTh align='right'>Khả dụng</ZTh>
-          <ZTh align='right'>Đang giữ</ZTh>
+          <ZTh align='right'>Đang rút</ZTh>
           <ZTh>Mã tham chiếu</ZTh>
         </tr>
       </thead>
       <tbody>
         {entries.map((e) => (
           <tr key={e.id}>
-            <ZTd className='text-z-muted'>{vnDateTime.format(new Date(e.createdAt))}</ZTd>
-            <ZTd>{ledgerLabel(e.type)}</ZTd>
+            <ZTd className='text-z-muted text-[12px]'>
+              {vnDateTime.format(new Date(e.createdAt))}
+            </ZTd>
+            <ZTd className='max-w-[220px] min-w-[160px] whitespace-normal'>
+              {ledgerLabel(e.type)}
+              {e.reason && (
+                <div className='text-z-muted text-[11px] break-words'>{ledgerReason(e.reason)}</div>
+              )}
+            </ZTd>
+            <MoneyCell change={e.heldChange} after={e.heldAfter} />
             <MoneyCell change={e.availableChange} after={e.availableAfter} />
             <MoneyCell change={e.pendingChange} after={e.pendingAfter} />
-            <ZTd className='text-z-muted font-mono text-[11px]'>{e.referenceId}</ZTd>
+            <ZTd
+              className='text-z-muted max-w-[180px] truncate font-mono text-[11px]'
+              title={e.reference}
+            >
+              {e.reference}
+            </ZTd>
           </tr>
         ))}
       </tbody>
@@ -73,7 +91,7 @@ export function LedgerDialog({ walletRef, memberName, onClose }: LedgerDialogPro
       icon={<Icons.page className='size-4' />}
       title={`Sổ cái ví của ${memberName}`}
       subtitle={data ? `${data.total} dòng, mới nhất trước` : 'Đang tải…'}
-      className='max-w-[900px]'
+      className='max-w-[1040px]'
       footer={
         <>
           <span className='text-z-muted mr-auto text-[12px]'>

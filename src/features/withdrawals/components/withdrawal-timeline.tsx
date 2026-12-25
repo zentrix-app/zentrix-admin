@@ -3,6 +3,7 @@ import { Icons } from '@/components/icons';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
 import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
+import { queueReasonLabel } from '../constants';
 import { formatDayTime, formatTime } from '../lib/format';
 import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
 
@@ -69,7 +70,8 @@ function chainStep(view: WithdrawalView): Step {
       title: 'Thất bại, đã hoàn tiền',
       detail: failureReason ? `${failureReason} · ${settled}` : settled
     },
-    [ChainState.NOT_SENT]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' }
+    [ChainState.NOT_SENT]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' },
+    [ChainState.QUEUED]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' }
   };
   return { key: 'chain', ...steps[state] };
 }
@@ -97,7 +99,18 @@ function approvalStep(view: WithdrawalView): Step[] {
   ];
 }
 
+function queuedStep({ queueReason, nextAttemptAt }: WithdrawalView['chain']): Step {
+  const next = nextAttemptAt && `thử lại ${formatDayTime(nextAttemptAt)}`;
+  return {
+    key: 'sent',
+    tone: StepTone.WARN,
+    title: 'Đang xếp hàng, chưa gửi',
+    detail: [queueReasonLabel(queueReason), next].filter(Boolean).join(' · ')
+  };
+}
+
 function sentStep(view: WithdrawalView): Step {
+  if (view.chain.state === ChainState.QUEUED) return queuedStep(view.chain);
   return view.txHash
     ? {
         key: 'sent',

@@ -1,29 +1,60 @@
-import {
-  MOCK_API_KEYS,
-  MOCK_SIGNING_SECRETS,
-  MOCK_WEBHOOK_DELIVERIES,
-  MOCK_WEBHOOK_ENDPOINTS
-} from './mock';
-import { ApiKeyDto, SigningSecretDto, WebhookDeliveryDto, WebhookEndpointDto } from './types';
+import type { Page } from '@/lib/services/base.service';
+import { partnerApi } from '@/lib/services/partner.service';
+import type { CreateKeyBody } from '@/lib/services/partner.types';
+import { toApiKey, toDelivery, toEndpoint } from './mapper';
+import type {
+  ApiKeyDto,
+  EndpointInput,
+  UpdateEndpointInput,
+  WebhookDeliveryDto,
+  WebhookEndpointDto
+} from './types';
 
-// No developer API in the backend yet; resolves sample data per tenant
 export const developerService = {
-  async apiKeys(tenantCode: string): Promise<ApiKeyDto[]> {
-    return MOCK_API_KEYS.filter((k) => k.tenantCode === tenantCode);
+  async apiKeys(tenantId: string): Promise<ApiKeyDto[]> {
+    return ((await partnerApi.keys(tenantId)) ?? []).map(toApiKey);
   },
 
-  async webhookEndpoints(tenantCode: string): Promise<WebhookEndpointDto[]> {
-    return MOCK_WEBHOOK_ENDPOINTS.filter((w) => w.tenantCode === tenantCode);
+  async createKey(tenantId: string, body: CreateKeyBody): Promise<string> {
+    return (await partnerApi.createKey(tenantId, body)).secret;
   },
 
-  async webhookDeliveries(tenantCode: string): Promise<WebhookDeliveryDto[]> {
-    const ids = new Set(
-      MOCK_WEBHOOK_ENDPOINTS.filter((w) => w.tenantCode === tenantCode).map((w) => w.id)
-    );
-    return MOCK_WEBHOOK_DELIVERIES.filter((d) => ids.has(d.endpointId));
+  revokeKey: (tenantId: string, id: string) => partnerApi.revokeKey(tenantId, id),
+
+  async endpoints(tenantId: string): Promise<WebhookEndpointDto[]> {
+    return ((await partnerApi.endpoints(tenantId)) ?? []).map(toEndpoint);
   },
 
-  async signingSecret(tenantCode: string): Promise<SigningSecretDto | null> {
-    return MOCK_SIGNING_SECRETS.find((s) => s.tenantCode === tenantCode) ?? null;
-  }
+  async createEndpoint(tenantId: string, input: EndpointInput): Promise<string> {
+    return (await partnerApi.createEndpoint(tenantId, input)).signing_secret;
+  },
+
+  updateEndpoint: (tenantId: string, { id, ...body }: UpdateEndpointInput) =>
+    partnerApi.updateEndpoint(tenantId, id, body),
+
+  deleteEndpoint: (tenantId: string, id: string) => partnerApi.deleteEndpoint(tenantId, id),
+
+  async rotateSecret(tenantId: string, id: string): Promise<string> {
+    return (await partnerApi.rotateSecret(tenantId, id)).signing_secret;
+  },
+
+  async testEndpoint(tenantId: string, id: string): Promise<WebhookDeliveryDto> {
+    return toDelivery(await partnerApi.testEndpoint(tenantId, id));
+  },
+
+  async deliveries(
+    tenantId: string,
+    endpointId: string | undefined,
+    page: number,
+    pageSize: number
+  ): Promise<Page<WebhookDeliveryDto>> {
+    const result = await partnerApi.deliveries(tenantId, {
+      endpoint_id: endpointId,
+      page,
+      page_size: pageSize
+    });
+    return { ...result, items: result.items.map(toDelivery) };
+  },
+
+  retryDelivery: (tenantId: string, id: string) => partnerApi.retryDelivery(tenantId, id)
 };

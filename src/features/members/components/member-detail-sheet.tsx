@@ -10,7 +10,7 @@ import {
 import { ZAvatar, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { MemberDto } from '../api/types';
+import { MemberStatus, type MemberDto } from '../api/types';
 import {
   EMPTY_CELL,
   MEMBER_LEVEL_TONE,
@@ -18,6 +18,7 @@ import {
   PERIOD_LABEL,
   formatDate
 } from '../constants';
+import { MemberStatusAction } from './member-status-action';
 import { MemberWalletPanel } from './member-wallet-panel';
 
 interface MemberDetailSheetProps {
@@ -54,6 +55,12 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                   </ZPill>
                 }
               />
+              {member.status === MemberStatus.SUSPENDED && member.statusReason && (
+                <ZKv
+                  label='Lý do'
+                  value={<span className='block text-right'>{member.statusReason}</span>}
+                />
+              )}
               <ZKv label='Cấp trên' value={member.uplineName ?? EMPTY_CELL} />
               <ZKv
                 label='Mã giới thiệu'
@@ -79,7 +86,8 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
               />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
-            <MemberWalletPanel key={member.id} member={member} />
+            <MemberStatusAction key={`status-${member.id}`} member={member} />
+            <MemberWalletPanel key={`wallet-${member.id}`} member={member} />
           </>
         )}
       </SheetContent>

@@ -8,6 +8,11 @@ import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 
+function CalendarChevron({ orientation }: { orientation?: string }) {
+  const Icon = orientation === 'left' ? Icons.chevronLeft : Icons.chevronRight;
+  return <Icon className='size-4' />;
+}
+
 function Calendar({
   className,
   classNames,
@@ -55,12 +60,7 @@ function Calendar({
         ...classNames
       }}
       components={{
-        Chevron: ({ orientation }: { orientation?: string }) => {
-          if (orientation === 'left') {
-            return <Icons.chevronLeft className='size-4' />;
-          }
-          return <Icons.chevronRight className='size-4' />;
-        }
+        Chevron: CalendarChevron
       }}
       {...props}
     />

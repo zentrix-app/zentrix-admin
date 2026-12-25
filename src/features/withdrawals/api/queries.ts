@@ -5,6 +5,9 @@ import { useTenants } from '@/features/tenants/api/queries';
 import { payoutKeys } from '@/features/payout/api/queries';
 import { payoutService } from '@/features/payout/api/service';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminRole } from '@/features/team/api/types';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
+import { walletService } from '@/features/wallet/api/service';
 import { walletKeys } from '@/features/wallet/api/queries';
 import type { WithdrawalView } from '../types';
 import { indexTenants, toWithdrawalView } from './mapper';
@@ -31,6 +34,17 @@ export function useWithdrawalViews() {
     return (history.data?.items ?? []).map((raw) => toWithdrawalView(raw, index));
   }, [history.data, tenants]);
   return { ...history, rows, total: history.data?.total ?? 0 };
+}
+
+// Only operators have a limit; without an answer the backend still refuses above it
+export function useOperatorApprovalMax() {
+  const { admin } = useCurrentAdmin();
+  const { data } = useQuery({
+    queryKey: [...walletKeys.all, 'operator-approval-max'],
+    queryFn: async () => (await walletService.operatorApprovalMax()) ?? null,
+    enabled: admin?.role === AdminRole.OPERATOR
+  });
+  return data ?? undefined;
 }
 
 export interface RecheckResult {

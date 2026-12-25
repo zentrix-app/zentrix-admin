@@ -8,6 +8,8 @@ import { ZButton, ZGrid, ZNote } from '@/components/zentrix/primitives';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { StatStrip } from '@/components/zentrix/stat-strip';
 import { useTenants } from '@/features/tenants/api/queries';
+import { Capability } from '@/features/team/capabilities';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { ALL_TENANTS } from '@/features/tenants/tenant-scope';
 import { useNow } from '@/hooks/use-now';
@@ -31,6 +33,7 @@ const STAT_SKELETON = <Skeleton className='h-[31px] w-24' />;
 
 export function WithdrawalsView() {
   const now = useNow();
+  const { can } = useCurrentAdmin();
   const list = useWithdrawalViews();
   const { rows, total, isLoading, isError, refetch } = list;
   const failed = hasFailed(list);
@@ -105,6 +108,7 @@ export function WithdrawalsView() {
               loading={isLoading}
               activeId={active?.id}
               onActivate={selection.setActiveId}
+              canRecheck={can(Capability.SETTLE_WITHDRAWAL)}
               checked={selection.checked}
               checkedCount={selection.checkedIds.length}
               onToggle={selection.toggle}

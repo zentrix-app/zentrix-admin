@@ -1,8 +1,14 @@
 import { Icons } from '@/components/icons';
 import { ZCard, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { AdminRole } from '../api/types';
-import { ACCESS_LABEL, Access, CAPABILITIES, ROLE_LABEL } from '../constants';
+import {
+  Access,
+  ACCESS_LABEL,
+  accessOf,
+  CAPABILITY_ROWS,
+  ROLE_LABEL,
+  ROLE_ORDER
+} from '../constants';
 import { SectionHeading } from './section-heading';
 
 function AccessCell({ access }: { access: Access }) {
@@ -25,27 +31,27 @@ export function RoleCard() {
   return (
     <ZCard aria-label='Vai trò'>
       <SectionHeading
-        title='Hai vai trò và quyền của từng vai trò'
-        subtitle='Quyền gắn cố định với vai trò. Riêng tài khoản vận hành được giao từng sàn hoặc tất cả sàn.'
+        title='Ba vai trò và quyền của từng vai trò'
+        subtitle='Quyền gắn cố định với vai trò. Tài khoản vận hành được giao từng sàn hoặc tất cả sàn; tài khoản của sàn chỉ thấy đúng sàn mình.'
       />
       <ZTable wrapperClassName='mt-3 pb-2'>
         <thead>
           <tr>
             <ZTh>Việc được làm</ZTh>
-            <ZTh>{ROLE_LABEL[AdminRole.SUPER_ADMIN]}</ZTh>
-            <ZTh>{ROLE_LABEL[AdminRole.OPERATOR]}</ZTh>
+            {ROLE_ORDER.map((role) => (
+              <ZTh key={role}>{ROLE_LABEL[role]}</ZTh>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {CAPABILITIES.map((c) => (
+          {CAPABILITY_ROWS.map((c) => (
             <tr key={c.label}>
               <ZTd className='text-[12px] whitespace-normal'>{c.label}</ZTd>
-              <ZTd>
-                <AccessCell access={Access.FULL} />
-              </ZTd>
-              <ZTd>
-                <AccessCell access={c.operator} />
-              </ZTd>
+              {ROLE_ORDER.map((role) => (
+                <ZTd key={role}>
+                  <AccessCell access={accessOf(role, c.capability)} />
+                </ZTd>
+              ))}
             </tr>
           ))}
         </tbody>
