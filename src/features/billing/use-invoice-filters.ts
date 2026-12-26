@@ -3,7 +3,7 @@
 import * as React from 'react';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
-import { InvoiceDto } from './api/types';
+import type { InvoiceDto } from './api/types';
 import { INVOICE_STATUS_FILTERS, InvoiceStatusFilter, STATUS_ALL } from './constants';
 
 // Status + search filtering on top of the shared tenant scope

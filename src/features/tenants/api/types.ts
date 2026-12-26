@@ -1,7 +1,15 @@
+import { StatementSource } from '@/features/statements/types';
+
 export enum TenantStatus {
   ACTIVE = 'ACTIVE',
   SETUP = 'SETUP',
   PAUSED = 'PAUSED'
+}
+
+// tenants.status values the admin can set
+export enum TenantBackendStatus {
+  ACTIVE = 'ACTIVE',
+  SUSPENDED = 'SUSPENDED'
 }
 
 // Shared health scale for SSO, webhook, statement and wallet signals
@@ -37,37 +45,52 @@ export interface TenantF0Dto {
   since: string;
 }
 
+// Broker tenant as admin-svc reports it; every figure comes from the backend
 export interface TenantDto {
   id: string;
   code: string;
-  // Backend broker code for /brokers/:broker/* endpoints; falls back to code
-  brokerCode?: string;
+  // Backend broker code for /brokers/:broker/* endpoints; the tenant code by convention
+  brokerCode: string;
   name: string;
+  // Where issued invoices are emailed; empty when they are not
+  billingEmail: string;
   initial: string;
-  // Avatar tone for the logo tile; exchange yellow when omitted
-  markTone?: 1 | 2 | 3 | 4 | 5;
-  domain: string;
+  markTone: 1 | 2 | 3 | 4 | 5;
   status: TenantStatus;
-  // 1-based onboarding step while status is SETUP
-  setupStep?: number;
+  // Backend status alone: members can log in
+  isActive: boolean;
+  // What is still missing before the tenant works
+  setupGaps: TenantSetupGap[];
   createdAt: string;
-  memberCount?: number;
-  f1Count?: number;
-  f2Count?: number;
-  unlinkedCount?: number;
-  monthCommissionUsd?: number;
-  // Rolling 30-day commission for the tenant list
-  commission30dUsd?: number;
-  runningWithdrawalUsdt?: number;
-  runningWithdrawalCount?: number;
-  // HH:mm of the last connection health check
-  connectionCheckedAt?: string;
+  memberCount: number;
+  f1Count: number;
+  f2Count: number;
+  unlinkedCount: number;
+  tradingAccountCount: number;
+  unownedAccountCount: number;
+  partnerClientCount: number;
+  monthCommissionUsd: number;
+  // Rolling 30-day figures
+  commission30dUsd: number;
+  trades30d: number;
+  lots30d: number;
+  clawback30dUsd: number;
+  runningWithdrawalUsdt: number;
+  runningWithdrawalCount: number;
+  reviewWithdrawalCount: number;
+  pendingApprovalCount: number;
+  lastTradeAt?: string;
   sso: TenantSignal;
   webhook: TenantSignal;
   statement: TenantSignal;
   f0?: TenantF0Dto;
-  // F0 tenant_user id; enables the real wallet-svc tree in the detail page
+  // F0 tenant_user id; enables the wallet-svc tree in the detail page
   f0TenantUserId?: string;
+}
+
+export enum TenantSetupGap {
+  SSO = 'SSO',
+  F0 = 'F0'
 }
 
 // Tree tab counts; undefined renders as an empty value
@@ -78,9 +101,13 @@ export interface TenantTreeCounts {
 }
 
 export interface TenantStatementDto {
+  id: string;
   date: string;
   status: StatementStatus;
-  tradeCount?: number;
-  commissionUsd?: number;
-  note?: string;
+  source: StatementSource;
+  linesTotal: number;
+  linesAccepted: number;
+  linesRejected: number;
+  error?: string;
+  receivedAt: string;
 }

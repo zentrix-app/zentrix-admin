@@ -5,6 +5,7 @@ import { ZRange } from '@/components/zentrix/range-select';
 import { useTenants } from '@/features/tenants/api/queries';
 import { TenantDto } from '@/features/tenants/api/types';
 import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
+import { queryGroup } from '@/lib/query-group';
 import { useAgents } from './api/queries';
 import { AgentDto } from './api/types';
 import {
@@ -108,6 +109,8 @@ export function useAgentsTable() {
     tenantByCode,
     scopeLabel: scopedTenant?.name ?? ALL_TENANTS_LABEL,
     scoped,
+    tenantList: queryGroup([tenantsQuery]),
+    agents: queryGroup([agentsQuery]),
     rows,
     visibleRows: rows.slice(0, visibleCount),
     showMore: () => setVisibleCount((n) => n + PAGE_SIZE),

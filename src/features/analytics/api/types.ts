@@ -1,4 +1,4 @@
-// Daily measures stored per tenant; MEMBER_TOTAL is a point-in-time headcount
+// Daily measures; MEMBER_TOTAL is the current headcount
 export enum Measure {
   COMMISSION = 'commission',
   CLAWBACK = 'clawback',
@@ -25,8 +25,6 @@ export enum Dim {
   TIER = 'tier',
   AGENT = 'agent',
   SYMBOL = 'symbol',
-  COUNTRY = 'country',
-  CITY = 'city',
   ACCOUNT = 'account',
   WD_SIZE = 'wd',
   KIND = 'kind'
@@ -44,45 +42,67 @@ export enum CommissionKind {
 
 export type AvatarTone = 1 | 2 | 3 | 4 | 5;
 
+// Agent tier of the row's member: beneficiary for commission, trader for trades
+export enum Tier {
+  F0 = 'F0',
+  F1 = 'F1',
+  F2 = 'F2',
+  // Trades on MT accounts with no owner yet
+  NONE = 'NONE'
+}
+
+// Counters kept beside the measures, only for the operating goals
+export enum GoalFact {
+  WD_CONFIRMED = 'wdConfirmed',
+  WD_FAST = 'wdFast',
+  LINKED = 'linked'
+}
+
+export type FactKey = Measure | GoalFact;
+
 export interface DimOption {
   id: string;
   label: string;
   initials?: string;
   tone?: AvatarTone;
-  // Owning tenant (agents) or country (cities)
+  // Owning tenant of an agent
   tenant?: string;
-  parent?: string;
   joinedAt?: string;
 }
 
 export interface AnalyticsTenant {
   code: string;
   name: string;
-  // Short tag appended to agent names, e.g. "[Sàn B]"
-  short: string;
   initial: string;
-  markTone?: AvatarTone;
-  memberCount: number;
-  linkedCount: number;
-  // Share of withdrawals completed under 5 minutes
-  fastWithdrawalRatio: number;
-  // Statement days that were partial or failed
-  statementIssueDays: string[];
+  markTone: AvatarTone;
+  // Latest statement status per day (YYYY-MM-DD)
+  statements: Record<string, string>;
 }
 
-export type ShareTable = Record<string, number>;
-export type DailySeries = Record<Measure, number[]>;
+// One aggregated row: day index (absent for headcounts), dimension keys and value
+export interface FactRow {
+  i: number;
+  keys: Partial<Record<Dim, string>>;
+  v: number;
+}
 
 export interface AnalyticsDataset {
+  // Last day of data (today in the report time zone)
   asOf: string;
   days: string[];
   tenants: AnalyticsTenant[];
   options: Record<Dim, DimOption[]>;
-  series: Record<string, DailySeries>;
-  // Static shares per tenant: tier, symbol, account, city
-  shares: Record<string, Partial<Record<Dim, ShareTable>>>;
-  // Withdrawal size split, keyed by WD measure
-  wdShares: Partial<Record<Measure, ShareTable>>;
-  // Agent share of its tenant per day (sums to 1 per tenant-day)
-  agentShares: Record<string, number[]>;
+  facts: Record<FactKey, FactRow[]>;
 }
+
+// Decimal places shown per measure
+export const MEASURE_DIGITS: Record<Measure, number> = {
+  [Measure.COMMISSION]: 2,
+  [Measure.CLAWBACK]: 2,
+  [Measure.LOT]: 2,
+  [Measure.TRADES]: 0,
+  [Measure.NEW_MEMBERS]: 0,
+  [Measure.WD_COUNT]: 0,
+  [Measure.WD_AMOUNT]: 2,
+  [Measure.MEMBER_TOTAL]: 0
+};

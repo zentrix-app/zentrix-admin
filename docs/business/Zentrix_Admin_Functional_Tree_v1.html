@@ -1,672 +1,802 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width,initial-scale=1" name="viewport" />
-  <title>Zentrix Platform — 01. SUPER ADMIN / 02. TENANT BROKER B2B</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #fcfcfc;
-      color: #111;
-      font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
-    }
-    .diagram {
-      max-width: 1600px;
-      margin: auto;
-      padding: 32px 28px 48px;
-      min-width: 1000px;
-    }
-    h1 {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
-      text-align: center;
-      letter-spacing: -0.3px;
-    }
-    .root {
-      border: 1.5px solid #111;
-      padding: 14px 18px;
-      width: 440px;
-      margin: 0 auto;
-      position: relative;
-      background: #fff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-    }
-    .root:after {
-      content: '';
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      height: 24px;
-      border-left: 1.5px solid #aaa;
-    }
-    .nav {
-      margin-top: 24px;
-      border: 1px solid #aaa;
-      background: #fafafa;
-      padding: 10px 18px;
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #333;
-    }
-    .columns {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 22px;
-      position: relative;
-      margin-top: 42px;
-      align-items: start;
-    }
-    .columns:before {
-      content: '';
-      position: absolute;
-      top: -22px;
-      left: 12.5%;
-      right: 12.5%;
-      border-top: 1.5px solid #aaa;
-    }
-    .columns:after {
-      content: '';
-      position: absolute;
-      top: -42px;
-      left: 50%;
-      height: 20px;
-      border-left: 1.5px solid #aaa;
-    }
-    .tab > header {
-      border: 1px solid #111;
-      padding: 14px 16px;
-      position: relative;
-      min-height: 72px;
-      background: #f5f5f5;
-    }
-    .tab > header:before {
-      content: '';
-      position: absolute;
-      bottom: 100%;
-      left: 50%;
-      height: 22px;
-      border-left: 1.5px solid #aaa;
-    }
-    h2 {
-      font-size: 13px;
-      margin: 0 0 4px;
-      font-weight: 700;
-      color: #0b1a28;
-    }
-    small {
-      display: block;
-      font-size: 10px;
-      color: #666;
-      line-height: 1.4;
-    }
-    .sections {
-      padding-top: 24px;
-    }
-    .section {
-      border: 1px solid #bbb;
-      padding: 14px;
-      margin-bottom: 24px;
-      position: relative;
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-    }
-    .section:before {
-      content: '↓';
-      position: absolute;
-      bottom: 100%;
-      height: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #888;
-      line-height: 24px;
-      font-size: 11px;
-    }
-    .section h3 {
-      font-size: 12px;
-      font-weight: 700;
-      margin: 0 0 8px;
-      color: #000;
-      padding-bottom: 4px;
-      border-bottom: 1px solid #eee;
-    }
-    .section p {
-      font-size: 11px;
-      color: #555;
-      margin: 6px 0 0;
-      overflow-wrap: anywhere;
-    }
-    .section .items {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 11.5px;
-      color: #444;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-    .section .items li {
-      margin: 4px 0;
-      padding-left: 2px;
-    }
-    .section .items ul {
-      padding-left: 14px;
-      margin: 4px 0 6px;
-      list-style-type: circle;
-    }
-    .nested-group {
-      margin: 8px 0 8px 4px;
-      padding-left: 8px;
-      border-left: 2px solid #0f766e;
-    }
-    .nested-group h4 {
-      font-size: 11px;
-      margin: 6px 0 4px;
-      font-weight: 700;
-      color: #0f766e;
-    }
-    .formula-box {
-      background: #f0fdfa;
-      border: 1px dashed #2dd4bf;
-      padding: 7px 10px;
-      margin: 6px 0;
-      font-size: 11px;
-      color: #134e4a;
-      line-height: 1.5;
-    }
-    .treeblock + .treeblock {
-      margin-top: 60px;
-      padding-top: 35px;
-      border-top: 2px dashed #999;
-    }
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      background: #fff;
-      padding: 12px 18px;
-      border: 1px solid #ddd;
-    }
-    .toolbar button {
-      font: inherit;
-      background: #0f766e;
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .toolbar button:hover { background: #115e59; }
-    .shared-header {
-      margin-bottom: 36px;
-      border: 1px solid #999;
-      background: #fff;
-      padding: 18px 22px;
-    }
-    .shared-header h3 { margin-top: 0; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
-    .note {
-      font-size: 11px;
-      color: #444;
-      border: 1px dashed #aaa;
-      padding: 12px;
-      margin-top: 12px;
-      background: #fafafa;
-      line-height: 1.6;
-    }
-    .note strong { color: #111; }
-    @media (max-width: 1000px) {
-      .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
-      .columns:before, .columns:after, .tab > header:before { display: none; }
-    }
-    @media (max-width: 600px) {
-      .columns { grid-template-columns: 1fr; }
-      .root { max-width: 100%; width: auto; }
-      .diagram { padding: 16px 12px; min-width: 0; }
-    }
-    @media print {
-      @page { size: A3 landscape; margin: 10mm; }
-      body { background: #fff; }
-      .toolbar { display: none; }
-      .diagram { max-width: none; min-width: 0; padding: 0; }
-      .treeblock + .treeblock { break-before: page; margin-top: 0; padding-top: 0; border: 0; }
-      .columns { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-      .columns:before, .columns:after, .tab > header:before { display: block !important; }
-      .section { break-inside: avoid; }
-    }
-  </style>
-</head>
-<body>
-
-<main class="diagram">
-
-  <!-- TOP TOOLBAR -->
-  <div class="toolbar">
-    <div>
-      <strong style="font-size:14px;letter-spacing:-0.2px">ZENTRIX PLATFORM — CẤU TRÚC 2 DASHBOARD CHÍNH (WBS v2)</strong>
-      <div style="font-size:11px;color:#666;margin-top:2px">Sơ đồ phân rã chuẩn 2 Portal: 01. Super Admin Platform Console &amp; 02. Tenant Broker B2B Dashboard</div>
-    </div>
-    <button onclick="window.print()">🖨️ In / Lưu PDF (A3 Ngang)</button>
-  </div>
-
-  <!-- NGUYÊN TẮC CỐT LÕI -->
-  <div class="shared-header">
-    <h3>4 NGUYÊN TẮC NGHIỆP VỤ BẤT BIẾN TOÀN HỆ THỐNG</h3>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-      <div class="note">
-        <strong>01. Giấu tuyến trên, minh bạch tuyến dưới</strong>
-        <p>F2 (Trader) chỉ xem volume của mình, không xem cây và không thấy hoa hồng F1/F0 nhận được. F1 chỉ xem nhánh F1→F2 của mình. F0 xem toàn bộ cây của sàn nhưng không can thiệp % chia của F1 cho F2.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Zentrix Platform — 01. SUPER ADMIN / 02. TENANT BROKER B2B</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fcfcfc;
+        color: #111;
+        font:
+          12px/1.65 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          'Liberation Mono',
+          Menlo,
+          monospace;
+      }
+      .diagram {
+        max-width: 1600px;
+        margin: auto;
+        padding: 32px 28px 48px;
+        min-width: 1000px;
+      }
+      h1 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        text-align: center;
+        letter-spacing: -0.3px;
+      }
+      .root {
+        border: 1.5px solid #111;
+        padding: 14px 18px;
+        width: 440px;
+        margin: 0 auto;
+        position: relative;
+        background: #fff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+      }
+      .root:after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        height: 24px;
+        border-left: 1.5px solid #aaa;
+      }
+      .nav {
+        margin-top: 24px;
+        border: 1px solid #aaa;
+        background: #fafafa;
+        padding: 10px 18px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #333;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px;
+        position: relative;
+        margin-top: 42px;
+        align-items: start;
+      }
+      .columns:before {
+        content: '';
+        position: absolute;
+        top: -22px;
+        left: 12.5%;
+        right: 12.5%;
+        border-top: 1.5px solid #aaa;
+      }
+      .columns:after {
+        content: '';
+        position: absolute;
+        top: -42px;
+        left: 50%;
+        height: 20px;
+        border-left: 1.5px solid #aaa;
+      }
+      .tab > header {
+        border: 1px solid #111;
+        padding: 14px 16px;
+        position: relative;
+        min-height: 72px;
+        background: #f5f5f5;
+      }
+      .tab > header:before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        height: 22px;
+        border-left: 1.5px solid #aaa;
+      }
+      h2 {
+        font-size: 13px;
+        margin: 0 0 4px;
+        font-weight: 700;
+        color: #0b1a28;
+      }
+      small {
+        display: block;
+        font-size: 10px;
+        color: #666;
+        line-height: 1.4;
+      }
+      .sections {
+        padding-top: 24px;
+      }
+      .section {
+        border: 1px solid #bbb;
+        padding: 14px;
+        margin-bottom: 24px;
+        position: relative;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      }
+      .section:before {
+        content: '↓';
+        position: absolute;
+        bottom: 100%;
+        height: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #888;
+        line-height: 24px;
+        font-size: 11px;
+      }
+      .section h3 {
+        font-size: 12px;
+        font-weight: 700;
+        margin: 0 0 8px;
+        color: #000;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #eee;
+      }
+      .section p {
+        font-size: 11px;
+        color: #555;
+        margin: 6px 0 0;
+        overflow-wrap: anywhere;
+      }
+      .section .items {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 11.5px;
+        color: #444;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .section .items li {
+        margin: 4px 0;
+        padding-left: 2px;
+      }
+      .section .items ul {
+        padding-left: 14px;
+        margin: 4px 0 6px;
+        list-style-type: circle;
+      }
+      .nested-group {
+        margin: 8px 0 8px 4px;
+        padding-left: 8px;
+        border-left: 2px solid #0f766e;
+      }
+      .nested-group h4 {
+        font-size: 11px;
+        margin: 6px 0 4px;
+        font-weight: 700;
+        color: #0f766e;
+      }
+      .formula-box {
+        background: #f0fdfa;
+        border: 1px dashed #2dd4bf;
+        padding: 7px 10px;
+        margin: 6px 0;
+        font-size: 11px;
+        color: #134e4a;
+        line-height: 1.5;
+      }
+      .treeblock + .treeblock {
+        margin-top: 60px;
+        padding-top: 35px;
+        border-top: 2px dashed #999;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        background: #fff;
+        padding: 12px 18px;
+        border: 1px solid #ddd;
+      }
+      .toolbar button {
+        font: inherit;
+        background: #0f766e;
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .toolbar button:hover {
+        background: #115e59;
+      }
+      .shared-header {
+        margin-bottom: 36px;
+        border: 1px solid #999;
+        background: #fff;
+        padding: 18px 22px;
+      }
+      .shared-header h3 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .note {
+        font-size: 11px;
+        color: #444;
+        border: 1px dashed #aaa;
+        padding: 12px;
+        margin-top: 12px;
+        background: #fafafa;
+        line-height: 1.6;
+      }
+      .note strong {
+        color: #111;
+      }
+      @media (max-width: 1000px) {
+        .columns {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          margin-top: 24px;
+        }
+        .columns:before,
+        .columns:after,
+        .tab > header:before {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .root {
+          max-width: 100%;
+          width: auto;
+        }
+        .diagram {
+          padding: 16px 12px;
+          min-width: 0;
+        }
+      }
+      @media print {
+        @page {
+          size: A3 landscape;
+          margin: 10mm;
+        }
+        body {
+          background: #fff;
+        }
+        .toolbar {
+          display: none;
+        }
+        .diagram {
+          max-width: none;
+          min-width: 0;
+          padding: 0;
+        }
+        .treeblock + .treeblock {
+          break-before: page;
+          margin-top: 0;
+          padding-top: 0;
+          border: 0;
+        }
+        .columns {
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+        .columns:before,
+        .columns:after,
+        .tab > header:before {
+          display: block !important;
+        }
+        .section {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="diagram">
+      <!-- TOP TOOLBAR -->
+      <div class="toolbar">
+        <div>
+          <strong style="font-size: 14px; letter-spacing: -0.2px"
+            >ZENTRIX PLATFORM — CẤU TRÚC 2 DASHBOARD CHÍNH (WBS v2)</strong
+          >
+          <div style="font-size: 11px; color: #666; margin-top: 2px">
+            Sơ đồ phân rã chuẩn 2 Portal: 01. Super Admin Platform Console &amp; 02. Tenant Broker
+            B2B Dashboard
+          </div>
+        </div>
+        <button onclick="window.print()">🖨️ In / Lưu PDF (A3 Ngang)</button>
       </div>
-      <div class="note">
-        <strong>02. Mốc giờ đóng lệnh (close_time)</strong>
-        <p>Chỉ khi lệnh đóng trên sàn mới tính hoa hồng rebate. Mọi tra cứu tỷ lệ thỏa thuận R1, R2 và trạng thái liên kết cây bắt buộc lấy theo giờ đóng lệnh UTC của sàn, tuyệt đối không dùng giờ nhận dữ liệu.</p>
+
+      <!-- NGUYÊN TẮC CỐT LÕI -->
+      <div class="shared-header">
+        <h3>4 NGUYÊN TẮC NGHIỆP VỤ BẤT BIẾN TOÀN HỆ THỐNG</h3>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+          "
+        >
+          <div class="note">
+            <strong>01. Giấu tuyến trên, minh bạch tuyến dưới</strong>
+            <p>
+              F2 (Trader) chỉ xem volume của mình, không xem cây và không thấy hoa hồng F1/F0 nhận
+              được. F1 chỉ xem nhánh F1→F2 của mình. F0 xem toàn bộ cây của sàn nhưng không can
+              thiệp % chia của F1 cho F2.
+            </p>
+          </div>
+          <div class="note">
+            <strong>02. Mốc giờ đóng lệnh (close_time)</strong>
+            <p>
+              Chỉ khi lệnh đóng trên sàn mới tính hoa hồng rebate. Mọi tra cứu tỷ lệ thỏa thuận R1,
+              R2 và trạng thái liên kết cây bắt buộc lấy theo giờ đóng lệnh UTC của sàn, tuyệt đối
+              không dùng giờ nhận dữ liệu.
+            </p>
+          </div>
+          <div class="note">
+            <strong>03. Sổ cái kép bất biến (Double-entry Ledger)</strong>
+            <p>
+              Mọi biến động số dư dù 1 cent đều sinh 1 dòng WalletLedger. Nghiêm cấm UPDATE/DELETE
+              sổ cái. Trường hợp khách đã rút tiền rồi mới bị sàn thu hồi (Clawback) thì số dư khả
+              dụng được phép âm.
+            </p>
+          </div>
+          <div class="note">
+            <strong>04. An toàn On-chain &amp; Idempotency</strong>
+            <p>
+              Rút tiền BEP-20 tự động nếu dưới hạn mức an toàn, vượt hạn mức bắt buộc duyệt tay
+              (NEEDS_REVIEW). Chờ tối thiểu 15 block xác nhận BSC mới hoàn tất lệnh; kèm mã
+              IdempotencyKey chống bấm đúp.
+            </p>
+          </div>
+        </div>
       </div>
-      <div class="note">
-        <strong>03. Sổ cái kép bất biến (Double-entry Ledger)</strong>
-        <p>Mọi biến động số dư dù 1 cent đều sinh 1 dòng WalletLedger. Nghiêm cấm UPDATE/DELETE sổ cái. Trường hợp khách đã rút tiền rồi mới bị sàn thu hồi (Clawback) thì số dư khả dụng được phép âm.</p>
-      </div>
-      <div class="note">
-        <strong>04. An toàn On-chain &amp; Idempotency</strong>
-        <p>Rút tiền BEP-20 tự động nếu dưới hạn mức an toàn, vượt hạn mức bắt buộc duyệt tay (NEEDS_REVIEW). Chờ tối thiểu 15 block xác nhận BSC mới hoàn tất lệnh; kèm mã IdempotencyKey chống bấm đúp.</p>
-      </div>
-    </div>
-  </div>
 
-  <!-- ========================================== -->
-  <!-- ROOT 01: ZENTRIX SUPER ADMIN DASHBOARD    -->
-  <!-- ========================================== -->
-  <section class="treeblock">
-    <div class="root">
-      <h1>01. SUPER ADMIN DASHBOARD</h1>
-    </div>
-    <div class="nav">Quản trị vận hành trung tâm — Dành cho Ban điều hành Zentrix Platform</div>
-
-    <div class="columns">
-      <!-- TAB 1 -->
-      <article class="tab">
-        <header>
-          <h2>01. Phân tích vĩ mô</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. KPIs toàn hệ thống</h3>
-            <ul class="items">
-              <li><strong>Volume toàn sàn:</strong> Tổng số lot giao dịch đã chốt (Today, 7D, 30D, Custom)</li>
-              <li><strong>Doanh thu sàn (P):</strong> Tổng hoa hồng nhận từ tất cả Broker đối tác</li>
-              <li><strong>Thực chi mạng lưới:</strong> Tổng hoa hồng phân phối cho F0, F1, F2</li>
-              <li><strong>Lợi nhuận giữ lại:</strong> Biên lợi nhuận ròng của Zentrix</li>
-              <li><strong>Tổng quy mô:</strong> Số sàn hoạt động, số trader và số tài khoản MT</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Bộ lọc phân tích đa chiều</h3>
-            <ul class="items">
-              <li>Lọc theo từng Sàn đối tác cụ thể (Tenant Scope Switcher)</li>
-              <li>Lọc theo khung thời gian UTC chuẩn sàn</li>
-              <li>Phân tách tài khoản Chuẩn (Standard) và Cent (USC)</li>
-              <li>Xuất file dữ liệu đối soát tổng hợp (CSV Export)</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Cảnh báo bất thường (Alerts)</h3>
-            <ul class="items">
-              <li>Cảnh báo khối lượng lot tăng đột biến trên từng tài khoản/cặp tiền</li>
-              <li>Cảnh báo số dư Ví nóng (Hot Wallet) dưới ngưỡng an toàn ($5,000 USDT)</li>
-              <li>Cảnh báo webhook bị gián đoạn kết nối quá 15 phút</li>
-              <li>Cảnh báo lệnh rút ở trạng thái chờ duyệt (NEEDS_REVIEW)</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Xếp hạng F1 toàn hệ thống</h3>
-            <ul class="items">
-              <li>Bảng xếp hạng Top F1 theo volume lot và doanh thu hoa hồng</li>
-              <li>Tỷ lệ giữ chân trader của từng đại lý trên mọi sàn</li>
-              <li>Theo dõi tốc độ tăng trưởng mạng lưới cấp dưới</li>
-            </ul>
-          </div>
+      <!-- ========================================== -->
+      <!-- ROOT 01: ZENTRIX SUPER ADMIN DASHBOARD    -->
+      <!-- ========================================== -->
+      <section class="treeblock">
+        <div class="root">
+          <h1>01. SUPER ADMIN DASHBOARD</h1>
         </div>
-      </article>
+        <div class="nav">Quản trị vận hành trung tâm — Dành cho Ban điều hành Zentrix Platform</div>
 
-      <!-- TAB 2 -->
-      <article class="tab">
-        <header>
-          <h2>02. Quản trị Sàn (Tenants)</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Danh sách &amp; Hồ sơ Sàn</h3>
-            <ul class="items">
-              <li>Mã định danh sàn duy nhất (Code: exness, xm, icmarkets...)</li>
-              <li>Tên hiển thị thương hiệu của sàn đối tác</li>
-              <li>Trạng thái hoạt động: ACTIVE / SUSPENDED / DISABLED</li>
-              <li>Thiết lập ví nóng giải ngân dành riêng cho sàn (nếu có)</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Cấu hình Single Sign-On (SSO)</h3>
-            <ul class="items">
-              <li>Tích hợp chuẩn OIDC / OAuth2 của sàn</li>
-              <li>Địa chỉ phát hành (SsoIssuer) &amp; Client ID sàn cấp</li>
-              <li>SsoClientSecretEnc: Mã hóa đối xứng AES-GCM, không lưu bản rõ</li>
-              <li>Trader đăng nhập qua SSO sàn, lấy định danh duy nhất (sub)</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Chỉ định Tổng đại lý F0</h3>
-            <ul class="items">
-              <li>Mỗi sàn có duy nhất 1 F0 (Ràng buộc Database Unique Index)</li>
-              <li>Admin chỉ định hoặc nâng cấp từ tài khoản người dùng của sàn</li>
-              <li>Cấp mã giới thiệu ReferralCode cho F0 để phát triển F1</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Gợi ý Partner từ Sàn</h3>
-            <ul class="items">
-              <li>Sàn gửi cờ is_partner = true kèm mã PartnerCode</li>
-              <li>Gợi ý trực quan cho Admin xem xét chỉ định F0</li>
-              <li>Hệ thống tuyệt đối không tự động đổi cây đại lý khi chưa có lệnh Admin</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 3 -->
-      <article class="tab">
-        <header>
-          <h2>03. Vận hành Tài chính &amp; On-Chain</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Kiểm duyệt Lệnh rút On-Chain</h3>
-            <ul class="items">
-              <li><strong>Tự động:</strong> Lệnh dưới hạn mức và ví an toàn được tự động giải ngân</li>
-              <li><strong>Duyệt tay (NEEDS_REVIEW):</strong> Lệnh lớn hoặc có dấu hiệu rủi ro</li>
-              <li>Quy trình 5 bước: PENDING → NEEDS_REVIEW → BROADCAST → CONFIRMED → COMPLETED</li>
-              <li>Chờ tối thiểu <strong>15 block</strong> xác nhận trên BSC để chốt giao dịch</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Giám sát Ví nóng (Hot Wallet)</h3>
-            <ul class="items">
-              <li>Theo dõi số dư USDT và số dư BNB (làm gas fee) theo thời gian thực</li>
-              <li>Tự động tạm ngưng giải ngân nếu số dư không đủ chi trả</li>
-              <li>Cảnh báo nạp thêm quỹ khi số dư ví nóng xuống dưới $5,000</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Cơ chế Hoàn tiền (Refund)</h3>
-            <ul class="items">
-              <li>Lệnh rút bị lỗi on-chain hoặc bị Admin từ chối (REJECTED/FAILED)</li>
-              <li>Ghi dòng sổ cái loại <strong>WITHDRAW_REFUND</strong></li>
-              <li>Chuyển hoàn tiền từ PendingBalance ngược về AvailableBalance</li>
-              <li>Ghi nhận rõ lý do thất bại trong FailureReason</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Đối soát tài chính cuối ngày</h3>
-            <ul class="items">
-              <li>Thực hiện lúc 02:30 UTC hằng ngày</li>
-              <li>Đối chiếu tổng hoa hồng trong sao kê sàn với tổng Transaction</li>
-              <li>Kiểm tra cân bằng: Tổng nạp − Tổng rút = Tổng số dư các ví</li>
-              <li>Quét kiểm tra các giao dịch BROADCAST quá 30 phút chưa chốt</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 4 -->
-      <article class="tab">
-        <header>
-          <h2>04. Hệ thống &amp; SaaS</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Quản trị Đội ngũ &amp; Phân quyền</h3>
-            <ul class="items">
-              <li>Đăng nhập riêng (Email + Password Bcrypt + 2FA TOTP bắt buộc)</li>
-              <li>Vai trò <code>SUPER_ADMIN</code>: Toàn quyền cấu hình, tài chính, team</li>
-              <li>Vai trò <code>OPERATOR</code>: Giám sát, đối soát, hỗ trợ trong phạm vi sàn</li>
-              <li>Gán phạm vi quản trị (Tenant Scope) cho từng nhân sự</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Nhật ký kiểm toán bất biến (Audit Log)</h3>
-            <ul class="items">
-              <li>Ghi log tự động cho mọi thao tác can thiệp dữ liệu nhạy cảm</li>
-              <li>Lưu trữ: AdminId, Action, TargetResource, OldValue, NewValue</li>
-              <li>Thông tin mạng: Địa chỉ IP truy cập, UserAgent trình duyệt</li>
-              <li>Tuyệt đối không có tính năng SỬA hoặc XÓA nhật ký kiểm toán</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Gói dịch vụ &amp; Quota (SaaS Plans)</h3>
-            <ul class="items">
-              <li>Cấu hình gói thuê bao dành cho Sàn (Starter, Growth, Enterprise)</li>
-              <li>Hạn mức số lượng trader hoạt động đồng thời</li>
-              <li>Hạn mức số lượng webhook sự kiện nhận mỗi tháng</li>
-              <li>Theo dõi chỉ số sử dụng (Usage Meter) so với hạn mức gói</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Billing &amp; Feature Flags động</h3>
-            <ul class="items">
-              <li>Quản lý hóa đơn thu phí nền tảng hàng tháng và doanh thu MRR</li>
-              <li>Bật/tắt tính năng theo thời gian thực (Zero-downtime)</li>
-              <li>Bật/tắt rút tiền tự động toàn cục hoặc theo sàn</li>
-              <li>Bật/tắt chế độ bảo trì cổng nạp/rút</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-    </div>
-    <div class="note">
-      <strong>Chính sách Super Admin:</strong> Toàn quyền vĩ mô, kiểm soát rủi ro on-chain và phân lập phạm vi quản trị của Operator theo từng Tenant. Mọi can thiệp tài chính đều được bảo lưu vết kiểm toán bất biến.
-    </div>
-  </section>
-
-  <!-- ========================================== -->
-  <!-- ROOT 02: TENANT / BROKER B2B DASHBOARD    -->
-  <!-- ========================================== -->
-  <section class="treeblock">
-    <div class="root">
-      <h1>02. TENANT / BROKER B2B DASHBOARD</h1>
-    </div>
-    <div class="nav">Cổng quản trị chuyên biệt dành cho Chủ sàn Forex hoặc Quản trị viên của từng sàn</div>
-
-    <div class="columns">
-      <!-- TAB 1 -->
-      <article class="tab">
-        <header>
-          <h2>01. Thống kê Sàn</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. KPIs Sàn chi tiết</h3>
-            <ul class="items">
-              <li><strong>Volume nội bộ sàn:</strong> Tổng lot giao dịch phát sinh trên sàn</li>
-              <li><strong>Hoa hồng sàn (P):</strong> Tổng rebate sàn phải chi trả cho mạng lưới</li>
-              <li><strong>Tỷ lệ giữ lại:</strong> Phần chênh lệch sàn giữ lại sau khi phân phối</li>
-              <li><strong>Thành viên:</strong> Số lượng F1, F2 hoạt động trong kỳ</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Biểu đồ xu hướng giao dịch</h3>
-            <ul class="items">
-              <li>Xu hướng volume lot theo ngày, tuần, tháng</li>
-              <li>Biểu đồ so sánh khối lượng giữa các cặp tiền (XAUUSD, EURUSD...)</li>
-              <li>Tỷ trọng đóng góp giữa tài khoản Chuẩn (Standard) và Cent (USC)</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Bảng xếp hạng F1 của Sàn</h3>
-            <ul class="items">
-              <li>Xếp hạng đại lý F1 nội bộ sàn theo volume lot toàn nhánh</li>
-              <li>Xếp hạng theo tổng hoa hồng mang về cho sàn</li>
-              <li>Số lượng trader F2 hoạt động trong 30 ngày gần nhất</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Thống kê Tài khoản MT</h3>
-            <ul class="items">
-              <li>Tổng số tài khoản MT4/MT5 đã liên kết trong sàn</li>
-              <li>Số lượng tài khoản mới mở trong tháng</li>
-              <li>Cảnh báo tài khoản không hoạt động quá 60 ngày</li>
-            </ul>
-          </div>
-        </div>
-      </article>
-
-      <!-- TAB 2 -->
-      <article class="tab">
-        <header>
-          <h2>02. Cây Affiliate &amp; Trader</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Cấu trúc Cây 3 tầng</h3>
-            <ul class="items">
-              <li><strong>F0 (Tổng đại lý):</strong> Đứng đầu cây của sàn, nhận mã từ Admin</li>
-              <li><strong>F1 (Đại lý cấp 1):</strong> Nhập mã F0 để phát triển mạng lưới trader</li>
-              <li><strong>F2 (Trader giao dịch):</strong> Nhập mã F1 để nhận hoàn tiền rebate</li>
-              <li><strong>Nguyên tắc:</strong> Không đổi tuyến, không tự liên kết, độc lập từng sàn</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Giao kèo &amp; Lịch sử %</h3>
-            <ul class="items">
-              <li><strong>Thỏa thuận R1:</strong> F0 đặt riêng cho từng F1 cụ thể (0% - 100%)</li>
-              <li><strong>Thỏa thuận R2:</strong> F1 đặt chung cho toàn bộ F2 của mình (0% - 100%)</li>
-              <li><strong>Bảo lưu phiên bản (SCD2):</strong> Đổi % tạo bản ghi mới (EffectiveFrom), đóng bản ghi cũ (EffectiveTo); tra cứu đúng % lịch sử</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Động cơ tính Hoa hồng</h3>
-            <ul class="items">
-              <li>Tính theo mốc <strong>Giờ đóng lệnh (close_time)</strong></li>
-              <li>Tài khoản Cent: RebateUsd (P) = RebateAmount / 100</li>
-            </ul>
-            <div class="formula-box">
-              <strong>Công thức chia hoa hồng (P):</strong><br/>
-              • F2 nhận: <code>P × R1 × R2</code><br/>
-              • F1 nhận: <code>P × R1 × (1 − R2)</code><br/>
-              • F0 nhận: <code>P × (1 − R1)</code>
+        <div class="columns">
+          <!-- TAB 1 -->
+          <article class="tab">
+            <header>
+              <h2>01. Phân tích vĩ mô</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. KPIs toàn hệ thống</h3>
+                <ul class="items">
+                  <li>
+                    <strong>Volume toàn sàn:</strong> Tổng số lot giao dịch đã chốt (Today, 7D, 30D,
+                    Custom)
+                  </li>
+                  <li>
+                    <strong>Doanh thu sàn (P):</strong> Tổng hoa hồng nhận từ tất cả Broker đối tác
+                  </li>
+                  <li>
+                    <strong>Thực chi mạng lưới:</strong> Tổng hoa hồng phân phối cho F0, F1, F2
+                  </li>
+                  <li><strong>Lợi nhuận giữ lại:</strong> Biên lợi nhuận ròng của Zentrix</li>
+                  <li>
+                    <strong>Tổng quy mô:</strong> Số sàn hoạt động, số trader và số tài khoản MT
+                  </li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Bộ lọc phân tích đa chiều</h3>
+                <ul class="items">
+                  <li>Lọc theo từng Sàn đối tác cụ thể (Tenant Scope Switcher)</li>
+                  <li>Lọc theo khung thời gian UTC chuẩn sàn</li>
+                  <li>Phân tách tài khoản Chuẩn (Standard) và Cent (USC)</li>
+                  <li>Xuất file dữ liệu đối soát tổng hợp (CSV Export)</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Cảnh báo bất thường (Alerts)</h3>
+                <ul class="items">
+                  <li>Cảnh báo khối lượng lot tăng đột biến trên từng tài khoản/cặp tiền</li>
+                  <li>Cảnh báo số dư Ví nóng (Hot Wallet) dưới ngưỡng an toàn ($5,000 USDT)</li>
+                  <li>Cảnh báo webhook bị gián đoạn kết nối quá 15 phút</li>
+                  <li>Cảnh báo lệnh rút ở trạng thái chờ duyệt (NEEDS_REVIEW)</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Xếp hạng F1 toàn hệ thống</h3>
+                <ul class="items">
+                  <li>Bảng xếp hạng Top F1 theo volume lot và doanh thu hoa hồng</li>
+                  <li>Tỷ lệ giữ chân trader của từng đại lý trên mọi sàn</li>
+                  <li>Theo dõi tốc độ tăng trưởng mạng lưới cấp dưới</li>
+                </ul>
+              </div>
             </div>
-            <p>Bảo toàn 100% dòng tiền: F0 + F1 + F2 = P.</p>
-          </div>
-          <div class="section">
-            <h3>04. Lệnh mồ côi (Unassigned)</h3>
-            <ul class="items">
-              <li>Lệnh từ số tài khoản MT chưa có membership trên Zentrix</li>
-              <li><strong>Nguyên tắc:</strong> F0 của sàn giữ 100% hoa hồng sàn (P)</li>
-              <li>Khi khách login SSO: Tự động gắn tài khoản vào thành viên</li>
-            </ul>
-          </div>
+          </article>
+
+          <!-- TAB 2 -->
+          <article class="tab">
+            <header>
+              <h2>02. Quản trị Sàn (Tenants)</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. Danh sách &amp; Hồ sơ Sàn</h3>
+                <ul class="items">
+                  <li>Mã định danh sàn duy nhất (Code: exness, xm, icmarkets...)</li>
+                  <li>Tên hiển thị thương hiệu của sàn đối tác</li>
+                  <li>Trạng thái hoạt động: ACTIVE / SUSPENDED / DISABLED</li>
+                  <li>Thiết lập ví nóng giải ngân dành riêng cho sàn (nếu có)</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Cấu hình Single Sign-On (SSO)</h3>
+                <ul class="items">
+                  <li>Tích hợp chuẩn OIDC / OAuth2 của sàn</li>
+                  <li>Địa chỉ phát hành (SsoIssuer) &amp; Client ID sàn cấp</li>
+                  <li>SsoClientSecretEnc: Mã hóa đối xứng AES-GCM, không lưu bản rõ</li>
+                  <li>Trader đăng nhập qua SSO sàn, lấy định danh duy nhất (sub)</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Chỉ định Tổng đại lý F0</h3>
+                <ul class="items">
+                  <li>Mỗi sàn có duy nhất 1 F0 (Ràng buộc Database Unique Index)</li>
+                  <li>Admin chỉ định hoặc nâng cấp từ tài khoản người dùng của sàn</li>
+                  <li>Cấp mã giới thiệu ReferralCode cho F0 để phát triển F1</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Gợi ý Partner từ Sàn</h3>
+                <ul class="items">
+                  <li>Sàn gửi cờ is_partner = true kèm mã PartnerCode</li>
+                  <li>Gợi ý trực quan cho Admin xem xét chỉ định F0</li>
+                  <li>Hệ thống tuyệt đối không tự động đổi cây đại lý khi chưa có lệnh Admin</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- TAB 3 -->
+          <article class="tab">
+            <header>
+              <h2>03. Vận hành Tài chính &amp; On-Chain</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. Kiểm duyệt Lệnh rút On-Chain</h3>
+                <ul class="items">
+                  <li>
+                    <strong>Tự động:</strong> Lệnh dưới hạn mức và ví an toàn được tự động giải ngân
+                  </li>
+                  <li>
+                    <strong>Duyệt tay (NEEDS_REVIEW):</strong> Lệnh lớn hoặc có dấu hiệu rủi ro
+                  </li>
+                  <li>
+                    Quy trình 5 bước: PENDING → NEEDS_REVIEW → BROADCAST → CONFIRMED → COMPLETED
+                  </li>
+                  <li>
+                    Chờ tối thiểu <strong>15 block</strong> xác nhận trên BSC để chốt giao dịch
+                  </li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Giám sát Ví nóng (Hot Wallet)</h3>
+                <ul class="items">
+                  <li>Theo dõi số dư USDT và số dư BNB (làm gas fee) theo thời gian thực</li>
+                  <li>Tự động tạm ngưng giải ngân nếu số dư không đủ chi trả</li>
+                  <li>Cảnh báo nạp thêm quỹ khi số dư ví nóng xuống dưới $5,000</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Cơ chế Hoàn tiền (Refund)</h3>
+                <ul class="items">
+                  <li>Lệnh rút bị lỗi on-chain hoặc bị Admin từ chối (REJECTED/FAILED)</li>
+                  <li>Ghi dòng sổ cái loại <strong>WITHDRAW_REFUND</strong></li>
+                  <li>Chuyển hoàn tiền từ PendingBalance ngược về AvailableBalance</li>
+                  <li>Ghi nhận rõ lý do thất bại trong FailureReason</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Đối soát tài chính cuối ngày</h3>
+                <ul class="items">
+                  <li>Thực hiện lúc 02:30 UTC hằng ngày</li>
+                  <li>Đối chiếu tổng hoa hồng trong sao kê sàn với tổng Transaction</li>
+                  <li>Kiểm tra cân bằng: Tổng nạp − Tổng rút = Tổng số dư các ví</li>
+                  <li>Quét kiểm tra các giao dịch BROADCAST quá 30 phút chưa chốt</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- TAB 4 -->
+          <article class="tab">
+            <header>
+              <h2>04. Hệ thống &amp; SaaS</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. Quản trị Đội ngũ &amp; Phân quyền</h3>
+                <ul class="items">
+                  <li>Đăng nhập riêng (Email + Password Bcrypt + 2FA TOTP bắt buộc)</li>
+                  <li>Vai trò <code>SUPER_ADMIN</code>: Toàn quyền cấu hình, tài chính, team</li>
+                  <li>
+                    Vai trò <code>OPERATOR</code>: Giám sát, đối soát, hỗ trợ trong phạm vi sàn
+                  </li>
+                  <li>Gán phạm vi quản trị (Tenant Scope) cho từng nhân sự</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Nhật ký kiểm toán bất biến (Audit Log)</h3>
+                <ul class="items">
+                  <li>Ghi log tự động cho mọi thao tác can thiệp dữ liệu nhạy cảm</li>
+                  <li>Lưu trữ: AdminId, Action, TargetResource, OldValue, NewValue</li>
+                  <li>Thông tin mạng: Địa chỉ IP truy cập, UserAgent trình duyệt</li>
+                  <li>Tuyệt đối không có tính năng SỬA hoặc XÓA nhật ký kiểm toán</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Gói dịch vụ &amp; Quota (SaaS Plans)</h3>
+                <ul class="items">
+                  <li>Cấu hình gói thuê bao dành cho Sàn (Starter, Growth, Enterprise)</li>
+                  <li>Hạn mức số lượng trader hoạt động đồng thời</li>
+                  <li>Hạn mức số lượng webhook sự kiện nhận mỗi tháng</li>
+                  <li>Theo dõi chỉ số sử dụng (Usage Meter) so với hạn mức gói</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Billing &amp; Feature Flags động</h3>
+                <ul class="items">
+                  <li>Quản lý hóa đơn thu phí nền tảng hàng tháng và doanh thu MRR</li>
+                  <li>Bật/tắt tính năng theo thời gian thực (Zero-downtime)</li>
+                  <li>Bật/tắt rút tiền tự động toàn cục hoặc theo sàn</li>
+                  <li>Bật/tắt chế độ bảo trì cổng nạp/rút</li>
+                </ul>
+              </div>
+            </div>
+          </article>
         </div>
-      </article>
-
-      <!-- TAB 3 -->
-      <article class="tab">
-        <header>
-          <h2>03. Dữ liệu &amp; Đối soát</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Webhook Real-Time</h3>
-            <ul class="items">
-              <li>Nhận dữ liệu lệnh gần thời gian thực qua chữ ký HMAC-SHA256</li>
-              <li>Sự kiện: TRADE_CLOSED, CLIENT_UPSERT, ACCOUNT_UPSERT</li>
-              <li>Khóa an toàn Idempotent: Bỏ qua nếu trùng ticket</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Thu thập Sao kê hằng ngày</h3>
-            <ul class="items">
-              <li><strong>Auto Pull:</strong> Tự động kéo sao kê ngày hôm trước lúc 02:00 UTC</li>
-              <li><strong>Manual Upload:</strong> Cho phép Sàn tải lên file CSV sao kê ngày</li>
-              <li>Theo dõi trạng thái BrokerStatement: Nhận/Từ chối/Lỗi</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Cơ chế Bù lệnh rớt</h3>
-            <ul class="items">
-              <li>Sao kê ngày quét lại toàn bộ lệnh trong chu kỳ 24h</li>
-              <li>Lệnh đã có qua webhook: Bỏ qua an toàn</li>
-              <li>Lệnh bị rớt do lỗi mạng: Hệ thống tự động tính bù ngay lập tức</li>
-              <li>Đảm bảo khớp 100% giữa sàn và Zentrix</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Xử lý Thu hồi (Clawback)</h3>
-            <ul class="items">
-              <li>Tiếp nhận độc quyền qua sao kê ngày (loại trừ webhook)</li>
-              <li>Truy vết giao dịch gốc qua OriginalTransactionId</li>
-              <li>Áp dụng đúng R1Used và R2Used tại thời điểm đóng lệnh cũ</li>
-              <li>Sinh 3 dòng hoa hồng âm đối ứng trừ vào ví F0, F1, F2</li>
-            </ul>
-          </div>
+        <div class="note">
+          <strong>Chính sách Super Admin:</strong> Toàn quyền vĩ mô, kiểm soát rủi ro on-chain và
+          phân lập phạm vi quản trị của Operator theo từng Tenant. Mọi can thiệp tài chính đều được
+          bảo lưu vết kiểm toán bất biến.
         </div>
-      </article>
+      </section>
 
-      <!-- TAB 4 -->
-      <article class="tab">
-        <header>
-          <h2>04. Ví &amp; Lệnh rút Sàn</h2>
-          <small>4 nhóm chức năng</small>
-        </header>
-        <div class="sections">
-          <div class="section">
-            <h3>01. Quản trị Ví nội bộ Sàn</h3>
-            <ul class="items">
-              <li>Quản lý ví USD của từng thành viên trong sàn</li>
-              <li>Theo dõi: AvailableBalance, PendingBalance, TotalWithdrawn</li>
-              <li><strong>Cơ chế số dư âm:</strong> Áp dụng khi bị Clawback sau khi đã rút; chặn rút cho đến khi bù đủ số âm</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>02. Sổ cái Sàn bất biến (Ledger)</h3>
-            <ul class="items">
-              <li>Mỗi biến động số dư là 1 dòng bất biến trong WalletLedger</li>
-              <li>Nghiêm cấm sửa hoặc xóa bản ghi sổ cái</li>
-              <li>Phân loại: COMMISSION, CLAWBACK, WITHDRAW_HOLD, WITHDRAW_SUCCESS, WITHDRAW_REFUND</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>03. Giám sát Lệnh rút thành viên</h3>
-            <ul class="items">
-              <li>Theo dõi danh sách lệnh rút tiền của F0, F1, F2 trong sàn</li>
-              <li>Xác thực địa chỉ ví BEP-20 (OTP qua Email 15 phút, khóa sau 5 lần sai)</li>
-              <li>Tra cứu mã băm giao dịch TxHash trên BscScan</li>
-            </ul>
-          </div>
-          <div class="section">
-            <h3>04. Báo cáo Quyết toán Sàn</h3>
-            <ul class="items">
-              <li>Tổng hợp số tiền rebate sàn đã chi trả cho từng nhánh đại lý</li>
-              <li>Đối soát chi tiết theo ngày, tuần, tháng phục vụ kế toán sàn</li>
-              <li>Xuất biên bản đối soát tài chính định kỳ</li>
-            </ul>
-          </div>
+      <!-- ========================================== -->
+      <!-- ROOT 02: TENANT / BROKER B2B DASHBOARD    -->
+      <!-- ========================================== -->
+      <section class="treeblock">
+        <div class="root">
+          <h1>02. TENANT / BROKER B2B DASHBOARD</h1>
         </div>
-      </article>
-    </div>
-    <div class="note">
-      <strong>Chính sách Tenant B2B:</strong> Sàn chỉ quản lý và xem dữ liệu của chính mình. Cây đại lý tuân thủ nguyên tắc "giấu tuyến trên, minh bạch tuyến dưới". F0 nhận trọn 100% hoa hồng từ các lệnh chưa có liên kết.
-    </div>
-  </section>
+        <div class="nav">
+          Cổng quản trị chuyên biệt dành cho Chủ sàn Forex hoặc Quản trị viên của từng sàn
+        </div>
 
-</main>
+        <div class="columns">
+          <!-- TAB 1 -->
+          <article class="tab">
+            <header>
+              <h2>01. Thống kê Sàn</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. KPIs Sàn chi tiết</h3>
+                <ul class="items">
+                  <li><strong>Volume nội bộ sàn:</strong> Tổng lot giao dịch phát sinh trên sàn</li>
+                  <li>
+                    <strong>Hoa hồng sàn (P):</strong> Tổng rebate sàn phải chi trả cho mạng lưới
+                  </li>
+                  <li>
+                    <strong>Tỷ lệ giữ lại:</strong> Phần chênh lệch sàn giữ lại sau khi phân phối
+                  </li>
+                  <li><strong>Thành viên:</strong> Số lượng F1, F2 hoạt động trong kỳ</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Biểu đồ xu hướng giao dịch</h3>
+                <ul class="items">
+                  <li>Xu hướng volume lot theo ngày, tuần, tháng</li>
+                  <li>Biểu đồ so sánh khối lượng giữa các cặp tiền (XAUUSD, EURUSD...)</li>
+                  <li>Tỷ trọng đóng góp giữa tài khoản Chuẩn (Standard) và Cent (USC)</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Bảng xếp hạng F1 của Sàn</h3>
+                <ul class="items">
+                  <li>Xếp hạng đại lý F1 nội bộ sàn theo volume lot toàn nhánh</li>
+                  <li>Xếp hạng theo tổng hoa hồng mang về cho sàn</li>
+                  <li>Số lượng trader F2 hoạt động trong 30 ngày gần nhất</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Thống kê Tài khoản MT</h3>
+                <ul class="items">
+                  <li>Tổng số tài khoản MT4/MT5 đã liên kết trong sàn</li>
+                  <li>Số lượng tài khoản mới mở trong tháng</li>
+                  <li>Cảnh báo tài khoản không hoạt động quá 60 ngày</li>
+                </ul>
+              </div>
+            </div>
+          </article>
 
-</body>
+          <!-- TAB 2 -->
+          <article class="tab">
+            <header>
+              <h2>02. Cây Affiliate &amp; Trader</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. Cấu trúc Cây 3 tầng</h3>
+                <ul class="items">
+                  <li><strong>F0 (Tổng đại lý):</strong> Đứng đầu cây của sàn, nhận mã từ Admin</li>
+                  <li>
+                    <strong>F1 (Đại lý cấp 1):</strong> Nhập mã F0 để phát triển mạng lưới trader
+                  </li>
+                  <li>
+                    <strong>F2 (Trader giao dịch):</strong> Nhập mã F1 để nhận hoàn tiền rebate
+                  </li>
+                  <li>
+                    <strong>Nguyên tắc:</strong> Không đổi tuyến, không tự liên kết, độc lập từng
+                    sàn
+                  </li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Giao kèo &amp; Lịch sử %</h3>
+                <ul class="items">
+                  <li>
+                    <strong>Thỏa thuận R1:</strong> F0 đặt riêng cho từng F1 cụ thể (0% - 100%)
+                  </li>
+                  <li>
+                    <strong>Thỏa thuận R2:</strong> F1 đặt chung cho toàn bộ F2 của mình (0% - 100%)
+                  </li>
+                  <li>
+                    <strong>Bảo lưu phiên bản (SCD2):</strong> Đổi % tạo bản ghi mới
+                    (EffectiveFrom), đóng bản ghi cũ (EffectiveTo); tra cứu đúng % lịch sử
+                  </li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Động cơ tính Hoa hồng</h3>
+                <ul class="items">
+                  <li>Tính theo mốc <strong>Giờ đóng lệnh (close_time)</strong></li>
+                  <li>Tài khoản Cent: RebateUsd (P) = RebateAmount / 100</li>
+                </ul>
+                <div class="formula-box">
+                  <strong>Công thức chia hoa hồng (P):</strong><br />
+                  • F2 nhận: <code>P × R1 × R2</code><br />
+                  • F1 nhận: <code>P × R1 × (1 − R2)</code><br />
+                  • F0 nhận: <code>P × (1 − R1)</code>
+                </div>
+                <p>Bảo toàn 100% dòng tiền: F0 + F1 + F2 = P.</p>
+              </div>
+              <div class="section">
+                <h3>04. Lệnh mồ côi (Unassigned)</h3>
+                <ul class="items">
+                  <li>Lệnh từ số tài khoản MT chưa có membership trên Zentrix</li>
+                  <li><strong>Nguyên tắc:</strong> F0 của sàn giữ 100% hoa hồng sàn (P)</li>
+                  <li>Khi khách login SSO: Tự động gắn tài khoản vào thành viên</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- TAB 3 -->
+          <article class="tab">
+            <header>
+              <h2>03. Dữ liệu &amp; Đối soát</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. Webhook Real-Time</h3>
+                <ul class="items">
+                  <li>Nhận dữ liệu lệnh gần thời gian thực qua chữ ký HMAC-SHA256</li>
+                  <li>Sự kiện: TRADE_CLOSED, CLIENT_UPSERT, ACCOUNT_UPSERT</li>
+                  <li>Khóa an toàn Idempotent: Bỏ qua nếu trùng ticket</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Thu thập Sao kê hằng ngày</h3>
+                <ul class="items">
+                  <li>
+                    <strong>Auto Pull:</strong> Tự động kéo sao kê ngày hôm trước lúc 02:00 UTC
+                  </li>
+                  <li><strong>Manual Upload:</strong> Cho phép Sàn tải lên file CSV sao kê ngày</li>
+                  <li>Theo dõi trạng thái BrokerStatement: Nhận/Từ chối/Lỗi</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Cơ chế Bù lệnh rớt</h3>
+                <ul class="items">
+                  <li>Sao kê ngày quét lại toàn bộ lệnh trong chu kỳ 24h</li>
+                  <li>Lệnh đã có qua webhook: Bỏ qua an toàn</li>
+                  <li>Lệnh bị rớt do lỗi mạng: Hệ thống tự động tính bù ngay lập tức</li>
+                  <li>Đảm bảo khớp 100% giữa sàn và Zentrix</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Xử lý Thu hồi (Clawback)</h3>
+                <ul class="items">
+                  <li>Tiếp nhận độc quyền qua sao kê ngày (loại trừ webhook)</li>
+                  <li>Truy vết giao dịch gốc qua OriginalTransactionId</li>
+                  <li>Áp dụng đúng R1Used và R2Used tại thời điểm đóng lệnh cũ</li>
+                  <li>Sinh 3 dòng hoa hồng âm đối ứng trừ vào ví F0, F1, F2</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- TAB 4 -->
+          <article class="tab">
+            <header>
+              <h2>04. Ví &amp; Lệnh rút Sàn</h2>
+              <small>4 nhóm chức năng</small>
+            </header>
+            <div class="sections">
+              <div class="section">
+                <h3>01. Quản trị Ví nội bộ Sàn</h3>
+                <ul class="items">
+                  <li>Quản lý ví USD của từng thành viên trong sàn</li>
+                  <li>Theo dõi: AvailableBalance, PendingBalance, TotalWithdrawn</li>
+                  <li>
+                    <strong>Cơ chế số dư âm:</strong> Áp dụng khi bị Clawback sau khi đã rút; chặn
+                    rút cho đến khi bù đủ số âm
+                  </li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>02. Sổ cái Sàn bất biến (Ledger)</h3>
+                <ul class="items">
+                  <li>Mỗi biến động số dư là 1 dòng bất biến trong WalletLedger</li>
+                  <li>Nghiêm cấm sửa hoặc xóa bản ghi sổ cái</li>
+                  <li>
+                    Phân loại: COMMISSION, CLAWBACK, WITHDRAW_HOLD, WITHDRAW_SUCCESS,
+                    WITHDRAW_REFUND
+                  </li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>03. Giám sát Lệnh rút thành viên</h3>
+                <ul class="items">
+                  <li>Theo dõi danh sách lệnh rút tiền của F0, F1, F2 trong sàn</li>
+                  <li>Xác thực địa chỉ ví BEP-20 (OTP qua Email 15 phút, khóa sau 5 lần sai)</li>
+                  <li>Tra cứu mã băm giao dịch TxHash trên BscScan</li>
+                </ul>
+              </div>
+              <div class="section">
+                <h3>04. Báo cáo Quyết toán Sàn</h3>
+                <ul class="items">
+                  <li>Tổng hợp số tiền rebate sàn đã chi trả cho từng nhánh đại lý</li>
+                  <li>Đối soát chi tiết theo ngày, tuần, tháng phục vụ kế toán sàn</li>
+                  <li>Xuất biên bản đối soát tài chính định kỳ</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="note">
+          <strong>Chính sách Tenant B2B:</strong> Sàn chỉ quản lý và xem dữ liệu của chính mình. Cây
+          đại lý tuân thủ nguyên tắc "giấu tuyến trên, minh bạch tuyến dưới". F0 nhận trọn 100% hoa
+          hồng từ các lệnh chưa có liên kết.
+        </div>
+      </section>
+    </main>
+  </body>
 </html>

@@ -1,7 +1,6 @@
 import { ZPill, type ZTone } from '@/components/zentrix/primitives';
-import { SubscriptionStatus } from '@/features/subscriptions/api/types';
 import { PLAN_TIER_TONE } from '@/features/plans/constants';
-import type { TenantPlanInfo } from '@/features/tenants/utils/plan';
+import { SubscriptionStatus, type SubscriptionDto } from '@/features/subscriptions/api/types';
 
 // Status suffix for non-active subscriptions; it also sets the pill tone
 const STATUS_SUFFIX: Partial<Record<SubscriptionStatus, { label: string; tone: ZTone }>> = {
@@ -11,11 +10,11 @@ const STATUS_SUFFIX: Partial<Record<SubscriptionStatus, { label: string; tone: Z
 };
 
 // Compact plan name pill, e.g. "Growth · dùng thử"
-export function PlanPill({ info }: { info: TenantPlanInfo }) {
-  const suffix = STATUS_SUFFIX[info.subscription.status];
+export function PlanPill({ subscription }: { subscription: SubscriptionDto }) {
+  const suffix = STATUS_SUFFIX[subscription.status];
   return (
-    <ZPill tone={suffix?.tone ?? PLAN_TIER_TONE[info.plan.tier]}>
-      {info.plan.name}
+    <ZPill tone={suffix?.tone ?? PLAN_TIER_TONE[subscription.planTier]}>
+      {subscription.planName}
       {suffix && ` · ${suffix.label}`}
     </ZPill>
   );

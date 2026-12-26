@@ -7,11 +7,12 @@ const HEADER = [
   'Ngày',
   'Sàn',
   'Trạng thái',
-  'Lệnh',
-  'Thu hồi',
-  'Hoa hồng (USD)',
+  'Tổng dòng',
+  'Dòng nhận',
+  'Dòng từ chối',
   'Nguồn',
-  'Dòng bị từ chối'
+  'Nhận lúc',
+  'Lỗi'
 ];
 
 // Exports the per-day statement summary currently in view
@@ -27,11 +28,12 @@ export function exportStatementsCsv(
       row.date,
       tenants.get(row.tenantCode)?.name ?? row.tenantCode,
       STATUS_LABEL[row.status],
-      row.tradeCount,
-      row.revokedCount,
-      row.commissionUsd?.toFixed(2),
-      [SOURCE_LABEL[row.source], row.sourceNote].filter(Boolean).join(' · '),
-      row.rejected.length
+      row.linesTotal,
+      row.linesAccepted,
+      row.linesRejected,
+      SOURCE_LABEL[row.source],
+      row.receivedAt,
+      row.error
     ])
   );
 }

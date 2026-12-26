@@ -1,10 +1,13 @@
 'use client';
 
-import { ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
+import Link from 'next/link';
+import { ZButton, ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
+import { statementFailuresHref } from '@/features/ingest/constants';
+import { useTenantScope } from '@/features/tenants/tenant-scope';
 import { StatementStatus } from '@/features/tenants/api/types';
 import { RETRYABLE_STATUSES, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../constants';
 import { formatShortDate, formatStatementDate, formatVnDayTime } from '../lib/format';
-import { StatementSource, type StatementRow } from '../types';
+import type { StatementRow } from '../types';
 import { RejectedLines } from './rejected-lines';
 import { RepullButton } from './repull-button';
 
@@ -15,12 +18,8 @@ const STATUS_NOTE: Partial<Record<StatementStatus, (rejected: number) => string>
     'Cả file bị từ chối, chưa dòng nào được áp dụng. Sàn cần gửi lại bản đúng.'
 };
 
-function sourceLine(row: StatementRow): string {
-  if (row.pulledAt) return `Kéo lúc ${formatVnDayTime(row.pulledAt)}`;
-  return row.source === StatementSource.HOLIDAY
-    ? 'Ngày nghỉ, không có lệnh'
-    : SOURCE_LABEL[row.source];
-}
+const sourceLine = (row: StatementRow): string =>
+  `${SOURCE_LABEL[row.source]} · nhận lúc ${formatVnDayTime(row.receivedAt)}`;
 
 const kvLabel = (text: string) => <span className='text-[12px]'>{text}</span>;
 
@@ -30,12 +29,9 @@ interface StatementDetailProps {
 }
 
 export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
-  const note = STATUS_NOTE[row.status]?.(row.rejected.length);
+  const { setScope } = useTenantScope();
+  const note = STATUS_NOTE[row.status]?.(row.linesRejected);
   const shortDate = formatShortDate(row.date);
-  const applied =
-    row.tradeCount === undefined
-      ? '—'
-      : `${row.tradeCount} lệnh · ${row.revokedCount ?? 0} thu hồi`;
 
   return (
     <ZCard span={4} aria-label={`Sao kê ${shortDate}`} className='self-start'>
@@ -48,19 +44,19 @@ export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
       </div>
       <ZCardBody className='gap-3.5'>
         <div>
-          <ZKv label={kvLabel('Dòng nhận')} value={row.receivedLines ?? '—'} />
-          <ZKv label={kvLabel('Đã áp dụng')} value={applied} />
-          <ZKv
-            label={kvLabel('Tổng khớp')}
-            value={
-              <ZPill tone={row.totalsMatch ? 'up' : 'down'} className='h-5 text-[11px]'>
-                {row.totalsMatch ? 'Khớp' : 'Lệch'}
-              </ZPill>
-            }
-          />
+          <ZKv label={kvLabel('Tổng dòng')} value={row.linesTotal} />
+          <ZKv label={kvLabel('Đã áp dụng')} value={row.linesAccepted} />
+          <ZKv label={kvLabel('Từ chối')} value={row.linesRejected} />
         </div>
-        <RejectedLines lines={row.rejected} />
+        <RejectedLines count={row.linesRejected} error={row.error} />
         {note && <div className='text-z-muted text-[11px]'>{note}</div>}
+        {row.linesRejected > 0 && (
+          <ZButton asChild className='w-full'>
+            <Link href={statementFailuresHref(row.date)} onClick={() => setScope(row.tenantCode)}>
+              Xem từng dòng bị từ chối
+            </Link>
+          </ZButton>
+        )}
         {RETRYABLE_STATUSES.has(row.status) && (
           <RepullButton
             brokerCode={brokerCode}

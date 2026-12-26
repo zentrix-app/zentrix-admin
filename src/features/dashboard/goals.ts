@@ -1,7 +1,7 @@
-import { Dim, Measure } from '@/features/analytics/api/types';
-import { sum } from '@/features/analytics/lib/apportion';
-import { totalOf } from '@/features/analytics/lib/engine';
+import { Dim, GoalFact, Measure } from '@/features/analytics/api/types';
+import { goalTotal, totalOf } from '@/features/analytics/lib/engine';
 import { selectedTenants, withoutDim } from '@/features/analytics/lib/filters';
+import { StatementStatus } from '@/features/tenants/api/types';
 import type { OverviewModel } from './hooks/use-overview-data';
 
 export interface Goal {
@@ -24,31 +24,25 @@ const ratioOf = (part: number, whole: number): number => (whole > 0 ? part / who
 
 // Operating goals over the selected tenants and period
 export function computeGoals(model: OverviewModel): Goal[] {
-  const { ds, query, cur, win } = model;
+  const { ds, query, cur } = model;
   const codes = new Set(selectedTenants(ds, query));
   const tenants = ds.tenants.filter((t) => codes.has(t.code));
 
   const linked = ratioOf(
-    sum(tenants.map((t) => t.linkedCount)),
-    sum(tenants.map((t) => t.memberCount))
+    goalTotal(ds, query, GoalFact.LINKED, cur),
+    totalOf(ds, query, Measure.MEMBER_TOTAL, cur)
   );
 
-  const issues = new Set(
-    tenants.flatMap((t) => t.statementIssueDays).filter((d) => d >= win.from && d <= win.to)
-  );
-  const okDays = win.length - issues.size;
+  // Today's statement only arrives tomorrow, so the goal covers days up to yesterday
+  const statementDays = ds.days.slice(cur.start, cur.end).filter((d) => d < ds.asOf);
+  // A day counts when every selected tenant has a fully processed statement for it
+  const okDays = statementDays.filter(
+    (d) => tenants.length > 0 && tenants.every((t) => t.statements[d] === StatementStatus.PROCESSED)
+  ).length;
 
-  const wdCounts = tenants.map((t) =>
-    totalOf(
-      ds,
-      { ...query, filters: { ...query.filters, [Dim.TENANT]: [t.code] } },
-      Measure.WD_COUNT,
-      cur
-    )
-  );
   const fast = ratioOf(
-    sum(tenants.map((t, i) => t.fastWithdrawalRatio * wdCounts[i])),
-    sum(wdCounts)
+    goalTotal(ds, query, GoalFact.WD_FAST, cur),
+    goalTotal(ds, query, GoalFact.WD_CONFIRMED, cur)
   );
 
   const noKind = { ...query, filters: withoutDim(query.filters, Dim.KIND) };
@@ -69,10 +63,10 @@ export function computeGoals(model: OverviewModel): Goal[] {
     {
       key: 'statements',
       label: 'Sao kê xử lý đủ',
-      target: `mục tiêu ${win.length}/${win.length}`,
-      value: `${okDays}/${win.length} ngày`,
-      met: okDays === win.length,
-      bar: ratioOf(okDays, win.length) * PERCENT
+      target: `mục tiêu ${statementDays.length}/${statementDays.length}`,
+      value: `${okDays}/${statementDays.length} ngày`,
+      met: okDays === statementDays.length,
+      bar: ratioOf(okDays, statementDays.length) * PERCENT
     },
     {
       key: 'fast-wd',

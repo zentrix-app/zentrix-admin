@@ -1,15 +1,16 @@
-// Aggregates the dataset under filters; every breakdown sums to the matching total
-import { MEASURE_DIGITS } from '../api/anchors';
-import { type AnalyticsDataset, CommissionKind, Dim, type DimOption, Measure } from '../api/types';
-import { apportion, sum } from './apportion';
+// Sums fact rows under filters; no shares or estimates, every figure is a backend total
 import {
-  activeIds,
-  type AnalyticsQuery,
-  type Filters,
-  narrow,
-  selectedCities,
-  selectedTenants
-} from './filters';
+  type AnalyticsDataset,
+  CommissionKind,
+  Dim,
+  type DimOption,
+  type FactKey,
+  GoalFact,
+  MEASURE_DIGITS,
+  Measure
+} from '../api/types';
+import { apportion, sum } from './apportion';
+import { activeIds, type AnalyticsQuery, type Filters, narrow, selectedTenants } from './filters';
 
 export interface PeriodIndex {
   start: number;
@@ -21,14 +22,20 @@ export interface BreakdownRow {
   value: number;
 }
 
-const STATIC_DIMS = [Dim.TIER, Dim.SYMBOL, Dim.ACCOUNT] as const;
 const KIND_MEASURE: Record<CommissionKind, Measure> = {
   [CommissionKind.PROCESSED]: Measure.COMMISSION,
   [CommissionKind.CLAWBACK]: Measure.CLAWBACK
 };
 
-export const measureDigits = (m: Measure): number =>
-  m === Measure.MEMBER_TOTAL ? 0 : MEASURE_DIGITS[m];
+const WITHDRAWAL_FACTS = new Set<FactKey>([
+  Measure.WD_COUNT,
+  Measure.WD_AMOUNT,
+  GoalFact.WD_CONFIRMED,
+  GoalFact.WD_FAST
+]);
+const HEADCOUNT_FACTS = new Set<FactKey>([Measure.MEMBER_TOTAL, GoalFact.LINKED]);
+
+export const measureDigits = (m: Measure): number => MEASURE_DIGITS[m];
 
 // Commission follows the kind filter (processed by default, clawback on request)
 function measureParts(measure: Measure, filters: Filters): Measure[] {
@@ -37,31 +44,35 @@ function measureParts(measure: Measure, filters: Filters): Measure[] {
   return kinds.map((k) => KIND_MEASURE[k as CommissionKind]).filter(Boolean);
 }
 
-const shareSum = (table: Record<string, number> | undefined, ids: string[]): number =>
-  sum(ids.map((id) => table?.[id] ?? 0));
-
-function staticMult(ds: AnalyticsDataset, filters: Filters, tenant: string, measure: Measure) {
-  const shares = ds.shares[tenant] ?? {};
-  let mult = 1;
-  for (const dim of STATIC_DIMS) {
+// Filters checked against row keys; kind picks the measure and size only splits withdrawals
+function rowFilters(key: FactKey, filters: Filters): [Dim, Set<string>][] {
+  const out: [Dim, Set<string>][] = [];
+  for (const dim of Object.values(Dim)) {
+    if (dim === Dim.TENANT || dim === Dim.KIND) continue;
+    if (dim === Dim.WD_SIZE && !WITHDRAWAL_FACTS.has(key)) continue;
     const ids = activeIds(filters, dim);
-    if (ids) mult *= shareSum(shares[dim], ids);
+    if (ids) out.push([dim, new Set(ids)]);
   }
-  const cities = selectedCities(ds, filters);
-  if (cities) mult *= shareSum(shares[Dim.CITY], cities);
-  const sizes = activeIds(filters, Dim.WD_SIZE);
-  const wd = ds.wdShares[measure];
-  if (sizes && wd) mult *= shareSum(wd, sizes);
-  return mult;
+  return out;
 }
 
-// Agent share of a tenant on day i; 1 when no agent filter
-function agentMult(ds: AnalyticsDataset, filters: Filters, tenant: string) {
-  const ids = activeIds(filters, Dim.AGENT);
-  if (!ids) return () => 1;
-  const own = ds.options[Dim.AGENT].filter((a) => a.tenant === tenant && ids.includes(a.id));
-  const rows = own.map((a) => ds.agentShares[a.id] ?? []);
-  return (i: number) => sum(rows.map((r) => r[i] ?? 0));
+// Adds matching rows into one bucket per day of the period (one bucket for headcounts)
+function collect(ds: AnalyticsDataset, q: AnalyticsQuery, key: FactKey, period: PeriodIndex) {
+  const headcount = HEADCOUNT_FACTS.has(key);
+  const out = Array.from(
+    { length: headcount ? 1 : Math.max(0, period.end - period.start) },
+    () => 0
+  );
+  const tenants = new Set(selectedTenants(ds, q));
+  const checks = rowFilters(key, q.filters);
+  for (const row of ds.facts[key]) {
+    if (!tenants.has(row.keys[Dim.TENANT] ?? '')) continue;
+    if (!headcount && (row.i < period.start || row.i >= period.end)) continue;
+    // A row without the filtered dimension (e.g. symbol on signups) cannot match it
+    if (checks.some(([dim, ids]) => !ids.has(row.keys[dim] ?? ''))) continue;
+    out[headcount ? 0 : row.i - period.start] += row.v;
+  }
+  return out;
 }
 
 // Daily values for days [start, end)
@@ -69,30 +80,14 @@ export function dailyValues(
   ds: AnalyticsDataset,
   q: AnalyticsQuery,
   measure: Measure,
-  { start, end }: PeriodIndex
+  period: PeriodIndex
 ): number[] {
-  const out = Array.from({ length: Math.max(0, end - start) }, () => 0);
-  for (const tenant of selectedTenants(ds, q)) {
-    const agents = agentMult(ds, q.filters, tenant);
-    for (const part of measureParts(measure, q.filters)) {
-      const series = ds.series[tenant]?.[part] ?? [];
-      const mult = staticMult(ds, q.filters, tenant, part);
-      if (!mult) continue;
-      for (let i = start; i < end; i++) out[i - start] += (series[i] ?? 0) * mult * agents(i);
-    }
+  const out = Array.from({ length: Math.max(0, period.end - period.start) }, () => 0);
+  if (measure === Measure.MEMBER_TOTAL) return out;
+  for (const part of measureParts(measure, q.filters)) {
+    collect(ds, q, part, period).forEach((v, i) => (out[i] += v));
   }
   return out;
-}
-
-// Headcount at the end of the period, split like the other measures
-function memberTotal(ds: AnalyticsDataset, q: AnalyticsQuery, at: number): number {
-  return sum(
-    selectedTenants(ds, q).map((code) => {
-      const tenant = ds.tenants.find((t) => t.code === code);
-      const mult = staticMult(ds, q.filters, code, Measure.MEMBER_TOTAL);
-      return (tenant?.memberCount ?? 0) * mult * agentMult(ds, q.filters, code)(at);
-    })
-  );
 }
 
 export function totalOf(
@@ -101,9 +96,17 @@ export function totalOf(
   measure: Measure,
   period: PeriodIndex
 ): number {
-  if (measure === Measure.MEMBER_TOTAL) return memberTotal(ds, q, period.end - 1);
+  if (measure === Measure.MEMBER_TOTAL) return sum(collect(ds, q, measure, period));
   return sum(dailyValues(ds, q, measure, period));
 }
+
+// Goal counters (confirmed and fast withdrawals, linked members) under the same filters
+export const goalTotal = (
+  ds: AnalyticsDataset,
+  q: AnalyticsQuery,
+  key: GoalFact,
+  period: PeriodIndex
+): number => sum(collect(ds, q, key, period));
 
 // Options left by the current filter (and tenant scope for tenants/agents)
 export function visibleOptions(ds: AnalyticsDataset, q: AnalyticsQuery, dim: Dim): DimOption[] {
@@ -116,7 +119,7 @@ export function visibleOptions(ds: AnalyticsDataset, q: AnalyticsQuery, dim: Dim
   });
 }
 
-// Rows sorted by value; rounded so they add up to the rounded total
+// Rows sorted by value; rounded so they add up to their rounded sum
 export function breakdown(
   ds: AnalyticsDataset,
   q: AnalyticsQuery,

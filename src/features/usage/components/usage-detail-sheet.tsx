@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import {
   Sheet,
@@ -12,14 +11,14 @@ import {
   SheetTitle
 } from '@/components/ui/sheet';
 import { ZButton, ZHealth, ZKv, ZPill, ZTenantMark, zText } from '@/components/zentrix/primitives';
+import { ADMIN_ROUTES } from '@/config/admin-nav-config';
 import { PLAN_TIER_TONE } from '@/features/plans/constants';
-import { SUBSCRIPTION_STATUS_META } from '@/features/subscriptions/constants';
 import { tenantDetailHref } from '@/features/tenants/routes';
+import { formatLastDay, formatReportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
 import { useRetained } from '../hooks/use-retained';
-import { NO_PLAN_LABEL, SAMPLE_ACTION_NOTE, USAGE_LEVEL_LABEL } from '../constants';
+import { NO_PLAN_LABEL, USAGE_LEVEL_LABEL } from '../constants';
 import type { TenantUsageRow } from '../types';
-import { formatDay } from '../utils';
 import { UsageDetailMeter } from './usage-meter';
 
 interface UsageDetailSheetProps {
@@ -27,14 +26,9 @@ interface UsageDetailSheetProps {
   onClose: () => void;
 }
 
-function sampleToast(title: string) {
-  toast.info(`Bản mẫu: ${title} chưa lưu`, { description: SAMPLE_ACTION_NOTE });
-}
-
 export function UsageDetailSheet({ row: current, onClose }: UsageDetailSheetProps) {
   const row = useRetained(current);
   const name = row?.tenant?.name ?? row?.code ?? '';
-  const status = row?.subscription ? SUBSCRIPTION_STATUS_META[row.subscription.status] : null;
 
   return (
     <Sheet open={!!current} onOpenChange={(open) => !open && onClose()}>
@@ -50,7 +44,7 @@ export function UsageDetailSheet({ row: current, onClose }: UsageDetailSheetProp
               <div className='min-w-0'>
                 <SheetTitle className='text-z-fg text-[16px]'>{name}</SheetTitle>
                 <SheetDescription className='text-z-muted text-[12px]'>
-                  Kỳ {formatDay(row.periodStart)} – {formatDay(row.periodEnd)}
+                  Từ {formatReportDay(row.periodStart)} đến {formatLastDay(row.periodEnd)}
                 </SheetDescription>
               </div>
             </SheetHeader>
@@ -65,16 +59,6 @@ export function UsageDetailSheet({ row: current, onClose }: UsageDetailSheetProp
                   )
                 }
               />
-              {status && (
-                <ZKv
-                  label='Thuê bao'
-                  value={
-                    <ZPill tone={status.tone} dot>
-                      {status.label}
-                    </ZPill>
-                  }
-                />
-              )}
               <ZKv
                 label='Mức sử dụng'
                 value={<ZHealth level={row.level}>{USAGE_LEVEL_LABEL[row.level]}</ZHealth>}
@@ -87,11 +71,8 @@ export function UsageDetailSheet({ row: current, onClose }: UsageDetailSheetProp
               ))}
             </div>
             <SheetFooter className='mt-6 gap-2.5 pb-2'>
-              <ZButton variant='primary' onClick={() => sampleToast(`nâng gói cho ${name}`)}>
-                <Icons.trendingUp className='size-4' aria-hidden='true' /> Nâng gói
-              </ZButton>
-              <ZButton onClick={() => sampleToast(`tăng hạn mức tạm thời cho ${name}`)}>
-                <Icons.adjustments className='size-4' aria-hidden='true' /> Tăng hạn mức tạm thời
+              <ZButton asChild>
+                <Link href={ADMIN_ROUTES.plans}>Xem gói của sàn</Link>
               </ZButton>
               <Link
                 href={tenantDetailHref(row.code)}

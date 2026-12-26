@@ -6,7 +6,9 @@ import type { WithdrawalView } from '../types';
 export enum SettleDialog {
   NONE = 'none',
   CONFIRM = 'confirm',
-  REFUND = 'refund'
+  REFUND = 'refund',
+  APPROVE = 'approve',
+  REJECT = 'reject'
 }
 
 // Active row for the detail panel, checked rows for bulk actions, and the open dialog

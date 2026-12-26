@@ -4,34 +4,48 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZCard, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
-import { useTenants } from '@/features/tenants/api/queries';
-import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
+import { Capability } from '@/features/team/capabilities';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
+import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
+import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
+import { ALL_TENANTS, inScope } from '@/features/tenants/tenant-scope';
 import { StatStrip } from '@/components/zentrix/stat-strip';
 import { useNow } from '@/hooks/use-now';
+import { hasFailed } from '@/lib/query-group';
+import { isTruncated } from '@/lib/services/fetch-all';
 import { useStatements } from '../api/queries';
+import type { StatementRow } from '../types';
 import { PULL_SCHEDULE_NOTE } from '../constants';
 import { exportStatementsCsv } from '../lib/export';
 import { brokerCodeOf } from '../lib/broker-code';
 import { buildStatementStats } from '../lib/stats';
 import { StatementDetail } from './statement-detail';
 import { StatementTable } from './statement-table';
+import { SubmissionsCard } from './submissions-card';
+import { SubmitStatementAction } from './submit-statement-action';
+import { UploadStatementButton } from './upload-statement-button';
 import { UploadStatementDialog } from './upload-statement-dialog';
 
 const ALL_TENANTS_LABEL = 'Tất cả sàn';
-// List is design sample until broker-svc exposes a statement list
-const LIST_NOTE = 'Danh sách mẫu · Đơn vị USD';
+const LIST_NOTE = 'Kết quả xử lý sao kê từ broker-svc';
+const EMPTY_ROWS: StatementRow[] = [];
 
 export function StatementsView() {
   const now = useNow();
-  const { scope } = useTenantScope();
-  const { data: statements = [], isLoading } = useStatements();
-  const { data: tenants = [] } = useTenants();
+  const { can } = useCurrentAdmin();
+  const canReview = can(Capability.REVIEW_SUBMISSION);
+  const { scope, tenantsQuery, tenants, byCode, tenant: scopedTenant } = useScopedTenant();
+  const query = useStatements();
+  const { data, isLoading } = query;
+  const statements = data?.items ?? EMPTY_ROWS;
+  const listNote = isTruncated(data)
+    ? `${LIST_NOTE} · ${statements.length}/${data?.total} sao kê mới nhất`
+    : LIST_NOTE;
   const [activeId, setActiveId] = React.useState<string>();
   const [uploadOpen, setUploadOpen] = React.useState(false);
 
   const singleTenant = scope !== ALL_TENANTS;
-  const tenantByCode = React.useMemo(() => new Map(tenants.map((t) => [t.code, t])), [tenants]);
-  const scopedTenant = singleTenant ? tenantByCode.get(scope) : undefined;
   const rows = React.useMemo(
     () =>
       statements
@@ -41,7 +55,7 @@ export function StatementsView() {
   );
   const rowById = React.useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
   const active = (activeId ? rowById.get(activeId) : undefined) ?? rows[0];
-  const activeTenant = active ? tenantByCode.get(active.tenantCode) : undefined;
+  const activeTenant = active ? byCode.get(active.tenantCode) : undefined;
 
   return (
     <PageContainer
@@ -50,11 +64,13 @@ export function StatementsView() {
       pageTitle='Sao kê'
       pageHeaderAction={
         <>
-          <ZButton onClick={() => setUploadOpen(true)} disabled={tenants.length === 0}>
-            <Icons.upload /> Tải sao kê lên
-          </ZButton>
+          <SubmitStatementAction tenants={tenants} defaultTenantId={scopedTenant?.id} />
+          <UploadStatementButton
+            onClick={() => setUploadOpen(true)}
+            disabled={tenants.length === 0}
+          />
           <ZButton
-            onClick={() => exportStatementsCsv(rows, tenantByCode, scope)}
+            onClick={() => exportStatementsCsv(rows, byCode, scope)}
             disabled={rows.length === 0}
           >
             <Icons.zDownload /> Xuất CSV lệnh
@@ -62,29 +78,43 @@ export function StatementsView() {
         </>
       }
     >
-      <StatStrip ariaLabel='Số liệu' items={buildStatementStats(rows, singleTenant, now)} />
-      <ZGrid>
-        <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận'>
-          <ZCardHeader
-            title='Sao kê đã nhận'
-            action={<span className='text-z-muted text-[11px]'>{LIST_NOTE}</span>}
-          />
-          <StatementTable
-            rows={rows}
-            tenants={tenantByCode}
-            showTenant={!singleTenant}
-            activeId={active?.id}
-            onActivate={setActiveId}
-          />
-        </ZCard>
-        {active && (
-          <StatementDetail
-            key={active.id}
-            row={active}
-            brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
-          />
-        )}
-      </ZGrid>
+      <TenantsLoadNote query={tenantsQuery} />
+      {/* Without the tenants nobody knows whose submissions to ask for, and "none" would be a guess */}
+      {tenantsQuery.data && (canReview || can(Capability.SUBMIT_STATEMENT)) && (
+        <SubmissionsCard
+          tenants={tenants.filter((t) => inScope(scope, t.code))}
+          canReview={canReview}
+        />
+      )}
+      {hasFailed(query) ? (
+        <LoadErrorCard title='Không tải được danh sách sao kê' query={query} />
+      ) : (
+        <>
+          <StatStrip ariaLabel='Số liệu' items={buildStatementStats(rows, singleTenant, now)} />
+          <ZGrid>
+            <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận'>
+              <ZCardHeader
+                title='Sao kê đã nhận'
+                action={<span className='text-z-muted text-[11px]'>{listNote}</span>}
+              />
+              <StatementTable
+                rows={rows}
+                tenants={byCode}
+                showTenant={!singleTenant}
+                activeId={active?.id}
+                onActivate={setActiveId}
+              />
+            </ZCard>
+            {active && (
+              <StatementDetail
+                key={active.id}
+                row={active}
+                brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
+              />
+            )}
+          </ZGrid>
+        </>
+      )}
       <UploadStatementDialog
         key={`${scope}-${tenants.length}`}
         open={uploadOpen}

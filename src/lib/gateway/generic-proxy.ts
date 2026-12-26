@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceConfig } from './constants';
+import { clientHeaders } from './client-headers';
+import { rejectBodyType, rejectForeignOrigin } from './request-guard';
 import { errorResponse, successResponse } from './response';
+import { buildUpstreamTarget } from './upstream-url';
 import { ADMIN_ACCESS_COOKIE } from '@/lib/auth/constants';
+import { isEnded } from '@/lib/auth/ended-sessions';
 
 const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-timestamp'];
+
+const MULTIPART_TYPE = 'multipart/form-data';
 
 export type ProxyRouteContext = {
   params: Promise<{ path: string[] }>;
@@ -22,42 +28,23 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
     req: NextRequest,
     context: ProxyRouteContext
   ): Promise<NextResponse> {
+    const foreign = rejectForeignOrigin(req);
+    if (foreign) return foreign;
+
     if (!config.baseUrl) {
       return errorResponse(`Service ${config.name} is not configured`, 503, 'SERVICE_UNAVAILABLE');
     }
 
     const { path } = await context.params;
-    if (
-      path &&
-      path.some((seg) => {
-        const raw = seg.toLowerCase();
-        if (raw.includes('..') || raw.includes('%2e') || raw.includes('/') || raw.includes('\\')) {
-          return true;
-        }
-        try {
-          const decoded = decodeURIComponent(seg).toLowerCase();
-          if (decoded.includes('..') || decoded.includes('/') || decoded.includes('\\')) {
-            return true;
-          }
-        } catch {
-          return true;
-        }
-        return false;
-      })
-    ) {
-      return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
+    const target = buildUpstreamTarget(config, path ?? [], req.nextUrl.searchParams);
+    if (!target) return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
+    // The target is verified after URL parsing, so this is the path the backend will route
+    if (config.blockedPaths?.includes(target.path.toLowerCase())) {
+      return errorResponse('Endpoint not found', 404, 'NOT_FOUND');
     }
-    const pathStr = path ? path.join('/') : '';
-    const searchParams = req.nextUrl.searchParams.toString();
-
-    // Construct upstream backend target URL
-    const prefix = config.prefix ? config.prefix : '';
-    const targetUrl = `${config.baseUrl}${prefix}${pathStr ? `/${pathStr}` : ''}${
-      searchParams ? `?${searchParams}` : ''
-    }`;
 
     // Build forwarded headers
-    const headers = new Headers();
+    const headers = new Headers(clientHeaders(req.headers));
     for (const key of FORWARDED_HEADERS) {
       const value = req.headers.get(key);
       if (value) headers.set(key, value);
@@ -65,7 +52,7 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
 
     // Inject Admin JWT from the httpOnly cookie only; client-supplied Authorization is ignored.
     const accessToken = req.cookies.get(ADMIN_ACCESS_COOKIE)?.value;
-    if (!accessToken) {
+    if (!accessToken || isEnded(accessToken)) {
       return errorResponse('Chưa đăng nhập quản trị', 401, 'UNAUTHORIZED');
     }
     headers.set('Authorization', `Bearer ${accessToken}`);
@@ -80,29 +67,40 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
     let body: BodyInit | undefined;
     if (hasBody) {
       try {
-        const text = await req.text();
-        if (text) body = text;
+        // Raw bytes: decoding as text would corrupt non-UTF-8 multipart uploads
+        const bytes = await req.arrayBuffer();
+        if (bytes.byteLength > 0) body = bytes;
       } catch {
         return errorResponse('Unable to read request body', 400, 'BAD_REQUEST');
       }
     }
 
+    const accepted = config.uploadPaths?.includes(target.path) ? MULTIPART_TYPE : undefined;
+    const badType = rejectBodyType(req, !!body, accepted);
+    if (badType) return badType;
+
     try {
-      const upstream = await fetch(targetUrl, {
+      const upstream = await fetch(target.url.href, {
         method: req.method,
         headers,
         body,
         ...(hasBody && ({ duplex: 'half' } as RequestInit))
       });
 
+      // A 204 cannot carry a body, so building one below would throw
+      if (upstream.status === 204) return new NextResponse(null, { status: 204 });
+
       const contentType = upstream.headers.get('content-type') ?? '';
 
-      // Non-JSON responses (e.g. raw text, html, blob) are passed through
+      // Files and images pass through byte for byte; without a word from upstream nothing may store them
       if (!contentType.includes('application/json')) {
-        const text = await upstream.text();
-        return new NextResponse(text, {
+        return new NextResponse(upstream.body, {
           status: upstream.status,
-          headers: { 'Content-Type': contentType || 'text/plain' }
+          headers: {
+            'Content-Type': contentType || 'text/plain',
+            'Cache-Control': upstream.headers.get('cache-control') ?? 'no-store',
+            'X-Content-Type-Options': 'nosniff'
+          }
         });
       }
 
@@ -119,7 +117,12 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
 
       // Check if upstream already formatted response as { success: true/false, ... }
       if (json && typeof json === 'object' && 'success' in json) {
-        return NextResponse.json(json, { status: upstream.status });
+        // Keeps no-store on responses that carry one-time secrets
+        const cacheControl = upstream.headers.get('cache-control');
+        return NextResponse.json(json, {
+          status: upstream.status,
+          ...(cacheControl && { headers: { 'Cache-Control': cacheControl } })
+        });
       }
 
       return successResponse(json, upstream.status);

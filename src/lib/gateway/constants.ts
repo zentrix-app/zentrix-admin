@@ -4,11 +4,22 @@ export interface ServiceConfig {
   prefix?: string;
   apiKeyHeader?: string;
   apiKey?: string;
+  // Upstream paths below the prefix, lower case, that are never proxied
+  blockedPaths?: string[];
+  // Paths that take a multipart file instead of JSON
+  uploadPaths?: string[];
 }
 
+// broker-svc runs on its own; the monolith has no /brokers routes
+const DEFAULT_BROKER_URL = 'http://localhost:8082';
 const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8080';
 
 export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
+  ADMIN: {
+    name: 'Admin Read API',
+    baseUrl: process.env.ADMIN_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/admin'
+  },
   AUTH: {
     name: 'Auth & User Service',
     baseUrl: process.env.AUTH_SERVICE_URL ?? DEFAULT_BACKEND_URL,
@@ -25,10 +36,11 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
   },
   BROKER: {
     name: 'Broker & Exchange Management Service',
-    baseUrl: process.env.BROKER_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    baseUrl: process.env.BROKER_SERVICE_URL ?? DEFAULT_BROKER_URL,
     prefix: '/api/v1/brokers',
     apiKeyHeader: 'X-Broker-API-Key',
-    apiKey: process.env.BROKER_SERVICE_API_KEY
+    apiKey: process.env.BROKER_SERVICE_API_KEY,
+    uploadPaths: ['/reports/csv']
   },
   WALLET: {
     name: 'Wallet & Payout-Wallet Service',

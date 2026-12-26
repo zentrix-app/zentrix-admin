@@ -2,11 +2,13 @@
 
 import * as React from 'react';
 import PageContainer, { PageShellSkeleton } from '@/components/layout/page-container';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { ZKpiTabs } from '@/components/zentrix/primitives';
 import { useAnalyticsDataset } from '@/features/analytics/api/queries';
 import type { AnalyticsDataset } from '@/features/analytics/api/types';
 import type { Filters } from '@/features/analytics/lib/filters';
 import { ALL_TENANTS, useTenantScope } from '@/features/tenants/tenant-scope';
+import { hasFailed } from '@/lib/query-group';
 import type { PanelTarget } from '../breakdown-items';
 import { ALL_TENANTS_LABEL, CHART_PANEL_ID } from '../constants';
 import { exportDailyCsv } from '../export-csv';
@@ -84,7 +86,15 @@ function OverviewContent({ ds }: { ds: AnalyticsDataset }) {
 
 // Platform overview: KPI tabs, daily chart, breakdowns and goals, all driven by the URL
 export function OverviewView() {
-  const { data } = useAnalyticsDataset();
+  const dataset = useAnalyticsDataset();
+  const { data } = dataset;
+  if (hasFailed(dataset)) {
+    return (
+      <PageContainer pageTitle='Tổng quan'>
+        <LoadErrorCard title='Không tải được số liệu tổng quan' query={dataset} />
+      </PageContainer>
+    );
+  }
   if (!data) return <PageShellSkeleton hasEyebrow={false} hasActions={false} />;
   return <OverviewContent ds={data} />;
 }

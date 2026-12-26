@@ -51,7 +51,7 @@ function UsageRow({
           <span>
             <span className='block text-[13px] font-semibold'>{name}</span>
             <span className='text-z-muted font-mono text-[11.5px]'>
-              {row.tenant?.domain ?? row.code}
+              {row.tenant?.code ?? row.code}
             </span>
           </span>
         </button>
@@ -75,7 +75,7 @@ function UsageRow({
         <button
           type='button'
           onClick={() => onSelect(row.code)}
-          aria-label={`Xem chi tiết usage của ${name}`}
+          aria-label={`Xem chi tiết mức sử dụng của ${name}`}
           className={cn(
             zText.link,
             'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[13px]'

@@ -1,7 +1,8 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
-import type { WithdrawalRecordDto } from '@/features/wallet/api/types';
+import type { WithdrawalSource, WithdrawalStatus } from '@/features/wallet/api/types';
 
 export enum WithdrawalTab {
+  APPROVAL = 'approval',
   REVIEW = 'review',
   RUNNING = 'running',
   SUCCESS = 'success',
@@ -12,6 +13,8 @@ export enum WithdrawalTab {
 // What the chain watcher last saw for the payout tx
 export enum ChainState {
   NOT_SENT = 'not_sent',
+  // payout-svc holds it unsigned until the vault can pay
+  QUEUED = 'queued',
   PENDING = 'pending',
   NOT_FOUND = 'not_found',
   CONFIRMED = 'confirmed',
@@ -19,6 +22,7 @@ export enum ChainState {
 }
 
 export enum UserTier {
+  F0 = 'F0',
   F1 = 'F1',
   F2 = 'F2'
 }
@@ -29,20 +33,25 @@ export enum RefundReason {
   PRE_BROADCAST = 'pre_broadcast'
 }
 
-// Fields the withdrawal DTO lacks; sample-backed until admin endpoints expose them
-export interface WithdrawalUserSample {
+export interface WithdrawalUser {
+  id: string;
   name: string;
+  email: string;
   initials: string;
   tone: ZAvatarTone;
   tier?: UserTier;
 }
 
-export interface WithdrawalChainSample {
+// What payout-svc last recorded for the payout tx
+export interface WithdrawalChain {
   state: ChainState;
-  confirmations?: number;
-  checkCount?: number;
-  lastCheckMinAgo?: number;
-  nonce?: number;
+  payoutStatus?: string;
+  block?: number;
+  failureReason?: string;
+  checkedAt?: Date;
+  // Why the payout waits, and when it is tried again; only while QUEUED
+  queueReason?: string;
+  nextAttemptAt?: Date;
 }
 
 export interface WithdrawalTenantView {
@@ -55,19 +64,28 @@ export interface WithdrawalTenantView {
 export interface WithdrawalView {
   id: string;
   code: string;
-  record: WithdrawalRecordDto;
+  status: WithdrawalStatus;
   tab: WithdrawalTab;
+  source: WithdrawalSource;
+  tenantId: string;
   tenant: WithdrawalTenantView;
-  user: WithdrawalUserSample;
+  user: WithdrawalUser;
+  // For totals only; show and export the exact text below
   amount: number;
-  netAmount: number;
+  amountText: string;
+  fee: number;
+  netAmountText: string;
   currency: string;
+  network: string;
   address?: string;
   txHash?: string;
   createdAt: Date;
   broadcastAt?: Date;
   settledAt?: Date;
-  chain: WithdrawalChainSample;
+  approvedAt?: Date;
+  chain: WithdrawalChain;
   // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
   settleable: boolean;
+  // Approve/reject is only accepted for PENDING_APPROVAL, which was never sent on chain
+  approvable: boolean;
 }

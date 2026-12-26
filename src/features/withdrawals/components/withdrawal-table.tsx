@@ -1,9 +1,9 @@
 'use client';
 
 import { ZAvatar, ZPill, ZTable, ZTd, ZTenantMark, ZTh } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
+import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
-import { CHAIN_TONE, type EmptyCopy } from '../constants';
+import { CHAIN_TONE, SOURCE_LABEL, type EmptyCopy } from '../constants';
 import { formatDayTime } from '../lib/format';
 import { chainLabel, sentHint } from '../lib/labels';
 import type { WithdrawalView } from '../types';
@@ -17,7 +17,8 @@ interface WithdrawalTableProps {
   activeId?: string;
   onActivate: (id: string) => void;
   checked: Set<string>;
-  onToggle: (id: string) => void;
+  // Absent hides the selection column
+  onToggle?: (id: string) => void;
 }
 
 export function WithdrawalTable({
@@ -34,9 +35,11 @@ export function WithdrawalTable({
     <ZTable aria-busy={loading || undefined}>
       <thead>
         <tr>
-          <ZTh className='w-11'>
-            <span className='sr-only'>Chọn</span>
-          </ZTh>
+          {onToggle && (
+            <ZTh className='w-11'>
+              <span className='sr-only'>Chọn</span>
+            </ZTh>
+          )}
           <ZTh>Người rút</ZTh>
           <ZTh>Sàn</ZTh>
           <ZTh align='right'>Số tiền</ZTh>
@@ -45,7 +48,7 @@ export function WithdrawalTable({
         </tr>
       </thead>
       <tbody>
-        {loading && <WithdrawalLoadingRows />}
+        {loading && <WithdrawalLoadingRows selectable={!!onToggle} />}
         {!loading && rows.length === 0 && <WithdrawalEmptyRow copy={emptyCopy} />}
         {rows.map((row) => {
           const hint = sentHint(row, now);
@@ -56,15 +59,19 @@ export function WithdrawalTable({
               onClick={() => onActivate(row.id)}
               className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
             >
-              <ZTd onClick={(e) => e.stopPropagation()}>
-                <input
-                  type='checkbox'
-                  aria-label={`Chọn ${row.code}`}
-                  checked={checked.has(row.id)}
-                  onChange={() => onToggle(row.id)}
-                  className='accent-z-primary size-4 cursor-pointer align-middle'
-                />
-              </ZTd>
+              {onToggle && (
+                <ZTd onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type='checkbox'
+                    aria-label={`Chọn ${row.code}`}
+                    checked={checked.has(row.id)}
+                    // Never sent on chain, so there is nothing to recheck
+                    disabled={row.approvable}
+                    onChange={() => onToggle(row.id)}
+                    className='accent-z-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed disabled:opacity-40'
+                  />
+                </ZTd>
+              )}
               <ZTd>
                 <button
                   type='button'
@@ -78,6 +85,11 @@ export function WithdrawalTable({
                       {row.user.name}{' '}
                       {row.user.tier && (
                         <ZPill className='h-[18px] px-1.5 text-[10px]'>{row.user.tier}</ZPill>
+                      )}{' '}
+                      {row.source === WithdrawalSource.AUTO && (
+                        <ZPill tone='info' className='h-[18px] px-1.5 text-[10px]'>
+                          {SOURCE_LABEL[row.source]}
+                        </ZPill>
                       )}
                     </span>
                     <span className='text-z-muted font-mono text-[11.5px]'>{row.code}</span>
@@ -91,7 +103,7 @@ export function WithdrawalTable({
                 </span>
               </ZTd>
               <ZTd align='right' className='font-bold'>
-                {formatAmount(row.amount)}
+                {row.amountText}
               </ZTd>
               <ZTd>
                 <div className='num text-[12px]'>

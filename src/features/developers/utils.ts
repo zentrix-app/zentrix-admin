@@ -1,54 +1,28 @@
 import { HealthLevel } from '@/features/tenants/api/types';
-import {
-  HTTP_OK_MAX,
-  HTTP_OK_MIN,
-  MASK,
-  SAMPLE_SECRET_BYTES,
-  VISIBLE_KEY_CHARS,
-  WEBHOOK_RATE_WARN
-} from './constants';
+import { codedErrorText } from '@/lib/api-error';
+import type { WebhookEndpointDto } from './api/types';
+import { WEBHOOK_RATE_WARN } from './constants';
 
-// Client-side random sample value; never sent anywhere or logged
-export function generateSampleSecret(prefix: string, bytes = SAMPLE_SECRET_BYTES): string {
-  const buf = new Uint8Array(bytes);
-  crypto.getRandomValues(buf);
-  return prefix + Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-// Visible prefix stored for a key, e.g. zx_live_9f3a
-export function keyPrefix(secret: string, prefix: string): string {
-  return secret.slice(0, prefix.length + VISIBLE_KEY_CHARS);
-}
-
-export function maskTail(prefix: string, tail: string): string {
-  return `${prefix}${MASK}${tail}`;
-}
-
-// ISO timestamp -> "29/11 09:58" without timezone conversion
-export function formatDateTime(iso: string): string {
-  const [date, time = ''] = iso.split('T');
-  const [, m, d] = date.split('-');
-  return time ? `${d}/${m} ${time.slice(0, 5)}` : `${d}/${m}`;
-}
-
-export function formatRate(rate: number): string {
-  return `${Number((rate * 100).toFixed(1))}%`;
-}
+export const formatRate = (rate: number): string => `${Number((rate * 100).toFixed(1))}%`;
 
 export function rateLevel(rate: number | undefined): HealthLevel {
   if (rate === undefined) return HealthLevel.NONE;
   return rate >= WEBHOOK_RATE_WARN ? HealthLevel.OK : HealthLevel.DOWN;
 }
 
-export function isHttpOk(status: number): boolean {
-  return status >= HTTP_OK_MIN && status <= HTTP_OK_MAX;
-}
+// The picked endpoint while it exists: once it is deleted the history shows every endpoint again
+export const liveEndpointId = (
+  endpoints: Pick<WebhookEndpointDto, 'id'>[],
+  picked?: string
+): string | undefined => endpoints.find((e) => e.id === picked)?.id;
 
-export async function copyText(value: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
+// Vietnamese reason of a refused key or webhook action
+export const developerErrorText = codedErrorText(
+  new Map([
+    ['key_already_revoked', 'khoá này đã được thu hồi rồi'],
+    ['delivery_in_progress', 'lần gửi này đang chạy, hãy đợi kết quả'],
+    ['delivery_already_delivered', 'sàn đã nhận lần gửi này rồi'],
+    ['webhook_disabled', 'endpoint đang tắt, hãy bật lại trước'],
+    ['encryption_not_configured', 'máy chủ chưa cấu hình khoá mã hoá']
+  ])
+);

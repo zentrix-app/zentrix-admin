@@ -1,5 +1,5 @@
 import { ZRange } from '@/components/zentrix/range-select';
-import { CommissionKind, Dim, Kpi, WdSize } from './api/types';
+import { CommissionKind, Dim, Kpi, Tier, WdSize } from './api/types';
 import type { Filters } from './lib/filters';
 import { MetricsRange, type RangeSpec } from './lib/range';
 import { SAVED_VIEWS, SavedViewId } from './saved-views';
@@ -37,18 +37,15 @@ const PRESET_BODY: Record<SavedViewId, PresetBody> = {
     kpi: Kpi.WITHDRAWALS,
     filters: { [Dim.WD_SIZE]: [WdSize.LARGE] }
   },
-  [SavedViewId.CLAWBACK_EXNESS]: {
+  [SavedViewId.CLAWBACK]: {
     ...DEFAULT_BODY,
-    filters: { [Dim.TENANT]: ['exness'], [Dim.KIND]: [CommissionKind.CLAWBACK] }
+    filters: { [Dim.KIND]: [CommissionKind.CLAWBACK] }
   },
-  [SavedViewId.NEW_F1_SANB]: {
+  [SavedViewId.NEW_F1]: { ...DEFAULT_BODY, f1: F1Tab.NEW },
+  [SavedViewId.UNOWNED]: {
     ...DEFAULT_BODY,
-    filters: { [Dim.TENANT]: ['sanb'] },
-    f1: F1Tab.NEW
-  },
-  [SavedViewId.XAU_VN]: {
-    ...DEFAULT_BODY,
-    filters: { [Dim.SYMBOL]: ['XAUUSD'], [Dim.COUNTRY]: ['VN'] }
+    kpi: Kpi.LOT,
+    filters: { [Dim.TIER]: [Tier.NONE] }
   }
 };
 

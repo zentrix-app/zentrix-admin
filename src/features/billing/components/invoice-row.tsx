@@ -11,20 +11,31 @@ import {
 import { ZPill, ZTd, ZTenantMark, zText } from '@/components/zentrix/primitives';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { formatAmount } from '@/lib/format-number';
+import { formatLastDay, formatReportDay, reportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
-import { InvoiceDto, InvoiceLineKind, InvoiceStatus } from '../api/types';
-import { INVOICE_STATUS_META } from '../constants';
-import { INVOICE_ACTION_META, INVOICE_ACTIONS, canRun, runInvoiceAction } from '../invoice-actions';
-import { daysBetween, formatDate, formatDayMonth, invoiceTotal, linesTotal } from '../utils';
+import { InvoiceLineKind, InvoiceStatus, type InvoiceDto } from '../api/types';
+import { EMPTY_CELL, INVOICE_STATUS_META } from '../constants';
+import { availableActions, INVOICE_ACTION_META, type InvoiceAction } from '../invoice-actions';
+import { daysBetween, linesTotal } from '../utils';
+
+// dd/MM of a dd/MM/yyyy label
+const DAY_MONTH_LENGTH = 5;
 
 interface InvoiceRowProps {
   invoice: InvoiceDto;
   tenant?: TenantDto;
   asOf: string;
   onOpen: (invoice: InvoiceDto) => void;
+  // Absent for admins who may only read
+  onAction?: (action: InvoiceAction, invoice: InvoiceDto) => void;
 }
 
-export function InvoiceActionsMenu({ invoice, onOpen }: Omit<InvoiceRowProps, 'tenant' | 'asOf'>) {
+function InvoiceActionsMenu({
+  invoice,
+  onOpen,
+  onAction
+}: Omit<InvoiceRowProps, 'tenant' | 'asOf'>) {
+  const actions = onAction ? availableActions(invoice) : [];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -40,16 +51,12 @@ export function InvoiceActionsMenu({ invoice, onOpen }: Omit<InvoiceRowProps, 't
         <DropdownMenuItem onSelect={() => onOpen(invoice)}>
           <Icons.page className='size-4' /> Xem
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {INVOICE_ACTIONS.map((action) => {
+        {actions.length > 0 && <DropdownMenuSeparator />}
+        {actions.map((action) => {
           const meta = INVOICE_ACTION_META[action];
           const Icon = Icons[meta.icon];
           return (
-            <DropdownMenuItem
-              key={action}
-              disabled={!canRun(action, invoice)}
-              onSelect={() => runInvoiceAction(action, invoice)}
-            >
+            <DropdownMenuItem key={action} onSelect={() => onAction?.(action, invoice)}>
               <Icon className='size-4' /> {meta.label}
             </DropdownMenuItem>
           );
@@ -60,17 +67,18 @@ export function InvoiceActionsMenu({ invoice, onOpen }: Omit<InvoiceRowProps, 't
 }
 
 function DueCell({ invoice, asOf }: { invoice: InvoiceDto; asOf: string }) {
-  const late = daysBetween(invoice.dueAt, asOf);
+  if (!invoice.dueAt) return <span className='text-z-muted'>{EMPTY_CELL}</span>;
+  const late = daysBetween(reportDay(invoice.dueAt), asOf);
   const overdue = invoice.status === InvoiceStatus.OVERDUE && late > 0;
   return (
     <>
-      <span className='block'>{formatDate(invoice.dueAt)}</span>
+      <span className='block'>{formatReportDay(invoice.dueAt)}</span>
       {overdue && <span className='text-z-down-text text-[11px]'>Trễ {late} ngày</span>}
     </>
   );
 }
 
-export function InvoiceRow({ invoice, tenant, asOf, onOpen }: InvoiceRowProps) {
+export function InvoiceRow({ invoice, tenant, asOf, onOpen, onAction }: InvoiceRowProps) {
   const status = INVOICE_STATUS_META[invoice.status];
   const voided = invoice.status === InvoiceStatus.VOID;
   const plan = linesTotal(invoice, InvoiceLineKind.PLAN_FEE);
@@ -94,11 +102,12 @@ export function InvoiceRow({ invoice, tenant, asOf, onOpen }: InvoiceRowProps) {
         </span>
       </ZTd>
       <ZTd className='text-z-text2'>
-        {formatDayMonth(invoice.periodStart)} – {formatDate(invoice.periodEnd)}
+        {formatReportDay(invoice.periodStart).slice(0, DAY_MONTH_LENGTH)} –{' '}
+        {formatLastDay(invoice.periodEnd)}
       </ZTd>
       <ZTd align='right'>
         <span className={cn('block font-semibold', voided && 'text-z-muted line-through')}>
-          {formatAmount(invoiceTotal(invoice))}
+          {formatAmount(invoice.totalUsd)}
         </span>
         <span className='text-z-muted text-[11px]'>
           Gói {formatAmount(plan)} · Chia sẻ {formatAmount(share)}
@@ -113,7 +122,7 @@ export function InvoiceRow({ invoice, tenant, asOf, onOpen }: InvoiceRowProps) {
         <DueCell invoice={invoice} asOf={asOf} />
       </ZTd>
       <ZTd align='right'>
-        <InvoiceActionsMenu invoice={invoice} onOpen={onOpen} />
+        <InvoiceActionsMenu invoice={invoice} onOpen={onOpen} onAction={onAction} />
       </ZTd>
     </tr>
   );

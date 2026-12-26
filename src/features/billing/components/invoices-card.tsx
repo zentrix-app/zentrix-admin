@@ -15,17 +15,19 @@ import { ZSelect } from '@/components/zentrix/z-select';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { ALL_TENANTS } from '@/features/tenants/tenant-scope';
 import { downloadCsv } from '@/lib/csv';
+import { formatLastDay, formatReportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
-import { InvoiceDto, InvoiceLineKind } from '../api/types';
+import { InvoiceLineKind, type InvoiceDto } from '../api/types';
 import {
   INVOICE_CSV_HEADER,
   INVOICE_STATUS_FILTERS,
   INVOICE_STATUS_META,
-  InvoiceStatusFilter,
-  statusFilterLabel
+  statusFilterLabel,
+  type InvoiceStatusFilter
 } from '../constants';
+import type { InvoiceAction } from '../invoice-actions';
 import { useInvoiceFilters } from '../use-invoice-filters';
-import { invoiceTotal, linesTotal } from '../utils';
+import { linesTotal } from '../utils';
 import { InvoiceRow } from './invoice-row';
 
 interface InvoicesCardProps {
@@ -35,6 +37,7 @@ interface InvoicesCardProps {
   asOf: string;
   initialStatus?: InvoiceStatusFilter;
   onOpen: (invoice: InvoiceDto) => void;
+  onAction?: (action: InvoiceAction, invoice: InvoiceDto) => void;
 }
 
 function exportInvoices(rows: InvoiceDto[], tenantByCode: Map<string, TenantDto>, asOf: string) {
@@ -44,20 +47,20 @@ function exportInvoices(rows: InvoiceDto[], tenantByCode: Map<string, TenantDto>
     rows.map((i) => [
       i.number,
       tenantByCode.get(i.tenantCode)?.name ?? i.tenantCode,
-      i.periodStart,
-      i.periodEnd,
+      formatReportDay(i.periodStart),
+      formatLastDay(i.periodEnd),
       linesTotal(i, InvoiceLineKind.PLAN_FEE),
       linesTotal(i, InvoiceLineKind.REVENUE_SHARE),
-      linesTotal(i, InvoiceLineKind.ADJUSTMENT),
-      invoiceTotal(i),
+      i.totalUsd,
+      i.paidUsd,
       INVOICE_STATUS_META[i.status].label,
-      i.dueAt
+      i.dueAt ? formatReportDay(i.dueAt) : ''
     ])
   );
 }
 
 export function InvoicesCard(props: InvoicesCardProps) {
-  const { invoices, tenants, tenantByCode, asOf, initialStatus, onOpen } = props;
+  const { invoices, tenants, tenantByCode, asOf, initialStatus, onOpen, onAction } = props;
   const f = useInvoiceFilters(invoices, tenantByCode, initialStatus);
   const tenantOptions = React.useMemo(
     () => [
@@ -143,13 +146,16 @@ export function InvoicesCard(props: InvoicesCardProps) {
               tenant={tenantByCode.get(invoice.tenantCode)}
               asOf={asOf}
               onOpen={onOpen}
+              onAction={onAction}
             />
           ))}
         </tbody>
       </ZTable>
       {!f.visible.length && (
         <p className='text-z-muted px-6 py-8 text-center text-[13px]'>
-          Không có hoá đơn phù hợp bộ lọc.
+          {invoices.length
+            ? 'Không có hoá đơn phù hợp bộ lọc.'
+            : 'Chưa có hoá đơn nào. Hoá đơn được tạo theo tháng, sau khi tháng đó kết thúc.'}
         </p>
       )}
     </ZCard>

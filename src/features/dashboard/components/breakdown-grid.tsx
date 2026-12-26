@@ -6,13 +6,13 @@ import { F1Tab } from '@/features/analytics/view-presets';
 import {
   BREAKDOWN_FOOTER,
   F1_TAB,
-  GEO_SEG,
-  GeoSeg,
   segOptions,
   SYMBOL_SEG,
   SymbolSeg,
   TENANT_SEG,
-  TenantSeg
+  TenantSeg,
+  TIER_SEG,
+  TierSeg
 } from '../breakdown-config';
 import { buildItems, type PanelTarget } from '../breakdown-items';
 import type { OverviewModel } from '../hooks/use-overview-data';
@@ -35,7 +35,7 @@ interface BreakdownGridProps {
 export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: BreakdownGridProps) {
   const [tenantSeg, setTenantSeg] = React.useState(TenantSeg.COMMISSION);
   const [symbolSeg, setSymbolSeg] = React.useState(SymbolSeg.SYMBOL);
-  const [geoSeg, setGeoSeg] = React.useState(GeoSeg.COUNTRY);
+  const [tierSeg, setTierSeg] = React.useState(TierSeg.KPI);
   const meta = kpiMeta(model.kpi, model.query.filters);
   const opts = { selected, onSelect };
   const isNew = f1 === F1Tab.NEW;
@@ -46,7 +46,8 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
     include: isNew ? (o) => (o.joinedAt ?? '') >= model.win.from : undefined
   });
   const symbolItems = buildItems(model, SYMBOL_SEG[symbolSeg].dim, meta.measure, opts);
-  const geoItems = buildItems(model, GEO_SEG[geoSeg].dim, meta.measure, opts);
+  const tierMeasure = TIER_SEG[tierSeg].measure ?? meta.measure;
+  const tierItems = buildItems(model, Dim.TIER, tierMeasure, opts);
 
   return (
     <div className='grid grid-cols-3 gap-4 max-[1080px]:grid-cols-2 max-[640px]:grid-cols-1'>
@@ -78,13 +79,13 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
         footer={BREAKDOWN_FOOTER.symbol}
       />
       <BreakdownCard
-        title='Theo khu vực'
-        segment={{ value: geoSeg, options: segOptions(GEO_SEG), onChange: setGeoSeg }}
-        column={GEO_SEG[geoSeg].label}
-        valueLabel={meta.short}
-        items={geoItems}
+        title='Theo cấp'
+        segment={{ value: tierSeg, options: segOptions(TIER_SEG), onChange: setTierSeg }}
+        column='Cấp'
+        valueLabel={TIER_SEG[tierSeg].measure ? TIER_SEG[tierSeg].label : meta.short}
+        items={tierItems}
         empty={EMPTY_ROWS}
-        footer={BREAKDOWN_FOOTER.geo}
+        footer={BREAKDOWN_FOOTER.tier}
       />
       <GoalsCard model={model} className='col-span-2 max-[1080px]:col-span-full' />
     </div>

@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
+import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
-import { REQUIRED_CONFIRMATIONS } from '../constants';
-import { formatDayTime, formatTime, minutesAgo } from '../lib/format';
-import { ChainState, type WithdrawalView } from '../types';
+import { queueReasonLabel } from '../constants';
+import { formatDayTime, formatTime } from '../lib/format';
+import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
 
 enum StepTone {
   DONE = 'done',
@@ -37,37 +38,80 @@ interface Step {
   detail: React.ReactNode;
 }
 
-function chainStep(view: WithdrawalView, now: Date): Step {
-  const { state, checkCount, lastCheckMinAgo, confirmations } = view.chain;
+// Second line of the "not sent" step where waiting for a signature would be wrong
+const UNSENT_DETAIL: Partial<Record<WithdrawalTab, string>> = {
+  [WithdrawalTab.APPROVAL]: 'Chỉ gửi sau khi được duyệt',
+  [WithdrawalTab.REVIEW]: 'Không có tx hash, nhưng vẫn có thể đã gửi',
+  [WithdrawalTab.FAILED]: 'Không có tx nào được ghi nhận'
+};
+
+function chainStep(view: WithdrawalView): Step {
+  const { state, block, failureReason, checkedAt, payoutStatus } = view.chain;
   const settled = view.settledAt ? formatDayTime(view.settledAt) : '—';
-  const lastCheck =
-    lastCheckMinAgo === undefined
-      ? ''
-      : ` · lần cuối ${formatTime(minutesAgo(lastCheckMinAgo, now))}`;
+  const lastCheck = checkedAt ? `payout-svc cập nhật ${formatDayTime(checkedAt)}` : '';
   const steps: Record<ChainState, Omit<Step, 'key'>> = {
     [ChainState.NOT_FOUND]: {
       tone: StepTone.WARN,
-      title: 'Chưa thấy trên chain',
-      detail: checkCount ? `Tự kiểm tra ${checkCount} lần${lastCheck}` : 'Chờ watcher kiểm tra'
+      title: 'Cần xem xét',
+      detail: failureReason ?? (lastCheck || 'Watcher chưa xác nhận được tx')
     },
     [ChainState.PENDING]: {
       tone: StepTone.INFO,
       title: 'Đang chờ xác nhận',
-      detail: `${confirmations ?? 0}/${REQUIRED_CONFIRMATIONS} block${lastCheck}`
+      detail: [payoutStatus, lastCheck].filter(Boolean).join(' · ') || 'Chờ watcher kiểm tra'
     },
     [ChainState.CONFIRMED]: {
       tone: StepTone.DONE,
-      title: `Đủ ${REQUIRED_CONFIRMATIONS} block`,
+      title: block ? `Đã xác nhận ở block #${block}` : 'Đã xác nhận',
       detail: settled
     },
-    [ChainState.FAILED]: { tone: StepTone.DOWN, title: 'Thất bại, đã hoàn tiền', detail: settled },
-    [ChainState.NOT_SENT]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' }
+    [ChainState.FAILED]: {
+      tone: StepTone.DOWN,
+      title: 'Thất bại, đã hoàn tiền',
+      detail: failureReason ? `${failureReason} · ${settled}` : settled
+    },
+    [ChainState.NOT_SENT]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' },
+    [ChainState.QUEUED]: { tone: StepTone.IDLE, title: 'Chờ xác nhận trên chain', detail: '—' }
   };
   return { key: 'chain', ...steps[state] };
 }
 
-function buildSteps(view: WithdrawalView, now: Date): Step[] {
-  const sent: Step = view.txHash
+// Only withdrawals that take the user's 24-hour total over the threshold go through this step
+function approvalStep(view: WithdrawalView): Step[] {
+  if (view.approvable) {
+    return [
+      {
+        key: 'approval',
+        tone: StepTone.WARN,
+        title: 'Chờ quản trị viên duyệt',
+        detail: 'Tổng rút trong 24 giờ vượt ngưỡng duyệt tay, tiền đang được giữ'
+      }
+    ];
+  }
+  if (!view.approvedAt) return [];
+  return [
+    {
+      key: 'approval',
+      tone: StepTone.DONE,
+      title: 'Đã duyệt',
+      detail: formatDayTime(view.approvedAt)
+    }
+  ];
+}
+
+function queuedStep({ queueReason, nextAttemptAt }: WithdrawalView['chain']): Step {
+  const next = nextAttemptAt && `thử lại ${formatDayTime(nextAttemptAt)}`;
+  return {
+    key: 'sent',
+    tone: StepTone.WARN,
+    title: 'Đang xếp hàng, chưa gửi',
+    detail: [queueReasonLabel(queueReason), next].filter(Boolean).join(' · ')
+  };
+}
+
+function sentStep(view: WithdrawalView): Step {
+  if (view.chain.state === ChainState.QUEUED) return queuedStep(view.chain);
+  return view.txHash
     ? {
         key: 'sent',
         tone: StepTone.DONE,
@@ -83,25 +127,32 @@ function buildSteps(view: WithdrawalView, now: Date): Step[] {
         key: 'sent',
         tone: StepTone.IDLE,
         title: 'Chưa gửi lên chain',
-        detail: 'Đang chờ ký và gửi'
+        detail: UNSENT_DETAIL[view.tab] ?? 'Đang chờ ký và gửi'
       };
+}
+
+function buildSteps(view: WithdrawalView): Step[] {
   return [
     {
       key: 'created',
       tone: StepTone.DONE,
-      title: 'Tạo lệnh, giữ tiền',
+      title:
+        view.source === WithdrawalSource.AUTO
+          ? 'Hệ thống tự tạo lệnh, giữ tiền'
+          : 'Tạo lệnh, giữ tiền',
       detail: formatDayTime(view.createdAt)
     },
-    sent,
-    chainStep(view, now)
+    ...approvalStep(view),
+    sentStep(view),
+    chainStep(view)
   ];
 }
 
 // Detail card steps drawn as `.chk` round markers
-export function WithdrawalTimeline({ view, now }: { view: WithdrawalView; now: Date }) {
+export function WithdrawalTimeline({ view }: { view: WithdrawalView }) {
   return (
     <ol className='flex flex-col gap-3'>
-      {buildSteps(view, now).map((step) => {
+      {buildSteps(view).map((step) => {
         const Icon = STEP_ICON[step.tone];
         return (
           <li key={step.key} className='flex gap-2.5'>

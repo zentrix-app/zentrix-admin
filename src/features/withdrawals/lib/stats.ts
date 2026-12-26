@@ -19,6 +19,12 @@ const STAT_DEFS: StatDef[] = [
     include: (r) => r.tab === WithdrawalTab.REVIEW
   },
   {
+    tab: WithdrawalTab.APPROVAL,
+    label: 'Chờ duyệt',
+    highlight: true,
+    include: (r) => r.tab === WithdrawalTab.APPROVAL
+  },
+  {
     tab: WithdrawalTab.RUNNING,
     label: 'Đang chạy',
     include: (r) => r.tab === WithdrawalTab.RUNNING

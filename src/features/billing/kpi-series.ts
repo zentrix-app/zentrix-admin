@@ -1,19 +1,18 @@
 import { ZRange } from '@/components/zentrix/range-select';
-import type { SubscriptionDto } from '@/features/subscriptions/api/types';
-import { BillingOverviewDto, InvoiceDto, InvoiceStatus, PaymentOutcome } from './api/types';
-import { buildSeries, type MrrPoint } from './metrics';
-import { invoiceTotal, monthEnd, monthLabel, round2 } from './utils';
+import { monthLabel, reportMonth } from '@/lib/report-day';
+import { InvoiceStatus, type BillingOverviewDto, type InvoiceDto } from './api/types';
+import { buildSeries, type IsVisible, type MrrPoint } from './metrics';
+import { isLiveAt, measuredAt, sum } from './utils';
 
 export enum BillingKpi {
   MRR = 'MRR',
   ARR = 'ARR',
   PAYING = 'PAYING',
-  OVERDUE = 'OVERDUE',
-  TRIALS = 'TRIALS'
+  OVERDUE = 'OVERDUE'
 }
 
 // KPIs charted as one monthly series instead of the stacked MRR bars
-export type SingleKpi = BillingKpi.PAYING | BillingKpi.OVERDUE | BillingKpi.TRIALS;
+export type SingleKpi = BillingKpi.PAYING | BillingKpi.OVERDUE;
 
 export interface KpiPoint {
   month: string;
@@ -29,49 +28,44 @@ export const RANGE_MONTHS: Partial<Record<ZRange, number>> = {
   [ZRange.MONTHS_12]: 12
 };
 
-const NOT_BILLED = new Set([InvoiceStatus.DRAFT, InvoiceStatus.VOID]);
-
-// Last `count` YYYY-MM months ending with the snapshot month
-export function lastMonths(asOf: string, count: number): string[] {
-  const [y, m] = asOf.split('-').map(Number);
-  return Array.from({ length: count }, (_, i) =>
-    new Date(Date.UTC(y, m - count + i, 1)).toISOString().slice(0, 7)
-  );
-}
-
 interface SeriesInput {
   overview: BillingOverviewDto;
   invoices: InvoiceDto[];
-  subscriptions: SubscriptionDto[];
-  isVisible: (tenantCode: string) => boolean;
+  isVisible: IsVisible;
 }
 
-const paidBy = (invoice: InvoiceDto, day: string): number =>
-  invoice.payments
-    .filter((p) => p.outcome === PaymentOutcome.SUCCEEDED && p.at.slice(0, 10) <= day)
-    .reduce((acc, p) => acc + p.amountUsd, 0);
+const paidBy = (invoice: InvoiceDto, at: number): number =>
+  sum(invoice.payments.filter((p) => Date.parse(p.paidAt) <= at).map((p) => p.amountUsd));
 
-type DayMetric = (input: SeriesInput, day: string) => number;
+const payingAt = ({ overview, isVisible }: SeriesInput, at: number): number =>
+  new Set(
+    overview.segments
+      .filter((s) => isVisible(s.tenantCode) && isLiveAt(s, at))
+      .map((s) => s.tenantCode)
+  ).size;
 
-const DAY_METRIC: Record<SingleKpi, DayMetric> = {
-  [BillingKpi.PAYING]: ({ overview, isVisible }, day) =>
-    new Set(
-      overview.segments
-        .filter((s) => isVisible(s.tenantCode) && s.from <= day && (!s.to || day < s.to))
-        .map((s) => s.tenantCode)
-    ).size,
-  [BillingKpi.OVERDUE]: ({ invoices, isVisible }, day) =>
-    round2(
-      invoices
-        .filter((i) => isVisible(i.tenantCode) && !NOT_BILLED.has(i.status) && i.dueAt < day)
-        .reduce((acc, i) => acc + Math.max(0, invoiceTotal(i) - paidBy(i, day)), 0)
-    ),
-  [BillingKpi.TRIALS]: ({ subscriptions, isVisible }, day) =>
-    subscriptions.filter(
-      (s) =>
-        isVisible(s.tenantCode) && !!s.trialEndsAt && s.startedAt <= day && day <= s.trialEndsAt
-    ).length
-};
+// A void invoice keeps no void date, so it never counts
+function overdueAt({ invoices, isVisible }: SeriesInput, at: number): number {
+  return sum(
+    invoices
+      .filter(
+        (i) =>
+          isVisible(i.tenantCode) &&
+          i.status !== InvoiceStatus.VOID &&
+          !!i.dueAt &&
+          Date.parse(i.dueAt) <= at
+      )
+      .map((i) => Math.max(0, i.totalUsd - paidBy(i, at)))
+  );
+}
+
+// Overdue right now is what the backend says, not a date comparison in the browser
+const overdueNow = ({ invoices, isVisible }: SeriesInput): number =>
+  sum(
+    invoices
+      .filter((i) => isVisible(i.tenantCode) && i.status === InvoiceStatus.OVERDUE)
+      .map((i) => i.outstandingUsd)
+  );
 
 export interface BillingSeries {
   mrr: MrrPoint[];
@@ -81,19 +75,18 @@ export interface BillingSeries {
 // MRR stack plus point-in-time monthly series for the range
 export function buildBillingSeries(input: SeriesInput, months: string[]): BillingSeries {
   const { asOf } = input.overview;
-  const pointsFor = (kpi: SingleKpi): KpiPoint[] =>
+  const pointsFor = (valueAt: (month: string, partial: boolean) => number): KpiPoint[] =>
     months.map((month) => {
-      const end = monthEnd(month);
-      const partial = end > asOf;
-      const value = DAY_METRIC[kpi](input, partial ? asOf : end);
-      return { month, label: monthLabel(month, false), value, partial };
+      const partial = month === reportMonth(asOf);
+      return { month, label: monthLabel(month, false), value: valueAt(month, partial), partial };
     });
   return {
     mrr: buildSeries(input.overview, input.isVisible, months),
     single: {
-      [BillingKpi.PAYING]: pointsFor(BillingKpi.PAYING),
-      [BillingKpi.OVERDUE]: pointsFor(BillingKpi.OVERDUE),
-      [BillingKpi.TRIALS]: pointsFor(BillingKpi.TRIALS)
+      [BillingKpi.PAYING]: pointsFor((month) => payingAt(input, measuredAt(month, asOf))),
+      [BillingKpi.OVERDUE]: pointsFor((month, partial) =>
+        partial ? overdueNow(input) : overdueAt(input, measuredAt(month, asOf))
+      )
     }
   };
 }

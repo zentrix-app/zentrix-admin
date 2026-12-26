@@ -7,14 +7,39 @@ export interface ApiErrorResponse {
 export class ApiError extends Error {
   statusCode: number;
   error?: string;
+  // Stable backend code, when the service sends one
+  code?: string;
 
   constructor(response: ApiErrorResponse) {
     const errorMsg = typeof response.error === 'object' ? response.error?.message : response.error;
     super(response.message || errorMsg || 'An unknown error occurred');
     this.statusCode = response.statusCode;
     this.error = errorMsg;
+    this.code = typeof response.error === 'object' ? response.error?.code : undefined;
     this.name = 'ApiError';
   }
+}
+
+const CONFLICT = 409;
+
+// The backend refused because the record already changed state
+export const isConflict = (err: unknown): err is ApiError =>
+  err instanceof ApiError && err.statusCode === CONFLICT;
+
+// Backend pagination block, passed through by the gateway proxy
+export interface PaginationDto {
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
 export interface RequestOptions extends RequestInit {
@@ -56,6 +81,9 @@ function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unk
   return fullUrl.includes('?') ? `${fullUrl}&${queryString}` : `${fullUrl}?${queryString}`;
 }
 
+// These answer 401 for bad credentials, so a refresh-and-retry would submit them twice
+const SESSION_ROUTE_RE = /\/api\/auth\/(?!admin\/(?!me\/password))/;
+
 // Shared promise across all BaseService instances to prevent Token Rotation collisions
 let activeRefreshPromise: Promise<boolean> | null = null;
 
@@ -78,6 +106,13 @@ export async function executeSingleFlightRefresh(): Promise<boolean> {
   return activeRefreshPromise;
 }
 
+// Plain fetch for bodies BaseService cannot send (multipart); retries once after a 401
+export async function fetchWithRefresh(url: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(url, init);
+  if (res.status !== 401 || !(await executeSingleFlightRefresh())) return res;
+  return fetch(url, init);
+}
+
 /**
  * BaseService class for routing Client requests to Next.js API Gateway endpoints (/api/*)
  * Microservice features inherit from this class and pass their respective domain prefix.
@@ -93,7 +128,7 @@ export class BaseService {
     this.interceptors = interceptors;
   }
 
-  protected async handleResponse<T>(res: Response): Promise<T> {
+  protected async handleResponse<T>(res: Response, envelope = false): Promise<T> {
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json.success === false) {
       const errorObj = json.error;
@@ -121,6 +156,8 @@ export class BaseService {
       throw apiError;
     }
 
+    if (envelope) return json as T;
+
     // Unwrapping Next.js Gateway Response shape: { success: true, data: T }
     if (json && typeof json === 'object' && json.success === true && 'data' in json) {
       return json.data as T;
@@ -132,7 +169,8 @@ export class BaseService {
   protected async request<T>(
     endpoint: string,
     options?: RequestOptions,
-    isRetry: boolean = false
+    isRetry: boolean = false,
+    envelope: boolean = false
   ): Promise<T> {
     const url = buildUrl(this.baseURL, endpoint, options?.params);
 
@@ -149,15 +187,42 @@ export class BaseService {
       res.status === 401 &&
       !isRetry &&
       typeof window !== 'undefined' &&
-      !url.includes('/api/auth/')
+      !SESSION_ROUTE_RE.test(url)
     ) {
       const refreshed = await executeSingleFlightRefresh();
       if (refreshed) {
-        return this.request<T>(endpoint, options, true);
+        return this.request<T>(endpoint, options, true, envelope);
       }
     }
 
-    return this.handleResponse<T>(res);
+    return this.handleResponse<T>(res, envelope);
+  }
+
+  // GET a paginated list, keeping the backend pagination block. A page past the end answers with the last one:
+  // handling the only row of the last page must not leave an empty list on screen
+  public async getPage<T>(
+    endpoint: string,
+    params?: Record<string, unknown> & { page?: number }
+  ): Promise<Page<T>> {
+    const json = await this.request<{ data?: T[]; pagination?: PaginationDto }>(
+      endpoint,
+      { method: 'GET', params },
+      false,
+      true
+    );
+    const items = json.data ?? [];
+    const p = json.pagination;
+    const lastPage = Math.max(p?.total_pages ?? 1, 1);
+    if (p && params?.page && params.page > lastPage) {
+      return this.getPage(endpoint, { ...params, page: lastPage });
+    }
+    return {
+      items,
+      page: p?.page ?? 1,
+      pageSize: p?.page_size ?? items.length,
+      total: p?.total_items ?? items.length,
+      totalPages: p?.total_pages ?? 1
+    };
   }
 
   public async get<T>(
@@ -187,7 +252,9 @@ export class BaseService {
   public async post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'POST',
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...(body !== undefined && {
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+      }),
       ...options
     });
   }
@@ -195,7 +262,9 @@ export class BaseService {
   public async put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PUT',
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...(body !== undefined && {
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+      }),
       ...options
     });
   }
@@ -203,7 +272,9 @@ export class BaseService {
   public async patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
     return this.request<T>(endpoint, {
       method: 'PATCH',
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...(body !== undefined && {
+        body: typeof body === 'string' ? body : JSON.stringify(body)
+      }),
       ...options
     });
   }

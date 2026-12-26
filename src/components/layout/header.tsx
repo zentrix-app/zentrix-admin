@@ -1,9 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { Icons } from '@/components/icons';
-import { ZButton } from '@/components/zentrix/primitives';
-import { ADMIN_ROUTES } from '@/config/admin-nav-config';
+import { NoticeBell } from '@/features/notices/components/notice-bell';
 import { HeaderBreadcrumb } from './header-breadcrumb';
 import { useHeaderSlot } from './header-slot';
 import { MobileMenu } from './mobile-nav';
@@ -13,20 +10,8 @@ import { ThemeToggle } from './theme-toggle';
 export function HeaderActions() {
   return (
     <>
-      <ZButton asChild size='sm' className='max-[520px]:w-8 max-[520px]:px-0'>
-        <Link href={ADMIN_ROUTES.tenantNew} aria-label='Thêm sàn'>
-          <Icons.add /> <span className='max-[520px]:hidden'>Thêm sàn</span>
-        </Link>
-      </ZButton>
       <ThemeToggle />
-      <Link
-        href={ADMIN_ROUTES.notifications}
-        aria-label='Thông báo'
-        className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-[34px] items-center justify-center rounded-xl border'
-      >
-        <Icons.zBell size={16} />
-        <span className='bg-z-badge absolute top-[7px] right-2 size-2 rounded-full shadow-[0_0_0_2px_var(--z-surface)]' />
-      </Link>
+      <NoticeBell />
     </>
   );
 }

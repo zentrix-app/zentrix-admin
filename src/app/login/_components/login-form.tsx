@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Icons } from '@/components/icons';
@@ -30,6 +31,7 @@ const DEFAULT_LOGIN_ERROR = 'Email, mật khẩu hoặc mã 2FA không chính x�
 
 export function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [serverError, setServerError] = React.useState<string>();
 
@@ -64,7 +66,9 @@ export function LoginForm() {
           return;
         }
 
-        toast.success('Xác thực Super Admin thành công! Đang chuyển hướng...', { id: toastId });
+        toast.success('Đăng nhập thành công, đang chuyển hướng…', { id: toastId });
+        // Data cached for a previous account must not show under this one
+        queryClient.clear();
         router.push('/');
         router.refresh();
       } catch (err: unknown) {

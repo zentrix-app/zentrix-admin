@@ -3,7 +3,10 @@
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton, type ZButtonProps } from '@/components/zentrix/primitives';
+import { Capability } from '@/features/team/capabilities';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { usePullStatement } from '../api/queries';
+import { pullErrorText } from '../lib/error-text';
 import { formatShortDate } from '../lib/format';
 import { toastStatementResult } from '../lib/toast-result';
 
@@ -21,6 +24,7 @@ export function RepullButton({
   children,
   ...props
 }: RepullButtonProps) {
+  const { admin, can } = useCurrentAdmin();
   const pull = usePullStatement();
   const day = formatShortDate(date);
 
@@ -31,10 +35,12 @@ export function RepullButton({
         onSuccess: (result) => toastStatementResult(result, `Đã kéo lại sao kê ${day}`),
         onError: (err) =>
           toast.error(`Không kéo lại được sao kê ${day}`, {
-            description: err instanceof Error ? err.message : undefined
+            description: pullErrorText(err)
           })
       }
     );
+
+  if (admin && !can(Capability.PULL_STATEMENT)) return null;
 
   return (
     <ZButton

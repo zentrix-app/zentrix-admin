@@ -1,8 +1,10 @@
 import { Icons } from '@/components/icons';
+import { Capability } from '@/features/team/capabilities';
 
 export enum NavCountKey {
   WITHDRAWALS = 'WITHDRAWALS',
-  STATEMENTS = 'STATEMENTS'
+  STATEMENTS = 'STATEMENTS',
+  INGEST_FAILURES = 'INGEST_FAILURES'
 }
 
 export interface AdminNavItem {
@@ -11,6 +13,8 @@ export interface AdminNavItem {
   icon: keyof typeof Icons;
   description?: string;
   countKey?: NavCountKey;
+  // Right needed to see the entry and open the page; none means every admin
+  capability?: Capability;
   // Shown in the phone bottom tab bar
   mobile?: boolean;
 }
@@ -29,16 +33,22 @@ export const ADMIN_ROUTES = {
   usage: '/usage',
   billing: '/billing',
   flags: '/feature-flags',
+  emails: '/emails',
   withdrawals: '/withdrawals',
+  vault: '/vault',
   statements: '/statements',
   members: '/members',
+  kyc: '/kyc',
+  support: '/support',
+  settlements: '/settlements',
+  reconciliation: '/reconciliation',
+  ingestFailures: '/ingest-failures',
   team: '/team',
-  audit: '/team#audit',
-  notifications: '/notifications',
+  audit: '/audit',
   login: '/login'
 } as const;
 
-// Sidebar groups follow the Redesign canvas; "Thương mại" keeps the SaaS pages reachable
+// Sidebar groups
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: 'Phân tích',
@@ -77,6 +87,44 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         mobile: true
       },
       {
+        title: 'Vault chi trả',
+        url: ADMIN_ROUTES.vault,
+        icon: 'lock',
+        description: 'Trạng thái vault on-chain, ví giữ quyền và sự kiện gần đây',
+        capability: Capability.VIEW_VAULT
+      },
+      {
+        title: 'Đại lý & trader',
+        url: ADMIN_ROUTES.members,
+        icon: 'zUsers',
+        description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn'
+      },
+      {
+        title: 'Xác minh danh tính',
+        url: ADMIN_ROUTES.kyc,
+        icon: 'shieldCheck',
+        description: 'Xem và duyệt hồ sơ giấy tờ của thành viên',
+        capability: Capability.REVIEW_KYC
+      },
+      {
+        title: 'Hỗ trợ',
+        url: ADMIN_ROUTES.support,
+        icon: 'chat',
+        description: 'Yêu cầu hỗ trợ của thành viên',
+        capability: Capability.ANSWER_SUPPORT
+      }
+    ]
+  },
+  {
+    label: 'Đối soát & dữ liệu',
+    items: [
+      {
+        title: 'Đối soát sàn',
+        url: ADMIN_ROUTES.settlements,
+        icon: 'coin',
+        description: 'Tiền từng sàn còn phải trả, kỳ đối soát và giải ngân hoa hồng'
+      },
+      {
         title: 'Sao kê',
         url: ADMIN_ROUTES.statements,
         icon: 'page',
@@ -84,10 +132,40 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         countKey: NavCountKey.STATEMENTS
       },
       {
-        title: 'Đại lý & trader',
-        url: ADMIN_ROUTES.members,
-        icon: 'zUsers',
-        description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn'
+        title: 'Đối chiếu sao kê',
+        url: ADMIN_ROUTES.reconciliation,
+        icon: 'tasks',
+        description: 'So sao kê của sàn với lệnh hệ thống đã ghi nhận theo ngày'
+      },
+      {
+        title: 'Dữ liệu lỗi',
+        url: ADMIN_ROUTES.ingestFailures,
+        icon: 'warning',
+        description: 'Dòng bị từ chối từ sao kê, webhook và hệ thống hoa hồng',
+        countKey: NavCountKey.INGEST_FAILURES
+      }
+    ]
+  },
+  {
+    label: 'Nền tảng',
+    items: [
+      {
+        title: 'Gói dịch vụ',
+        url: ADMIN_ROUTES.plans,
+        icon: 'pro',
+        description: 'Gói, giá và gói đang dùng của từng sàn'
+      },
+      {
+        title: 'Mức sử dụng',
+        url: ADMIN_ROUTES.usage,
+        icon: 'adjustments',
+        description: 'Thành viên, lệnh và lệnh rút của từng sàn so với hạn mức gói'
+      },
+      {
+        title: 'Hoá đơn & doanh thu',
+        url: ADMIN_ROUTES.billing,
+        icon: 'billing',
+        description: 'Hoá đơn theo tháng, ghi nhận thanh toán và doanh thu từ các sàn'
       }
     ]
   },
@@ -95,49 +173,45 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: 'Hệ thống',
     items: [
       {
+        title: 'Cờ tính năng',
+        url: ADMIN_ROUTES.flags,
+        icon: 'settings',
+        description: 'Bật tắt tính năng cho mọi sàn hoặc tắt riêng từng sàn',
+        capability: Capability.VIEW_FLAGS
+      },
+      {
+        title: 'Email',
+        url: ADMIN_ROUTES.emails,
+        icon: 'mail',
+        description: 'Nội dung, người gửi và lịch sử của mọi email hệ thống',
+        capability: Capability.MANAGE_EMAILS
+      },
+      {
         title: 'Nhóm & quyền',
         url: ADMIN_ROUTES.team,
         icon: 'shieldCheck',
-        description: 'Thành viên vận hành, vai trò, phạm vi sàn và nhật ký'
+        description: 'Thêm người, phân quyền theo sàn và cấp lại đăng nhập',
+        capability: Capability.MANAGE_TEAM
       },
       {
-        title: 'Mẫu thông báo',
-        url: ADMIN_ROUTES.notifications,
-        icon: 'zBell',
-        description: 'Email và thông báo trong app gửi cho đại lý, trader'
-      }
-    ]
-  },
-  {
-    label: 'Thương mại',
-    items: [
-      {
-        title: 'Gói dịch vụ',
-        url: ADMIN_ROUTES.plans,
-        icon: 'stack2',
-        description: 'Bảng giá, giới hạn và tính năng của từng gói'
-      },
-      {
-        title: 'Usage & giới hạn',
-        url: ADMIN_ROUTES.usage,
-        icon: 'trendingUp',
-        description: 'Mức sử dụng của từng sàn so với hạn mức gói'
-      },
-      {
-        title: 'Billing',
-        url: ADMIN_ROUTES.billing,
-        icon: 'creditCard',
-        description: 'Hoá đơn, MRR và công nợ của các sàn'
-      },
-      {
-        title: 'Feature flags',
-        url: ADMIN_ROUTES.flags,
-        icon: 'adjustments',
-        description: 'Bật tắt tính năng toàn hệ thống hoặc theo sàn'
+        title: 'Nhật ký thao tác',
+        url: ADMIN_ROUTES.audit,
+        icon: 'history',
+        description: 'Ai đã làm gì, lúc nào, trên sàn nào',
+        capability: Capability.VIEW_AUDIT
       }
     ]
   }
 ];
+
+type Can = (capability: Capability) => boolean;
+
+// Groups an admin may open; until the role is known, pages that need a right stay hidden
+export const visibleNavGroups = (can: Can): AdminNavGroup[] =>
+  ADMIN_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.capability || can(item.capability))
+  })).filter((group) => group.items.length > 0);
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
 
@@ -147,3 +221,13 @@ export function isActivePath(pathname: string, url: string): boolean {
   if (url === '/') return pathname === '/';
   return pathname === url || pathname.startsWith(`${url}/`);
 }
+
+// Pages without a nav entry of their own come first, so they win over their parent
+const GUARDED_ROUTES: { url: string; capability?: Capability }[] = [
+  { url: ADMIN_ROUTES.tenantNew, capability: Capability.MANAGE_TENANT },
+  ...ADMIN_NAV_ITEMS
+];
+
+// Right a direct visit to this path needs
+export const routeCapability = (pathname: string): Capability | undefined =>
+  GUARDED_ROUTES.find((route) => isActivePath(pathname, route.url))?.capability;

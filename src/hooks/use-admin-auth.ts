@@ -37,6 +37,8 @@ export function useAdminAuth() {
       await fetch('/api/auth/logout', { method: 'POST' });
     },
     onSuccess: () => {
+      // The next account must not see this one's role, scope or lists
+      queryClient.clear();
       queryClient.setQueryData(['admin', 'me'], null);
       toast.success('Đã đăng xuất khỏi tài khoản Quản trị!');
       router.push('/login');

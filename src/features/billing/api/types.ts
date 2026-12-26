@@ -8,19 +8,21 @@ export enum InvoiceStatus {
 
 export enum InvoiceLineKind {
   PLAN_FEE = 'PLAN_FEE',
-  REVENUE_SHARE = 'REVENUE_SHARE',
-  ADJUSTMENT = 'ADJUSTMENT'
+  REVENUE_SHARE = 'REVENUE_SHARE'
 }
 
 export enum PaymentMethodKind {
   CARD = 'CARD',
-  BANK_TRANSFER = 'BANK_TRANSFER',
-  NONE = 'NONE'
+  BANK_TRANSFER = 'BANK_TRANSFER'
 }
 
-export enum PaymentOutcome {
-  SUCCEEDED = 'SUCCEEDED',
-  FAILED = 'FAILED'
+// What the email history says about one invoice
+export enum EmailDelivery {
+  SENT = 'SENT',
+  // Issued a moment ago, the email is still on its way
+  PENDING = 'PENDING',
+  FAILED = 'FAILED',
+  NOT_FOUND = 'NOT_FOUND'
 }
 
 export interface InvoiceLineDto {
@@ -37,10 +39,9 @@ export interface InvoiceLineDto {
 
 export interface PaymentDto {
   id: string;
-  at: string;
+  paidAt: string;
   amountUsd: number;
   method: PaymentMethodKind;
-  outcome: PaymentOutcome;
   reference: string;
   note?: string;
 }
@@ -50,25 +51,32 @@ export interface InvoiceDto {
   number: string;
   tenantCode: string;
   periodStart: string;
+  // Exclusive
   periodEnd: string;
-  issuedAt: string;
-  dueAt: string;
+  // Both absent until the invoice is issued
+  issuedAt?: string;
+  dueAt?: string;
   status: InvoiceStatus;
   lines: InvoiceLineDto[];
   payments: PaymentDto[];
+  totalUsd: number;
+  paidUsd: number;
+  outstandingUsd: number;
   note?: string;
 }
 
-export interface PaymentMethodDto {
-  kind: PaymentMethodKind;
-  label: string;
-  detail?: string;
+// Billed revenue share next to the one recomputed from today's trades
+export interface RevenueShareCheckDto {
+  billedBaseUsd: number;
+  currentBaseUsd: number;
+  billedAmountUsd: number;
+  currentAmountUsd: number;
+  mismatch: boolean;
 }
 
-// Paid subscription span used to compute MRR at any date; trials are excluded
+// Paid subscription span used to compute MRR at any time; trials are excluded
 export interface MrrSegmentDto {
   tenantCode: string;
-  planId: string;
   monthlyUsd: number;
   from: string;
   // Exclusive end; open when absent
@@ -79,17 +87,31 @@ export interface RevenueShareDto {
   // YYYY-MM
   month: string;
   tenantCode: string;
-  ratePct: number;
-  commissionUsd: number;
   amountUsd: number;
 }
 
 export interface BillingOverviewDto {
-  // Business day the snapshot describes (YYYY-MM-DD)
+  // Report day the snapshot describes (YYYY-MM-DD)
   asOf: string;
-  // Chart months, oldest first (YYYY-MM)
+  // Chart months, oldest first (YYYY-MM); the last one is still running
   months: string[];
   segments: MrrSegmentDto[];
   revenueShare: RevenueShareDto[];
-  paymentMethods: Record<string, PaymentMethodDto>;
+}
+
+export interface GenerateResultDto {
+  month: string;
+  createdCount: number;
+  existingCount: number;
+  // Tenants with nothing to charge that month
+  skippedCodes: string[];
+}
+
+export interface PaymentInput {
+  invoiceId: string;
+  amountUsd: string;
+  method: PaymentMethodKind;
+  reference: string;
+  note?: string;
+  paidAt: string;
 }

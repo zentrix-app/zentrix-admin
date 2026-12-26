@@ -23,19 +23,6 @@ export function selectedTenants(ds: AnalyticsDataset, q: AnalyticsQuery): string
     .filter((code) => (q.scope === ALL_SCOPE || q.scope === code) && (!ids || ids.includes(code)));
 }
 
-// Cities left after the country and city filters; undefined when unfiltered
-export function selectedCities(ds: AnalyticsDataset, filters: Filters): string[] | undefined {
-  const countries = activeIds(filters, Dim.COUNTRY);
-  const cities = activeIds(filters, Dim.CITY);
-  if (!countries && !cities) return undefined;
-  return ds.options[Dim.CITY]
-    .filter(
-      (c) =>
-        (!countries || countries.includes(c.parent ?? '')) && (!cities || cities.includes(c.id))
-    )
-    .map((c) => c.id);
-}
-
 // Restricts a dimension to one option; null when the current filter already excludes it
 export function narrow(filters: Filters, dim: Dim, id: string): Filters | null {
   const ids = activeIds(filters, dim);

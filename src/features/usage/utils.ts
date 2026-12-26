@@ -1,9 +1,9 @@
 import { METRIC_ORDER } from '@/features/plans/constants';
 import type { PlanDto, SubscriptionDto, UsageDto } from '@/features/subscriptions/api/types';
-import { UsageMetric } from '@/features/subscriptions/api/types';
+import { PlanTier, UsageMetric } from '@/features/subscriptions/api/types';
 import { usageLevel, usageRatio } from '@/features/subscriptions/utils';
 import { HealthLevel, type TenantDto } from '@/features/tenants/api/types';
-import { LEVEL_RANK, USAGE_FILTER_LEVELS } from './constants';
+import { ARCHIVED_PLAN_LABEL, LEVEL_RANK, USAGE_FILTER_LEVELS } from './constants';
 import type { MetricUsage, TenantUsageRow, UsageFilter, UsageSummary } from './types';
 
 const metricOf = (row: TenantUsageRow, metric: UsageMetric): MetricUsage | undefined =>
@@ -18,11 +18,6 @@ export function formatCompact(value: number): string {
   return compactFormat.format(value);
 }
 
-// ISO yyyy-mm-dd to dd/mm/yyyy
-export function formatDay(iso: string): string {
-  return iso.split('-').toReversed().join('/');
-}
-
 export function formatRatio(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
@@ -30,7 +25,7 @@ export function formatRatio(ratio: number): string {
 export function worstLevel(levels: HealthLevel[]): HealthLevel {
   return levels.reduce(
     (worst, level) => (LEVEL_RANK[level] > LEVEL_RANK[worst] ? level : worst),
-    HealthLevel.OK
+    HealthLevel.NONE
   );
 }
 
@@ -41,30 +36,36 @@ interface UsageSources {
   tenants: TenantDto[];
 }
 
+// A plan missing from the list was archived; a canceled subscription may still carry its name
+function planOf(usage: UsageDto, plans: Map<string, PlanDto>, sub?: SubscriptionDto) {
+  if (!usage.planId) return undefined;
+  const plan = plans.get(usage.planId);
+  if (plan) return { name: plan.name, tier: plan.tier };
+  if (sub?.planId === usage.planId) return { name: sub.planName, tier: sub.planTier };
+  return { name: ARCHIVED_PLAN_LABEL, tier: PlanTier.STARTER };
+}
+
 export function buildUsageRows({ usage, subscriptions, plans, tenants }: UsageSources) {
-  const subByCode = new Map(subscriptions.map((s) => [s.tenantCode, s]));
+  const subById = new Map(subscriptions.map((s) => [s.tenantId, s]));
   const planById = new Map(plans.map((p) => [p.id, p]));
-  const tenantByCode = new Map(tenants.map((t) => [t.code, t]));
+  const tenantById = new Map(tenants.map((t) => [t.id, t]));
 
   return usage.map<TenantUsageRow>((u) => {
-    const subscription = subByCode.get(u.tenantCode);
-    const plan = subscription ? planById.get(subscription.planId) : undefined;
     const metrics = METRIC_ORDER.map<MetricUsage>((metric) => {
       const value = u.values[metric];
-      const limit = plan?.limits[metric] ?? null;
+      const limit = u.limits?.[metric] ?? null;
       return {
         metric,
         value,
         limit,
         ratio: usageRatio(value, limit),
-        level: usageLevel(value, limit)
+        level: u.limits ? usageLevel(value, limit) : HealthLevel.NONE
       };
     });
     return {
       code: u.tenantCode,
-      tenant: tenantByCode.get(u.tenantCode),
-      plan,
-      subscription,
+      tenant: tenantById.get(u.tenantId),
+      plan: planOf(u, planById, subById.get(u.tenantId)),
       periodStart: u.periodStart,
       periodEnd: u.periodEnd,
       metrics,
@@ -86,7 +87,7 @@ export function summarizeUsage(rows: TenantUsageRow[]): UsageSummary {
   return {
     nearCount: rows.filter((r) => r.level === HealthLevel.WARN).length,
     overCount: rows.filter((r) => r.level === HealthLevel.DOWN).length,
-    apiCalls: metricTotal(rows, UsageMetric.API_CALLS),
+    members: metricTotal(rows, UsageMetric.MEMBERS),
     trades: metricTotal(rows, UsageMetric.TRADES)
   };
 }

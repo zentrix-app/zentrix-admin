@@ -2,12 +2,16 @@ import * as React from 'react';
 import { usePlans, useSubscriptions, useUsage } from '@/features/subscriptions/api/queries';
 import { useTenants } from '@/features/tenants/api/queries';
 import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
-import { USAGE_KPI_SORT } from './constants';
+import { queryGroup } from '@/lib/query-group';
+import { reportMonth, shiftMonth } from '@/lib/report-day';
+import { USAGE_KPI_SORT, USAGE_MONTHS } from './constants';
 import { UsageFilter, UsageKpi } from './types';
 import { buildUsageRows, filterUsageRows, sortUsageRows, summarizeUsage } from './utils';
 
 export function useUsageData() {
-  const usage = useUsage();
+  const currentMonth = reportMonth();
+  const [month, setMonth] = React.useState(currentMonth);
+  const usage = useUsage(month);
   const subscriptions = useSubscriptions();
   const plans = usePlans();
   const tenants = useTenants();
@@ -39,11 +43,11 @@ export function useUsageData() {
       : (tenants.data?.find((t) => t.code === scope)?.name ?? scope);
 
   return {
-    isLoading: usage.isLoading || subscriptions.isLoading || plans.isLoading,
+    ...queryGroup([usage, subscriptions, plans, tenants]),
+    month,
+    setMonth,
+    months: Array.from({ length: USAGE_MONTHS }, (_, i) => shiftMonth(currentMonth, -i)),
     scopeLabel,
-    period: scopedRows[0]
-      ? { start: scopedRows[0].periodStart, end: scopedRows[0].periodEnd }
-      : null,
     scopedRows,
     rows,
     summary,

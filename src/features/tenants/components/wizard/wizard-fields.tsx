@@ -4,7 +4,6 @@ import * as React from 'react';
 import { useStore } from '@tanstack/react-form';
 import { useFieldContext, useFormContext } from '@/components/ui/form-context';
 import { zFieldClass } from '@/components/zentrix/primitives';
-import { ZSelect, type ZSelectOption } from '@/components/zentrix/z-select';
 import { ZSwitch } from '@/components/zentrix/z-switch';
 import { cn } from '@/lib/utils';
 import { LABEL_CLASS } from './field-styles';
@@ -78,26 +77,6 @@ export function WizardTextField({
           {note}
         </div>
       )}
-    </div>
-  );
-}
-
-export function WizardSelectField({ label, options }: { label: string; options: ZSelectOption[] }) {
-  const field = useFieldContext();
-  const value = useStore(field.store, (s) => s.value) as string;
-  const id = `wiz-${field.name}`;
-  return (
-    <div>
-      <label htmlFor={id} className={LABEL_CLASS}>
-        {label}
-      </label>
-      <ZSelect
-        id={id}
-        value={value}
-        onValueChange={field.handleChange}
-        options={options}
-        className='text-[15px] data-[size=default]:h-11'
-      />
     </div>
   );
 }

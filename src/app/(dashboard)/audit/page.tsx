@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation';
+import { AuditView } from '@/features/team/components/audit-view';
 
-// The audit log lives on the team page now
 export default function AuditPage() {
-  redirect('/team#audit');
+  return <AuditView />;
 }

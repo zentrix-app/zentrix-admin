@@ -12,10 +12,13 @@ import {
 import { ZTenantMark } from '@/components/zentrix/primitives';
 import { useTenants } from '@/features/tenants/api/queries';
 import { TenantStatus } from '@/features/tenants/api/types';
+import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { ALL_TENANTS, useTenantScope } from '@/features/tenants/tenant-scope';
+import { hasFailed } from '@/lib/query-group';
 
 const ALL_LABEL = 'Tất cả sàn';
 const LOADING_LABEL = 'Đang tải…';
+const FAILED_LABEL = 'Không tải được danh sách sàn';
 
 function AllMark() {
   return (
@@ -28,11 +31,13 @@ function AllMark() {
 export function TenantScopeSwitcher() {
   const { scope, setScope } = useTenantScope();
   // isPending (not isLoading) matches between the server render and hydration
-  const { data: tenants = [], isPending } = useTenants();
+  const query = useTenants();
+  const { data: tenants = [], isPending } = query;
   const current = tenants.find((t) => t.code === scope);
   const running = tenants.filter((t) => t.status === TenantStatus.ACTIVE).length;
-  const summary = isPending ? LOADING_LABEL : `${tenants.length} sàn · ${running} đang chạy`;
-  const sub = current ? current.domain : summary;
+  const counted = hasFailed(query) ? FAILED_LABEL : `${tenants.length} sàn · ${running} đang chạy`;
+  const summary = isPending ? LOADING_LABEL : counted;
+  const sub = current ? current.code : summary;
 
   return (
     <DropdownMenu>
@@ -62,6 +67,7 @@ export function TenantScopeSwitcher() {
           {scope === ALL_TENANTS && <Icons.check className='text-z-primary size-4' />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
+        <TenantsLoadNote query={query} />
         {tenants.map((t) => (
           <DropdownMenuItem
             key={t.code}
@@ -71,7 +77,7 @@ export function TenantScopeSwitcher() {
             <ZTenantMark initial={t.initial} tone={t.markTone} />
             <span className='min-w-0 flex-1'>
               <span className='block truncate font-semibold'>{t.name}</span>
-              <span className='text-z-muted block font-mono text-[11px]'>{t.domain}</span>
+              <span className='text-z-muted block font-mono text-[11px]'>{t.code}</span>
             </span>
             {scope === t.code && <Icons.check className='text-z-primary size-4' />}
           </DropdownMenuItem>

@@ -1,21 +1,17 @@
 'use client';
 
-import * as React from 'react';
+import { toast } from 'sonner';
 import { z } from 'zod';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog';
+import { Icons } from '@/components/icons';
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { ZButton } from '@/components/zentrix/primitives';
 import { ZSwitch } from '@/components/zentrix/z-switch';
-import { cn } from '@/lib/utils';
-import { WebhookEvent, type WebhookEndpointDto } from '../api/types';
-import { WEBHOOK_EVENT_HINT } from '../constants';
+import { ZTextField } from '@/components/zentrix/z-text-field';
+import { ZModal } from '@/features/withdrawals/components/z-modal';
+import { useCreateEndpoint, useUpdateEndpoint } from '../api/queries';
+import { WebhookEvent, WebhookStatus, type WebhookEndpointDto } from '../api/types';
+import { MAX_URL_LENGTH, WEBHOOK_EVENT_HINT } from '../constants';
+import { developerErrorText } from '../utils';
 import { CheckboxList } from './checkbox-list';
 
 const HTTPS = 'https://';
@@ -24,13 +20,10 @@ const endpointSchema = z.object({
   url: z
     .string()
     .trim()
-    .url('URL không hợp lệ')
-    .refine((v) => v.startsWith(HTTPS), 'Endpoint phải dùng HTTPS'),
+    .refine((v) => URL.canParse(v) && v.startsWith(HTTPS), 'Nhập địa chỉ https hợp lệ'),
   events: z.array(z.enum(WebhookEvent)).min(1, 'Chọn ít nhất một sự kiện'),
   enabled: z.boolean()
 });
-
-export type EndpointValues = z.infer<typeof endpointSchema>;
 
 const EVENT_OPTIONS = Object.values(WebhookEvent).map((e) => ({
   value: e,
@@ -40,108 +33,103 @@ const EVENT_OPTIONS = Object.values(WebhookEvent).map((e) => ({
 }));
 
 interface WebhookDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  tenantId: string;
   // Edit mode when set
-  endpoint: WebhookEndpointDto | null;
-  initialValues: EndpointValues;
-  onSave: (values: EndpointValues) => void;
+  endpoint?: WebhookEndpointDto;
+  onClose: () => void;
+  // Receives the signing secret, which the backend never returns again
+  onCreated: (secret: string) => void;
 }
 
-export function WebhookDialog({
-  open,
-  onOpenChange,
-  endpoint,
-  initialValues,
-  onSave
-}: WebhookDialogProps) {
+export function WebhookDialog({ tenantId, endpoint, onClose, onCreated }: WebhookDialogProps) {
+  const create = useCreateEndpoint(tenantId);
+  const update = useUpdateEndpoint(tenantId);
+  const pending = create.isPending || update.isPending;
   const form = useAppForm({
-    defaultValues: initialValues,
+    defaultValues: {
+      url: endpoint?.url ?? '',
+      events: endpoint?.events ?? [WebhookEvent.TRADE_CREATED],
+      enabled: endpoint?.status !== WebhookStatus.DISABLED
+    },
     validators: { onSubmit: endpointSchema },
-    onSubmit: ({ value }) => {
-      onSave({ ...value, url: value.url.trim() });
-      onOpenChange(false);
+    onSubmit: async ({ value }) => {
+      const input = { url: value.url.trim(), events: value.events };
+      try {
+        if (!endpoint) return onCreated(await create.mutateAsync(input));
+        await update.mutateAsync({ id: endpoint.id, ...input, enabled: value.enabled });
+        toast.success('Đã lưu endpoint');
+        onClose();
+      } catch (err) {
+        toast.error(developerErrorText(err, 'Chưa lưu được endpoint'));
+      }
     }
   });
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    void form.handleSubmit();
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='bg-z-surface border-z-card-line text-z-fg shadow-z-pop rounded-xl p-6 sm:max-w-[520px]'>
-        <DialogHeader>
-          <DialogTitle className='text-[16px] font-semibold'>
-            {endpoint ? 'Sửa endpoint' : 'Thêm endpoint'}
-          </DialogTitle>
-          <DialogDescription className='text-z-muted text-[13px]'>
-            Zentrix gửi POST có chữ ký HMAC tới URL này mỗi khi sự kiện xảy ra.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} className='flex flex-col gap-4' noValidate>
-          <form.AppField name='url'>
-            {(field) => (
-              <div>
-                <label htmlFor='webhook-url' className={zText.label}>
-                  URL endpoint
-                </label>
-                <input
-                  id='webhook-url'
-                  type='url'
-                  inputMode='url'
-                  autoComplete='off'
-                  placeholder='https://api.san-cua-ban.com/hooks/zentrix'
-                  className={cn(zFieldClass, 'font-mono text-[12.5px]')}
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
-                  aria-invalid={field.state.meta.errors.length > 0}
-                />
-                {field.state.meta.errors[0] && (
-                  <p className='text-z-down-text mt-1.5 mb-0 text-[12px]'>
-                    {field.state.meta.errors[0].message}
-                  </p>
-                )}
-              </div>
-            )}
-          </form.AppField>
-          <form.AppField name='events'>
-            {(field) => (
-              <CheckboxList
-                idPrefix='webhook-event'
-                legend='Sự kiện đăng ký'
-                options={EVENT_OPTIONS}
-                value={field.state.value}
-                onChange={field.handleChange}
-                error={field.state.meta.errors[0]?.message}
+    <ZModal
+      open
+      onOpenChange={(open) => !open && !pending && onClose()}
+      tone='pri'
+      icon={<Icons.zLink className='size-4' />}
+      title={endpoint ? 'Sửa endpoint' : 'Thêm endpoint'}
+      subtitle='Zentrix gửi mỗi sự kiện tới địa chỉ này, có chữ ký để sàn kiểm tra'
+      footer={
+        <>
+          <ZButton onClick={onClose} disabled={pending}>
+            Huỷ
+          </ZButton>
+          <ZButton variant='primary' disabled={pending} onClick={() => void form.handleSubmit()}>
+            {pending && <Icons.spinner className='size-4 animate-spin' />}
+            {endpoint ? 'Lưu thay đổi' : 'Thêm endpoint'}
+          </ZButton>
+        </>
+      }
+    >
+      <form.Field name='url'>
+        {(field) => (
+          <ZTextField
+            id='webhook-url'
+            label='Địa chỉ nhận'
+            type='url'
+            inputMode='url'
+            placeholder='https://api.san.example/hooks/zentrix'
+            maxLength={MAX_URL_LENGTH}
+            className='font-mono text-[12.5px]'
+            value={field.state.value}
+            onValueChange={field.handleChange}
+            onBlur={field.handleBlur}
+            errors={field.state.meta.errors}
+          />
+        )}
+      </form.Field>
+      <form.Field name='events'>
+        {(field) => (
+          <CheckboxList
+            idPrefix='webhook-event'
+            legend='Sự kiện'
+            options={EVENT_OPTIONS}
+            value={field.state.value}
+            onChange={field.handleChange}
+            error={field.state.meta.errors[0]?.message}
+          />
+        )}
+      </form.Field>
+      {endpoint && (
+        <form.Field name='enabled'>
+          {(field) => (
+            <div className='flex items-center justify-between gap-3'>
+              <label htmlFor='webhook-enabled' className='text-[13px] font-medium'>
+                Gửi sự kiện tới endpoint này
+              </label>
+              <ZSwitch
+                id='webhook-enabled'
+                checked={field.state.value}
+                onCheckedChange={field.handleChange}
               />
-            )}
-          </form.AppField>
-          <form.AppField name='enabled'>
-            {(field) => (
-              <div className='flex items-center justify-between gap-3'>
-                <label htmlFor='webhook-enabled' className='text-[13px] font-medium'>
-                  Bật gửi sự kiện
-                </label>
-                <ZSwitch
-                  id='webhook-enabled'
-                  checked={field.state.value}
-                  onCheckedChange={field.handleChange}
-                />
-              </div>
-            )}
-          </form.AppField>
-          <DialogFooter className='gap-2.5'>
-            <ZButton onClick={() => onOpenChange(false)}>Huỷ</ZButton>
-            <ZButton type='submit' variant='primary'>
-              {endpoint ? 'Lưu thay đổi' : 'Thêm endpoint'}
-            </ZButton>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+            </div>
+          )}
+        </form.Field>
+      )}
+    </ZModal>
   );
 }

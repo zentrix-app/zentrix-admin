@@ -1,14 +1,15 @@
-import { CHAIN_LABEL, REQUIRED_CONFIRMATIONS } from '../constants';
+import { CHAIN_LABEL } from '../constants';
 import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
 import { formatDayTime, formatDuration, minutesBetween } from './format';
 
 export function chainLabel(view: WithdrawalView): string {
-  const { state, confirmations } = view.chain;
-  if (state === ChainState.PENDING && confirmations !== undefined) {
-    return `${CHAIN_LABEL[state]} · ${confirmations}/${REQUIRED_CONFIRMATIONS}`;
-  }
-  return CHAIN_LABEL[state];
+  const { state, block } = view.chain;
+  return state === ChainState.CONFIRMED && block
+    ? `${CHAIN_LABEL[state]} · #${block}`
+    : CHAIN_LABEL[state];
 }
+
+const UNSENT = new Set([ChainState.NOT_SENT, ChainState.QUEUED]);
 
 export interface SentHint {
   text: string;
@@ -21,8 +22,9 @@ export function sentHint(view: WithdrawalView, now: Date): SentHint {
   const waited = formatDuration(minutesBetween(since, now));
   const hints: Record<WithdrawalTab, SentHint> = {
     [WithdrawalTab.REVIEW]: { text: `chờ ${waited}`, className: 'text-z-warn-text' },
+    [WithdrawalTab.APPROVAL]: { text: `chờ duyệt ${waited}`, className: 'text-z-warn-text' },
     [WithdrawalTab.RUNNING]: {
-      text: view.chain.state === ChainState.NOT_SENT ? `tạo ${waited} trước` : `chờ ${waited}`,
+      text: UNSENT.has(view.chain.state) ? `tạo ${waited} trước` : `chờ ${waited}`,
       className: 'text-z-muted'
     },
     [WithdrawalTab.SUCCESS]: {

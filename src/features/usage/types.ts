@@ -1,4 +1,4 @@
-import type { PlanDto, SubscriptionDto, UsageMetric } from '@/features/subscriptions/api/types';
+import type { PlanTier, UsageMetric } from '@/features/subscriptions/api/types';
 import type { HealthLevel, TenantDto } from '@/features/tenants/api/types';
 
 export enum UsageFilter {
@@ -10,14 +10,14 @@ export enum UsageFilter {
 export enum UsageKpi {
   NEAR = 'NEAR',
   OVER = 'OVER',
-  API = 'API',
+  MEMBERS = 'MEMBERS',
   TRADES = 'TRADES'
 }
 
 export interface MetricUsage {
   metric: UsageMetric;
   value: number;
-  // null means unlimited
+  // null means unlimited, or no plan at all when the level is NONE
   limit: number | null;
   ratio: number;
   level: HealthLevel;
@@ -26,9 +26,10 @@ export interface MetricUsage {
 export interface TenantUsageRow {
   code: string;
   tenant?: TenantDto;
-  plan?: PlanDto;
-  subscription?: SubscriptionDto;
+  // Absent when the tenant had no plan that month
+  plan?: { name: string; tier: PlanTier };
   periodStart: string;
+  // Exclusive
   periodEnd: string;
   metrics: MetricUsage[];
   // Worst level across metrics
@@ -38,6 +39,6 @@ export interface TenantUsageRow {
 export interface UsageSummary {
   nearCount: number;
   overCount: number;
-  apiCalls: number;
+  members: number;
   trades: number;
 }

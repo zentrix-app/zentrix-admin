@@ -1,13 +1,13 @@
 import type { Icons } from '@/components/icons';
 import { ZRange } from '@/components/zentrix/range-select';
 
-// Saved dashboard views listed in the sidebar; sample presets until views are stored server-side
+// Built-in dashboard views listed in the sidebar; they work on any tenant set
 export enum SavedViewId {
   ALL = 'all',
   LARGE_WITHDRAWALS = 'large-withdrawals',
-  CLAWBACK_EXNESS = 'clawback-exness',
-  NEW_F1_SANB = 'new-f1-sanb',
-  XAU_VN = 'xau-vn'
+  CLAWBACK = 'clawback',
+  NEW_F1 = 'new-f1',
+  UNOWNED = 'unowned'
 }
 
 export interface SavedView {
@@ -27,19 +27,14 @@ export const SAVED_VIEWS: SavedView[] = [
     range: ZRange.DAYS_7,
     icon: 'zWallet'
   },
+  { id: SavedViewId.CLAWBACK, label: 'Thu hồi', range: ZRange.DAYS_7, icon: 'zUndo' },
+  { id: SavedViewId.NEW_F1, label: 'F1 mới', range: ZRange.DAYS_30, icon: 'zUserPlus' },
   {
-    id: SavedViewId.CLAWBACK_EXNESS,
-    label: 'Thu hồi · Exness',
-    range: ZRange.DAYS_7,
-    icon: 'zUndo'
-  },
-  {
-    id: SavedViewId.NEW_F1_SANB,
-    label: 'F1 mới · [Sàn B]',
+    id: SavedViewId.UNOWNED,
+    label: 'Lệnh chưa có chủ',
     range: ZRange.DAYS_30,
-    icon: 'zUserPlus'
-  },
-  { id: SavedViewId.XAU_VN, label: 'XAUUSD · Việt Nam', range: ZRange.DAYS_90, icon: 'zGlobe' }
+    icon: 'zLayers'
+  }
 ];
 
 // Short range tag shown at the end of a saved view row ("30n")

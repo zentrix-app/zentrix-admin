@@ -1,9 +1,31 @@
 import type { StatementStatus } from '@/features/tenants/api/types';
 
 export enum StatementSource {
-  AUTO = 'auto',
-  ADMIN_UPLOAD = 'admin_upload',
-  HOLIDAY = 'holiday'
+  AUTO = 'PULL',
+  ADMIN_UPLOAD = 'UPLOAD'
+}
+
+export enum SubmissionStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED'
+}
+
+// A statement a broker's own account sent for approval
+export interface StatementSubmission {
+  id: string;
+  tenantId: string;
+  // Statement business day, YYYY-MM-DD
+  date: string;
+  fileName: string;
+  tradeCount: number;
+  clawbackCount: number;
+  rebateUsd: string;
+  clawbackUsd: string;
+  status: SubmissionStatus;
+  rejectReason: string;
+  submittedBy: string;
+  createdAt: string;
 }
 
 export interface RejectedLine {
@@ -12,21 +34,20 @@ export interface RejectedLine {
   reason: string;
 }
 
+// One processed statement as broker-svc stored it
 export interface StatementRow {
   id: string;
+  tenantId: string;
   tenantCode: string;
   // Statement business day, YYYY-MM-DD
   date: string;
   status: StatementStatus;
-  tradeCount?: number;
-  revokedCount?: number;
-  commissionUsd?: number;
   source: StatementSource;
-  sourceNote?: string;
-  pulledAt?: string;
-  receivedLines?: number;
-  totalsMatch?: boolean;
-  rejected: RejectedLine[];
+  receivedAt: string;
+  linesTotal: number;
+  linesAccepted: number;
+  linesRejected: number;
+  error?: string;
 }
 
 // broker-svc statement processing result (CSV upload and pull share it)

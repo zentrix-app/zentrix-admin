@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton, zFieldClass } from '@/components/zentrix/primitives';
@@ -15,18 +16,22 @@ interface CopyFieldProps {
 }
 
 export function CopyField({ id, value, label, compact, inputClassName }: CopyFieldProps) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       toast.success(`Đã sao chép ${label}`);
     } catch {
-      toast.error('Không sao chép được, hãy chọn và copy thủ công');
+      // Clipboard is missing on plain-HTTP LAN origins; leave the text selected
+      inputRef.current?.select();
+      toast.error('Không tự sao chép được. Nội dung đã được chọn, hãy nhấn Ctrl+C');
     }
   };
 
   return (
     <div className='flex gap-2'>
       <input
+        ref={inputRef}
         id={id}
         readOnly
         value={value}

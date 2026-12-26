@@ -24,6 +24,8 @@ interface WithdrawalListCardProps {
   loading: boolean;
   activeId?: string;
   onActivate: (id: string) => void;
+  // Read-only accounts cannot select rows to recheck
+  canRecheck: boolean;
   checked: Set<string>;
   checkedCount: number;
   onToggle: (id: string) => void;
@@ -40,6 +42,7 @@ export function WithdrawalListCard({
   loading,
   activeId,
   onActivate,
+  canRecheck,
   checked,
   checkedCount,
   onToggle,
@@ -82,17 +85,19 @@ export function WithdrawalListCard({
         activeId={activeId}
         onActivate={onActivate}
         checked={checked}
-        onToggle={onToggle}
+        onToggle={canRecheck ? onToggle : undefined}
       />
-      <div className='border-z-line flex flex-wrap items-center gap-2.5 border-t px-5 py-3 text-[12px] max-[760px]:px-4'>
-        <span className='text-z-muted'>Chọn nhiều để</span>
-        <ZButton size='sm' onClick={onRecheck} disabled={checkedCount === 0 || rechecking}>
-          {rechecking ? <Icons.spinner className='animate-spin' /> : <Icons.zTrades />}
-          Kiểm tra lại trên chain
-          {checkedCount > 0 && ` (${checkedCount})`}
-        </ZButton>
-        <span className='text-z-muted text-[11px]'>Hoàn tiền chỉ làm từng lệnh</span>
-      </div>
+      {canRecheck && (
+        <div className='border-z-line flex flex-wrap items-center gap-2.5 border-t px-5 py-3 text-[12px] max-[760px]:px-4'>
+          <span className='text-z-muted'>Chọn nhiều để</span>
+          <ZButton size='sm' onClick={onRecheck} disabled={checkedCount === 0 || rechecking}>
+            {rechecking ? <Icons.spinner className='animate-spin' /> : <Icons.zTrades />}
+            Kiểm tra lại trên chain
+            {checkedCount > 0 && ` (${checkedCount})`}
+          </ZButton>
+          <span className='text-z-muted text-[11px]'>Hoàn tiền chỉ làm từng lệnh</span>
+        </div>
+      )}
     </ZCard>
   );
 }

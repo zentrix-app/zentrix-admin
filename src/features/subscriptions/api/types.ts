@@ -16,26 +16,16 @@ export enum SubscriptionStatus {
   CANCELED = 'CANCELED'
 }
 
-// Metered dimensions a plan can cap
+// The four figures the backend can count and a plan can cap
 export enum UsageMetric {
   MEMBERS = 'MEMBERS',
   TRADES = 'TRADES',
-  API_CALLS = 'API_CALLS',
   PAYOUTS = 'PAYOUTS',
   OPERATORS = 'OPERATORS'
 }
 
-// Capabilities a plan unlocks; feature flags can override per tenant
-export enum PlanFeature {
-  CUSTOM_DOMAIN = 'CUSTOM_DOMAIN',
-  SSO_SAML = 'SSO_SAML',
-  WEBHOOKS = 'WEBHOOKS',
-  API_ACCESS = 'API_ACCESS',
-  MULTI_WALLET = 'MULTI_WALLET',
-  WHITE_LABEL = 'WHITE_LABEL',
-  PRIORITY_SUPPORT = 'PRIORITY_SUPPORT',
-  AUDIT_EXPORT = 'AUDIT_EXPORT'
-}
+// null means unlimited
+export type PlanLimits = Record<UsageMetric, number | null>;
 
 export interface PlanDto {
   id: string;
@@ -45,28 +35,40 @@ export interface PlanDto {
   monthlyPriceUsd: number;
   // Revenue share on processed commission, in percent
   revenueSharePct: number;
-  // null means unlimited
-  limits: Record<UsageMetric, number | null>;
-  features: PlanFeature[];
-  isPublic: boolean;
+  limits: PlanLimits;
+  tenantCount: number;
 }
 
 export interface SubscriptionDto {
+  id: string;
+  tenantId: string;
   tenantCode: string;
   planId: string;
+  // Kept on the row: a canceled subscription can point at an archived plan
+  planName: string;
+  planTier: PlanTier;
   status: SubscriptionStatus;
   cycle: BillingCycle;
-  startedAt: string;
-  currentPeriodEnd: string;
-  trialEndsAt?: string;
+  // Monthly price in force
+  monthlyPriceUsd: number;
   // Negotiated monthly price when it differs from the plan list price
   customPriceUsd?: number;
-  seats: number;
+  revenueSharePct: number;
+  startedAt: string;
+  // Exclusive
+  currentPeriodEnd: string;
+  trialEndsAt?: string;
 }
 
 export interface UsageDto {
+  tenantId: string;
   tenantCode: string;
+  month: string;
   periodStart: string;
+  // Exclusive
   periodEnd: string;
+  planId?: string;
   values: Record<UsageMetric, number>;
+  // Absent when the tenant had no plan that month
+  limits?: PlanLimits;
 }

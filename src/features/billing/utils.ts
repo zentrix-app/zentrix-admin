@@ -1,63 +1,32 @@
-import type { PlanDto, SubscriptionDto } from '@/features/subscriptions/api/types';
-import { InvoiceDto, InvoiceLineKind, MrrSegmentDto, PaymentOutcome } from './api/types';
+import { monthEndMs, reportMonth } from '@/lib/report-day';
+import type { InvoiceDto, InvoiceLineKind, MrrSegmentDto } from './api/types';
 
 const DAY_MS = 86_400_000;
+const PCT = 100;
+const CENTS = 100;
 
-export const round2 = (n: number): number => Math.round(n * 100) / 100;
+export const round2 = (n: number): number => Math.round(n * CENTS) / CENTS;
 
-// Negotiated price wins over the plan list price
-export const monthlyPriceOf = (sub: SubscriptionDto, plan: PlanDto): number =>
-  sub.customPriceUsd ?? plan.monthlyPriceUsd;
-
-export const invoiceTotal = (invoice: InvoiceDto): number =>
-  round2(invoice.lines.reduce((acc, l) => acc + l.amountUsd, 0));
+export const sum = (values: number[]): number => round2(values.reduce((a, v) => a + v, 0));
 
 export const linesTotal = (invoice: InvoiceDto, kind: InvoiceLineKind): number =>
-  round2(invoice.lines.filter((l) => l.kind === kind).reduce((acc, l) => acc + l.amountUsd, 0));
+  sum(invoice.lines.filter((l) => l.kind === kind).map((l) => l.amountUsd));
 
-export const amountPaid = (invoice: InvoiceDto): number =>
-  round2(
-    invoice.payments
-      .filter((p) => p.outcome === PaymentOutcome.SUCCEEDED)
-      .reduce((acc, p) => acc + p.amountUsd, 0)
-  );
+// Instant a month is measured at: its last millisecond, or "still open" for the running month
+export const measuredAt = (month: string, asOf: string): number =>
+  month >= reportMonth(asOf) ? Number.MAX_SAFE_INTEGER : monthEndMs(month) - 1;
 
-// Monthly recurring revenue of paid segments live on the given day
-export function mrrAt(segments: MrrSegmentDto[], isoDate: string): number {
-  return round2(
-    segments
-      .filter((s) => s.from <= isoDate && (!s.to || isoDate < s.to))
-      .reduce((acc, s) => acc + s.monthlyUsd, 0)
-  );
-}
+export const isLiveAt = (segment: MrrSegmentDto, at: number): boolean =>
+  Date.parse(segment.from) <= at && (!segment.to || at < Date.parse(segment.to));
 
-const toUtc = (iso: string): number => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+// Monthly recurring revenue of the paid segments live at the given instant
+export const mrrAt = (segments: MrrSegmentDto[], at: number): number =>
+  sum(segments.filter((s) => isLiveAt(s, at)).map((s) => s.monthlyUsd));
 
-export const daysBetween = (fromIso: string, toIso: string): number =>
-  Math.round((toUtc(toIso) - toUtc(fromIso)) / DAY_MS);
+// Whole days between two report days (YYYY-MM-DD)
+export const daysBetween = (fromDay: string, toDay: string): number =>
+  Math.round((Date.parse(toDay) - Date.parse(fromDay)) / DAY_MS);
 
-export const addDays = (iso: string, days: number): string =>
-  new Date(toUtc(iso) + days * DAY_MS).toISOString().slice(0, 10);
-
-// Last calendar day of a YYYY-MM month
-export function monthEnd(month: string): string {
-  const [y, m] = month.split('-').map(Number);
-  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-}
-
-// ISO dates are formatted by splitting to avoid timezone shifts
-export function formatDate(iso: string): string {
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return `${d}/${m}/${y}`;
-}
-
-export const formatDayMonth = (iso: string): string => formatDate(iso).slice(0, 5);
-
-// 2026-11 → "T11/2026"
-export function monthLabel(month: string, withYear = true): string {
-  const [y, m] = month.split('-');
-  return withYear ? `T${Number(m)}/${y}` : `T${Number(m)}`;
-}
-
-export const pctChange = (current: number, previous: number): number =>
-  previous ? ((current - previous) / previous) * 100 : 0;
+// Undefined without a base: growth from zero has no percentage
+export const pctChange = (current: number, previous: number): number | undefined =>
+  previous ? ((current - previous) / previous) * PCT : undefined;

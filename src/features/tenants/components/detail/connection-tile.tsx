@@ -1,15 +1,15 @@
 import * as React from 'react';
-import { ZIconTile, ZPill } from '@/components/zentrix/primitives';
+import Link from 'next/link';
+import { ZButton, ZIconTile, ZPill } from '@/components/zentrix/primitives';
 import type { TenantSignal } from '../../api/types';
 import { EMPTY_VALUE, HEALTH_TONE } from '../../constants';
-import { ToastButton } from '../shared/toast-button';
 
 export interface ConnectionTileData {
   key: string;
   title: string;
   icon: React.ReactNode;
   signal: TenantSignal;
-  action: string;
+  action?: { label: string; href: string };
 }
 
 export function ConnectionTile({ tile }: { tile: ConnectionTileData }) {
@@ -21,9 +21,11 @@ export function ConnectionTile({ tile }: { tile: ConnectionTileData }) {
         <ZIconTile size='sm' tone={tone}>
           {tile.icon}
         </ZIconTile>
-        <ToastButton size='sm' message={`${tile.action} · ${tile.title}`}>
-          {tile.action}
-        </ToastButton>
+        {tile.action && (
+          <ZButton asChild size='sm'>
+            <Link href={tile.action.href}>{tile.action.label}</Link>
+          </ZButton>
+        )}
       </div>
       <div>
         <div className='text-z-muted text-[11px]'>{tile.title}</div>

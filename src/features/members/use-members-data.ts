@@ -4,6 +4,8 @@ import * as React from 'react';
 import { useTenants } from '@/features/tenants/api/queries';
 import { TenantDto } from '@/features/tenants/api/types';
 import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
+import { isTruncated } from '@/lib/services/fetch-all';
+import { queryGroup } from '@/lib/query-group';
 import { useMembers, useUnownedMtAccounts } from './api/queries';
 import { MemberDto, UnownedMtAccountDto } from './api/types';
 import {
@@ -27,8 +29,8 @@ export function useMembersData(initialQuery = '') {
   const membersQuery = useMembers();
   const accountsQuery = useUnownedMtAccounts();
   const allTenants = tenantsQuery.data ?? EMPTY_TENANTS;
-  const allMembers = membersQuery.data ?? EMPTY_MEMBERS;
-  const allAccounts = accountsQuery.data ?? EMPTY_ACCOUNTS;
+  const allMembers = membersQuery.data?.items ?? EMPTY_MEMBERS;
+  const allAccounts = accountsQuery.data?.items ?? EMPTY_ACCOUNTS;
 
   const [query, setQuery] = React.useState(initialQuery);
   const [filter, setFilter] = React.useState<MemberFilter>(MemberFilter.ALL);
@@ -60,17 +62,24 @@ export function useMembersData(initialQuery = '') {
 
   return {
     showTenant: scope === ALL_TENANTS,
+    tenants,
     scopedTenant,
     scopeLabel: scopedTenant?.name ?? ALL_TENANTS_LABEL,
-    memberTotal: sumOf(tenants, (t) => t.memberCount),
+    // Unknown while the tenant list is missing, never zero
+    memberTotal: tenantsQuery.data && sumOf(tenants, (t) => t.memberCount),
     unlinkedTotal: sumOf(tenants, (t) => t.unlinkedCount),
     tenantByCode,
     rows,
+    tenantList: queryGroup([tenantsQuery]),
+    members: queryGroup([membersQuery]),
+    unowned: queryGroup([accountsQuery]),
     accounts,
     query,
     setQuery,
     filter,
     setFilter,
+    // The page cap cut a list; counts on screen then cover only the newest rows
+    truncated: isTruncated(membersQuery.data) || isTruncated(accountsQuery.data),
     isLoading: tenantsQuery.isLoading || membersQuery.isLoading || accountsQuery.isLoading
   };
 }

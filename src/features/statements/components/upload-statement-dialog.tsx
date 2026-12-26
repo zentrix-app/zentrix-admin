@@ -3,14 +3,15 @@
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { ZButton, zText } from '@/components/zentrix/primitives';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { ZSelect } from '@/components/zentrix/z-select';
-import { cn } from '@/lib/utils';
 import { ZModal } from '@/features/withdrawals/components/z-modal';
 import { useUploadStatement } from '../api/queries';
 import { CSV_ACCEPT, CSV_COLUMNS_NOTE } from '../constants';
+import { uploadErrorText } from '../lib/error-text';
 import { toastStatementResult } from '../lib/toast-result';
+import { FilePicker } from './file-picker';
 
 interface UploadStatementDialogProps {
   open: boolean;
@@ -39,7 +40,7 @@ export function UploadStatementDialog({
         form.reset();
         onOpenChange(false);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Tải sao kê thất bại');
+        toast.error(uploadErrorText(err));
       }
     }
   });
@@ -96,36 +97,12 @@ export function UploadStatementDialog({
       </form.Field>
       <form.Field name='file'>
         {(field) => (
-          <div>
-            <span className={LABEL}>File CSV</span>
-            {/* Native input stays hidden; the styled label opens the picker */}
-            <label
-              className={cn(
-                zFieldClass,
-                'has-focus-visible:ring-z-primary flex cursor-pointer items-center gap-3 has-focus-visible:ring-2'
-              )}
-            >
-              <input
-                type='file'
-                aria-label='File CSV'
-                accept={CSV_ACCEPT}
-                onChange={(e) => field.handleChange(e.target.files?.[0] ?? null)}
-                className='sr-only'
-              />
-              <Icons.upload className='text-z-muted size-4 shrink-0' />
-              <span
-                className={cn(
-                  'min-w-0 flex-1 truncate text-[14px]',
-                  !field.state.value && 'text-z-muted'
-                )}
-              >
-                {field.state.value?.name ?? 'Chưa chọn file'}
-              </span>
-              <span className='text-z-primary-text shrink-0 text-[13px] font-semibold'>
-                {field.state.value ? 'Đổi file' : 'Chọn file'}
-              </span>
-            </label>
-          </div>
+          <FilePicker
+            label='File CSV'
+            accept={CSV_ACCEPT}
+            fileName={field.state.value?.name}
+            onPick={field.handleChange}
+          />
         )}
       </form.Field>
     </ZModal>

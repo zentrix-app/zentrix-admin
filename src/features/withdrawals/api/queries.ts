@@ -1,23 +1,50 @@
 'use client';
 
 import * as React from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTenants } from '@/features/tenants/api/queries';
 import { payoutKeys } from '@/features/payout/api/queries';
 import { payoutService } from '@/features/payout/api/service';
-import { useWithdrawalsHistory, walletKeys } from '@/features/wallet/api/queries';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AdminRole } from '@/features/team/api/types';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
+import { walletService } from '@/features/wallet/api/service';
+import { walletKeys } from '@/features/wallet/api/queries';
 import type { WithdrawalView } from '../types';
 import { indexTenants, toWithdrawalView } from './mapper';
+import { withdrawalService } from './service';
 
-// Withdrawal history from wallet-svc enriched into view models for the admin queue
+// Withdrawals move through the payout watcher every few seconds
+const WITHDRAWAL_REFRESH_MS = 30_000;
+
+// Shares the wallet key so confirm/fail mutations refresh this list
+export function useAdminWithdrawals() {
+  return useQuery({
+    queryKey: walletKeys.withdrawals(),
+    queryFn: () => withdrawalService.list(),
+    refetchInterval: WITHDRAWAL_REFRESH_MS
+  });
+}
+
+// Admin withdrawal rows as view models for the queue
 export function useWithdrawalViews() {
-  const history = useWithdrawalsHistory();
+  const history = useAdminWithdrawals();
   const { data: tenants = [] } = useTenants();
   const rows = React.useMemo<WithdrawalView[]>(() => {
     const index = indexTenants(tenants);
-    return (history.data ?? []).map((record) => toWithdrawalView(record, index));
+    return (history.data?.items ?? []).map((raw) => toWithdrawalView(raw, index));
   }, [history.data, tenants]);
-  return { ...history, rows };
+  return { ...history, rows, total: history.data?.total ?? 0 };
+}
+
+// Only operators have a limit; without an answer the backend still refuses above it
+export function useOperatorApprovalMax() {
+  const { admin } = useCurrentAdmin();
+  const { data } = useQuery({
+    queryKey: [...walletKeys.all, 'operator-approval-max'],
+    queryFn: async () => (await walletService.operatorApprovalMax()) ?? null,
+    enabled: admin?.role === AdminRole.OPERATOR
+  });
+  return data ?? undefined;
 }
 
 export interface RecheckResult {

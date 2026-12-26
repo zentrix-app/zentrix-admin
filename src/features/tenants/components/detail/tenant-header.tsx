@@ -10,16 +10,7 @@ import { TenantHeaderActions } from './tenant-header-actions';
 function TenantSubtitle({ tenant }: { tenant: TenantDto }) {
   return (
     <>
-      <a
-        href={`https://${tenant.domain}`}
-        target='_blank'
-        rel='noreferrer'
-        className='text-z-primary-text hover:text-z-fg font-mono text-[13px]'
-      >
-        {tenant.domain}
-      </a>
-      {' · '}tenant từ {formatDate(tenant.createdAt)} · mã{' '}
-      <span className='font-mono'>{tenant.code}</span>
+      Mã <span className='font-mono'>{tenant.code}</span> · tenant từ {formatDate(tenant.createdAt)}
     </>
   );
 }
@@ -38,9 +29,9 @@ export function TenantHead({ tenant }: { tenant: TenantDto }) {
       <EntityHead
         mark={<ZTenantMark initial={tenant.initial} tone={tenant.markTone} size='lg' />}
         title={tenant.name}
-        badge={<TenantStatusPill status={tenant.status} setupStep={tenant.setupStep} />}
+        badge={<TenantStatusPill status={tenant.status} />}
         subtitle={<TenantSubtitle tenant={tenant} />}
-        actions={<TenantHeaderActions code={tenant.code} hasF0={!!tenant.f0} />}
+        actions={<TenantHeaderActions code={tenant.code} />}
       />
     </>
   );

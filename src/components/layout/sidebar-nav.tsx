@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
-import { ADMIN_NAV_GROUPS, isActivePath, type AdminNavGroup } from '@/config/admin-nav-config';
+import { isActivePath, visibleNavGroups, type AdminNavGroup } from '@/config/admin-nav-config';
 import { useNavCounts } from '@/features/navigation/use-nav-counts';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { cn } from '@/lib/utils';
 import { SidebarSavedViews } from './sidebar-saved-views';
 
@@ -19,6 +20,7 @@ export const sideIconBoxClass =
 
 const countClass =
   'bg-z-warn-soft text-z-warn-text inline-flex h-[18px] items-center rounded-full px-1.5 text-[10.5px] font-semibold';
+const COUNT_FAILED = 'Không đọc được số việc cần xử lý';
 
 function NavGroup({ group, onNavigate }: { group: AdminNavGroup; onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -44,6 +46,12 @@ function NavGroup({ group, onNavigate }: { group: AdminNavGroup; onNavigate?: ()
               </span>
               <span className='flex-1 truncate'>{item.title}</span>
               {count ? <span className={countClass}>{count}</span> : null}
+              {count === null && (
+                <span className={countClass} title={COUNT_FAILED}>
+                  <span aria-hidden='true'>?</span>
+                  <span className='sr-only'>{COUNT_FAILED}</span>
+                </span>
+              )}
             </Link>
           );
         })}
@@ -54,7 +62,8 @@ function NavGroup({ group, onNavigate }: { group: AdminNavGroup; onNavigate?: ()
 
 // Analytics group, saved views, then the remaining groups
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const [first, ...rest] = ADMIN_NAV_GROUPS;
+  const { can } = useCurrentAdmin();
+  const [first, ...rest] = visibleNavGroups(can);
   return (
     <>
       <NavGroup group={first} onNavigate={onNavigate} />

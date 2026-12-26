@@ -3,7 +3,7 @@ name: Scheduled Vulnerability Scan
 on:
   schedule:
     # Weekly, Mondays at 12:30 UTC.
-    - cron: "30 12 * * 1"
+    - cron: '30 12 * * 1'
   workflow_dispatch:
 
 permissions: {}
@@ -24,9 +24,9 @@ jobs:
       - name: Run Trivy FS scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: "fs"
-          scan-ref: "."
-          scanners: "vuln,misconfig"
-          severity: "HIGH,CRITICAL"
-          exit-code: "0"
-          format: "table"
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,misconfig'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '0'
+          format: 'table'
