@@ -1,7 +1,7 @@
 ---
 name: create-pr
 description: Write and open a pull request that follows the Zentrix standard - problem, root cause, use cases, trade-offs and evidence (screenshots for UI, test case table for backend).
-when_to_use: "Before running gh pr create or gh pr edit, or when the user asks to open, write or improve a pull request."
+when_to_use: 'Before running gh pr create or gh pr edit, or when the user asks to open, write or improve a pull request.'
 allowed-tools: Read, Bash, Grep, Glob, Write
 version: 1.0.0
 ---
@@ -38,15 +38,15 @@ version: 1.0.0
 
 ## What each section needs
 
-| Section | Good | Not enough |
-|---|---|---|
-| Vấn đề | Who is affected, when, and the effect | "Cải thiện UX" |
-| Nguyên nhân | The root cause with `file:line` | The symptom again |
-| Giải pháp | Behavior before → after | A list of files |
-| Use case | One row per situation, including the unhappy ones | Only the happy path |
-| Đánh đổi | A real cost, and the option you rejected with the reason | "Không có" without a reason |
-| Bằng chứng | Images or test cases a reviewer can check | "Đã test" |
-| Rủi ro & chưa kiểm tra | Impact, rollback, what you did not test | Left empty |
+| Section                | Good                                                     | Not enough                  |
+| ---------------------- | -------------------------------------------------------- | --------------------------- |
+| Vấn đề                 | Who is affected, when, and the effect                    | "Cải thiện UX"              |
+| Nguyên nhân            | The root cause with `file:line`                          | The symptom again           |
+| Giải pháp              | Behavior before → after                                  | A list of files             |
+| Use case               | One row per situation, including the unhappy ones        | Only the happy path         |
+| Đánh đổi               | A real cost, and the option you rejected with the reason | "Không có" without a reason |
+| Bằng chứng             | Images or test cases a reviewer can check                | "Đã test"                   |
+| Rủi ro & chưa kiểm tra | Impact, rollback, what you did not test                  | Left empty                  |
 
 ## This repository
 
@@ -67,6 +67,7 @@ version: 1.0.0
    ```
 
    The images go to the `pr-assets` branch, never to the PR branch.
+
 5. Delete temporary pages, scripts and worktrees.
 
 If the change has no visible effect, write "Không đổi giao diện" and why instead of adding images.
