@@ -15,8 +15,7 @@ export enum WebhookEvent {
   TRADE_CREATED = 'trade.created',
   COMMISSION_SETTLED = 'commission.settled',
   WITHDRAWAL_CONFIRMED = 'withdrawal.confirmed',
-  MEMBER_LINKED = 'member.linked',
-  STATEMENT_PROCESSED = 'statement.processed'
+  MEMBER_LINKED = 'member.linked'
 }
 
 export enum WebhookStatus {
