@@ -171,6 +171,10 @@ docker compose -f docker-compose.lan.yml up -d --build
 
 The container exposes port `3001` and points upstream service URLs to `http://host.docker.internal:8080` (broker-svc: `:8082`).
 
+### 4. Staging
+
+Merges to `dev` deploy to staging behind Cloudflare Access once it is configured: see [Deploy staging](docs/deploy-staging.md).
+
 ---
 
 ## Available Scripts
