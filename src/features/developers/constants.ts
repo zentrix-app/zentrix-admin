@@ -16,8 +16,7 @@ export const WEBHOOK_EVENT_HINT: Record<WebhookEvent, string> = {
   [WebhookEvent.TRADE_CREATED]: 'Có lệnh mới được ghi nhận',
   [WebhookEvent.COMMISSION_SETTLED]: 'Hoa hồng một kỳ đã đối soát và mở cho rút',
   [WebhookEvent.WITHDRAWAL_CONFIRMED]: 'Tiền rút đã tới ví người nhận',
-  [WebhookEvent.MEMBER_LINKED]: 'Thành viên mới gắn vào cây',
-  [WebhookEvent.STATEMENT_PROCESSED]: 'Sao kê ngày đã xử lý'
+  [WebhookEvent.MEMBER_LINKED]: 'Thành viên mới gắn vào cây'
 };
 
 export const API_KEY_STATUS_META: Record<ApiKeyStatus, { label: string; tone: ZTone }> = {
