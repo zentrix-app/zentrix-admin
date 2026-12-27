@@ -23,6 +23,7 @@ const CATEGORY_LABEL = new Map<string, string>([
   ['WITHDRAWAL', 'Rút tiền'],
   ['COMMISSION', 'Hoa hồng'],
   ['ACCOUNT', 'Tài khoản'],
+  ['FEEDBACK', 'Góp ý / Báo lỗi'],
   ['OTHER', 'Khác']
 ]);
 
