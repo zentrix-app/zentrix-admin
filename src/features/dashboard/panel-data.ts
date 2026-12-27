@@ -31,7 +31,7 @@ export interface PanelData {
   title: string;
   headlineLabel: string;
   headline: string;
-  delta: ZDeltaValue;
+  delta?: ZDeltaValue;
   spark: number[];
   stats: PanelStat[];
   topTitle: string;
@@ -86,10 +86,10 @@ export function computePanel(model: OverviewModel, target: PanelTarget): PanelDa
     title,
     headlineLabel: ownCut ? `${meta.label} của F1` : meta.label,
     headline: formatMeasure(current, meta.measure),
-    delta: { ...delta, hint: delta.hint?.split(' ')[0] },
+    delta: delta && { ...delta, hint: delta.hint?.split(' ')[0] },
     spark: dailyValues(ds, main, meta.measure, cur),
     stats,
-    topTitle: topDim === Dim.TENANT ? `Sàn hàng đầu với ${title}` : `Symbol hàng đầu trên ${title}`,
+    topTitle: topDim === Dim.TENANT ? `Sàn hàng đầu với ${title}` : `Cặp hàng đầu trên ${title}`,
     top: rows.slice(0, TOP_COUNT).map((r) => ({
       key: r.option.id,
       label: r.option.label,

@@ -1,8 +1,10 @@
 'use client';
 
 import * as React from 'react';
+import { useSearchParams } from 'next/navigation';
 import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
-import { ALL_FILTER, TAB_ORDER } from '../constants';
+import { ALL_FILTER, TAB_PARAM } from '../constants';
+import { openingTab, tabFromLink, tabTotals } from '../lib/tabs';
 import { WithdrawalTab, type WithdrawalView } from '../types';
 
 const matchesQuery = (row: WithdrawalView, needle: string) =>
@@ -10,13 +12,17 @@ const matchesQuery = (row: WithdrawalView, needle: string) =>
     .filter(Boolean)
     .some((field) => String(field).toLowerCase().includes(needle));
 
-export function useWithdrawalFilters(rows: WithdrawalView[], linkedId?: string) {
+// Reads window.location, so it keeps a param another call wrote in the same event
+function writeTab(tab: WithdrawalTab) {
+  const params = new URLSearchParams(window.location.search);
+  params.set(TAB_PARAM, tab);
+  window.history.replaceState(null, '', `${window.location.pathname}?${params}`);
+}
+
+// `ready` is false while the rows are not known yet
+export function useWithdrawalFilters(rows: WithdrawalView[], ready: boolean, linkedId?: string) {
   const { scope } = useTenantScope();
-  // Until a tab is chosen, a link to one withdrawal opens the tab that holds it
-  const [firstId] = React.useState(linkedId);
-  const [chosenTab, setTab] = React.useState<WithdrawalTab>();
-  const linked = !chosenTab && firstId ? rows.find((row) => row.id === firstId) : undefined;
-  const tab = chosenTab ?? linked?.tab ?? WithdrawalTab.REVIEW;
+  const [opened, setOpened] = React.useState<{ scope: string; tab: WithdrawalTab }>();
   const [query, setQuery] = React.useState('');
   const [tenant, setTenant] = React.useState<string>(ALL_FILTER);
   const [tier, setTier] = React.useState<string>(ALL_FILTER);
@@ -25,6 +31,10 @@ export function useWithdrawalFilters(rows: WithdrawalView[], linkedId?: string) 
     () => rows.filter((row) => inScope(scope, row.tenant.code)),
     [rows, scope]
   );
+  // Decided once per tenant scope: a queue that empties must not move the page under the admin
+  if (ready && opened?.scope !== scope) setOpened({ scope, tab: openingTab(scoped, linkedId) });
+  const chosenTab = tabFromLink(useSearchParams().get(TAB_PARAM));
+  const tab = chosenTab ?? opened?.tab ?? WithdrawalTab.ALL;
 
   // Search, tenant and tier filters apply before tabs so tab counts follow them
   const narrowed = React.useMemo(() => {
@@ -37,17 +47,7 @@ export function useWithdrawalFilters(rows: WithdrawalView[], linkedId?: string) 
     );
   }, [scoped, query, tenant, tier]);
 
-  const counts = React.useMemo(() => {
-    const result = Object.fromEntries(TAB_ORDER.map((t) => [t, 0])) as Record<
-      WithdrawalTab,
-      number
-    >;
-    narrowed.forEach((row) => {
-      result[row.tab] += 1;
-    });
-    result[WithdrawalTab.ALL] = narrowed.length;
-    return result;
-  }, [narrowed]);
+  const totals = React.useMemo(() => tabTotals(narrowed), [narrowed]);
 
   const visible = React.useMemo(
     () => (tab === WithdrawalTab.ALL ? narrowed : narrowed.filter((row) => row.tab === tab)),
@@ -56,11 +56,10 @@ export function useWithdrawalFilters(rows: WithdrawalView[], linkedId?: string) 
 
   return {
     scope,
-    scoped,
     visible,
-    counts,
+    totals,
     tab,
-    setTab,
+    setTab: writeTab,
     query,
     setQuery,
     tenant,

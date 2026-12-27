@@ -37,7 +37,6 @@ function WalletFigures({ account }: { account: WalletAccountDto }) {
         }
       />
       {account.frozenReason && <ZKv label='Lý do khóa' value={account.frozenReason} />}
-      <ZKv label='Chờ đối soát' value={`${formatDecimal(account.held)} ${account.currency}`} />
       <ZKv label='Khả dụng' value={`${formatDecimal(account.available)} ${account.currency}`} />
       <ZKv label='Đang rút' value={`${formatDecimal(account.pending)} ${account.currency}`} />
       <ZKv label='Đã rút' value={`${formatDecimal(account.withdrawn)} ${account.currency}`} />
@@ -54,7 +53,6 @@ function ListFigures({ member }: { member: MemberDto }) {
     <section aria-label='Ví của thành viên' className={PANEL_CLASS}>
       {PANEL_TITLE}
       <div className='text-[13px]'>
-        <ZKv label='Chờ đối soát' value={formatAmount(member.heldBalance)} />
         <ZKv label='Khả dụng' value={formatAmount(member.availableBalance)} />
         <ZKv label='Đang rút' value={formatAmount(member.pendingBalance)} />
         <ZKv label='Đã rút' value={formatAmount(member.totalWithdrawn)} />

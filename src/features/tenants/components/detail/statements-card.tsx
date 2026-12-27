@@ -7,15 +7,21 @@ import { LoadError } from '@/components/zentrix/load-error';
 import { RepullButton } from '@/features/statements/components/repull-button';
 import { UploadStatementButton } from '@/features/statements/components/upload-statement-button';
 import { UploadStatementDialog } from '@/features/statements/components/upload-statement-dialog';
+import { StatementLines } from '@/features/statements/components/statement-lines';
 import { SOURCE_LABEL } from '@/features/statements/constants';
 import { downloadCsv } from '@/lib/csv';
 import { hasFailed, type QueryLike } from '@/lib/query-group';
-import { cn } from '@/lib/utils';
 import type { TenantDto, TenantStatementDto } from '../../api/types';
 import { EMPTY_VALUE, STATEMENT_STATUS_META } from '../../constants';
 import { formatDayMonth } from '../../utils/format';
 
-function StatementRow({ row, brokerCode }: { row: TenantStatementDto; brokerCode: string }) {
+interface StatementRowProps {
+  row: TenantStatementDto;
+  brokerCode: string;
+  showError: boolean;
+}
+
+function StatementRow({ row, brokerCode, showError }: StatementRowProps) {
   const meta = STATEMENT_STATUS_META[row.status];
   return (
     <tr>
@@ -27,14 +33,13 @@ function StatementRow({ row, brokerCode }: { row: TenantStatementDto; brokerCode
       </ZTd>
       <ZTd className='text-z-text2'>{SOURCE_LABEL[row.source]}</ZTd>
       <ZTd align='right'>
-        {row.linesAccepted}/{row.linesTotal}
+        <StatementLines row={row} />
       </ZTd>
-      <ZTd align='right' className={cn(row.linesRejected > 0 && 'text-z-down-text font-semibold')}>
-        {row.linesRejected}
-      </ZTd>
-      <ZTd className='text-z-muted max-w-[320px] truncate' title={row.error}>
-        {row.error ?? EMPTY_VALUE}
-      </ZTd>
+      {showError && (
+        <ZTd className='text-z-muted max-w-[320px] truncate' title={row.error}>
+          {row.error ?? EMPTY_VALUE}
+        </ZTd>
+      )}
       <ZTd align='right'>
         {meta.retryable && (
           <RepullButton size='sm' brokerCode={brokerCode} date={row.date}>
@@ -71,6 +76,7 @@ interface StatementsCardProps {
 
 export function StatementsCard({ tenant, statements, query }: StatementsCardProps) {
   const [uploading, setUploading] = React.useState(false);
+  const showError = statements.some((s) => s.error);
   return (
     <ZCard aria-label='Sao kê gần đây'>
       <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4'>
@@ -106,9 +112,8 @@ export function StatementsCard({ tenant, statements, query }: StatementsCardProp
               <ZTh>Ngày</ZTh>
               <ZTh>Trạng thái</ZTh>
               <ZTh>Nguồn</ZTh>
-              <ZTh align='right'>Dòng nhận</ZTh>
-              <ZTh align='right'>Từ chối</ZTh>
-              <ZTh>Lỗi</ZTh>
+              <ZTh align='right'>Dòng</ZTh>
+              {showError && <ZTh>Lỗi</ZTh>}
               <ZTh align='right'>
                 <span className='sr-only'>Hành động</span>
               </ZTh>
@@ -116,7 +121,12 @@ export function StatementsCard({ tenant, statements, query }: StatementsCardProp
           </thead>
           <tbody>
             {statements.map((row) => (
-              <StatementRow key={row.id} row={row} brokerCode={tenant.brokerCode} />
+              <StatementRow
+                key={row.id}
+                row={row}
+                brokerCode={tenant.brokerCode}
+                showError={showError}
+              />
             ))}
           </tbody>
         </ZTable>

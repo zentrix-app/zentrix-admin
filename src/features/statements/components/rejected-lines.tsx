@@ -12,7 +12,7 @@ export function RejectedLines({ count, error }: RejectedLinesProps) {
   return (
     <div className='border-z-down-soft overflow-hidden rounded-[14px] border'>
       <div className='bg-z-down-soft text-z-down-text px-3.5 py-2.5 text-[11px] font-semibold'>
-        {count} dòng bị từ chối
+        {count > 0 ? `${count} dòng bị từ chối` : 'Lỗi xử lý'}
       </div>
       {error && (
         <div className={cn(zText.mono, 'border-z-line-soft border-t px-3.5 py-2.5 text-[11px]')}>

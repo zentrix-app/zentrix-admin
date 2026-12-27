@@ -21,7 +21,7 @@ interface PanelProps {
 }
 
 const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
-  [TenantTab.OVERVIEW]: ({ tenant, statements, statementsQuery }) => (
+  [TenantTab.OVERVIEW]: ({ tenant }) => (
     <>
       <TenantStats tenant={tenant} />
       <ZGrid>
@@ -36,9 +36,6 @@ const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
             <CommissionCard commission={tenant.commission30d} />
           </div>
         )}
-        <div className={zSpan(12)}>
-          <StatementsCard tenant={tenant} statements={statements} query={statementsQuery} />
-        </div>
       </ZGrid>
     </>
   ),

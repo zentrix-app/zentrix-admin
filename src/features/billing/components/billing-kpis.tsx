@@ -15,11 +15,10 @@ function seriesDelta(
   goodWhenUp: boolean
 ): ZDeltaValue | undefined {
   const [prev, last] = points.slice(-2);
-  if (!prev || !last) return undefined;
+  if (!prev || !last || last.value === prev.value) return undefined;
   const diff = last.value - prev.value;
-  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '';
   return {
-    label: `${sign}${format(Math.abs(diff))} so với ${prev.label}`,
+    label: `${diff > 0 ? '+' : '−'}${format(Math.abs(diff))} so với ${prev.label}`,
     trend: trendOf(diff),
     positive: goodWhenUp ? diff >= 0 : diff <= 0
   };
@@ -53,22 +52,12 @@ export function buildKpiViews(
     {
       item: {
         key: BillingKpi.MRR,
-        label: 'MRR',
+        label: 'Doanh thu tháng',
         value: formatAmount(m.mrrUsd),
         unit: MONEY_UNIT,
         delta: mrrDelta
       },
       note: split
-    },
-    {
-      item: {
-        key: BillingKpi.ARR,
-        label: 'ARR',
-        value: formatAmount(m.arrUsd),
-        unit: MONEY_UNIT,
-        delta: mrrDelta
-      },
-      note: `MRR hiện tại × 12 · ${split}`
     },
     {
       item: {

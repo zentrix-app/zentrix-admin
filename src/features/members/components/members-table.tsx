@@ -29,7 +29,7 @@ export function MembersTable({
   ...toolbar
 }: MembersTableProps) {
   const [selected, setSelected] = React.useState<MemberDto | null>(null);
-  const columnCount = showTenant ? 8 : 7;
+  const columnCount = showTenant ? 7 : 6;
 
   return (
     <ZCard aria-label='Thành viên' className={className}>
@@ -44,9 +44,6 @@ export function MembersTable({
             <ZTh align='right'>Lot {PERIOD_LABEL}</ZTh>
             <ZTh>Vào cây</ZTh>
             <ZTh>Trạng thái</ZTh>
-            <ZTh align='right'>
-              <span className='sr-only'>Thao tác</span>
-            </ZTh>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +51,8 @@ export function MembersTable({
             <MemberRow
               key={m.id}
               member={m}
-              tenant={showTenant ? tenantByCode.get(m.tenantCode) : undefined}
+              showTenant={showTenant}
+              tenant={tenantByCode.get(m.tenantCode)}
               onView={setSelected}
             />
           ))}

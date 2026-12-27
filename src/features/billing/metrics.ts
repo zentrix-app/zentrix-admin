@@ -3,8 +3,6 @@ import { monthLabel, reportMonth } from '@/lib/report-day';
 import { InvoiceStatus, type BillingOverviewDto, type InvoiceDto } from './api/types';
 import { measuredAt, mrrAt, pctChange, round2, sum } from './utils';
 
-const MONTHS_PER_YEAR = 12;
-
 export interface MrrPoint {
   month: string;
   label: string;
@@ -23,7 +21,6 @@ export interface BillingMetrics {
   // Absent when the previous month had no revenue
   mrrDeltaPct?: number;
   prevLabel: string;
-  arrUsd: number;
   payingCount: number;
   pastDueCount: number;
   overdueInvoices: InvoiceDto[];
@@ -63,6 +60,10 @@ export function buildSeries(
   });
 }
 
+// Money came in during the charted months, or is still owed; before that every figure is zero
+export const hasRevenue = ({ series, overdueUsd }: BillingMetrics): boolean =>
+  overdueUsd > 0 || series.some((point) => point.totalUsd > 0);
+
 export function buildBillingMetrics(input: MetricsInput): BillingMetrics {
   const { overview, invoices, subscriptions, isVisible } = input;
   const series = buildSeries(overview, isVisible);
@@ -80,7 +81,6 @@ export function buildBillingMetrics(input: MetricsInput): BillingMetrics {
     revenueShareUsd: current?.revenueShareUsd ?? 0,
     mrrDeltaPct: pctChange(mrrUsd, prev?.totalUsd ?? 0),
     prevLabel: prev?.label ?? '',
-    arrUsd: round2(mrrUsd * MONTHS_PER_YEAR),
     payingCount: subs.filter((s) => PAYING.has(s.status)).length,
     pastDueCount: subs.filter((s) => s.status === SubscriptionStatus.PAST_DUE).length,
     overdueInvoices,

@@ -17,8 +17,6 @@ function PageSkeleton() {
 
 export interface PageShellSkeletonProps {
   children?: React.ReactNode;
-  hasEyebrow?: boolean;
-  hasBreadcrumb?: boolean;
   hasDescription?: boolean;
   hasActions?: boolean;
   className?: string;
@@ -26,8 +24,6 @@ export interface PageShellSkeletonProps {
 
 export function PageShellSkeleton({
   children,
-  hasEyebrow = true,
-  hasBreadcrumb = false,
   hasDescription = false,
   hasActions = true,
   className
@@ -42,8 +38,6 @@ export function PageShellSkeleton({
     >
       <div className='flex flex-wrap items-end justify-between gap-4'>
         <div className='space-y-1.5 min-w-0'>
-          {hasBreadcrumb && <Skeleton className='h-4 w-48' />}
-          {!hasBreadcrumb && hasEyebrow && <Skeleton className='h-4 w-36' />}
           <Skeleton className='h-8 w-60' />
           {hasDescription && <Skeleton className='h-3.5 w-80' />}
         </div>
@@ -66,8 +60,7 @@ export interface PageContainerProps {
   access?: boolean;
   accessFallback?: React.ReactNode;
   pageTitle?: React.ReactNode;
-  pageEyebrow?: React.ReactNode;
-  pageBreadcrumb?: React.ReactNode;
+  // Short line under the title for a fact the page shows nowhere else, never the group or the chosen broker
   pageDescription?: React.ReactNode;
   pageHeaderAction?: React.ReactNode;
   className?: string;
@@ -80,8 +73,6 @@ export default function PageContainer({
   access = true,
   accessFallback,
   pageTitle,
-  pageEyebrow,
-  pageBreadcrumb,
   pageDescription,
   pageHeaderAction,
   className
@@ -110,17 +101,8 @@ export default function PageContainer({
       {hasHeader && (
         <div className='flex flex-wrap items-end justify-between gap-4'>
           <div className='min-w-0'>
-            {pageBreadcrumb}
-            {!pageBreadcrumb && pageEyebrow && (
-              <div className='text-z-muted text-[13px] font-medium'>{pageEyebrow}</div>
-            )}
             {pageTitle && (
-              <h1
-                className={cn(
-                  'm-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em] max-[760px]:text-2xl',
-                  !pageBreadcrumb && pageEyebrow && 'mt-1'
-                )}
-              >
+              <h1 className='m-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em] max-[760px]:text-2xl'>
                 {pageTitle}
               </h1>
             )}

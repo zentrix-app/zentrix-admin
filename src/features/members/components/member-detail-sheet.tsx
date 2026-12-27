@@ -29,6 +29,20 @@ interface MemberDetailSheetProps {
   onClose: () => void;
 }
 
+// All-time lots and trades; the month only when it is a part of them
+function Lots({ member }: { member: MemberDto }) {
+  return (
+    <span className='block text-right'>
+      {formatAmount(member.totalLots)} lot · {member.trades} lệnh
+      {member.monthLots !== member.totalLots && (
+        <span className='text-z-muted block text-[11px]'>
+          {PERIOD_LABEL} {formatAmount(member.monthLots)} lot
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailSheetProps) {
   return (
     <Sheet open={!!member} onOpenChange={(open) => !open && onClose()}>
@@ -87,11 +101,7 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                   </span>
                 }
               />
-              <ZKv label={`Lot ${PERIOD_LABEL}`} value={formatAmount(member.monthLots)} />
-              <ZKv
-                label='Tổng lot · lệnh'
-                value={`${formatAmount(member.totalLots)} · ${member.trades} lệnh`}
-              />
+              <ZKv label='Đã giao dịch' value={<Lots member={member} />} />
               <ZKv
                 label='Lệnh gần nhất'
                 value={member.lastTradeAt ? formatDate(member.lastTradeAt) : EMPTY_CELL}

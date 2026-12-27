@@ -24,20 +24,19 @@ import { isPositive } from '../lib/money';
 interface ReceivablesCardProps {
   scope: string;
   tenants: Map<string, TenantDto>;
+  // Commission waiting for each broker's payment, unless the strip above already tells the same figure
+  showHeld: boolean;
   // Absent for admins who may not open a settlement
   onCreate?: (tenantId: string) => void;
 }
 
 // What each broker owes: trades in no settlement yet, plus unpaid open settlements
-export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardProps) {
+export function ReceivablesCard({ scope, tenants, showHeld, onCreate }: ReceivablesCardProps) {
   const query = useReceivables();
   const rows = (query.data ?? []).filter((r) => inScope(scope, r.tenantCode));
   return (
     <ZCard aria-label='Sàn còn phải trả'>
-      <ZCardHeader
-        title='Sàn còn phải trả'
-        subtitle='Đơn vị USD. Hoa hồng chờ đối soát được chuyển sang khả dụng khi sàn trả đủ kỳ.'
-      />
+      <ZCardHeader title='Sàn còn phải trả' subtitle='Đơn vị USD' />
       {hasFailed(query) ? (
         <ZCardBody>
           <LoadError title='Không tải được số sàn còn phải trả' query={query} />
@@ -51,7 +50,7 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
               <ZTh>Sàn</ZTh>
               <ZTh align='right'>Còn thiếu ở kỳ đang mở</ZTh>
               <ZTh align='right'>Chưa vào kỳ nào</ZTh>
-              <ZTh align='right'>Hoa hồng chờ đối soát</ZTh>
+              {showHeld && <ZTh align='right'>Hoa hồng chờ đối soát</ZTh>}
               <ZTh>Lệnh cũ nhất chưa vào kỳ</ZTh>
               {onCreate && (
                 <ZTh align='right'>
@@ -84,9 +83,11 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
                 <ZTd slot='start' label='Chưa vào kỳ' align='right'>
                   {formatDecimal(r.unsettledUsd)}
                 </ZTd>
-                <ZTd slot='end' label='Chờ đối soát' align='right'>
-                  {formatDecimal(r.heldUsd)}
-                </ZTd>
+                {showHeld && (
+                  <ZTd slot='end' label='Chờ đối soát' align='right'>
+                    {formatDecimal(r.heldUsd)}
+                  </ZTd>
+                )}
                 <ZTd slot='start' label='Lệnh cũ nhất' className='text-z-muted text-[12px]'>
                   {r.oldestUnsettledAt
                     ? formatReportDay(utcDay(Date.parse(r.oldestUnsettledAt)))

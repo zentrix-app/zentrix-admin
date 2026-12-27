@@ -1,7 +1,6 @@
 'use client';
 
 import { ZButton, ZCard, ZTable } from '@/components/zentrix/primitives';
-import { AGENT_COLUMNS } from '../constants';
 import { AgentsTableState } from '../use-agents-table';
 import { AgentRow } from './agent-row';
 import { AgentsToolbar } from './agents-toolbar';
@@ -15,14 +14,15 @@ interface AgentsTableCardProps {
 }
 
 export function AgentsTableCard({ table, selectedId, hrefFor, onSelect }: AgentsTableCardProps) {
-  const { rows, visibleRows } = table;
+  const { rows, visibleRows, columns } = table;
+  const hasMore = visibleRows.length < rows.length;
   return (
     <ZCard aria-label='Bảng đại lý F1'>
       <AgentsToolbar table={table} />
       <ZTable cards>
         <thead>
           <tr>
-            {AGENT_COLUMNS.map((column) => (
+            {columns.map((column) => (
               <SortHeader
                 key={column.key}
                 column={column}
@@ -38,6 +38,8 @@ export function AgentsTableCard({ table, selectedId, hrefFor, onSelect }: Agents
               key={agent.id}
               agent={agent}
               tenant={table.tenantByCode.get(agent.tenantCode)}
+              showTenant={table.showTenant}
+              showChange={table.showChange}
               selected={agent.id === selectedId}
               href={hrefFor(agent.id)}
               onSelect={onSelect}
@@ -46,7 +48,7 @@ export function AgentsTableCard({ table, selectedId, hrefFor, onSelect }: Agents
           {!rows.length && (
             <tr>
               <td
-                colSpan={AGENT_COLUMNS.length}
+                colSpan={columns.length}
                 className='text-z-muted col-span-full px-5 py-10 text-center text-[13px]'
               >
                 {table.scoped.length
@@ -59,10 +61,11 @@ export function AgentsTableCard({ table, selectedId, hrefFor, onSelect }: Agents
       </ZTable>
       {rows.length > 0 && (
         <div className='border-z-line flex items-center justify-between border-t px-6 py-3 text-[12px] max-[760px]:px-4'>
-          <span className='text-z-muted'>
-            {visibleRows.length} / {rows.length} đại lý
+          <span className='text-z-muted' aria-live='polite'>
+            {hasMore && `${visibleRows.length} / `}
+            {rows.length} đại lý
           </span>
-          {visibleRows.length < rows.length && (
+          {hasMore && (
             <ZButton size='sm' onClick={table.showMore}>
               Xem thêm
             </ZButton>

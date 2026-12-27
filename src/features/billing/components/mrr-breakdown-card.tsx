@@ -47,7 +47,7 @@ interface MrrBreakdownCardProps {
   tenantByCode: Map<string, TenantDto>;
 }
 
-// Current-month MRR per tenant, split by plan fee or revenue share
+// Current-month revenue per tenant, split by plan fee or revenue share
 export function MrrBreakdownCard({ overview, tenantByCode }: MrrBreakdownCardProps) {
   const { scope } = useTenantScope();
   const [part, setPart] = React.useState<MrrPart>(MrrPart.PLAN);
@@ -81,12 +81,12 @@ export function MrrBreakdownCard({ overview, tenantByCode }: MrrBreakdownCardPro
     });
 
   return (
-    <ZCard span={8} aria-label='MRR theo sàn'>
+    <ZCard span={8} aria-label='Doanh thu theo sàn'>
       <ZCardHeader
-        title={`MRR theo sàn · ${monthLabel(month)}`}
+        title={`Doanh thu theo sàn · ${monthLabel(month)}`}
         action={
           <ZSegmented
-            ariaLabel='Thành phần MRR'
+            ariaLabel='Thành phần doanh thu'
             value={part}
             onValueChange={setPart}
             size='xs'

@@ -5,14 +5,13 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZDetailPane } from '@/components/zentrix/detail-pane';
 import { ZPagination, useClientPagination } from '@/components/zentrix/pagination';
-import { ZButton, ZCard, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
+import { ZButton, ZCard, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
-import { ALL_TENANTS, inScope } from '@/features/tenants/tenant-scope';
-import { StatStrip } from '@/components/zentrix/stat-strip';
+import { inScope } from '@/features/tenants/tenant-scope';
 import { useCloseMissing, useDetailParam } from '@/hooks/use-detail-param';
 import { useIsStacked } from '@/hooks/use-mobile';
 import { useNow } from '@/hooks/use-now';
@@ -20,11 +19,11 @@ import { hasFailed } from '@/lib/query-group';
 import { isTruncated } from '@/lib/services/fetch-all';
 import { useStatements } from '../api/queries';
 import type { StatementRow } from '../types';
-import { PULL_SCHEDULE_NOTE, STATEMENT_PARAM } from '../constants';
+import { STATEMENT_PARAM } from '../constants';
 import { exportStatementsCsv } from '../lib/export';
-import { formatStatementDate } from '../lib/format';
+import { ALL_STATEMENTS, statementFilterOptions, type StatementFilter } from '../lib/filters';
+import { formatNextPull, formatStatementDate } from '../lib/format';
 import { brokerCodeOf } from '../lib/broker-code';
-import { buildStatementStats } from '../lib/stats';
 import { StatementDetail } from './statement-detail';
 import { StatementTable } from './statement-table';
 import { SubmissionsCard } from './submissions-card';
@@ -32,25 +31,26 @@ import { SubmitStatementAction } from './submit-statement-action';
 import { UploadStatementButton } from './upload-statement-button';
 import { UploadStatementDialog } from './upload-statement-dialog';
 
-const ALL_TENANTS_LABEL = 'Tất cả sàn';
-const LIST_NOTE = 'Kết quả xử lý sao kê từ broker-svc';
 const EMPTY_ROWS: StatementRow[] = [];
 
 export function StatementsView() {
   const now = useNow();
   const { can } = useCurrentAdmin();
   const canReview = can(Capability.REVIEW_SUBMISSION);
-  const { scope, tenantsQuery, tenants, byCode, tenant: scopedTenant } = useScopedTenant();
+  const {
+    scope,
+    tenantsQuery,
+    tenants,
+    byCode,
+    tenant: scopedTenant,
+    manyTenants
+  } = useScopedTenant();
   const query = useStatements();
   const { data, isLoading } = query;
   const statements = data?.items ?? EMPTY_ROWS;
-  const listNote = isTruncated(data)
-    ? `${LIST_NOTE} · ${statements.length}/${data?.total} sao kê mới nhất`
-    : LIST_NOTE;
   const detail = useDetailParam(STATEMENT_PARAM, useIsStacked());
   const [uploadOpen, setUploadOpen] = React.useState(false);
-
-  const singleTenant = scope !== ALL_TENANTS;
+  const [picked, setPicked] = React.useState<StatementFilter>(ALL_STATEMENTS);
   const rows = React.useMemo(
     () =>
       statements
@@ -58,18 +58,28 @@ export function StatementsView() {
         .toSorted((a, b) => b.date.localeCompare(a.date)),
     [statements, scope]
   );
-  const { pagedItems, pagination, setPage } = useClientPagination(rows, 10, scope);
+  const filterOptions = React.useMemo(() => statementFilterOptions(rows), [rows]);
+  // The last failed statement may be pulled again while its tab is open
+  const filter = filterOptions.some((o) => o.value === picked) ? picked : ALL_STATEMENTS;
+  const visible = React.useMemo(
+    () => (filter === ALL_STATEMENTS ? rows : rows.filter((row) => row.status === filter)),
+    [rows, filter]
+  );
+  const { pagedItems, pagination, setPage } = useClientPagination(
+    visible,
+    10,
+    `${scope}|${filter}`
+  );
   const rowById = React.useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
-  const picked = detail.id ? rowById.get(detail.id) : undefined;
-  const active = picked ?? rows[0];
-  useCloseMissing(detail, !!data, !!picked);
+  const active = detail.id ? rowById.get(detail.id) : undefined;
+  useCloseMissing(detail, !!data, !!active);
   const activeTenant = active ? byCode.get(active.tenantCode) : undefined;
 
   return (
     <PageContainer
       isLoading={isLoading}
-      pageEyebrow={`${scopedTenant?.name ?? ALL_TENANTS_LABEL} · ${PULL_SCHEDULE_NOTE}`}
       pageTitle='Sao kê'
+      pageDescription={`Lần tự kéo tiếp theo: ${formatNextPull(now)} giờ VN`}
       pageHeaderAction={
         <>
           <SubmitStatementAction tenants={tenants} defaultTenantId={scopedTenant?.id} />
@@ -78,10 +88,10 @@ export function StatementsView() {
             disabled={tenants.length === 0}
           />
           <ZButton
-            onClick={() => exportStatementsCsv(rows, byCode, scope)}
-            disabled={rows.length === 0}
+            onClick={() => exportStatementsCsv(visible, byCode, scope)}
+            disabled={visible.length === 0}
           >
-            <Icons.zDownload /> Xuất CSV lệnh
+            <Icons.zDownload /> Xuất CSV
           </ZButton>
         </>
       }
@@ -97,38 +107,47 @@ export function StatementsView() {
       {hasFailed(query) ? (
         <LoadErrorCard title='Không tải được danh sách sao kê' query={query} />
       ) : (
-        <>
-          <StatStrip ariaLabel='Số liệu' items={buildStatementStats(rows, singleTenant, now)} />
-          <ZGrid>
-            <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận'>
-              <ZCardHeader
-                title='Sao kê đã nhận'
-                action={<span className='text-z-muted text-[11px]'>{listNote}</span>}
-              />
-              <StatementTable
-                rows={pagedItems}
-                tenants={byCode}
-                showTenant={!singleTenant}
-                activeId={active?.id}
-                onActivate={detail.open}
-              />
-              <ZPagination pagination={pagination} onPageChange={setPage} className='px-6' />
-            </ZCard>
+        <ZGrid>
+          <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận' className='self-start'>
+            <ZCardHeader
+              title='Sao kê đã nhận'
+              subtitle={isTruncated(data) && `${statements.length}/${data?.total} sao kê mới nhất`}
+              action={
+                filterOptions.length > 0 && (
+                  <ZSegmented
+                    size='xs'
+                    ariaLabel='Lọc trạng thái'
+                    value={filter}
+                    onValueChange={setPicked}
+                    options={filterOptions}
+                  />
+                )
+              }
+            />
+            <StatementTable
+              rows={pagedItems}
+              tenants={byCode}
+              showTenant={manyTenants}
+              activeId={active?.id}
+              onActivate={detail.open}
+            />
+            <ZPagination pagination={pagination} onPageChange={setPage} className='px-6' />
+          </ZCard>
+          <ZDetailPane
+            open={!!active}
+            onClose={detail.close}
+            title={active ? `Sao kê ${formatStatementDate(active.date)}` : ''}
+          >
             {active && (
-              <ZDetailPane
-                open={!!picked}
+              <StatementDetail
+                key={active.id}
+                row={active}
+                brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
                 onClose={detail.close}
-                title={`Sao kê ${formatStatementDate(active.date)}`}
-              >
-                <StatementDetail
-                  key={active.id}
-                  row={active}
-                  brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
-                />
-              </ZDetailPane>
+              />
             )}
-          </ZGrid>
-        </>
+          </ZDetailPane>
+        </ZGrid>
       )}
       <UploadStatementDialog
         key={`${scope}-${tenants.length}`}

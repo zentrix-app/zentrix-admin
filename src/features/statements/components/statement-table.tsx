@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../constants';
 import { formatStatementDate, formatVnDayTime } from '../lib/format';
 import type { StatementRow } from '../types';
+import { StatementLines } from './statement-lines';
 
 interface StatementTableProps {
   rows: StatementRow[];
@@ -30,8 +31,7 @@ export function StatementTable({
           <ZTh>Ngày</ZTh>
           {showTenant && <ZTh>Sàn</ZTh>}
           <ZTh>Trạng thái</ZTh>
-          <ZTh align='right'>Dòng nhận</ZTh>
-          <ZTh align='right'>Từ chối</ZTh>
+          <ZTh align='right'>Dòng</ZTh>
           <ZTh>Nguồn</ZTh>
           <ZTh>Nhận lúc</ZTh>
         </tr>
@@ -41,7 +41,7 @@ export function StatementTable({
           <tr>
             <ZTd
               slot='full'
-              colSpan={showTenant ? 7 : 6}
+              colSpan={showTenant ? 6 : 5}
               className='text-z-muted py-10 text-center text-[13px]'
             >
               Chưa nhận sao kê nào.
@@ -77,19 +77,8 @@ export function StatementTable({
                   {STATUS_LABEL[row.status]}
                 </ZPill>
               </ZTd>
-              <ZTd slot='start' label='Dòng nhận' align='right' className='max-[760px]:order-1'>
-                {row.linesAccepted}/{row.linesTotal}
-              </ZTd>
-              <ZTd
-                slot='end'
-                label='Từ chối'
-                align='right'
-                className={cn(
-                  'max-[760px]:order-1',
-                  row.linesRejected > 0 && 'text-z-down-text font-semibold'
-                )}
-              >
-                {row.linesRejected}
+              <ZTd slot='start' label='Dòng' align='right' className='max-[760px]:order-1'>
+                <StatementLines row={row} />
               </ZTd>
               <ZTd slot='hidden' className='text-z-muted text-[12px]'>
                 {SOURCE_LABEL[row.source]}

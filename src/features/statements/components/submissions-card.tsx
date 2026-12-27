@@ -21,7 +21,8 @@ import { SubmissionsTable } from './submissions-table';
 
 interface SubmissionsCardProps {
   tenants: TenantDto[];
-  // Super admins see only what waits for them; a broker's account sees its whole history
+  // Super admins see only what waits for them, and no card when nothing does;
+  // a broker's account sees its whole history
   canReview: boolean;
 }
 
@@ -38,6 +39,7 @@ export function SubmissionsCard({ tenants, canReview }: SubmissionsCardProps) {
   const rows = canReview
     ? query.rows.filter((r) => r.status === SubmissionStatus.PENDING)
     : query.rows;
+  if (canReview && !query.error && rows.length === 0) return null;
   const names = new Map(tenants.map((t) => [t.id, t.name]));
   const close = () => setAsk(null);
   const day = ask ? formatStatementDate(ask.row.date) : '';
@@ -78,9 +80,7 @@ export function SubmissionsCard({ tenants, canReview }: SubmissionsCardProps) {
         </ZCardBody>
       ) : rows.length === 0 ? (
         <ZCardBody className='text-z-muted text-[13px]'>
-          {query.isLoading && 'Đang tải…'}
-          {!query.isLoading &&
-            (canReview ? 'Không có sao kê nào chờ duyệt.' : 'Bạn chưa gửi sao kê nào.')}
+          {query.isLoading ? 'Đang tải…' : 'Bạn chưa gửi sao kê nào.'}
         </ZCardBody>
       ) : (
         <SubmissionsTable

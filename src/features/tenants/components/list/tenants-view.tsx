@@ -4,9 +4,11 @@ import { useTenants } from '../../api/queries';
 import { apiErrorMessage } from '@/lib/api-error';
 import { PanelError } from '../detail/panel-error';
 import { PanelLoading } from '../detail/panel-loading';
-import { TenantsOverview } from './tenants-overview';
+import { inScope, useTenantScope } from '../../tenant-scope';
+import { TenantListCard } from './tenant-list-card';
 
 export function TenantsView() {
+  const { scope } = useTenantScope();
   const { data, error, isPending, isFetching, refetch } = useTenants();
   if (isPending) return <PanelLoading label='Đang tải danh sách sàn' />;
   if (error) {
@@ -19,5 +21,5 @@ export function TenantsView() {
       />
     );
   }
-  return <TenantsOverview tenants={data} />;
+  return <TenantListCard tenants={data.filter((t) => inScope(scope, t.code))} />;
 }

@@ -6,7 +6,6 @@ import {
   ZTd,
   ZTenantMark,
   ZTh,
-  zText,
   zTouchText
 } from '@/components/zentrix/primitives';
 import { METRIC_ORDER, PLAN_TIER_TONE } from '@/features/plans/constants';
@@ -17,35 +16,30 @@ import { NO_PLAN_LABEL, USAGE_LEVEL_LABEL } from '../constants';
 import type { TenantUsageRow } from '../types';
 import { UsageCellMeter } from './usage-meter';
 
-// Column the active KPI sorts by; null highlights the level column
+// Null sorts by the level column
 type SortColumn = UsageMetric | null;
 
 interface UsageTableProps {
   rows: TenantUsageRow[];
   onSelect: (code: string) => void;
   sortBy: SortColumn;
+  onSort: (column: SortColumn) => void;
 }
 
-// Sorted column tint
-const HIGHLIGHT_CELL = 'bg-z-primary-softer';
-const HIGHLIGHT_HEAD = 'bg-z-primary-softer text-z-fg font-semibold';
+const COLUMNS: { key: SortColumn; label: string }[] = [
+  ...METRIC_ORDER.map((metric) => ({ key: metric, label: USAGE_METRIC_LABEL[metric] })),
+  { key: null, label: 'Mức' }
+];
 
-function UsageRow({
-  row,
-  onSelect,
-  sortBy
-}: {
-  row: TenantUsageRow;
-  onSelect: (code: string) => void;
-  sortBy: SortColumn;
-}) {
+function UsageRow({ row, onSelect }: { row: TenantUsageRow; onSelect: (code: string) => void }) {
   const name = row.tenant?.name ?? row.code;
   return (
-    <tr>
+    <tr className='cursor-pointer' onClick={() => onSelect(row.code)}>
       <ZTd>
+        {/* The click reaches the row, which opens the detail */}
         <button
           type='button'
-          onClick={() => onSelect(row.code)}
+          aria-label={`Xem chi tiết mức sử dụng của ${name}`}
           className='text-z-fg flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left'
         >
           <ZTenantMark initial={row.tenant?.initial ?? '?'} tone={row.tenant?.markTone} />
@@ -65,69 +59,55 @@ function UsageRow({
         )}
       </ZTd>
       {row.metrics.map((m) => (
-        <ZTd key={m.metric} className={cn(m.metric === sortBy && HIGHLIGHT_CELL)}>
+        <ZTd key={m.metric}>
           <UsageCellMeter usage={m} />
         </ZTd>
       ))}
-      <ZTd className={cn(sortBy === null && HIGHLIGHT_CELL)}>
+      <ZTd>
         <ZHealth level={row.level}>{USAGE_LEVEL_LABEL[row.level]}</ZHealth>
-      </ZTd>
-      <ZTd align='right'>
-        <button
-          type='button'
-          onClick={() => onSelect(row.code)}
-          aria-label={`Xem chi tiết mức sử dụng của ${name}`}
-          className={cn(
-            zText.link,
-            zTouchText,
-            'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[13px]'
-          )}
-        >
-          Chi tiết <Icons.zChevronRight size={14} aria-hidden='true' />
-        </button>
       </ZTd>
     </tr>
   );
 }
 
-export function UsageTable({ rows, onSelect, sortBy }: UsageTableProps) {
+export function UsageTable({ rows, onSelect, sortBy, onSort }: UsageTableProps) {
   return (
     <ZTable>
       <thead>
         <tr>
           <ZTh>Sàn</ZTh>
           <ZTh>Gói</ZTh>
-          {METRIC_ORDER.map((metric) => (
-            <ZTh
-              key={metric}
-              className={cn(metric === sortBy && HIGHLIGHT_HEAD)}
-              aria-sort={metric === sortBy ? 'descending' : undefined}
-            >
-              {USAGE_METRIC_LABEL[metric]}
-            </ZTh>
-          ))}
-          <ZTh
-            className={cn(sortBy === null && HIGHLIGHT_HEAD)}
-            aria-sort={sortBy === null ? 'descending' : undefined}
-          >
-            Mức
-          </ZTh>
-          <ZTh align='right'>
-            <span className='sr-only'>Hành động</span>
-          </ZTh>
+          {COLUMNS.map(({ key, label }) => {
+            const sorted = key === sortBy;
+            return (
+              <ZTh key={label} aria-sort={sorted ? 'descending' : undefined}>
+                <button
+                  type='button'
+                  title='Sắp xếp từ cao xuống thấp'
+                  onClick={() => onSort(key)}
+                  className={cn(
+                    'hover:text-z-fg inline-flex cursor-pointer items-center gap-1',
+                    zTouchText,
+                    sorted && 'text-z-fg font-semibold'
+                  )}
+                >
+                  {label}
+                  {sorted && <Icons.chevronDown className='size-3.5' aria-hidden='true' />}
+                </button>
+              </ZTh>
+            );
+          })}
         </tr>
       </thead>
       <tbody>
         {rows.length === 0 ? (
           <tr>
-            <ZTd colSpan={METRIC_ORDER.length + 4} className='text-z-muted py-10 text-center'>
+            <ZTd colSpan={COLUMNS.length + 2} className='text-z-muted py-10 text-center'>
               Không có sàn nào khớp bộ lọc
             </ZTd>
           </tr>
         ) : (
-          rows.map((row) => (
-            <UsageRow key={row.code} row={row} onSelect={onSelect} sortBy={sortBy} />
-          ))
+          rows.map((row) => <UsageRow key={row.code} row={row} onSelect={onSelect} />)
         )}
       </tbody>
     </ZTable>

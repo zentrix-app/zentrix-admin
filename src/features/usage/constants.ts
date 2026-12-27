@@ -1,14 +1,11 @@
 import { HealthLevel } from '@/features/tenants/api/types';
-import { UsageMetric } from '@/features/subscriptions/api/types';
-import { UsageFilter, UsageKpi } from './types';
+import { UsageFilter } from './types';
 
 export const USAGE_FILTER_LABEL: Record<UsageFilter, string> = {
   [UsageFilter.ALL]: 'Tất cả',
   [UsageFilter.NEAR]: 'Gần hết hạn mức',
   [UsageFilter.OVER]: 'Hết hạn mức'
 };
-
-export const USAGE_FILTER_ORDER = Object.values(UsageFilter);
 
 // Which worst-level each filter keeps
 export const USAGE_FILTER_LEVELS: Record<UsageFilter, ReadonlySet<HealthLevel> | null> = {
@@ -20,8 +17,7 @@ export const USAGE_FILTER_LEVELS: Record<UsageFilter, ReadonlySet<HealthLevel> |
 export const USAGE_LEVEL_LABEL: Partial<Record<HealthLevel, string>> = {
   [HealthLevel.OK]: 'Trong hạn mức',
   [HealthLevel.WARN]: 'Gần hết hạn mức',
-  [HealthLevel.DOWN]: 'Hết hạn mức',
-  [HealthLevel.NONE]: 'Chưa có gói'
+  [HealthLevel.DOWN]: 'Hết hạn mức'
 };
 
 // CSS vars so bars follow the light/dark theme
@@ -47,18 +43,3 @@ export const UNLIMITED_SHORT = '∞';
 export const ARCHIVED_PLAN_LABEL = 'Gói đã lưu trữ';
 // Months offered in the picker, newest first
 export const USAGE_MONTHS = 12;
-
-// Table column each KPI tab sorts by; null sorts by worst level
-export const USAGE_KPI_SORT: Record<UsageKpi, UsageMetric | null> = {
-  [UsageKpi.NEAR]: null,
-  [UsageKpi.OVER]: null,
-  [UsageKpi.MEMBERS]: UsageMetric.MEMBERS,
-  [UsageKpi.TRADES]: UsageMetric.TRADES
-};
-
-// Metrics offered in the per-tenant breakdown card, with short tab labels
-export const BREAKDOWN_LABEL: Partial<Record<UsageMetric, string>> = {
-  [UsageMetric.TRADES]: 'Lệnh',
-  [UsageMetric.MEMBERS]: 'Thành viên',
-  [UsageMetric.PAYOUTS]: 'Lệnh rút'
-};

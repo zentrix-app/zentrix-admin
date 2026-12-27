@@ -21,11 +21,6 @@ const FILTER_META: Record<TenantFilter, { label: string; status: TenantStatus | 
   [TenantFilter.PAUSED]: { label: 'Tạm ngưng', status: TenantStatus.PAUSED }
 };
 
-const FILTER_OPTIONS = Object.values(TenantFilter).map((f) => ({
-  value: f,
-  label: FILTER_META[f].label
-}));
-
 const matches = (tenant: TenantDto, filter: TenantFilter, needle: string): boolean => {
   const status = FILTER_META[filter].status;
   const text = `${tenant.name} ${tenant.code} ${tenant.f0?.name ?? ''}`.toLowerCase();
@@ -55,6 +50,11 @@ export function TenantListCard({ tenants }: { tenants: TenantDto[] }) {
     () => tenants.filter((t) => matches(t, filter, needle)),
     [tenants, filter, needle]
   );
+  const filterOptions = Object.values(TenantFilter).map((f) => ({
+    value: f,
+    label: FILTER_META[f].label,
+    count: tenants.filter((t) => matches(t, f, '')).length
+  }));
   const { pagedItems, pagination, setPage } = useClientPagination(
     visible,
     10,
@@ -88,7 +88,7 @@ export function TenantListCard({ tenants }: { tenants: TenantDto[] }) {
             ariaLabel='Trạng thái'
             value={filter}
             onValueChange={setFilter}
-            options={FILTER_OPTIONS}
+            options={filterOptions}
           />
         </div>
       </div>

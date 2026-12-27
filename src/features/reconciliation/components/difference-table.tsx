@@ -1,43 +1,53 @@
 import { ZPill, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
 import { formatDecimal } from '@/lib/decimal';
-import { cn } from '@/lib/utils';
-import type { DifferenceDto } from '../api/types';
 import { DIFFERENCE_META, lineKindLabel } from '../constants';
+import type { DifferenceGroup } from '../lib/comparison';
 
 const amount = (value?: string) => (value === undefined ? '—' : formatDecimal(value));
 
-export function DifferenceTable({ rows }: { rows: DifferenceDto[] }) {
+// Lines that differ, under one heading per result
+export function DifferenceTable({ groups }: { groups: DifferenceGroup[] }) {
   return (
-    <ZTable>
+    <ZTable wrapperClassName='border-z-line-soft border-t'>
       <thead>
         <tr>
-          <ZTh>Kết quả</ZTh>
-          <ZTh className='max-[760px]:hidden'>Loại dòng</ZTh>
-          <ZTh className='max-[760px]:hidden'>Mã</ZTh>
-          <ZTh align='right'>Sao kê</ZTh>
-          <ZTh align='right'>Đã ghi nhận</ZTh>
+          {/* Same widths as the totals above, so the figures line up */}
+          <ZTh className='min-[760px]:w-1/2'>Dòng</ZTh>
+          <ZTh align='right' className='min-[760px]:w-1/4'>
+            Sao kê (USD)
+          </ZTh>
+          <ZTh align='right'>Đã ghi nhận (USD)</ZTh>
         </tr>
       </thead>
-      <tbody>
-        {rows.map((d) => {
-          const meta = DIFFERENCE_META[d.type];
-          return (
-            <tr key={`${d.type}-${d.kind}-${d.ref}`}>
-              <ZTd>
-                <ZPill tone={meta.tone}>{meta.label}</ZPill>
-                {/* Phones have no room for the two columns that follow */}
-                <span className='text-z-muted mt-1 hidden text-[11px] max-[760px]:block'>
-                  {lineKindLabel(d.kind)} <span className={zText.mono}>{d.ref}</span>
+      {groups.map(({ type, total, lines }) => (
+        <tbody key={type}>
+          <tr>
+            <ZTd colSpan={3} className='pt-4 pb-2 whitespace-normal'>
+              <ZPill tone={DIFFERENCE_META[type].tone}>
+                {DIFFERENCE_META[type].label}: {total}
+              </ZPill>
+              {total > lines.length && (
+                <span className='text-z-muted ml-2 text-[11px]'>
+                  đang hiện {lines.length}/{total} dòng
                 </span>
+              )}
+            </ZTd>
+          </tr>
+          {lines.map((d) => (
+            <tr key={`${d.kind}-${d.ref}`}>
+              <ZTd className='py-2.5 text-[12px]'>
+                {lineKindLabel(d.kind)} <span className={zText.mono}>{d.ref}</span>
               </ZTd>
-              <ZTd className='text-[12px] max-[760px]:hidden'>{lineKindLabel(d.kind)}</ZTd>
-              <ZTd className={cn(zText.mono, 'text-[12px] max-[760px]:hidden')}>{d.ref}</ZTd>
-              <ZTd align='right'>{amount(d.statementUsd)}</ZTd>
-              <ZTd align='right'>{amount(d.recordedUsd)}</ZTd>
+              <ZTd align='right' className='py-2.5'>
+                {amount(d.statementUsd)}
+              </ZTd>
+              <ZTd align='right' className='py-2.5'>
+                {amount(d.recordedUsd)}
+              </ZTd>
             </tr>
-          );
-        })}
-      </tbody>
+          ))}
+        </tbody>
+      ))}
     </ZTable>
   );
 }

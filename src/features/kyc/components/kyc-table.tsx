@@ -8,16 +8,17 @@ import { countryLabel, idTypeLabel } from '../constants';
 interface KycTableProps {
   rows: KycRowDto[];
   tenantName: (code: string) => string;
+  showTenant: boolean;
   onOpen: (row: KycRowDto) => void;
 }
 
-export function KycTable({ rows, tenantName, onOpen }: KycTableProps) {
+export function KycTable({ rows, tenantName, showTenant, onOpen }: KycTableProps) {
   return (
     <ZTable cards>
       <thead>
         <tr>
           <ZTh>Thành viên</ZTh>
-          <ZTh>Sàn</ZTh>
+          {showTenant && <ZTh>Sàn</ZTh>}
           <ZTh>Giấy tờ</ZTh>
           <ZTh>Quốc gia</ZTh>
           <ZTh>Nộp lúc</ZTh>
@@ -40,9 +41,11 @@ export function KycTable({ rows, tenantName, onOpen }: KycTableProps) {
               </button>
               <div className='text-z-muted text-[11px] break-all'>{row.memberEmail}</div>
             </ZTd>
-            <ZTd slot='start' className='text-z-text2 text-[12px]'>
-              {tenantName(row.tenantCode)}
-            </ZTd>
+            {showTenant && (
+              <ZTd slot='start' className='text-z-text2 text-[12px]'>
+                {tenantName(row.tenantCode)}
+              </ZTd>
+            )}
             <ZTd slot='end' className='text-[13px]'>
               {idTypeLabel(row.idType)}
             </ZTd>

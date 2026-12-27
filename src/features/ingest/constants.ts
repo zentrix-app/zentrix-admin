@@ -3,7 +3,6 @@ import { ADMIN_ROUTES } from '@/config/admin-nav-config';
 import { enumLookup } from '@/lib/enum-lookup';
 import { IngestSource, IngestStatus } from './api/types';
 
-export const PAGE_EYEBROW = 'Dòng sàn gửi mà hệ thống không nhận, chưa tính hoa hồng';
 export const SOURCE_PARAM = 'source';
 export const DATE_PARAM = 'date';
 

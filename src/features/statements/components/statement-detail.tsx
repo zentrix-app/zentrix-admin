@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ZDetailActions } from '@/components/zentrix/detail-pane';
+import { ZDetailActions, ZDetailClose } from '@/components/zentrix/detail-pane';
 import { ZButton, ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
 import { statementFailuresHref } from '@/features/ingest/constants';
 import { useTenantScope } from '@/features/tenants/tenant-scope';
@@ -27,9 +27,10 @@ const kvLabel = (text: string) => <span className='text-[12px]'>{text}</span>;
 interface StatementDetailProps {
   row: StatementRow;
   brokerCode: string;
+  onClose: () => void;
 }
 
-export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
+export function StatementDetail({ row, brokerCode, onClose }: StatementDetailProps) {
   const { setScope } = useTenantScope();
   const note = STATUS_NOTE[row.status]?.(row.linesRejected);
   const shortDate = formatShortDate(row.date);
@@ -41,13 +42,15 @@ export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
           <h2 className='m-0 text-[15px] font-semibold'>Sao kê {formatStatementDate(row.date)}</h2>
           <div className='text-z-muted text-[11px]'>{sourceLine(row)}</div>
         </div>
-        <ZPill tone={STATUS_TONE[row.status]}>{STATUS_LABEL[row.status]}</ZPill>
+        <span className='flex items-center gap-2'>
+          <ZPill tone={STATUS_TONE[row.status]}>{STATUS_LABEL[row.status]}</ZPill>
+          <ZDetailClose onClose={onClose} />
+        </span>
       </div>
       <ZCardBody className='gap-3.5'>
         <div>
           <ZKv label={kvLabel('Tổng dòng')} value={row.linesTotal} />
           <ZKv label={kvLabel('Đã áp dụng')} value={row.linesAccepted} />
-          <ZKv label={kvLabel('Từ chối')} value={row.linesRejected} />
         </div>
         <RejectedLines count={row.linesRejected} error={row.error} />
         {note && <div className='text-z-muted text-[11px]'>{note}</div>}

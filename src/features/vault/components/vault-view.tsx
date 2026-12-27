@@ -5,7 +5,6 @@ import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZButton, ZGrid, ZNote } from '@/components/zentrix/primitives';
 import { useVaultSnapshot } from '../api/queries';
-import { PAGE_EYEBROW } from '../constants';
 import { buildVaultWarnings } from '../lib/warnings';
 import { VaultAccountsCard } from './vault-accounts-card';
 import { VaultEventsCard } from './vault-events-card';
@@ -15,17 +14,31 @@ import { VaultWarnings } from './vault-warnings';
 
 const CARD_SKELETON_HEIGHT = 'h-64';
 
+const vnTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false
+});
+
 export function VaultView() {
   const { data, error, isFetching, refetch } = useVaultSnapshot();
 
   return (
     <PageContainer
-      pageEyebrow={PAGE_EYEBROW}
       pageTitle='Vault chi trả'
       pageHeaderAction={
-        <ZButton onClick={() => refetch()} disabled={isFetching}>
-          <Icons.refresh /> Làm mới
-        </ZButton>
+        <div className='flex items-center gap-3'>
+          {data && (
+            <span className='num text-z-muted text-[12px]'>
+              Đọc lúc {vnTime.format(new Date(data.readAt))}
+            </span>
+          )}
+          <ZButton onClick={() => refetch()} disabled={isFetching}>
+            <Icons.refresh /> Làm mới
+          </ZButton>
+        </div>
       }
     >
       {error && (

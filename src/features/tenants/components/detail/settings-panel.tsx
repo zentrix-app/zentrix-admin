@@ -17,7 +17,7 @@ export function SettingsPanel({ tenant }: { tenant: TenantDto }) {
           <TenantFieldForm tenant={tenant} field='billingEmail' />
         </>
       )}
-      <SettingsCard tenant={tenant} />
+      <SettingsCard tenant={tenant} showBillingEmail={!isSuperAdmin} />
     </>
   );
 }

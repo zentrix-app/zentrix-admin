@@ -59,7 +59,7 @@ export function DetailPanelBody({
           <div className='text-z-muted text-[11px]'>{data.headlineLabel}</div>
           <div className='flex flex-wrap items-baseline gap-2'>
             <span className='num text-[26px] font-bold tracking-[-0.02em]'>{data.headline}</span>
-            <ZDelta delta={data.delta} className='text-[11px]' />
+            {data.delta && <ZDelta delta={data.delta} className='text-[11px]' />}
           </div>
           <PanelSparkline values={data.spark} />
         </div>

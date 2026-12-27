@@ -18,11 +18,7 @@ export function FlagsView() {
   const open = flags.find((f) => f.key === openKey) ?? null;
 
   return (
-    <PageContainer
-      isLoading={isLoading}
-      pageEyebrow='Hệ thống · bật tắt cho mọi sàn hoặc tắt riêng từng sàn'
-      pageTitle='Cờ tính năng'
-    >
+    <PageContainer isLoading={isLoading} pageTitle='Cờ tính năng'>
       <ZCard aria-label='Danh sách cờ tính năng'>
         {isError ? (
           <ZCardBody>

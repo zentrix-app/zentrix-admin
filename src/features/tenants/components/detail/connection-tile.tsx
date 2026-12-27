@@ -1,39 +1,34 @@
-import * as React from 'react';
 import Link from 'next/link';
-import { ZButton, ZIconTile, ZPill } from '@/components/zentrix/primitives';
+import { ZPill, zText } from '@/components/zentrix/primitives';
 import type { TenantSignal } from '../../api/types';
-import { EMPTY_VALUE, HEALTH_TONE } from '../../constants';
+import { HEALTH_TONE } from '../../constants';
 
-export interface ConnectionTileData {
-  key: string;
+interface ConnectionTileProps {
   title: string;
-  icon: React.ReactNode;
   signal: TenantSignal;
-  action?: { label: string; href: string };
+  // Where the details of this connection are
+  href?: string;
 }
 
-export function ConnectionTile({ tile }: { tile: ConnectionTileData }) {
-  const { signal } = tile;
-  const tone = HEALTH_TONE[signal.level];
+// One connection: name, state and one line about it
+export function ConnectionTile({ title, signal, href }: ConnectionTileProps) {
   return (
-    <div className='border-z-line bg-z-sunken flex min-w-0 flex-col gap-2.5 rounded-[16px] border p-[18px]'>
-      <div className='flex items-center justify-between'>
-        <ZIconTile size='sm' tone={tone}>
-          {tile.icon}
-        </ZIconTile>
-        {tile.action && (
-          <ZButton asChild size='sm'>
-            <Link href={tile.action.href}>{tile.action.label}</Link>
-          </ZButton>
-        )}
+    <div className='border-z-line-soft flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t py-3 first:border-t-0'>
+      <div className='min-w-0'>
+        <div className='text-[13px] font-semibold'>
+          {href ? (
+            <Link href={href} className={zText.link}>
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
+        </div>
+        {signal.hint && <div className='text-z-muted text-[11px]'>{signal.hint}</div>}
       </div>
-      <div>
-        <div className='text-z-muted text-[11px]'>{tile.title}</div>
-        <ZPill tone={tone} dot className='mt-1.5 h-[26px] text-[13px]'>
-          {signal.headline ?? signal.label}
-        </ZPill>
-      </div>
-      <div className='text-z-muted text-[11px]'>{signal.hint ?? EMPTY_VALUE}</div>
+      <ZPill tone={HEALTH_TONE[signal.level]} dot>
+        {signal.headline ?? signal.label}
+      </ZPill>
     </div>
   );
 }

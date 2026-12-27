@@ -8,6 +8,8 @@ import { gsap, MOTION_OK, useGSAP } from './motion';
 export interface ZSegmentOption<T extends string> {
   value: T;
   label: React.ReactNode;
+  // How many rows the option holds
+  count?: number;
 }
 
 export interface ZSegmentedProps<T extends string> {
@@ -117,6 +119,9 @@ export function ZSegmented<T extends string>({
             )}
           >
             {opt.label}
+            {opt.count !== undefined && (
+              <span className='num text-z-muted ml-1.5 font-medium'>{opt.count}</span>
+            )}
           </button>
         );
       })}

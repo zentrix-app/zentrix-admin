@@ -93,7 +93,7 @@ export const DIM_META: Record<Dim, DimMeta> = {
     href: (id) => `${ADMIN_ROUTES.agents}?${new URLSearchParams({ [AGENT_PARAM]: id })}`,
     linkLabel: 'Mở chi tiết đại lý'
   },
-  [Dim.SYMBOL]: { label: 'Symbol', noun: 'symbol', search: 'Tìm symbol…' },
+  [Dim.SYMBOL]: { label: 'Cặp', noun: 'cặp', search: 'Tìm cặp…' },
   [Dim.ACCOUNT]: { label: 'Loại tài khoản', noun: 'loại tài khoản', search: 'Tìm loại…' },
   [Dim.WD_SIZE]: { label: 'Lệnh rút', noun: 'mức rút', search: 'Tìm mức…' },
   [Dim.KIND]: { label: 'Loại hoa hồng', noun: 'loại', search: 'Tìm loại…' }
@@ -117,6 +117,5 @@ export const DIM_VALUE_MEASURE: Partial<Record<Dim, Measure>> = {
 };
 
 export const OVERVIEW_TITLE = 'Tổng quan nền tảng';
-export const ALL_TENANTS_LABEL = 'Tất cả sàn';
 export const CHART_PANEL_ID = 'overview-chart-panel';
 export const BREAKDOWN_TOP = 5;

@@ -5,7 +5,6 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { useTenantConnection } from '../../api/admin-queries';
 import { missingParts } from '../../api/connection';
 import type { TenantDto } from '../../api/types';
-import { ConnectionCard } from './connection-card';
 import { DataForm } from './data-form';
 import { MissingPartsNote } from './missing-parts-note';
 import { PanelError } from './panel-error';
@@ -13,7 +12,8 @@ import { PanelLoading } from './panel-loading';
 import { SsoForm } from './sso-form';
 import { WebhookCard } from './webhook-card';
 
-function ConnectionSettings({ tenant }: { tenant: TenantDto }) {
+// Connection settings; each form shows its own state, live signals are on the overview tab
+export function ConnectionPanel({ tenant }: { tenant: TenantDto }) {
   const { isSuperAdmin } = useCurrentAdmin();
   const { data, error, isFetching, refetch } = useTenantConnection(tenant.id);
   if (error) {
@@ -43,16 +43,6 @@ function ConnectionSettings({ tenant }: { tenant: TenantDto }) {
           Chỉ quản trị viên toàn quyền mới sửa được các mục này.
         </p>
       )}
-    </>
-  );
-}
-
-// Live health tiles on top, editable connection settings below
-export function ConnectionPanel({ tenant }: { tenant: TenantDto }) {
-  return (
-    <>
-      <ConnectionCard tenant={tenant} />
-      <ConnectionSettings tenant={tenant} />
     </>
   );
 }

@@ -7,7 +7,6 @@ export const STATEMENT_PARAM = 'statement';
 
 export const PULL_HOUR_UTC = 2;
 export const VN_TIME_ZONE = 'Asia/Ho_Chi_Minh';
-export const PULL_SCHEDULE_NOTE = 'tự kéo sao kê ngày hôm trước lúc 09:00 giờ VN (02:00 UTC)';
 export const BROKER_API_BASE = '/api/broker';
 export const UPLOAD_ENDPOINT = `${BROKER_API_BASE}/reports/csv`;
 export const pullEndpoint = (brokerCode: string, date: string) =>

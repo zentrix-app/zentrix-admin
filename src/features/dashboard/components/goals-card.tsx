@@ -1,16 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { ZBar, ZCard, ZPill, type ZTone } from '@/components/zentrix/primitives';
+import { ZCard, ZPill, type ZTone } from '@/components/zentrix/primitives';
 import { useTenants } from '@/features/tenants/api/queries';
 import { cn } from '@/lib/utils';
 import { computeGoals, GoalStatus } from '../goals';
 import type { OverviewModel } from '../hooks/use-overview-data';
 
-const STATUS_META: Record<GoalStatus, { label: string; tone: ZTone; color: string }> = {
-  [GoalStatus.MET]: { label: 'Đạt', tone: 'up', color: 'var(--z-up)' },
-  [GoalStatus.MISSED]: { label: 'Chưa đạt', tone: 'warn', color: 'var(--z-warn)' },
-  [GoalStatus.NO_DATA]: { label: 'Chưa có dữ liệu', tone: 'neu', color: 'var(--z-muted)' }
+const STATUS_META: Record<GoalStatus, { label: string; tone: ZTone }> = {
+  [GoalStatus.MET]: { label: 'Đạt', tone: 'up' },
+  [GoalStatus.MISSED]: { label: 'Chưa đạt', tone: 'warn' },
+  [GoalStatus.NO_DATA]: { label: 'Chưa có dữ liệu', tone: 'neu' }
 };
 
 export function GoalsCard({ model, className }: { model: OverviewModel; className?: string }) {
@@ -21,33 +21,26 @@ export function GoalsCard({ model, className }: { model: OverviewModel; classNam
   );
   const goals = computeGoals(model, active);
   return (
-    <ZCard aria-label='Mục tiêu' className={className}>
-      <div className='flex flex-wrap items-center justify-between gap-2 px-[18px] pt-4'>
-        <h2 className='m-0 text-[14px] font-semibold'>Mục tiêu vận hành</h2>
-      </div>
-      <div className='mt-2.5 grid grid-cols-2 max-[640px]:grid-cols-1'>
-        {goals.map((goal, i) => (
-          <div
+    <ZCard aria-label='Mục tiêu' className={cn('@container', className)}>
+      <h2 className='m-0 px-[18px] pt-4 text-[14px] font-semibold'>Mục tiêu vận hành</h2>
+      <ul className='m-0 mt-1.5 grid list-none p-0 pb-1.5 @3xl:grid-cols-2'>
+        {goals.map((goal) => (
+          <li
             key={goal.key}
-            className={cn(
-              'border-z-line-soft flex flex-col gap-2 border-t px-[18px] py-3.5',
-              i % 2 === 1 && 'border-l max-[640px]:border-l-0'
-            )}
+            className='border-z-line-soft flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-[18px] py-2.5 first:border-t-0 @3xl:nth-2:border-t-0'
           >
-            <div className='text-z-muted flex justify-between gap-2 text-[11px]'>
-              <span>{goal.label}</span>
-              <span>{goal.target}</span>
-            </div>
-            <div className='flex items-baseline gap-2'>
-              <span className='num text-[18px] font-bold'>{goal.value}</span>
-              <ZPill tone={STATUS_META[goal.status].tone} className='h-5 text-[11px]'>
-                {STATUS_META[goal.status].label}
-              </ZPill>
-            </div>
-            <ZBar value={goal.bar} color={STATUS_META[goal.status].color} className='h-[5px]' />
-          </div>
+            <span className='min-w-0 flex-1 text-[13px]'>
+              {goal.label} <span className='text-z-muted text-[11px]'>{goal.target}</span>
+            </span>
+            {goal.status !== GoalStatus.NO_DATA && (
+              <span className='num text-[13px] font-bold'>{goal.value}</span>
+            )}
+            <ZPill tone={STATUS_META[goal.status].tone} className='h-5 text-[11px]'>
+              {STATUS_META[goal.status].label}
+            </ZPill>
+          </li>
         ))}
-      </div>
+      </ul>
     </ZCard>
   );
 }

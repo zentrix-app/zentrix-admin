@@ -1,62 +1,73 @@
-import { ZPill, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
+import { Icons } from '@/components/icons';
+import { ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { AuditEntryDto } from '../api/types';
-import { auditActionLabel, auditCategoryLabel } from '../audit-labels';
+import { auditActionLabel } from '../audit-labels';
 import { formatAuditTime, formatChange } from '../utils/audit-format';
-
-const COLUMNS = ['Lúc', 'Người', 'Thao tác', 'Sàn', 'Loại'] as const;
 
 interface AuditTableProps {
   rows: AuditEntryDto[];
   tenantName: (code?: string) => string;
+  showTenant: boolean;
 }
 
-function Changes({ entry }: { entry: AuditEntryDto }) {
-  if (!entry.changes.length) return null;
+// The action in one line; the id it touched and what changed open below it
+function Action({ entry }: { entry: AuditEntryDto }) {
   return (
-    <details className='mt-1'>
-      <summary className='text-z-muted cursor-pointer text-[11px] pointer-coarse:py-3'>
-        {entry.changes.length} thay đổi
+    <details className='group'>
+      <summary className='flex cursor-pointer list-none items-center gap-1.5 font-semibold pointer-coarse:py-2 [&::-webkit-details-marker]:hidden'>
+        <Icons.chevronRight
+          className='text-z-muted size-3.5 shrink-0 transition-transform group-open:rotate-90'
+          aria-hidden='true'
+        />
+        {auditActionLabel(entry.action)}
       </summary>
-      <ul className='text-z-text2 mt-1 mb-0 list-none p-0 text-[11px]'>
+      <ul
+        className={cn(
+          zText.mono,
+          'text-z-text2 mt-1.5 mb-0 list-none space-y-0.5 p-0 pl-5 text-[11px] break-all whitespace-normal'
+        )}
+      >
+        <li className='text-z-muted'>{entry.target}</li>
         {entry.changes.map((c) => (
-          <li key={c.field} className={cn(zText.mono, 'break-all')}>
-            {formatChange(c)}
-          </li>
+          <li key={c.field}>{formatChange(c)}</li>
         ))}
       </ul>
     </details>
   );
 }
 
-export function AuditTable({ rows, tenantName }: AuditTableProps) {
+export function AuditTable({ rows, tenantName, showTenant }: AuditTableProps) {
   return (
-    <ZTable wrapperClassName='mt-4'>
+    <ZTable cards wrapperClassName='mt-4'>
       <thead>
         <tr>
-          {COLUMNS.map((col) => (
-            <ZTh key={col}>{col}</ZTh>
-          ))}
+          <ZTh>Lúc</ZTh>
+          <ZTh>Người</ZTh>
+          <ZTh>Thao tác</ZTh>
+          {showTenant && <ZTh>Sàn</ZTh>}
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.id}>
-            <ZTd className='num text-z-muted text-[11px]'>
+            <ZTd slot='end' className='num text-z-muted py-2.5 align-top text-[12px]'>
               <time dateTime={r.at}>{formatAuditTime(r.at)}</time>
             </ZTd>
-            <ZTd className='text-[12px]'>{r.actorName}</ZTd>
-            <ZTd className='max-w-[420px] text-[12px] whitespace-normal'>
-              <span className='block font-semibold'>{auditActionLabel(r.action)}</span>
-              <span className={cn(zText.mono, 'text-z-muted text-[11px] break-all')}>
-                {r.target}
-              </span>
-              <Changes entry={r} />
+            <ZTd slot='start' className='py-2.5 align-top text-[12px] break-all'>
+              {r.actorName}
             </ZTd>
-            <ZTd className='text-z-text2 text-[12px]'>{tenantName(r.tenantCode)}</ZTd>
-            <ZTd>
-              <ZPill className='h-5 text-[11px]'>{auditCategoryLabel(r.category)}</ZPill>
+            <ZTd
+              slot='full'
+              className='w-full py-2.5 align-top text-[12px] max-[760px]:row-start-1'
+            >
+              <Action entry={r} />
             </ZTd>
+            {showTenant && (
+              <ZTd slot='start' className='text-z-text2 py-2.5 align-top text-[12px]'>
+                {tenantName(r.tenantCode)}
+              </ZTd>
+            )}
           </tr>
         ))}
       </tbody>

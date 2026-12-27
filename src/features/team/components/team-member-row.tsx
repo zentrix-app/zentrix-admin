@@ -89,7 +89,11 @@ export function TeamMemberRow(props: TeamMemberRowProps) {
           <span>
             <span className='block font-semibold'>
               {member.name || member.email}
-              {isSelf && <span className='text-z-muted ml-1.5 text-[11px] font-normal'>bạn</span>}
+              {isSelf && (
+                <span className='text-z-muted ml-1.5 inline-block text-[11px] font-normal'>
+                  bạn
+                </span>
+              )}
             </span>
             {member.name && <span className='text-z-muted text-[11px]'>{member.email}</span>}
           </span>

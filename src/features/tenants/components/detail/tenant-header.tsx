@@ -5,17 +5,18 @@ import { formatDate } from '../../utils/format';
 import { EntityHead } from '../shared/entity-head';
 import { TenantHeaderSlot } from '../shared/tenant-header-slot';
 import { TenantStatusPill } from '../shared/tenant-status';
-import { TenantHeaderActions } from './tenant-header-actions';
+import { CopyCodeButton } from './copy-code-button';
 
 function TenantSubtitle({ tenant }: { tenant: TenantDto }) {
   return (
     <>
-      Mã <span className='font-mono'>{tenant.code}</span> · tenant từ {formatDate(tenant.createdAt)}
+      Mã <span className='font-mono'>{tenant.code}</span> <CopyCodeButton code={tenant.code} /> ·
+      thêm ngày {formatDate(tenant.createdAt)}
     </>
   );
 }
 
-// Shell crumbs plus the page head: logo tile, name, status and actions
+// Shell crumbs plus the page head: logo tile, name, status and code
 export function TenantHead({ tenant }: { tenant: TenantDto }) {
   return (
     <>
@@ -31,7 +32,6 @@ export function TenantHead({ tenant }: { tenant: TenantDto }) {
         title={tenant.name}
         badge={<TenantStatusPill status={tenant.status} />}
         subtitle={<TenantSubtitle tenant={tenant} />}
-        actions={<TenantHeaderActions code={tenant.code} />}
       />
     </>
   );

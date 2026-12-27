@@ -25,10 +25,7 @@ export function VaultAccountsCard({
 }) {
   return (
     <ZCard span={span} aria-label='Ví và quyền trên vault'>
-      <ZCardHeader
-        title='Ví và quyền'
-        subtitle='Ví vận hành khai báo trong VAULT_ACCOUNTS, cộng admin trên chain'
-      />
+      <ZCardHeader title='Ví và quyền' />
       <ZCardBody className='px-0 pb-2'>
         <ZTable>
           <thead>

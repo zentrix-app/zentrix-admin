@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { toInvoice, toOverview, toPaymentBody, toShareCheck } from '@/features/billing/api/mapper';
-import { InvoiceStatus, PaymentMethodKind } from '@/features/billing/api/types';
+import { InvoiceStatus, PaymentMethodKind, type InvoiceDto } from '@/features/billing/api/types';
 import { availableActions, InvoiceAction } from '@/features/billing/invoice-actions';
 import { BillingKpi, buildBillingSeries } from '@/features/billing/kpi-series';
-import { buildBillingMetrics, buildSeries } from '@/features/billing/metrics';
+import { buildBillingMetrics, buildSeries, hasRevenue } from '@/features/billing/metrics';
 import { paymentSchema, toPaymentInput } from '@/features/billing/payment-schema';
 import { isFlagOn, toFeatureFlag } from '@/features/flags/api/mapper';
 import { changedPlan, planToFormValues } from '@/features/plans/api/service';
@@ -103,6 +103,18 @@ describe('billing figures', () => {
     expect(single[BillingKpi.PAYING].map((p) => p.value)).toEqual([1, 2, 1]);
   });
 
+  it('hides the revenue cards only while nothing was earned and nothing is overdue', () => {
+    const empty = { ...overview, segments: [], revenueShare: [] };
+    const earned = (source: typeof overview, invoices: InvoiceDto[] = []) =>
+      hasRevenue(
+        buildBillingMetrics({ overview: source, invoices, subscriptions: [], isVisible: all })
+      );
+    expect(earned(empty)).toBe(false);
+    // Sana stopped paying before the current month
+    expect(earned({ ...overview, segments: overview.segments.slice(0, 1) })).toBe(true);
+    expect(earned(empty, [toInvoice(invoiceRaw)])).toBe(true);
+  });
+
   it('shows zeros and no growth when there is nothing yet', () => {
     const empty = {
       asOf: '2026-12-22',
@@ -116,7 +128,7 @@ describe('billing figures', () => {
       subscriptions: [],
       isVisible: all
     });
-    expect([m.mrrUsd, m.arrUsd, m.payingCount, m.overdueUsd]).toEqual([0, 0, 0, 0]);
+    expect([m.mrrUsd, m.payingCount, m.overdueUsd]).toEqual([0, 0, 0]);
     expect(m.mrrDeltaPct).toBeUndefined();
   });
 });

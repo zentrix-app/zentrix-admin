@@ -1,4 +1,4 @@
-import { ZDetailActions } from '@/components/zentrix/detail-pane';
+import { ZDetailActions, ZDetailClose } from '@/components/zentrix/detail-pane';
 import { ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
 import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
@@ -23,19 +23,22 @@ const EXPLORER_NOTE: Record<ChainState, string> = {
 
 const NEVER_SENT_NOTE = 'Lệnh chưa từng gửi lên chain, chỉ gửi sau khi được duyệt.';
 
-// `.ch` header with a two-line title block
-export const DETAIL_HEADER_CLASS =
-  'flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4';
-
 interface WithdrawalDetailProps {
   view: WithdrawalView;
   // Every loaded withdrawal, for the member's history
   rows: WithdrawalView[];
   complete: boolean;
   onAction: (dialog: SettleDialog) => void;
+  onClose: () => void;
 }
 
-export function WithdrawalDetail({ view, rows, complete, onAction }: WithdrawalDetailProps) {
+export function WithdrawalDetail({
+  view,
+  rows,
+  complete,
+  onAction,
+  onClose
+}: WithdrawalDetailProps) {
   const { can } = useCurrentAdmin();
   // A rejected request never had a transaction, so the explorer has nothing to report
   const noTx = view.chain.state === ChainState.FAILED && !view.txHash;
@@ -43,16 +46,17 @@ export function WithdrawalDetail({ view, rows, complete, onAction }: WithdrawalD
   const subtitle = [view.user.name, view.user.tier, view.tenant.name].filter(Boolean).join(' · ');
   return (
     <ZCard span={4} aria-label={`Chi tiết ${view.code}`} className='self-start'>
-      <div className={DETAIL_HEADER_CLASS}>
+      <div className='flex items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4'>
         <div className='min-w-0'>
           <h2 className='m-0 font-mono text-[15px] font-semibold'>{view.code}</h2>
-          <div className='text-z-muted truncate text-[11px]'>{subtitle}</div>
+          <div className='text-z-muted text-[11px] break-words'>{subtitle}</div>
         </div>
-        <div className='flex flex-wrap gap-1.5'>
+        <div className='flex shrink-0 items-center gap-1.5'>
           {view.source === WithdrawalSource.AUTO && (
             <ZPill tone='info'>{SOURCE_LABEL[view.source]}</ZPill>
           )}
           <ZPill tone={TAB_TONE[view.tab]}>{TAB_LABEL[view.tab]}</ZPill>
+          <ZDetailClose onClose={onClose} />
         </div>
       </div>
       <ZCardBody className='gap-4'>

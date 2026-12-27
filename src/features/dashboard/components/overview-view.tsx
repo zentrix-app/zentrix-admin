@@ -7,10 +7,10 @@ import { ZKpiTabs } from '@/components/zentrix/primitives';
 import { useAnalyticsDataset } from '@/features/analytics/api/queries';
 import type { AnalyticsDataset } from '@/features/analytics/api/types';
 import type { Filters } from '@/features/analytics/lib/filters';
-import { ALL_TENANTS, useTenantScope } from '@/features/tenants/tenant-scope';
+import { useTenantScope } from '@/features/tenants/tenant-scope';
 import { hasFailed } from '@/lib/query-group';
 import type { PanelTarget } from '../breakdown-items';
-import { ALL_TENANTS_LABEL, CHART_PANEL_ID } from '../constants';
+import { CHART_PANEL_ID } from '../constants';
 import { exportDailyCsv } from '../export-csv';
 import { useChartRows, useKpiItems, useOverviewModel } from '../hooks/use-overview-data';
 import { useOverviewUrl } from '../hooks/use-overview-url';
@@ -42,10 +42,6 @@ function OverviewContent({ ds }: { ds: AnalyticsDataset }) {
     [panel, setPanel]
   );
 
-  const scopeLabel =
-    scope === ALL_TENANTS
-      ? ALL_TENANTS_LABEL
-      : (ds.tenants.find((t) => t.code === scope)?.name ?? ALL_TENANTS_LABEL);
   const setFilters = (filters: Filters) => update({ filters });
   const filterBy = (target: PanelTarget) => {
     setFilters({ ...state.filters, [target.dim]: [target.id] });
@@ -56,7 +52,7 @@ function OverviewContent({ ds }: { ds: AnalyticsDataset }) {
     <>
       <OverviewHeader
         model={model}
-        scopeLabel={scopeLabel}
+        viewId={viewId}
         range={state.range}
         onRangeChange={(range) => update({ range })}
         onFiltersChange={setFilters}
@@ -98,6 +94,6 @@ export function OverviewView() {
       </PageContainer>
     );
   }
-  if (!data) return <PageShellSkeleton hasEyebrow={false} hasActions={false} />;
+  if (!data) return <PageShellSkeleton hasActions={false} />;
   return <OverviewContent ds={data} />;
 }

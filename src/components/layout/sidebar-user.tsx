@@ -25,7 +25,7 @@ export function SidebarUser() {
   const email = admin?.email || session?.email;
 
   return (
-    <div className='border-z-line-soft -mt-1.5 flex items-center gap-2.5 border-t px-1.5 pt-3'>
+    <div className='border-z-line-soft flex items-center gap-2.5 border-t px-1.5 pt-2.5'>
       <ZAvatar initials={initialsOf(email)} tone={1} size='sm' />
       <div className='min-w-0 flex-1 leading-tight'>
         <div className='truncate text-[13px] font-semibold'>{admin?.name || email || '—'}</div>

@@ -2,7 +2,7 @@
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { ZButton, ZCard, ZCardBody, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
+import { ZButton, ZCard, ZCardBody, ZSegmented } from '@/components/zentrix/primitives';
 import { ZSelect } from '@/components/zentrix/z-select';
 import { CardHeading } from '@/features/plans/components/card-heading';
 import { LIMITS_NOTE, METRIC_ORDER } from '@/features/plans/constants';
@@ -15,13 +15,11 @@ import { PanelError } from '@/features/tenants/components/detail/panel-error';
 import { apiErrorMessage } from '@/lib/api-error';
 import { downloadCsv } from '@/lib/csv';
 import { monthLabel } from '@/lib/report-day';
-import { USAGE_FILTER_LABEL, USAGE_FILTER_ORDER, USAGE_LEVEL_LABEL } from '../constants';
-import { UsageFilter, type TenantUsageRow, type UsageSummary } from '../types';
+import { NO_PLAN_LABEL, USAGE_LEVEL_LABEL } from '../constants';
+import type { TenantUsageRow } from '../types';
 import { useUsageData } from '../use-usage-data';
 import { formatRatio } from '../utils';
-import { UsageBreakdown } from './usage-breakdown';
 import { UsageDetailSheet } from './usage-detail-sheet';
-import { UsageKpis } from './usage-kpis';
 import { UsageTable } from './usage-table';
 
 const THRESHOLD_HINT = `Cảnh báo từ ${formatRatio(USAGE_WARN_RATIO)}, hết hạn mức từ ${formatRatio(USAGE_CRITICAL_RATIO)}. ${LIMITS_NOTE}`;
@@ -38,28 +36,17 @@ function exportUsage(rows: TenantUsageRow[], month: string) {
     r.tenant?.name ?? r.code,
     r.plan?.name ?? '',
     ...r.metrics.flatMap((m) => [m.value, m.limit ?? '']),
-    USAGE_LEVEL_LABEL[r.level] ?? ''
+    USAGE_LEVEL_LABEL[r.level] ?? NO_PLAN_LABEL
   ]);
   downloadCsv(`zentrix-muc-su-dung-${month}.csv`, CSV_HEADER, data);
 }
 
-const FILTER_COUNT: Record<UsageFilter, (s: UsageSummary, total: number) => number> = {
-  [UsageFilter.ALL]: (_, total) => total,
-  [UsageFilter.NEAR]: (s) => s.nearCount,
-  [UsageFilter.OVER]: (s) => s.overCount
-};
-
 export function UsageView() {
   const data = useUsageData();
-  const filterOptions = USAGE_FILTER_ORDER.map((f) => ({
-    value: f,
-    label: `${USAGE_FILTER_LABEL[f]} (${FILTER_COUNT[f](data.summary, data.scopedRows.length)})`
-  }));
 
   return (
     <PageContainer
       isLoading={data.isLoading}
-      pageEyebrow={`${data.scopeLabel} · tháng ${monthLabel(data.month).slice(1)}`}
       pageTitle='Mức sử dụng'
       pageHeaderAction={
         <>
@@ -91,34 +78,29 @@ export function UsageView() {
           </ZCardBody>
         </ZCard>
       ) : (
-        <ZGrid className='max-[760px]:gap-3.5'>
-          <ZCard span={12} aria-label='Mức sử dụng theo sàn'>
-            <UsageKpis
-              summary={data.summary}
-              value={data.kpi}
-              onValueChange={data.setKpi}
-              className='border-z-line border-b'
+        <ZCard aria-label='Mức sử dụng theo sàn'>
+          <CardHeading
+            title='Theo sàn'
+            subtitle={THRESHOLD_HINT}
+            action={
+              <ZSegmented
+                ariaLabel='Lọc theo mức sử dụng'
+                value={data.filter}
+                onValueChange={data.setFilter}
+                options={data.filterOptions}
+                size='xs'
+              />
+            }
+          />
+          <div className='mt-3 pb-2'>
+            <UsageTable
+              rows={data.rows}
+              onSelect={data.select}
+              sortBy={data.sortBy}
+              onSort={data.setSortBy}
             />
-            <CardHeading
-              title='Theo sàn'
-              subtitle={THRESHOLD_HINT}
-              action={
-                <ZSegmented
-                  ariaLabel='Lọc theo mức sử dụng'
-                  value={data.filter}
-                  onValueChange={data.setFilter}
-                  options={filterOptions}
-                  size='xs'
-                  className='max-w-full overflow-x-auto'
-                />
-              }
-            />
-            <div className='mt-3 pb-2'>
-              <UsageTable rows={data.rows} onSelect={data.select} sortBy={data.sortMetric} />
-            </div>
-          </ZCard>
-          <UsageBreakdown rows={data.scopedRows} onSelect={data.select} />
-        </ZGrid>
+          </div>
+        </ZCard>
       )}
       <UsageDetailSheet row={data.selected} onClose={() => data.select(null)} />
     </PageContainer>

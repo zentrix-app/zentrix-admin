@@ -5,8 +5,9 @@ import { Icons } from '@/components/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ZButton } from '@/components/zentrix/primitives';
 import { Dim } from '@/features/analytics/api/types';
-import { breakdown } from '@/features/analytics/lib/engine';
+import { breakdown, visibleOptions } from '@/features/analytics/lib/engine';
 import { type Filters, normalizeFilters, withoutDim } from '@/features/analytics/lib/filters';
+import type { SavedViewId } from '@/features/analytics/saved-views';
 import { cn } from '@/lib/utils';
 import { DIM_META, DIM_VALUE_MEASURE, FILTER_DIMS } from '../constants';
 import { EMPTY, formatMeasure } from '../format';
@@ -14,18 +15,25 @@ import type { OverviewModel } from '../hooks/use-overview-data';
 import { kpiMeta } from '../kpi-meta';
 import { optionLabel } from '../labels';
 import { FilterOptionList, type FilterOptionRow } from './filter-option-list';
+import { SavedViewLinks } from './saved-view-links';
 
 interface FilterPopoverProps {
   model: OverviewModel;
+  viewId: SavedViewId;
   onApply: (filters: Filters) => void;
 }
 
-// "Bộ lọc" dialog: pick a dimension, tick values, apply all at once
-export function FilterPopover({ model, onApply }: FilterPopoverProps) {
+const DIMS_OF_ONE_TENANT = FILTER_DIMS.filter((d) => d !== Dim.TENANT);
+
+// "Bộ lọc" dialog: open a preset view, or pick a dimension, tick values and apply all at once
+export function FilterPopover({ model, viewId, onApply }: FilterPopoverProps) {
   const [open, setOpen] = React.useState(false);
-  const [dim, setDim] = React.useState<Dim>(Dim.TENANT);
+  const [chosenDim, setDim] = React.useState<Dim>();
   const [draft, setDraft] = React.useState<Filters>(model.query.filters);
   const { ds, query, cur, kpi } = model;
+  const manyTenants = visibleOptions(ds, { ...query, filters: {} }, Dim.TENANT).length > 1;
+  const dims = manyTenants ? FILTER_DIMS : DIMS_OF_ONE_TENANT;
+  const dim = chosenDim && dims.some((d) => d === chosenDim) ? chosenDim : dims[0];
 
   const onOpenChange = (next: boolean) => {
     if (next) setDraft(model.query.filters);
@@ -67,9 +75,10 @@ export function FilterPopover({ model, onApply }: FilterPopoverProps) {
         aria-label='Thêm bộ lọc'
         className='border-z-line bg-z-surface text-z-fg shadow-z-pop grid w-[460px] max-w-[calc(100vw-24px)] grid-cols-[150px_minmax(0,1fr)] rounded-[14px] p-0 max-[520px]:grid-cols-[112px_minmax(0,1fr)]'
       >
+        <SavedViewLinks current={viewId} onNavigate={() => setOpen(false)} />
         <div className='border-z-line-soft border-r p-1.5'>
           <div className='text-z-muted px-2.5 py-1.5 text-[11px]'>Chiều</div>
-          {FILTER_DIMS.map((d) => {
+          {dims.map((d) => {
             const count = draft[d]?.length ?? 0;
             return (
               <button

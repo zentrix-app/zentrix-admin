@@ -79,7 +79,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Sàn đối tác',
         url: ADMIN_ROUTES.tenants,
         icon: 'zLayers',
-        description: 'Tenant, kết nối, ví nóng và F0 của từng sàn'
+        description: 'Kết nối, ví nóng và F0 của từng sàn'
       },
       {
         title: 'Lệnh rút',

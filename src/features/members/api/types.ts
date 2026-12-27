@@ -16,7 +16,6 @@ export interface MemberCommissionDto {
   net: string;
   held: string;
   released: string;
-  withdrawn: string;
   // Absent on a backend that does not report the recalled amount
   gross?: string;
   recalled?: string;
@@ -47,7 +46,6 @@ export interface MemberDto {
   commission: MemberCommissionDto;
   availableBalance: number;
   pendingBalance: number;
-  heldBalance: number;
   totalWithdrawn: number;
   lastTradeAt?: string;
   // Date the member joined the tree (YYYY-MM-DD)

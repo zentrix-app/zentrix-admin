@@ -1,5 +1,4 @@
 import type {
-  AdminActivityRaw,
   AdminAgentRaw,
   AdminAnalyticsRaw,
   AdminBrokerTreeRaw,
@@ -62,10 +61,6 @@ export class AdminService extends BaseService {
 
   agents(p?: Pick<AdminListParams, 'tenant_id' | 'from' | 'to'>): Promise<AdminAgentRaw[]> {
     return this.get('/agents', params(p));
-  }
-
-  activity(minutes?: number): Promise<AdminActivityRaw> {
-    return this.get('/activity', { minutes });
   }
 }
 

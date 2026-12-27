@@ -34,7 +34,6 @@ export function TeamView() {
   return (
     <PageContainer
       isLoading={members.isLoading}
-      pageEyebrow={members.data ? `Hệ thống · ${members.data.length} tài khoản` : 'Hệ thống'}
       pageTitle='Nhóm & quyền'
       pageHeaderAction={
         <ZButton variant='primary' onClick={() => openEditor(null)}>

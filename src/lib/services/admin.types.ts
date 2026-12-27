@@ -204,13 +204,6 @@ export interface AdminAgentRaw {
   top_traders: { tenant_user_id: string; name: string; commission_usd: Decimal }[];
 }
 
-export interface AdminActivityRaw {
-  window_minutes: number;
-  trades: number;
-  active_accounts: number;
-  buckets: { at: string; trades: number }[];
-}
-
 // Grouped facts: d day (VN), t tenant code, r tier, a F1 branch id, s symbol, k account type
 interface FactKeys {
   d: string;

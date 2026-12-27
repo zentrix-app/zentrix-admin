@@ -106,7 +106,7 @@ export function SubscriptionPanel({ subscriptions, tenantByCode, span }: Subscri
           </>
         ) : (
           <p className='text-z-muted py-6 text-center text-[13px]'>
-            {all ? 'Chưa có sàn nào có gói dịch vụ.' : 'Sàn này chưa có gói dịch vụ.'}{' '}
+            Sàn này chưa có gói dịch vụ.{' '}
             <Link href={ADMIN_ROUTES.plans} className={zText.link}>
               Xem gói dịch vụ
             </Link>

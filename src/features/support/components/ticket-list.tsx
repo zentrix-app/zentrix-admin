@@ -26,7 +26,8 @@ const TABS = Object.values(TicketStatus).map((status) => ({
 
 interface TicketRowProps {
   ticket: TicketDto;
-  tenantName: string;
+  // Absent when one tenant is in scope
+  tenantName?: string;
   active: boolean;
   onOpen: () => void;
 }
@@ -48,7 +49,8 @@ function TicketRow({ ticket, tenantName, active, onOpen }: TicketRowProps) {
           <span className='text-z-muted shrink-0 text-[11px]'>{timeAgo(ticket.updatedAt)}</span>
         </span>
         <span className='text-z-muted w-full truncate text-[12px]'>
-          {ticket.memberName} · {tenantName} · {categoryLabel(ticket.category)}
+          {ticket.memberName} · {tenantName && `${tenantName} · `}
+          {categoryLabel(ticket.category)}
         </span>
       </button>
     </li>
@@ -58,7 +60,7 @@ function TicketRow({ ticket, tenantName, active, onOpen }: TicketRowProps) {
 interface TicketListProps {
   tenantId?: string;
   ready: boolean;
-  tenantName: (code: string) => string;
+  tenantName?: (code: string) => string;
   activeId?: string;
   onOpen: (id: string) => void;
 }
@@ -109,7 +111,7 @@ export function TicketList({ tenantId, ready, tenantName, activeId, onOpen }: Ti
                 <TicketRow
                   key={ticket.id}
                   ticket={ticket}
-                  tenantName={tenantName(ticket.tenantCode)}
+                  tenantName={tenantName?.(ticket.tenantCode)}
                   active={ticket.id === activeId}
                   onOpen={() => onOpen(ticket.id)}
                 />

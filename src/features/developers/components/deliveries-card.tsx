@@ -85,6 +85,9 @@ export function DeliveriesCard({ tenantId }: { tenantId: string }) {
     }
   };
 
+  // Nothing was ever sent and there is nowhere to send to
+  if (data?.total === 0 && !endpoints.length) return null;
+
   return (
     <ZCard aria-label='Lịch sử gửi webhook'>
       <ZCardHeader

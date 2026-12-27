@@ -31,19 +31,19 @@ export const F1_TAB: Record<F1Tab, { label: string }> = {
 };
 
 export const SYMBOL_SEG: Record<SymbolSeg, { label: string; dim: Dim }> = {
-  [SymbolSeg.SYMBOL]: { label: 'Symbol', dim: Dim.SYMBOL },
+  [SymbolSeg.SYMBOL]: { label: 'Cặp', dim: Dim.SYMBOL },
   [SymbolSeg.ACCOUNT]: { label: 'Loại tài khoản', dim: Dim.ACCOUNT }
 };
 
 export const TIER_SEG: Record<TierSeg, { label: string; measure?: Measure }> = {
-  [TierSeg.KPI]: { label: 'Theo KPI' },
+  [TierSeg.KPI]: { label: 'Theo chỉ số' },
   [TierSeg.MEMBERS]: { label: 'Thành viên', measure: Measure.MEMBER_TOTAL }
 };
 
 export const BREAKDOWN_FOOTER = {
   tenant: { label: 'Mở bảng sàn', href: ADMIN_ROUTES.tenants },
   agent: { label: 'Mở bảng đại lý F1', href: ADMIN_ROUTES.agents },
-  symbol: { label: 'Xem tất cả symbol', collapseLabel: 'Thu gọn' },
+  symbol: { label: 'Xem tất cả', collapseLabel: 'Thu gọn' },
   tier: { label: 'Mở danh sách thành viên', href: ADMIN_ROUTES.members }
 } as const;
 

@@ -47,15 +47,22 @@ export function attentionSummary(counts: NavCount[], notices: NavCount): string 
   return sources.includes(undefined) ? LOADING_TEXT : NONE_TEXT;
 }
 
+interface AttentionOptions {
+  // Every tenant when absent
+  tenant?: TenantDto;
+  // Key of a notice to leave out
+  omit?: string;
+}
+
 // Waiting work and live warnings, of every tenant or of one
-export function useAttention(tenant?: TenantDto) {
+export function useAttention({ tenant, omit }: AttentionOptions = {}) {
   const counts = useNavCounts(tenant?.id);
   const query = useNotices();
   const { can } = useCurrentAdmin();
   const tenantNames = useTenantNames();
   const failed = hasFailed(query);
   const all = query.data ?? NO_NOTICES;
-  const notices = tenant ? all.filter((n) => n.tenantCode === tenant.code) : all;
+  const notices = all.filter((n) => n.key !== omit && (!tenant || n.tenantCode === tenant.code));
   const tasks = TASKS.flatMap((task): AttentionTask[] => {
     const count = counts[task.key];
     return count || count === null ? [{ ...task, count }] : [];

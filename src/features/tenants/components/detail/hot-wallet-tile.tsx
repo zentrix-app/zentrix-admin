@@ -1,6 +1,5 @@
 'use client';
 
-import { Icons } from '@/components/icons';
 import type { HotWalletBalanceDto } from '@/features/payout/api/types';
 import { formatAmount } from '@/lib/format-number';
 import { HealthLevel, type TenantDto, type TenantSignal } from '../../api/types';
@@ -43,13 +42,6 @@ export function HotWalletTile({ tenant }: { tenant: TenantDto }) {
   const { state, balance } = useHotWallet(tenant);
   const ready = state === HotWalletState.READY && balance;
   return (
-    <ConnectionTile
-      tile={{
-        key: 'wallet',
-        title: 'Ví nóng',
-        icon: <Icons.zWallet size={16} />,
-        signal: ready ? balanceSignal(balance) : STATE_SIGNAL[state]
-      }}
-    />
+    <ConnectionTile title='Ví nóng' signal={ready ? balanceSignal(balance) : STATE_SIGNAL[state]} />
   );
 }

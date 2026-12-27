@@ -11,6 +11,8 @@ export interface AgentDetailProps {
   agent: AgentDto;
   tenantName: string;
   periodLabel: string;
+  // False while no agent has an earlier period to compare with
+  showChange: boolean;
   // SheetTitle at phone width so the dialog stays labelled
   Title?: React.ElementType;
   onClose: () => void;
@@ -31,6 +33,7 @@ export function AgentDetail({
   agent,
   tenantName,
   periodLabel,
+  showChange,
   Title = 'div',
   ...actions
 }: AgentDetailProps) {
@@ -66,14 +69,16 @@ export function AgentDetail({
             <span className='num text-[26px] font-bold tracking-[-0.02em]'>
               {formatAmount(agent.commissionUsd)}
             </span>
-            <span
-              className={cn(
-                'text-[11px] font-semibold',
-                down ? 'text-z-down-text' : 'text-z-up-text'
-              )}
-            >
-              {formatChange(agent.changePct)} {changeWord(agent.changePct)}
-            </span>
+            {showChange && (
+              <span
+                className={cn(
+                  'text-[11px] font-semibold',
+                  down ? 'text-z-down-text' : 'text-z-up-text'
+                )}
+              >
+                {formatChange(agent.changePct)} {changeWord(agent.changePct)}
+              </span>
+            )}
           </div>
           <AgentTrend values={agent.trend} />
         </div>

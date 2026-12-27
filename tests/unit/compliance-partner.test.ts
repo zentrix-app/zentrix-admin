@@ -93,7 +93,7 @@ describe('suspended members', () => {
   it('shows the suspension over other states and still counts as unlinked', () => {
     const member = toMember(raw);
     expect([member.status, member.statusReason]).toEqual([MemberStatus.SUSPENDED, 'nghi gian lận']);
-    expect(member.heldBalance).toBe(3.5);
+    expect(member.commission.held).toBe('3.5');
     expect(MEMBER_FILTER_PREDICATE[MemberFilter.UNLINKED](member)).toBe(true);
   });
 });

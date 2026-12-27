@@ -21,7 +21,8 @@ interface ZPaginationProps {
 }
 
 export function ZPagination({ pagination, onPageChange, getHref, className }: ZPaginationProps) {
-  if (!pagination || pagination.total_items <= 0 || pagination.total_pages < 1) return null;
+  // One page has nowhere to go, and its rows are all in sight
+  if (!pagination || pagination.total_pages <= 1) return null;
 
   const { page, total_pages: totalPages, total_items: totalItems } = pagination;
   const hasPrev = page > 1;

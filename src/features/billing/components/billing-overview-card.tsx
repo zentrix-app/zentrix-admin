@@ -8,7 +8,7 @@ import { formatAmount } from '@/lib/format-number';
 import { formatReportDay } from '@/lib/report-day';
 import { MONEY_UNIT } from '../constants';
 import { BillingKpi, type BillingSeries, type SingleKpi } from '../kpi-series';
-import type { BillingMetrics, MrrPoint } from '../metrics';
+import type { BillingMetrics } from '../metrics';
 import { buildKpiViews } from './billing-kpis';
 import { MRR_CHART_CONFIG, type MrrSeriesKey } from './mrr-chart-config';
 
@@ -21,11 +21,9 @@ const KpiBarChart = dynamic(() => import('./kpi-bar-chart'), {
 });
 
 const SERIES_KEYS = Object.keys(MRR_CHART_CONFIG) as MrrSeriesKey[];
-const ARR_FACTOR = 12;
 
 const CHART_TITLE: Record<BillingKpi, string> = {
-  [BillingKpi.MRR]: 'MRR theo tháng',
-  [BillingKpi.ARR]: 'ARR theo tháng (MRR × 12)',
+  [BillingKpi.MRR]: 'Doanh thu theo tháng',
   [BillingKpi.PAYING]: 'Sàn trả phí cuối tháng',
   [BillingKpi.OVERDUE]: 'Công nợ quá hạn cuối tháng (USD)'
 };
@@ -34,14 +32,6 @@ const SINGLE_FORMAT: Record<SingleKpi, (n: number) => string> = {
   [BillingKpi.PAYING]: String,
   [BillingKpi.OVERDUE]: (n) => formatAmount(n, 0)
 };
-
-const scaleSeries = (series: MrrPoint[], factor: number): MrrPoint[] =>
-  series.map((p) => ({
-    ...p,
-    subscriptionUsd: p.subscriptionUsd * factor,
-    revenueShareUsd: p.revenueShareUsd * factor,
-    totalUsd: p.totalUsd * factor
-  }));
 
 function Legend() {
   return (
@@ -76,10 +66,7 @@ export function BillingOverviewCard({
   const [kpi, setKpi] = React.useState<BillingKpi>(BillingKpi.MRR);
   const views = buildKpiViews(metrics, series, tenantName);
   const note = views.find((v) => v.item.key === kpi)?.note;
-  const stacked = kpi === BillingKpi.MRR || kpi === BillingKpi.ARR;
-  const mrr = kpi === BillingKpi.ARR ? scaleSeries(series.mrr, ARR_FACTOR) : series.mrr;
-  const first = series.mrr[0];
-  const last = series.mrr[series.mrr.length - 1];
+  const last = series.mrr.at(-1);
 
   return (
     <ZCard span={12} aria-label='Tổng quan doanh thu'>
@@ -93,19 +80,19 @@ export function BillingOverviewCard({
       <ZCardBody className='pt-5'>
         <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
           <h2 className='m-0 text-[15px] font-semibold'>{CHART_TITLE[kpi]}</h2>
-          {stacked && <Legend />}
+          {kpi === BillingKpi.MRR && <Legend />}
         </div>
-        {stacked ? (
-          <MrrChart series={mrr} />
+        {kpi === BillingKpi.MRR ? (
+          <MrrChart series={series.mrr} />
         ) : (
           <KpiBarChart
-            points={series.single[kpi as SingleKpi]}
+            points={series.single[kpi]}
             label={CHART_TITLE[kpi]}
-            format={SINGLE_FORMAT[kpi as SingleKpi]}
+            format={SINGLE_FORMAT[kpi]}
           />
         )}
         <table className='sr-only'>
-          <caption>MRR theo tháng ({MONEY_UNIT})</caption>
+          <caption>Doanh thu theo tháng ({MONEY_UNIT})</caption>
           <tbody>
             {series.mrr.map((p) => (
               <tr key={p.month}>
@@ -115,13 +102,10 @@ export function BillingOverviewCard({
             ))}
           </tbody>
         </table>
-        <p className='text-z-muted mt-2 text-[12px]'>{note}</p>
-        {first && last && (
-          <p className='text-z-muted mt-0.5 text-[11px]'>
-            {first.label}–{last.label} · cột {last.label} tạm tính đến {formatReportDay(asOf)} ·
-            chia sẻ doanh thu tính trên hoa hồng đã trừ thu hồi
-          </p>
-        )}
+        <p className='text-z-muted mt-2 text-[12px]'>
+          {note}
+          {last && ` · ${last.label} tạm tính đến ${formatReportDay(asOf)}`}
+        </p>
       </ZCardBody>
     </ZCard>
   );

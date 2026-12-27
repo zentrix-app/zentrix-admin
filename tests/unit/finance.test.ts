@@ -6,6 +6,7 @@ import { IngestSource } from '@/features/ingest/api/types';
 import { ingestReason } from '@/features/ingest/lib/reason-text';
 import { toNotice } from '@/features/notices/api/service';
 import { toReconciliation } from '@/features/reconciliation/api/service';
+import { comparisonRows, differenceGroups } from '@/features/reconciliation/lib/comparison';
 import { toSettlement } from '@/features/settlements/api/mapper';
 import { SettlementStatus } from '@/features/settlements/api/types';
 import { canDelete, canRelease, centsToCover } from '@/features/settlements/lib/money';
@@ -239,6 +240,34 @@ it('links a notice only to a page of this site', () => {
   expect(href('javascript:alert(1)')).toBeUndefined();
 });
 
+it('compares only the totals that are not zero on both sides', () => {
+  const day = (status: string | null, rebate: string, clawback: string) =>
+    comparisonRows(
+      toReconciliation({
+        tenant_id: 't1',
+        tenant_code: 'acme',
+        date: '2026-12-20',
+        statement_status: status,
+        statement: { trades: 0, clawbacks: 0, rebate_usd: '0.000000', clawback_usd: '0' },
+        recorded: { trades: 2, clawbacks: 0, rebate_usd: rebate, clawback_usd: clawback },
+        missing: null,
+        mismatched: null,
+        not_in_statement: null,
+        counts: { missing: 0, mismatched: 0, not_in_statement: 0 },
+        ok: true
+      } as Parameters<typeof toReconciliation>[0])
+    );
+  expect(day('PROCESSED', '1200.5', '0.00')).toEqual([
+    { label: 'Số lệnh', sent: '0', recorded: '2', differs: true },
+    { label: 'Sàn trả cho lệnh (USD)', sent: '0.00', recorded: '1,200.50', differs: true }
+  ]);
+  // The smallest amount still counts, and without a statement nothing can differ
+  expect(day(null, '0', '0.000001')).toEqual([
+    { label: 'Số lệnh', sent: undefined, recorded: '2', differs: false },
+    { label: 'Tiền thu hồi (USD)', sent: undefined, recorded: '0.000001', differs: false }
+  ]);
+});
+
 it('counts every difference although the lists are capped', () => {
   const side = { trades: 1, clawbacks: 0, rebate_usd: '1', clawback_usd: '0' };
   const row = toReconciliation({
@@ -259,6 +288,10 @@ it('counts every difference although the lists are capped', () => {
     { type: 'MISSING', kind: 'TRADE', ref: '1', statementUsd: '1' } as never,
     { type: 'EXTRA', kind: 'TRADE', ref: '2', recordedUsd: '2' } as never
   ]);
+  expect(differenceGroups(row).map((g) => [g.type, g.total, g.lines.length])).toEqual([
+    ['MISSING', 140, 1],
+    ['EXTRA', 1, 1]
+  ] as never);
 });
 
 it('shows a queued payout only while the withdrawal still waits', () => {

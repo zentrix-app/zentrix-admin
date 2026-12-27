@@ -24,12 +24,15 @@ export const shareLabel = (value: number, total: number): string =>
 export const pctChange = (current: number, previous: number): number | null =>
   previous > 0 ? ((current - previous) / previous) * PERCENT : null;
 
-// "▲ 8.4% tăng so với kỳ trước"; `upIsGood` flips the colour for costs like clawbacks
-export function buildDelta(current: number, previous: number, upIsGood = true): ZDeltaValue {
+// "▲ 8.4% tăng so với kỳ trước"; `upIsGood` flips the colour for costs like clawbacks.
+// Nothing without an earlier period to compare with
+export function buildDelta(
+  current: number,
+  previous: number,
+  upIsGood = true
+): ZDeltaValue | undefined {
   const pct = pctChange(current, previous);
-  if (pct === null) {
-    return { label: EMPTY, trend: ZTrend.FLAT, positive: true, hint: 'chưa có kỳ trước' };
-  }
+  if (pct === null) return undefined;
   const rounded = Math.abs(pct).toFixed(1);
   if (rounded === '0.0') {
     return { label: '0.0%', trend: ZTrend.FLAT, positive: true, hint: 'không đổi so với kỳ trước' };

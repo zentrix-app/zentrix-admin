@@ -4,7 +4,8 @@ import type { MemberCommissionDto } from '../api/types';
 
 const usd = (amount: string) => `${formatDecimal(amount)} USD`;
 
-// All-time commission and where it is now: waiting + in the wallet add up to the net total
+// All-time commission and where it is now: waiting + in the wallet add up to the net total.
+// What left the wallet since then is told by the wallet panel
 export function MemberCommission({ commission: c }: { commission: MemberCommissionDto }) {
   const recalled = c.recalled && toMicro(c.recalled) !== ZERO_MICRO;
   return (
@@ -25,7 +26,6 @@ export function MemberCommission({ commission: c }: { commission: MemberCommissi
       />
       <ZKv label='Chờ đối soát' value={usd(c.held)} className='pl-3' />
       <ZKv label='Đã vào ví' value={usd(c.released)} className='pl-3' />
-      <ZKv label='Đã rút (từ tiền đã vào ví)' value={usd(c.withdrawn)} className='pl-3' />
     </section>
   );
 }

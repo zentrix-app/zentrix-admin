@@ -7,6 +7,8 @@ export interface StatStripItem {
   label: React.ReactNode;
   value: React.ReactNode;
   unit?: React.ReactNode;
+  // Small line under the figure, e.g. what is missing
+  note?: React.ReactNode;
   // Warn-tinted cell for the figure that needs attention
   highlight?: boolean;
   valueClassName?: string;
@@ -33,6 +35,16 @@ export function StatStrip({ items, ariaLabel }: { items: StatStripItem[]; ariaLa
               {item.value}{' '}
               {item.unit && <span className={cn(zText.unit, 'text-[13px]')}>{item.unit}</span>}
             </div>
+            {item.note && (
+              <div
+                className={cn(
+                  'text-[12px] font-semibold',
+                  item.highlight ? 'text-z-warn-text' : 'text-z-muted'
+                )}
+              >
+                {item.note}
+              </div>
+            )}
           </div>
         ))}
       </div>
