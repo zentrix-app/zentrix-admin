@@ -1,0 +1,76 @@
+name: zentrix-admin-staging
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  # No published port: the tunnel is the only way in, and Cloudflare Access guards its hostname
+  admin:
+    image: ${ADMIN_IMAGE:?run scripts/deploy-staging.sh}
+    # CI pulls it first, with a login that does not stay on the VPS
+    pull_policy: never
+    container_name: zentrix-admin-staging
+    restart: unless-stopped
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    pids_limit: 256
+    environment:
+      ADMIN_APP_ORIGIN: ${ADMIN_APP_ORIGIN:?set the address admins open}
+      # Cloudflare overwrites this header on every request
+      TRUSTED_CLIENT_IP_HEADER: cf-connecting-ip
+      BACKEND_API_URL: http://server-staging:8080
+      # broker-svc-staging of zentrix-broker listens on the host network
+      BROKER_SERVICE_URL: http://host.docker.internal:8085
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/login').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    networks:
+      - edge
+      - backend
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    container_name: zentrix-admin-staging-tunnel
+    restart: unless-stopped
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    command: tunnel run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set the token of the admin tunnel}
+      TUNNEL_METRICS: 127.0.0.1:2000
+      NO_AUTOUPDATE: 'true'
+    healthcheck:
+      test: ['CMD', 'cloudflared', 'tunnel', 'ready']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    networks:
+      - edge
+
+networks:
+  edge:
+  # Created by docker-compose.staging.yml of zentrix-backend-go
+  backend:
+    external: true
+    name: zentrix-staging_zentrix-staging-net
