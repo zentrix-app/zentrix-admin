@@ -17,7 +17,7 @@ interface ItemOptions {
   include?: (option: DimOption) => boolean;
 }
 
-// F1 rows with the agent's own commission first and the branch total it is part of behind it
+// F1 rows with the agent's own commission; the branch total is in the side panel
 export function buildOwnCutItems(
   model: OverviewModel,
   measure: Measure,
@@ -36,15 +36,7 @@ export function buildOwnCutItems(
       key: option.id,
       label: optionLabel(ds, Dim.AGENT, option, query.scope),
       value,
-      display: (
-        <>
-          {formatMeasure(value, measure)}
-          <span className='text-z-muted text-[11px] font-medium'>
-            {' / '}
-            {formatMeasure(branches.get(option.id) ?? 0, measure)}
-          </span>
-        </>
-      ),
+      display: formatMeasure(value, measure),
       share: shareLabel(value, total),
       icon: <RowIcon dim={Dim.AGENT} option={option} />,
       selected: selected?.dim === Dim.AGENT && selected.id === option.id,

@@ -92,13 +92,13 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                 label='Tổng lot · lệnh'
                 value={`${formatAmount(member.totalLots)} · ${member.trades} lệnh`}
               />
+              <MemberCommission commission={member.commission} />
               <ZKv
                 label='Lệnh gần nhất'
                 value={member.lastTradeAt ? formatDate(member.lastTradeAt) : EMPTY_CELL}
               />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
-            <MemberCommission commission={member.commission} />
             <MemberStatusAction key={`status-${member.id}`} member={member} />
             <MemberWalletPanel key={`wallet-${member.id}`} member={member} />
           </>

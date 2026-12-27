@@ -32,7 +32,7 @@ export const MEMBER_STATUS_META: Record<MemberStatus, { tone: ZTone; label: stri
   [MemberStatus.UNLINKED]: { tone: 'warn', label: 'Chưa liên kết' }
 };
 
-const NOT_SIGNED_IN_META = { tone: 'neu', label: 'Chưa đăng nhập' } as const;
+export const NOT_SIGNED_IN_META = { tone: 'neu', label: 'Chưa đăng nhập' } as const;
 
 // "Hoạt động" says nothing about somebody who never signed in; every other state shows beside it
 export function memberStates(member: MemberDto): { tone: ZTone; label: string }[] {

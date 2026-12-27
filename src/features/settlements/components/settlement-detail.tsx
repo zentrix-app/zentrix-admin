@@ -45,7 +45,8 @@ function Shares({ settlement: s }: { settlement: SettlementDto }) {
         {formatDecimal(s.expectedUsd)} {MONEY_UNIT} chia cho ai
       </h3>
       <RoleSplit shares={s.shares} />
-      {s.release && (
+      {/* The note already names the amount */}
+      {s.release && !note && (
         <ZKv
           label={s.status === SettlementStatus.RELEASED ? 'Đã vào ví' : 'Vào ví khi giải ngân'}
           value={formatDecimal(s.release.amountUsd)}

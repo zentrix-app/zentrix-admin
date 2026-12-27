@@ -11,12 +11,9 @@ export enum MemberStatus {
   UNLINKED = 'UNLINKED'
 }
 
-// All-time commission as decimal strings: gross - recalled = net = held + released
+// All-time commission as decimal strings: gross - recalled = net
 export interface MemberCommissionDto {
   net: string;
-  held: string;
-  released: string;
-  withdrawn: string;
   // Absent on a backend that does not report the recalled amount
   gross?: string;
   recalled?: string;

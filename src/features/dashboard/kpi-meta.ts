@@ -1,6 +1,6 @@
 import { CommissionKind, Dim, Kpi } from '@/features/analytics/api/types';
 import { activeIds, type Filters, onlyKind } from '@/features/analytics/lib/filters';
-import { BRANCH_TOTAL_LABEL, KIND_META, KPI_META, type KpiMeta } from './constants';
+import { KIND_META, KPI_META, type KpiMeta } from './constants';
 
 // KPI labels adapt when the commission filter leaves one kind
 export function kpiMeta(kpi: Kpi, filters: Filters): KpiMeta {
@@ -18,9 +18,7 @@ export function agentValueLabel(kpi: Kpi, filters: Filters): string {
   const { short } = kpiMeta(kpi, filters);
   if (kpi !== Kpi.COMMISSION) return short;
   const tiers = activeIds(filters, Dim.TIER);
-  return tiers
-    ? `${short} ${tiers.join(' + ')} trong nhánh`
-    : `${short} F1 / ${BRANCH_TOTAL_LABEL}`;
+  return tiers ? `${short} ${tiers.join(' + ')} trong nhánh` : `${short} F1`;
 }
 
 // Rising clawbacks are bad news

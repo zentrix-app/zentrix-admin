@@ -87,7 +87,7 @@ export function AgentDetail({
           <StatTile label='Lot' value={formatAmount(agent.lots)} />
         </div>
         <section aria-label='Mức chia hôm nay' className='text-[12px]'>
-          <h3 className='m-0 text-[12px] font-semibold'>Mức chia hôm nay</h3>
+          <h3 className='m-0 mb-1 text-[12px] font-semibold'>Mức chia hôm nay</h3>
           <ZKv label='R1 · F0 chia cho nhánh' value={r1Text(agent.r1Pct)} />
           <ZKv label='R2 · F1 chia cho trader' value={r2Text(agent.r2Pct)} />
           <p className='text-z-muted m-0 text-[11px]'>

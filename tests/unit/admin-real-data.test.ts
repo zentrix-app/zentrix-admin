@@ -194,20 +194,15 @@ describe('member mapper', () => {
     expect(toMember(memberRaw({ signed_in: false, email })).email).toBeUndefined();
   });
 
-  it('splits commission into waiting and released parts that add up', () => {
+  it('takes recalls out of the commission without rounding', () => {
     const { commission } = toMember(
       memberRaw({
         commission_usd: '0.300003',
-        commission_recalled_usd: '0.1',
-        held_balance: '0.100001',
-        total_withdrawn: '0.05'
+        commission_recalled_usd: '0.1'
       })
     );
     expect(commission).toEqual({
       net: '0.300003',
-      held: '0.100001',
-      released: '0.200002',
-      withdrawn: '0.05',
       recalled: '0.1',
       gross: '0.400003'
     });

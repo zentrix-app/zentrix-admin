@@ -31,9 +31,6 @@ const commissionOf = (raw: AdminMemberRaw): MemberCommissionDto => {
   const recalled = raw.commission_recalled_usd;
   return {
     net: raw.commission_usd,
-    held: raw.held_balance,
-    released: subtractDecimal(raw.commission_usd, raw.held_balance),
-    withdrawn: raw.total_withdrawn,
     recalled,
     gross: recalled && subtractDecimal(raw.commission_usd, `-${recalled}`)
   };

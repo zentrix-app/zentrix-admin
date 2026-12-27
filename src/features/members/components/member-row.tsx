@@ -13,6 +13,7 @@ import { MemberStatus, type MemberDto } from '../api/types';
 import {
   EMPTY_CELL,
   MEMBER_LEVEL_TONE,
+  NOT_SIGNED_IN_META,
   PERIOD_LABEL,
   formatDate,
   memberStates
@@ -65,11 +66,18 @@ export function MemberRow({ member, tenant, onView }: MemberRowProps) {
             className='flex flex-wrap gap-1.5'
             title={member.status === MemberStatus.SUSPENDED ? member.statusReason : undefined}
           >
-            {memberStates(member).map((state) => (
-              <ZPill key={state.label} tone={state.tone} dot>
-                {state.label}
-              </ZPill>
-            ))}
+            {memberStates(member).map((state) =>
+              // Plain text: a pill of this width would push the table past its card
+              state === NOT_SIGNED_IN_META ? (
+                <span key={state.label} className='text-z-muted text-[12px]'>
+                  {state.label}
+                </span>
+              ) : (
+                <ZPill key={state.label} tone={state.tone} dot>
+                  {state.label}
+                </ZPill>
+              )
+            )}
           </span>
           {member.walletFrozen && (
             <span title={member.frozenReason}>
