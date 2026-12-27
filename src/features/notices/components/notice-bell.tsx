@@ -23,7 +23,7 @@ export function NoticeBell() {
           type='button'
           aria-label={summary}
           title={summary}
-          className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-[34px] cursor-pointer items-center justify-center rounded-xl border'
+          className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-[34px] pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border'
         >
           <Icons.zBell size={16} />
           {waiting && (

@@ -65,7 +65,7 @@ export function AgentsFilter({ tenants, agents, value, onApply }: AgentsFilterPr
           return (
             <label
               key={t.code}
-              className='hover:bg-z-hover flex h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]'
+              className='hover:bg-z-hover flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]'
             >
               <input
                 type='checkbox'

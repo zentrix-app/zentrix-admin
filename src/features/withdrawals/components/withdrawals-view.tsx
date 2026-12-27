@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ZDetailPane } from '@/components/zentrix/detail-pane';
 import { ZButton, ZGrid, ZNote } from '@/components/zentrix/primitives';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { StatStrip } from '@/components/zentrix/stat-strip';
@@ -12,10 +13,12 @@ import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { ALL_TENANTS } from '@/features/tenants/tenant-scope';
+import { useDetailParam } from '@/hooks/use-detail-param';
+import { useIsStacked } from '@/hooks/use-mobile';
 import { useNow } from '@/hooks/use-now';
 import { hasFailed } from '@/lib/query-group';
 import { useRecheckOnChain, useWithdrawalViews } from '../api/queries';
-import { PAGE_EYEBROW } from '../constants';
+import { PAGE_EYEBROW, WITHDRAWAL_PARAM } from '../constants';
 import { SettleDialog, useRowSelection } from '../hooks/use-row-selection';
 import { useWithdrawalFilters } from '../hooks/use-withdrawal-filters';
 import { exportWithdrawalsCsv } from '../lib/export';
@@ -44,8 +47,9 @@ export function WithdrawalsView() {
     : `${PAGE_EYEBROW} · ${rows.length}/${total} lệnh mới nhất`;
   const tenantsQuery = useTenants();
   const { data: tenants = [] } = tenantsQuery;
-  const filters = useWithdrawalFilters(rows);
-  const selection = useRowSelection(filters.visible);
+  const detail = useDetailParam(WITHDRAWAL_PARAM, useIsStacked());
+  const filters = useWithdrawalFilters(rows, detail.id);
+  const selection = useRowSelection(filters.visible, detail, !!list.data);
   const recheck = useRecheckOnChain();
   const { active, dialog, dialogView } = selection;
 
@@ -69,7 +73,7 @@ export function WithdrawalsView() {
     selection.closeDialog();
     if (!dialogView) return;
     filters.setTab(WithdrawalTab.ALL);
-    selection.setActiveId(dialogView.id);
+    detail.open(dialogView.id);
   };
 
   return (
@@ -109,7 +113,7 @@ export function WithdrawalsView() {
               now={now}
               loading={isLoading}
               activeId={active?.id}
-              onActivate={selection.setActiveId}
+              onActivate={detail.open}
               canRecheck={can(Capability.SETTLE_WITHDRAWAL)}
               checked={selection.checked}
               checkedCount={selection.checkedIds.length}
@@ -117,16 +121,22 @@ export function WithdrawalsView() {
               onRecheck={handleRecheck}
               rechecking={recheck.isPending}
             />
-            {active ? (
-              <WithdrawalDetail
-                view={active}
-                rows={rows}
-                complete={complete}
-                onAction={selection.openDialog}
-              />
-            ) : (
-              <WithdrawalDetailPlaceholder loading={isLoading} />
-            )}
+            <ZDetailPane
+              open={selection.isPicked}
+              onClose={detail.close}
+              title={active ? `Lệnh rút ${active.code}` : 'Lệnh rút'}
+            >
+              {active ? (
+                <WithdrawalDetail
+                  view={active}
+                  rows={rows}
+                  complete={complete}
+                  onAction={selection.openDialog}
+                />
+              ) : (
+                <WithdrawalDetailPlaceholder loading={isLoading} />
+              )}
+            </ZDetailPane>
           </ZGrid>
         </>
       )}

@@ -1,19 +1,21 @@
 'use client';
 
-import * as React from 'react';
 import PageContainer from '@/components/layout/page-container';
 import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { ALL_TENANTS_LABEL } from '@/features/members/constants';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
+import { useDetailParam } from '@/hooks/use-detail-param';
+import { useIsStacked } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { TICKET_PARAM } from '../constants';
 import { TicketConversation } from './ticket-conversation';
 import { TicketList } from './ticket-list';
 
 // Queue on the left, conversation on the right; narrow screens show one of the two
-export function SupportView({ initialTicketId }: { initialTicketId?: string }) {
+export function SupportView() {
   const { tenantsQuery, tenant, tenantName, scopeKnown } = useScopedTenant();
-  const [openId, setOpenId] = React.useState(initialTicketId);
+  const { id: openId, open, close } = useDetailParam(TICKET_PARAM, useIsStacked());
 
   return (
     <PageContainer pageEyebrow={tenant?.name ?? ALL_TENANTS_LABEL} pageTitle='Hỗ trợ thành viên'>
@@ -26,7 +28,7 @@ export function SupportView({ initialTicketId }: { initialTicketId?: string }) {
             ready={scopeKnown}
             tenantName={tenantName}
             activeId={openId}
-            onOpen={setOpenId}
+            onOpen={open}
           />
         </div>
         <div className={cn(zSpan(7), !openId && 'max-[1180px]:hidden')}>
@@ -35,7 +37,7 @@ export function SupportView({ initialTicketId }: { initialTicketId?: string }) {
               key={openId}
               ticketId={openId}
               tenantName={tenantName}
-              onBack={() => setOpenId(undefined)}
+              onBack={close}
             />
           ) : (
             <ZCard aria-label='Nội dung yêu cầu'>

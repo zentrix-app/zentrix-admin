@@ -1,3 +1,4 @@
+import { ZDetailActions } from '@/components/zentrix/detail-pane';
 import { ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
 import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
@@ -84,7 +85,9 @@ export function WithdrawalDetail({ view, rows, complete, onAction }: WithdrawalD
         {view.approvable && can(Capability.SETTLE_WITHDRAWAL, view.tenantId) && (
           <ApprovalContext view={view} rows={rows} complete={complete} />
         )}
-        <WithdrawalActions view={view} onAction={onAction} />
+        <ZDetailActions>
+          <WithdrawalActions view={view} onAction={onAction} />
+        </ZDetailActions>
       </ZCardBody>
     </ZCard>
   );

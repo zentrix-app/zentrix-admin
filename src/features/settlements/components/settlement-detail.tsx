@@ -1,3 +1,4 @@
+import { ZDetailActions } from '@/components/zentrix/detail-pane';
 import { ZCard, ZCardBody, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatDecimal } from '@/lib/decimal';
 import { formatReportDay } from '@/lib/report-day';
@@ -72,7 +73,9 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
         </div>
         {s.note && <p className='text-z-text2 m-0 text-[12px] break-words'>Ghi chú: {s.note}</p>}
         <Payments payments={s.payments} />
-        {canManage && <SettlementActions settlement={s} tenantName={tenantName} />}
+        <ZDetailActions>
+          {canManage && <SettlementActions settlement={s} tenantName={tenantName} />}
+        </ZDetailActions>
       </ZCardBody>
     </ZCard>
   );

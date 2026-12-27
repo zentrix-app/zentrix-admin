@@ -45,7 +45,7 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
       ) : query.isLoading ? (
         <Skeleton className='m-6 h-28 rounded-xl' />
       ) : (
-        <ZTable wrapperClassName='mt-3 pb-2'>
+        <ZTable cards wrapperClassName='mt-3 pb-2'>
           <thead>
             <tr>
               <ZTh>Sàn</ZTh>
@@ -63,17 +63,17 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <ZTd colSpan={6} className='text-z-muted py-10 text-center text-[13px]'>
+                <ZTd slot='full' colSpan={6} className='text-z-muted py-10 text-center text-[13px]'>
                   Chưa có sàn nào phải trả.
                 </ZTd>
               </tr>
             )}
             {rows.map((r) => (
               <tr key={r.tenantId}>
-                <ZTd>
+                <ZTd slot='title' className='max-[760px]:font-semibold'>
                   <TenantCell code={r.tenantCode} tenant={tenants.get(r.tenantCode)} />
                 </ZTd>
-                <ZTd align='right' className='font-bold'>
+                <ZTd slot='value' label='Còn thiếu' align='right' className='font-bold'>
                   {formatDecimal(r.outstandingUsd)}
                   {isPositive(r.creditUsd) && (
                     <span className='text-z-up-text block text-[11px] font-semibold'>
@@ -81,15 +81,19 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
                     </span>
                   )}
                 </ZTd>
-                <ZTd align='right'>{formatDecimal(r.unsettledUsd)}</ZTd>
-                <ZTd align='right'>{formatDecimal(r.heldUsd)}</ZTd>
-                <ZTd className='text-z-muted text-[12px]'>
+                <ZTd slot='start' label='Chưa vào kỳ' align='right'>
+                  {formatDecimal(r.unsettledUsd)}
+                </ZTd>
+                <ZTd slot='end' label='Chờ đối soát' align='right'>
+                  {formatDecimal(r.heldUsd)}
+                </ZTd>
+                <ZTd slot='start' label='Lệnh cũ nhất' className='text-z-muted text-[12px]'>
                   {r.oldestUnsettledAt
                     ? formatReportDay(utcDay(Date.parse(r.oldestUnsettledAt)))
                     : '—'}
                 </ZTd>
                 {onCreate && (
-                  <ZTd align='right'>
+                  <ZTd slot='end' align='right'>
                     {isPositive(r.unsettledUsd) && (
                       <ZButton size='sm' onClick={() => onCreate(r.tenantId)}>
                         Tạo kỳ

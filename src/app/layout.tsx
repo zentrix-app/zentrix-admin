@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro, JetBrains_Mono } from 'next/font/google';
 import Providers from '@/components/layout/providers';
 import ThemeProvider from '@/components/themes/theme-provider';
@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     apple: '/icon.svg'
   }
 };
+
+// Draws under the notch and home bar; the shell pads with safe-area insets
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();

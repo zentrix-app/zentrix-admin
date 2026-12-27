@@ -1,12 +1,12 @@
-import { TICKET_PARAM } from '@/features/support/constants';
+import { Suspense } from 'react';
+import { PageShellSkeleton } from '@/components/layout/page-container';
 import { SupportView } from '@/features/support/components/support-view';
-import { firstParam } from '@/features/tenants/routes';
 
-interface SupportPageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-// ?ticket= opens one conversation directly
-export default async function SupportPage({ searchParams }: SupportPageProps) {
-  return <SupportView initialTicketId={firstParam((await searchParams)[TICKET_PARAM])} />;
+// ?ticket= opens one conversation directly; useSearchParams needs the Suspense boundary
+export default function SupportPage() {
+  return (
+    <Suspense fallback={<PageShellSkeleton hasActions={false} />}>
+      <SupportView />
+    </Suspense>
+  );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { Icons } from '@/components/icons';
+import { ZPagination, useClientPagination } from '@/components/zentrix/pagination';
 import { ZButton, ZCard, ZTabs } from '@/components/zentrix/primitives';
 import {
   ALL_FILTER,
@@ -57,6 +58,8 @@ export function WithdrawalListCard({
   const filtered =
     filters.query.trim() !== '' || filters.tenant !== ALL_FILTER || filters.tier !== ALL_FILTER;
   const visible: WithdrawalView[] = loading ? [] : filters.visible;
+  const resetKey = `${filters.tab}|${filters.query}|${filters.tenant}|${filters.tier}|${filters.scope}`;
+  const { pagedItems, pagination, setPage } = useClientPagination(visible, 15, resetKey);
 
   return (
     <ZCard span={8} aria-label='Danh sách lệnh rút' className='overflow-hidden'>
@@ -78,7 +81,7 @@ export function WithdrawalListCard({
         onTierChange={filters.setTier}
       />
       <WithdrawalTable
-        rows={visible}
+        rows={pagedItems}
         now={now}
         loading={loading}
         emptyCopy={filtered ? FILTERED_EMPTY_COPY : EMPTY_COPY[filters.tab]}
@@ -87,6 +90,7 @@ export function WithdrawalListCard({
         checked={checked}
         onToggle={canRecheck ? onToggle : undefined}
       />
+      <ZPagination pagination={pagination} onPageChange={setPage} />
       {canRecheck && (
         <div className='border-z-line flex flex-wrap items-center gap-2.5 border-t px-5 py-3 text-[12px] max-[760px]:px-4'>
           <span className='text-z-muted'>Chọn nhiều để</span>

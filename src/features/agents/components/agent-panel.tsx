@@ -2,14 +2,14 @@
 
 import * as React from 'react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
-import { useIsPhone } from '../use-agent-selection';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { AgentDetail, type AgentDetailProps } from './agent-detail';
 
 type AgentPanelProps = Omit<AgentDetailProps, 'Title'>;
 
 // Floating right panel per the canvas; a Sheet at phone width
 export function AgentPanel(props: AgentPanelProps) {
-  const isPhone = useIsPhone();
+  const isPhone = useIsMobile();
   const { onClose, agent } = props;
 
   React.useEffect(() => {
@@ -23,7 +23,7 @@ export function AgentPanel(props: AgentPanelProps) {
     return (
       <Sheet open onOpenChange={(open) => !open && onClose()}>
         {/* Hide the built-in close; AgentDetail renders the canvas one */}
-        <SheetContent className='bg-z-surface border-z-line text-z-fg w-full gap-0 p-0 sm:max-w-md [&>button:last-child]:hidden'>
+        <SheetContent className='bg-z-surface border-z-line text-z-fg w-full gap-0 p-0 sm:max-w-md [&>button:last-child]:hidden [&>div:last-of-type]:pb-[max(12px,env(safe-area-inset-bottom))]'>
           <SheetDescription className='sr-only'>Chi tiết đại lý {agent.name}</SheetDescription>
           <AgentDetail {...props} Title={SheetTitle} />
         </SheetContent>

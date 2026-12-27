@@ -23,19 +23,21 @@ export function AgentRow({ agent, tenant, selected, href, onSelect }: AgentRowPr
       onClick={() => onSelect(agent.id)}
       className={cn('cursor-pointer', selected && '[&>td]:bg-z-primary-softer')}
     >
-      <ZTd>
+      <ZTd slot='title'>
         <Link
           href={href}
-          scroll={false}
-          replace
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            // A new tab keeps the link; a plain click selects through the row
+            if (e.metaKey || e.ctrlKey || e.shiftKey) e.stopPropagation();
+            else e.preventDefault();
+          }}
           className='text-z-fg hover:text-z-fg flex items-center gap-2.5'
         >
           <ZAvatar size='sm' initials={agent.initials} tone={agent.avatarTone} />
           <span className='font-semibold'>{agent.name}</span>
         </Link>
       </ZTd>
-      <ZTd>
+      <ZTd slot='start'>
         <span className='flex items-center gap-1.5 text-[12px]'>
           {tenant && (
             <ZTenantMark
@@ -47,12 +49,17 @@ export function AgentRow({ agent, tenant, selected, href, onSelect }: AgentRowPr
           {tenantLabel(agent.tenantCode, tenant?.name)}
         </span>
       </ZTd>
-      <ZTd align='right'>{agent.traders}</ZTd>
-      <ZTd align='right'>{formatAmount(agent.lots)}</ZTd>
-      <ZTd align='right' className='font-bold'>
+      <ZTd slot='start' label='Trader' align='right' className='max-[760px]:order-1'>
+        {agent.traders}
+      </ZTd>
+      <ZTd slot='end' label='Lot' align='right' className='max-[760px]:order-1'>
+        {formatAmount(agent.lots)}
+      </ZTd>
+      <ZTd slot='value' align='right' className='font-bold max-[760px]:text-[16px]'>
         {formatAmount(agent.commissionUsd)}
       </ZTd>
       <ZTd
+        slot='end'
         align='right'
         className={cn('font-semibold', down ? 'text-z-down-text' : 'text-z-up-text')}
       >
@@ -60,8 +67,13 @@ export function AgentRow({ agent, tenant, selected, href, onSelect }: AgentRowPr
         {formatChange(agent.changePct)}
       </ZTd>
       <ZTd
+        slot='start'
+        label='Thu hồi'
         align='right'
-        className={cn(agent.clawbackPct >= CLAWBACK_ALERT_PCT && 'text-z-down-text font-semibold')}
+        className={cn(
+          'max-[760px]:order-2',
+          agent.clawbackPct >= CLAWBACK_ALERT_PCT && 'text-z-down-text font-semibold'
+        )}
       >
         {formatPct(agent.clawbackPct)}
       </ZTd>

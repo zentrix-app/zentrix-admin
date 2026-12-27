@@ -34,7 +34,7 @@ export function MembersTable({
   return (
     <ZCard aria-label='Thành viên' className={className}>
       <MembersToolbar {...toolbar} />
-      <ZTable>
+      <ZTable cards>
         <thead>
           <tr>
             <ZTh>Người</ZTh>
@@ -60,7 +60,10 @@ export function MembersTable({
           ))}
           {!rows.length && (
             <tr>
-              <td colSpan={columnCount} className='text-z-muted px-5 py-10 text-center text-[13px]'>
+              <td
+                colSpan={columnCount}
+                className='text-z-muted col-span-full px-5 py-10 text-center text-[13px]'
+              >
                 Không tìm thấy thành viên phù hợp.
               </td>
             </tr>

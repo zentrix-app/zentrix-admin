@@ -2,6 +2,9 @@ import type { ZTone } from '@/components/zentrix/primitives';
 import { StatementStatus } from '@/features/tenants/api/types';
 import { StatementSource, SubmissionStatus } from './types';
 
+// Opens one received statement directly
+export const STATEMENT_PARAM = 'statement';
+
 export const PULL_HOUR_UTC = 2;
 export const VN_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 export const PULL_SCHEDULE_NOTE = 'tự kéo sao kê ngày hôm trước lúc 09:00 giờ VN (02:00 UTC)';

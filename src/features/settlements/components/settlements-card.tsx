@@ -56,17 +56,13 @@ export function SettlementsCard(props: SettlementsCardProps) {
           />
         }
       />
-      <ZTable wrapperClassName='mt-3' aria-busy={stale || undefined}>
+      <ZTable cards wrapperClassName='mt-3' aria-busy={stale || undefined}>
         <thead>
           <tr>
             <ZTh>Đến hết ngày</ZTh>
             <ZTh>Sàn</ZTh>
-            <ZTh align='right' className='max-[760px]:hidden'>
-              Phải trả
-            </ZTh>
-            <ZTh align='right' className='max-[760px]:hidden'>
-              Đã trả
-            </ZTh>
+            <ZTh align='right'>Phải trả</ZTh>
+            <ZTh align='right'>Đã trả</ZTh>
             <ZTh align='right'>Còn thiếu</ZTh>
             <ZTh>Trạng thái</ZTh>
           </tr>
@@ -74,7 +70,7 @@ export function SettlementsCard(props: SettlementsCardProps) {
         <tbody>
           {data.items.length === 0 && (
             <tr>
-              <ZTd colSpan={6} className='text-z-muted py-10 text-center text-[13px]'>
+              <ZTd slot='full' colSpan={6} className='text-z-muted py-10 text-center text-[13px]'>
                 Chưa có kỳ đối soát nào.
               </ZTd>
             </tr>
@@ -88,7 +84,7 @@ export function SettlementsCard(props: SettlementsCardProps) {
                 onClick={() => onActivate(s.id)}
                 className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
               >
-                <ZTd>
+                <ZTd slot='title'>
                   <button
                     type='button'
                     aria-current={active ? 'true' : undefined}
@@ -98,19 +94,19 @@ export function SettlementsCard(props: SettlementsCardProps) {
                     {formatReportDay(s.lastDay)}
                   </button>
                 </ZTd>
-                <ZTd>
+                <ZTd slot='start'>
                   <TenantCell code={s.tenantCode} tenant={tenants.get(s.tenantCode)} />
                 </ZTd>
-                <ZTd align='right' className='max-[760px]:hidden'>
+                <ZTd slot='hidden' align='right'>
                   {formatDecimal(s.expectedUsd)}
                 </ZTd>
-                <ZTd align='right' className='max-[760px]:hidden'>
+                <ZTd slot='hidden' align='right'>
                   {formatDecimal(s.paidUsd)}
                 </ZTd>
-                <ZTd align='right' className='font-bold'>
+                <ZTd slot='value' label='Còn thiếu' align='right' className='font-bold'>
                   {formatDecimal(s.outstandingUsd)}
                 </ZTd>
-                <ZTd>
+                <ZTd slot='end'>
                   <ZPill tone={meta.tone} dot>
                     {meta.label}
                   </ZPill>

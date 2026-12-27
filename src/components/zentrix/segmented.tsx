@@ -24,12 +24,12 @@ const SEG_SIZE = {
   md: {
     root: 'rounded-xl p-1',
     pill: 'top-1 bottom-1 rounded-[9px]',
-    btn: 'h-8 rounded-[9px] px-3.5 text-[13px]'
+    btn: 'h-8 rounded-[9px] px-3.5 text-[13px] pointer-coarse:h-11 pointer-coarse:min-w-11'
   },
   xs: {
     root: 'rounded-[10px] p-[3px]',
     pill: 'top-[3px] bottom-[3px] rounded-[7px]',
-    btn: 'h-[26px] rounded-[7px] px-2.5 text-[12px]'
+    btn: 'h-[26px] rounded-[7px] px-2.5 text-[12px] pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:px-3'
   }
 } as const;
 
