@@ -4,13 +4,20 @@ import * as React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadError } from '@/components/zentrix/load-error';
 import { ZCard, ZCardBody, ZTabs } from '@/components/zentrix/primitives';
+import { ZFilterSelect } from '@/components/zentrix/z-filter-select';
 import { ZPager } from '@/components/zentrix/z-pager';
 import { hasFailed } from '@/lib/query-group';
 import { timeAgo } from '@/lib/relative-time';
 import { cn } from '@/lib/utils';
 import { useTickets } from '../api/queries';
-import { TicketStatus, type TicketDto } from '../api/types';
-import { categoryLabel, EMPTY_COPY, TICKET_STATUS_META } from '../constants';
+import { TicketStatus, type TicketCategory, type TicketDto } from '../api/types';
+import {
+  CATEGORY_OPTIONS,
+  categoryLabel,
+  EMPTY_CATEGORY_COPY,
+  EMPTY_COPY,
+  TICKET_STATUS_META
+} from '../constants';
 
 const TABS = Object.values(TicketStatus).map((status) => ({
   value: status,
@@ -58,8 +65,9 @@ interface TicketListProps {
 
 export function TicketList({ tenantId, ready, tenantName, activeId, onOpen }: TicketListProps) {
   const [status, setStatus] = React.useState(TicketStatus.OPEN);
+  const [category, setCategory] = React.useState<TicketCategory>();
   const [page, setPage] = React.useState(1);
-  const tickets = useTickets({ status, tenantId }, page, ready);
+  const tickets = useTickets({ status, category, tenantId }, page, ready);
   const { data } = tickets;
 
   return (
@@ -74,6 +82,19 @@ export function TicketList({ tenantId, ready, tenantName, activeId, onOpen }: Ti
         }}
         className='px-4'
       />
+      <div className='border-z-line-soft border-b px-6 py-3 max-[760px]:px-4'>
+        <ZFilterSelect
+          ariaLabel='Lọc theo chủ đề'
+          anyLabel='Mọi chủ đề'
+          value={category}
+          onValueChange={(next) => {
+            setCategory(next);
+            setPage(1);
+          }}
+          options={CATEGORY_OPTIONS}
+          className='w-[200px] max-[760px]:w-full'
+        />
+      </div>
       {hasFailed(tickets) && (
         <ZCardBody>
           <LoadError title='Không tải được danh sách yêu cầu' query={tickets} />
@@ -96,7 +117,7 @@ export function TicketList({ tenantId, ready, tenantName, activeId, onOpen }: Ti
             </ul>
           ) : (
             <p className='text-z-muted m-0 px-6 py-10 text-center text-[13px]'>
-              {EMPTY_COPY[status]}
+              {category ? EMPTY_CATEGORY_COPY : EMPTY_COPY[status]}
             </p>
           )}
           <ZPager

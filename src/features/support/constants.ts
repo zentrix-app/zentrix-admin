@@ -1,7 +1,7 @@
 import type { ZTone } from '@/components/zentrix/primitives';
 import { apiErrorMessage } from '@/lib/api-error';
 import { isConflict } from '@/lib/services/base.service';
-import { TicketStatus } from './api/types';
+import { TicketCategory, TicketStatus } from './api/types';
 
 export const TICKET_PARAM = 'ticket';
 // Same limit as the backend column
@@ -19,15 +19,22 @@ export const EMPTY_COPY: Record<TicketStatus, string> = {
   [TicketStatus.CLOSED]: 'Chưa có yêu cầu nào đã đóng.'
 };
 
+export const EMPTY_CATEGORY_COPY = 'Không có yêu cầu nào thuộc chủ đề này.';
+
 const CATEGORY_LABEL = new Map<string, string>([
-  ['WITHDRAWAL', 'Rút tiền'],
-  ['COMMISSION', 'Hoa hồng'],
-  ['ACCOUNT', 'Tài khoản'],
-  ['FEEDBACK', 'Góp ý / Báo lỗi'],
-  ['OTHER', 'Khác']
+  [TicketCategory.WITHDRAWAL, 'Rút tiền'],
+  [TicketCategory.COMMISSION, 'Hoa hồng'],
+  [TicketCategory.ACCOUNT, 'Tài khoản'],
+  [TicketCategory.FEEDBACK, 'Góp ý / Báo lỗi'],
+  [TicketCategory.OTHER, 'Khác']
 ]);
 
 export const categoryLabel = (category: string): string => CATEGORY_LABEL.get(category) ?? category;
+
+export const CATEGORY_OPTIONS = Object.values(TicketCategory).map((value) => ({
+  value,
+  label: categoryLabel(value)
+}));
 
 export const supportErrorText = (err: unknown, fallback: string): string =>
   isConflict(err) ? `${fallback}: yêu cầu này đã đóng` : apiErrorMessage(err, fallback);
