@@ -4,7 +4,9 @@ import { Capability } from '@/features/team/capabilities';
 export enum NavCountKey {
   WITHDRAWALS = 'WITHDRAWALS',
   STATEMENTS = 'STATEMENTS',
-  INGEST_FAILURES = 'INGEST_FAILURES'
+  INGEST_FAILURES = 'INGEST_FAILURES',
+  KYC = 'KYC',
+  SUPPORT = 'SUPPORT'
 }
 
 export interface AdminNavItem {
@@ -104,6 +106,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         url: ADMIN_ROUTES.kyc,
         icon: 'shieldCheck',
         description: 'Xem và duyệt hồ sơ giấy tờ của thành viên',
+        countKey: NavCountKey.KYC,
         capability: Capability.REVIEW_KYC
       },
       {
@@ -111,6 +114,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         url: ADMIN_ROUTES.support,
         icon: 'chat',
         description: 'Yêu cầu hỗ trợ của thành viên',
+        countKey: NavCountKey.SUPPORT,
         capability: Capability.ANSWER_SUPPORT
       }
     ]

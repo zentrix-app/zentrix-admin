@@ -38,8 +38,10 @@ export function WithdrawalsView() {
   const { rows, total, isLoading, isError, refetch } = list;
   const failed = hasFailed(list);
   // The page cap keeps only the newest rows; say so rather than show partial totals silently
-  const eyebrow =
-    total > rows.length ? `${PAGE_EYEBROW} · ${rows.length}/${total} lệnh mới nhất` : PAGE_EYEBROW;
+  const complete = total <= rows.length;
+  const eyebrow = complete
+    ? PAGE_EYEBROW
+    : `${PAGE_EYEBROW} · ${rows.length}/${total} lệnh mới nhất`;
   const tenantsQuery = useTenants();
   const { data: tenants = [] } = tenantsQuery;
   const filters = useWithdrawalFilters(rows);
@@ -116,7 +118,12 @@ export function WithdrawalsView() {
               rechecking={recheck.isPending}
             />
             {active ? (
-              <WithdrawalDetail view={active} onAction={selection.openDialog} />
+              <WithdrawalDetail
+                view={active}
+                rows={rows}
+                complete={complete}
+                onAction={selection.openDialog}
+              />
             ) : (
               <WithdrawalDetailPlaceholder loading={isLoading} />
             )}
@@ -128,6 +135,8 @@ export function WithdrawalsView() {
           <ApproveDialog
             key={`approve-${dialogView.id}`}
             view={dialogView}
+            rows={rows}
+            complete={complete}
             open={dialog === SettleDialog.APPROVE}
             onOpenChange={closeDialog}
             onStale={showCurrentState}

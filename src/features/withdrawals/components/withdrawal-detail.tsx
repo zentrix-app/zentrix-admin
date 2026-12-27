@@ -1,10 +1,13 @@
 import { ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
+import { Capability } from '@/features/team/capabilities';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
 import { CHAIN_TONE, EXPLORER_LABEL, SOURCE_LABEL, TAB_LABEL, TAB_TONE } from '../constants';
 import type { SettleDialog } from '../hooks/use-row-selection';
 import { shortHash } from '../lib/format';
 import { ChainState, type WithdrawalView } from '../types';
+import { ApprovalContext } from './approval-context';
 import { WithdrawalActions } from './withdrawal-actions';
 import { WithdrawalTimeline } from './withdrawal-timeline';
 
@@ -25,10 +28,14 @@ export const DETAIL_HEADER_CLASS =
 
 interface WithdrawalDetailProps {
   view: WithdrawalView;
+  // Every loaded withdrawal, for the member's history
+  rows: WithdrawalView[];
+  complete: boolean;
   onAction: (dialog: SettleDialog) => void;
 }
 
-export function WithdrawalDetail({ view, onAction }: WithdrawalDetailProps) {
+export function WithdrawalDetail({ view, rows, complete, onAction }: WithdrawalDetailProps) {
+  const { can } = useCurrentAdmin();
   // A rejected request never had a transaction, so the explorer has nothing to report
   const noTx = view.chain.state === ChainState.FAILED && !view.txHash;
   const explorerState = noTx ? ChainState.NOT_SENT : view.chain.state;
@@ -74,6 +81,9 @@ export function WithdrawalDetail({ view, onAction }: WithdrawalDetailProps) {
             {view.approvable ? NEVER_SENT_NOTE : EXPLORER_NOTE[view.chain.state]}
           </div>
         </div>
+        {view.approvable && can(Capability.SETTLE_WITHDRAWAL, view.tenantId) && (
+          <ApprovalContext view={view} rows={rows} complete={complete} />
+        )}
         <WithdrawalActions view={view} onAction={onAction} />
       </ZCardBody>
     </ZCard>
