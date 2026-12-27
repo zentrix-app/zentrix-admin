@@ -17,6 +17,7 @@ import { useOverviewUrl } from '../hooks/use-overview-url';
 import { BreakdownGrid } from './breakdown-grid';
 import { DetailPanel } from './detail-panel';
 import { FilterChips } from './filter-chips';
+import { OperationsSection } from './operations-section';
 import { OverviewHeader } from './overview-header';
 import { TrendCard } from './trend-card';
 
@@ -62,6 +63,7 @@ function OverviewContent({ ds }: { ds: AnalyticsDataset }) {
         onExport={() => exportDailyCsv(model)}
       />
       <PageContainer>
+        <OperationsSection />
         <FilterChips ds={ds} filters={state.filters} scope={scope} onChange={setFilters} />
         <ZKpiTabs
           ariaLabel='Chỉ số'
@@ -84,13 +86,14 @@ function OverviewContent({ ds }: { ds: AnalyticsDataset }) {
   );
 }
 
-// Platform overview: KPI tabs, daily chart, breakdowns and goals, all driven by the URL
+// Platform overview: work and money at risk, then KPI tabs, daily chart, breakdowns and goals driven by the URL
 export function OverviewView() {
   const dataset = useAnalyticsDataset();
   const { data } = dataset;
   if (hasFailed(dataset)) {
     return (
       <PageContainer pageTitle='Tổng quan'>
+        <OperationsSection />
         <LoadErrorCard title='Không tải được số liệu tổng quan' query={dataset} />
       </PageContainer>
     );

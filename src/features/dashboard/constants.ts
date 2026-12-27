@@ -1,4 +1,5 @@
 import { ADMIN_ROUTES } from '@/config/admin-nav-config';
+import { AGENT_PARAM } from '@/features/agents/constants';
 import { CommissionKind, Dim, Kpi, Measure } from '@/features/analytics/api/types';
 
 export interface KpiMeta {
@@ -87,8 +88,8 @@ export const DIM_META: Record<Dim, DimMeta> = {
     label: 'Đại lý F1',
     noun: 'đại lý',
     search: 'Tìm đại lý…',
-    href: () => ADMIN_ROUTES.agents,
-    linkLabel: 'Mở bảng đại lý F1'
+    href: (id) => `${ADMIN_ROUTES.agents}?${new URLSearchParams({ [AGENT_PARAM]: id })}`,
+    linkLabel: 'Mở chi tiết đại lý'
   },
   [Dim.SYMBOL]: { label: 'Symbol', noun: 'symbol', search: 'Tìm symbol…' },
   [Dim.ACCOUNT]: { label: 'Loại tài khoản', noun: 'loại tài khoản', search: 'Tìm loại…' },
