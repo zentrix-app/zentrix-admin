@@ -52,3 +52,7 @@ export interface QueueParams {
   page: number;
   page_size: number;
 }
+
+export interface TicketQueueParams extends QueueParams {
+  category?: string;
+}

@@ -52,7 +52,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot='sheet-content'
         className={cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 px-6 py-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
+          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 overscroll-contain px-6 py-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
           side === 'right' &&
             'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
           side === 'left' &&
@@ -66,9 +66,9 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className='text-z-muted hover:text-z-fg focus-visible:outline-z-primary absolute top-4 right-4 cursor-pointer rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none'>
+        <SheetPrimitive.Close className='text-z-muted hover:text-z-fg focus-visible:outline-z-primary absolute top-[max(20px,env(safe-area-inset-top))] right-5 z-20 cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:-inset-3.5 rounded-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none'>
           <Icons.close className='size-4' />
-          <span className='sr-only'>Close</span>
+          <span className='sr-only'>Đóng</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>

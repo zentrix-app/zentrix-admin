@@ -1,7 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { WalletRef } from '@/features/wallet/api/types';
 import { isConflict } from '@/lib/services/base.service';
+import { type FetchedAll, isTruncated } from '@/lib/services/fetch-all';
 import { kycService } from './service';
-import type { KycDocumentKind, KycFilters, KycSubmission } from './types';
+import type { KycDocumentKind, KycFilters, KycRowDto, KycSubmission, MemberKycDto } from './types';
 
 const PAGE_SIZE = 50;
 const QUEUE_REFRESH_MS = 60_000;
@@ -10,6 +12,7 @@ export const kycKeys = {
   all: ['kyc'] as const,
   lists: () => [...kycKeys.all, 'list'] as const,
   list: (filters: KycFilters, page: number) => [...kycKeys.lists(), filters, page] as const,
+  tenant: (tenantId: string) => [...kycKeys.lists(), 'tenant', tenantId] as const,
   profile: (tenantUserId: string) => [...kycKeys.all, 'profile', tenantUserId] as const,
   // Per submission, so a reloaded profile never shows the images of the one before
   document: ({ tenantUserId, submittedAt }: KycSubmission, kind: KycDocumentKind) =>
@@ -24,6 +27,21 @@ export function useKycQueue(filters: KycFilters, page: number, enabled: boolean)
     refetchInterval: QUEUE_REFRESH_MS,
     staleTime: 0,
     enabled
+  });
+}
+
+export function memberKyc(list: FetchedAll<KycRowDto>, tenantUserId: string): MemberKycDto {
+  const row = list.items.find((r) => r.tenantUserId === tenantUserId);
+  if (row) return { submitted: true, status: row.status };
+  return { submitted: isTruncated(list) ? undefined : false };
+}
+
+// Verification status alone, read without opening the profile
+export function useMemberKyc({ tenantId, tenantUserId }: WalletRef) {
+  return useQuery({
+    queryKey: kycKeys.tenant(tenantId),
+    queryFn: () => kycService.listTenant(tenantId),
+    select: (list) => memberKyc(list, tenantUserId)
   });
 }
 

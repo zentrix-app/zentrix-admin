@@ -6,7 +6,8 @@ import { ConfirmWithdrawalInput } from './types';
 export const walletKeys = {
   all: ['wallet'] as const,
   withdrawals: () => [...walletKeys.all, 'withdrawals'] as const,
-  withdrawalSummary: () => [...walletKeys.withdrawals(), 'summary'] as const,
+  withdrawalSummary: (tenantId?: string) =>
+    [...walletKeys.withdrawals(), 'summary', tenantId] as const,
   accounts: () => [...walletKeys.all, 'account'] as const
 };
 

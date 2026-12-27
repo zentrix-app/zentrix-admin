@@ -64,6 +64,7 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
             ? kpiMeta(Kpi.COMMISSION, filters).short
             : TENANT_SEG[tenantSeg].label
         }
+        openOnPhone
         items={tenantItems}
         empty={EMPTY_ROWS}
         footer={BREAKDOWN_FOOTER.tenant}

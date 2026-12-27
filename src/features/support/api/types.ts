@@ -4,6 +4,14 @@ export enum TicketStatus {
   CLOSED = 'CLOSED'
 }
 
+export enum TicketCategory {
+  WITHDRAWAL = 'WITHDRAWAL',
+  COMMISSION = 'COMMISSION',
+  ACCOUNT = 'ACCOUNT',
+  FEEDBACK = 'FEEDBACK',
+  OTHER = 'OTHER'
+}
+
 export enum MessageAuthor {
   MEMBER = 'MEMBER',
   ADMIN = 'ADMIN'
@@ -37,5 +45,6 @@ export interface TicketDetailDto extends TicketDto {
 
 export interface TicketFilters {
   status: TicketStatus;
+  category?: TicketCategory;
   tenantId?: string;
 }

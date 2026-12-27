@@ -3,6 +3,17 @@
 @import '../styles/theme.css';
 @import '../styles/zentrix.css';
 
+/* Outside the layers on purpose, so no utility can shrink a field below what touch needs:
+   Safari on iOS zooms the page when a focused field is under 16px */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -20,6 +31,14 @@
     background-color: var(--background);
     min-height: 100dvh;
     height: 100%;
+  }
+
+  /* No double-tap zoom delay on controls */
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
   }
 
   /* Global scrollbar styling */

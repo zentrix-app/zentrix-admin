@@ -35,6 +35,12 @@ export interface KycProfileDto extends KycRowDto {
   documents: KycDocumentKind[];
 }
 
+export interface MemberKycDto {
+  // Undefined when the list was cut before this member was found
+  submitted?: boolean;
+  status?: KycStatus;
+}
+
 // One submission of one member
 export type KycSubmission = Pick<KycRowDto, 'tenantUserId' | 'submittedAt'>;
 

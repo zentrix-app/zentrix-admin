@@ -124,7 +124,7 @@ export function InvoicesCard(props: InvoicesCardProps) {
           className='w-[200px] max-[760px]:w-full'
         />
       </div>
-      <ZTable wrapperClassName='mt-3'>
+      <ZTable cards wrapperClassName='mt-3'>
         <thead>
           <tr>
             <ZTh>Số hoá đơn</ZTh>

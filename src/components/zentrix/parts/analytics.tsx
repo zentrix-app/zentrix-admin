@@ -175,7 +175,7 @@ function BarRow({ item, max }: { item: ZBarListItem; max: number }) {
     </>
   );
   const cls = cn(
-    'text-z-fg relative flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px]',
+    'text-z-fg relative flex h-[34px] pointer-coarse:h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px]',
     item.selected && 'outline-z-primary-line outline-1'
   );
   if (item.href) {

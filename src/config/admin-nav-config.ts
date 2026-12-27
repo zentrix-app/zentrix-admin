@@ -4,11 +4,15 @@ import { Capability } from '@/features/team/capabilities';
 export enum NavCountKey {
   WITHDRAWALS = 'WITHDRAWALS',
   STATEMENTS = 'STATEMENTS',
-  INGEST_FAILURES = 'INGEST_FAILURES'
+  INGEST_FAILURES = 'INGEST_FAILURES',
+  KYC = 'KYC',
+  SUPPORT = 'SUPPORT'
 }
 
 export interface AdminNavItem {
   title: string;
+  // For the phone tab bar, where the title does not fit
+  shortTitle?: string;
   url: string;
   icon: keyof typeof Icons;
   description?: string;
@@ -75,8 +79,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Sàn đối tác',
         url: ADMIN_ROUTES.tenants,
         icon: 'zLayers',
-        description: 'Tenant, kết nối, ví nóng và F0 của từng sàn',
-        mobile: true
+        description: 'Tenant, kết nối, ví nóng và F0 của từng sàn'
       },
       {
         title: 'Lệnh rút',
@@ -95,15 +98,18 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       },
       {
         title: 'Đại lý & trader',
+        shortTitle: 'Thành viên',
         url: ADMIN_ROUTES.members,
         icon: 'zUsers',
-        description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn'
+        description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn',
+        mobile: true
       },
       {
         title: 'Xác minh danh tính',
         url: ADMIN_ROUTES.kyc,
         icon: 'shieldCheck',
         description: 'Xem và duyệt hồ sơ giấy tờ của thành viên',
+        countKey: NavCountKey.KYC,
         capability: Capability.REVIEW_KYC
       },
       {
@@ -111,6 +117,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         url: ADMIN_ROUTES.support,
         icon: 'chat',
         description: 'Yêu cầu hỗ trợ của thành viên',
+        countKey: NavCountKey.SUPPORT,
+        mobile: true,
         capability: Capability.ANSWER_SUPPORT
       }
     ]

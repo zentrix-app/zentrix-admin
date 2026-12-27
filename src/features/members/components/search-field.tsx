@@ -21,7 +21,7 @@ export function SearchField({
     <div className={cn('relative min-w-0', className)}>
       <Icons.zSearch
         size={16}
-        className='text-z-muted pointer-events-none absolute top-[11px] left-[13px]'
+        className='text-z-muted pointer-events-none absolute top-1/2 left-[13px] -translate-y-1/2'
       />
       <input
         type='search'

@@ -6,7 +6,8 @@ import {
   ZTd,
   ZTenantMark,
   ZTh,
-  zText
+  zText,
+  zTouchText
 } from '@/components/zentrix/primitives';
 import { METRIC_ORDER, PLAN_TIER_TONE } from '@/features/plans/constants';
 import type { UsageMetric } from '@/features/subscriptions/api/types';
@@ -78,6 +79,7 @@ function UsageRow({
           aria-label={`Xem chi tiết mức sử dụng của ${name}`}
           className={cn(
             zText.link,
+            zTouchText,
             'inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[13px]'
           )}
         >

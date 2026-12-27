@@ -15,7 +15,7 @@ function Changes({ entry }: { entry: AuditEntryDto }) {
   if (!entry.changes.length) return null;
   return (
     <details className='mt-1'>
-      <summary className='text-z-muted cursor-pointer text-[11px]'>
+      <summary className='text-z-muted cursor-pointer text-[11px] pointer-coarse:py-3'>
         {entry.changes.length} thay đổi
       </summary>
       <ul className='text-z-text2 mt-1 mb-0 list-none p-0 text-[11px]'>

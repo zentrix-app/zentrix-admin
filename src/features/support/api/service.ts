@@ -7,6 +7,7 @@ export const supportService = {
   async list(filters: TicketFilters, page: number, pageSize: number): Promise<Page<TicketDto>> {
     const result = await complianceApi.tickets({
       status: filters.status,
+      category: filters.category,
       tenant_id: filters.tenantId,
       page,
       page_size: pageSize

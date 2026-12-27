@@ -1,3 +1,4 @@
+import { ZDetailActions } from '@/components/zentrix/detail-pane';
 import { ZCard, ZCardBody, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
 import { RoleSplit } from '@/components/zentrix/role-split';
 import { formatDecimal } from '@/lib/decimal';
@@ -96,7 +97,9 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
         <Shares settlement={s} />
         {s.note && <p className='text-z-text2 m-0 text-[12px] break-words'>Ghi chú: {s.note}</p>}
         <Payments payments={s.payments} />
-        {canManage && <SettlementActions settlement={s} tenantName={tenantName} />}
+        <ZDetailActions>
+          {canManage && <SettlementActions settlement={s} tenantName={tenantName} />}
+        </ZDetailActions>
       </ZCardBody>
     </ZCard>
   );

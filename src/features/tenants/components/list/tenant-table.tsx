@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ZHealth, ZTable, ZTd, ZTenantMark, ZTh } from '@/components/zentrix/primitives';
+import { ZHealth, ZTable, ZTd, ZTenantMark, ZTh, zCardHit } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
 import type { TenantDto } from '../../api/types';
 import { COMMISSION_30D_LABEL, EMPTY_VALUE } from '../../constants';
 import { tenantDetailHref } from '../../routes';
@@ -9,8 +10,11 @@ import { TenantStatusHealth } from '../shared/tenant-status';
 function TenantRow({ tenant }: { tenant: TenantDto }) {
   return (
     <tr>
-      <ZTd>
-        <Link href={tenantDetailHref(tenant.code)} className='text-z-fg flex items-center gap-3'>
+      <ZTd slot='title'>
+        <Link
+          href={tenantDetailHref(tenant.code)}
+          className={cn('text-z-fg flex items-center gap-3', zCardHit)}
+        >
           <ZTenantMark initial={tenant.initial} tone={tenant.markTone} />
           <span>
             <span className='block font-semibold'>{tenant.name}</span>
@@ -18,21 +22,25 @@ function TenantRow({ tenant }: { tenant: TenantDto }) {
           </span>
         </Link>
       </ZTd>
-      <ZTd>
+      <ZTd slot='value'>
         <TenantStatusHealth status={tenant.status} />
       </ZTd>
-      <ZTd className='text-z-text2 text-[12px]'>{tenant.f0?.name ?? EMPTY_VALUE}</ZTd>
-      <ZTd align='right'>{tenant.memberCount}</ZTd>
-      <ZTd align='right' className='font-semibold'>
+      <ZTd slot='hidden' className='text-z-text2 text-[12px]'>
+        {tenant.f0?.name ?? EMPTY_VALUE}
+      </ZTd>
+      <ZTd slot='end' label='Thành viên' align='right'>
+        {tenant.memberCount}
+      </ZTd>
+      <ZTd slot='start' label={COMMISSION_30D_LABEL} align='right' className='font-semibold'>
         {formatAmount(tenant.commission30dUsd)}
       </ZTd>
-      <ZTd>
+      <ZTd slot='start' label='SSO'>
         <ZHealth level={tenant.sso.level}>{tenant.sso.label}</ZHealth>
       </ZTd>
-      <ZTd>
+      <ZTd slot='end' label='Webhook'>
         <ZHealth level={tenant.webhook.level}>{tenant.webhook.label}</ZHealth>
       </ZTd>
-      <ZTd>
+      <ZTd slot='full' label='Sao kê'>
         <ZHealth level={tenant.statement.level}>{tenant.statement.label}</ZHealth>
       </ZTd>
     </tr>
@@ -41,7 +49,7 @@ function TenantRow({ tenant }: { tenant: TenantDto }) {
 
 export function TenantTable({ tenants }: { tenants: TenantDto[] }) {
   return (
-    <ZTable>
+    <ZTable cards>
       <thead>
         <tr>
           <ZTh>Sàn</ZTh>

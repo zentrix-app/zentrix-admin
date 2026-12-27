@@ -2,7 +2,7 @@
 
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
-import { zText } from '@/components/zentrix/primitives';
+import { zText, zTouchText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 
 export enum ExplorerChain {
@@ -54,7 +54,7 @@ export function TxHashLink({
         target='_blank'
         rel='noopener noreferrer'
         title={hash}
-        className={cn(zText.mono, zText.link)}
+        className={cn(zText.mono, zText.link, zTouchText)}
       >
         {`${hash.slice(0, HASH_HEAD)}…${hash.slice(-HASH_TAIL)}`}
       </a>
@@ -63,7 +63,7 @@ export function TxHashLink({
           type='button'
           onClick={handleCopy}
           aria-label='Sao chép tx hash'
-          className='text-z-muted hover:text-z-fg cursor-pointer rounded p-0.5'
+          className={cn('text-z-muted hover:text-z-fg cursor-pointer rounded p-0.5', zTouchText)}
         >
           <Icons.zCopy className='size-3.5' />
         </button>

@@ -24,7 +24,7 @@ export function StatementTable({
   onActivate
 }: StatementTableProps) {
   return (
-    <ZTable wrapperClassName='mt-3'>
+    <ZTable cards wrapperClassName='mt-3'>
       <thead>
         <tr>
           <ZTh>Ngày</ZTh>
@@ -40,6 +40,7 @@ export function StatementTable({
         {rows.length === 0 && (
           <tr>
             <ZTd
+              slot='full'
               colSpan={showTenant ? 7 : 6}
               className='text-z-muted py-10 text-center text-[13px]'
             >
@@ -56,7 +57,7 @@ export function StatementTable({
               onClick={() => onActivate(row.id)}
               className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
             >
-              <ZTd>
+              <ZTd slot='title'>
                 <button
                   type='button'
                   aria-current={active ? 'true' : undefined}
@@ -67,26 +68,35 @@ export function StatementTable({
                 </button>
               </ZTd>
               {showTenant && (
-                <ZTd>
+                <ZTd slot='start'>
                   <TenantCell code={row.tenantCode} tenant={tenant} />
                 </ZTd>
               )}
-              <ZTd>
+              <ZTd slot='value'>
                 <ZPill tone={STATUS_TONE[row.status]} dot>
                   {STATUS_LABEL[row.status]}
                 </ZPill>
               </ZTd>
-              <ZTd align='right'>
+              <ZTd slot='start' label='Dòng nhận' align='right' className='max-[760px]:order-1'>
                 {row.linesAccepted}/{row.linesTotal}
               </ZTd>
               <ZTd
+                slot='end'
+                label='Từ chối'
                 align='right'
-                className={cn(row.linesRejected > 0 && 'text-z-down-text font-semibold')}
+                className={cn(
+                  'max-[760px]:order-1',
+                  row.linesRejected > 0 && 'text-z-down-text font-semibold'
+                )}
               >
                 {row.linesRejected}
               </ZTd>
-              <ZTd className='text-z-muted text-[12px]'>{SOURCE_LABEL[row.source]}</ZTd>
-              <ZTd className='text-z-muted text-[12px]'>{formatVnDayTime(row.receivedAt)}</ZTd>
+              <ZTd slot='hidden' className='text-z-muted text-[12px]'>
+                {SOURCE_LABEL[row.source]}
+              </ZTd>
+              <ZTd slot='end' className='text-z-muted text-[12px]'>
+                {formatVnDayTime(row.receivedAt)}
+              </ZTd>
             </tr>
           );
         })}

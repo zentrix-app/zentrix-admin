@@ -1,5 +1,11 @@
 import { BaseService, fetchWithRefresh, type Page } from './base.service';
-import type { KycProfileRaw, KycRowRaw, QueueParams, TicketRaw } from './compliance.types';
+import type {
+  KycProfileRaw,
+  KycRowRaw,
+  QueueParams,
+  TicketQueueParams,
+  TicketRaw
+} from './compliance.types';
 
 const seg = encodeURIComponent;
 
@@ -33,7 +39,7 @@ class ComplianceApiService extends BaseService {
     return this.post(`/kyc/${seg(tenantUserId)}/reject`, { submitted_at: submittedAt, reason });
   }
 
-  tickets(params: QueueParams): Promise<Page<TicketRaw>> {
+  tickets(params: TicketQueueParams): Promise<Page<TicketRaw>> {
     return this.getPage('/support/tickets', { ...params });
   }
 

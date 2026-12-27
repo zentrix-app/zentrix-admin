@@ -1,8 +1,22 @@
-import { ZAvatar, ZButton, ZPill, ZTd, ZTenantMark } from '@/components/zentrix/primitives';
+import {
+  ZAvatar,
+  ZButton,
+  ZPill,
+  ZTd,
+  ZTenantMark,
+  zCardHit
+} from '@/components/zentrix/primitives';
 import { TenantDto } from '@/features/tenants/api/types';
 import { formatAmount } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
 import { MemberStatus, type MemberDto } from '../api/types';
-import { EMPTY_CELL, MEMBER_LEVEL_TONE, formatDate, memberStates } from '../constants';
+import {
+  EMPTY_CELL,
+  MEMBER_LEVEL_TONE,
+  PERIOD_LABEL,
+  formatDate,
+  memberStates
+} from '../constants';
 
 interface MemberRowProps {
   member: MemberDto;
@@ -14,28 +28,39 @@ interface MemberRowProps {
 export function MemberRow({ member, tenant, onView }: MemberRowProps) {
   return (
     <tr>
-      <ZTd>
-        <span className='flex items-center gap-2.5'>
+      <ZTd slot='title'>
+        {/* On phones the whole card opens the member, so the last column is left out */}
+        <button
+          type='button'
+          onClick={() => onView(member)}
+          className={cn('flex cursor-pointer items-center gap-2.5 text-left', zCardHit)}
+        >
           <ZAvatar size='sm' initials={member.initials} tone={member.avatarTone} />
           <span className='font-semibold'>{member.name}</span>
-        </span>
+        </button>
       </ZTd>
       {tenant && (
-        <ZTd>
+        <ZTd slot='start'>
           <span className='text-z-text2 flex items-center gap-2 text-[12px]'>
             <ZTenantMark initial={tenant.initial} tone={tenant.markTone} />
             {tenant.name}
           </span>
         </ZTd>
       )}
-      <ZTd>
+      <ZTd slot='end'>
         <ZPill tone={MEMBER_LEVEL_TONE[member.level]}>{member.level}</ZPill>
       </ZTd>
-      <ZTd className='text-z-text2 text-[12px]'>{member.uplineName ?? EMPTY_CELL}</ZTd>
-      <ZTd align='right'>{formatAmount(member.monthLots)}</ZTd>
-      <ZTd className='num text-z-muted'>{formatDate(member.joinedAt)}</ZTd>
-      <ZTd>
-        <span className='flex flex-wrap gap-1.5'>
+      <ZTd slot='start' label='Cấp trên' className='text-z-text2 text-[12px]'>
+        {member.uplineName ?? EMPTY_CELL}
+      </ZTd>
+      <ZTd slot='end' label={`Lot ${PERIOD_LABEL}`} align='right'>
+        {formatAmount(member.monthLots)}
+      </ZTd>
+      <ZTd slot='hidden' className='num text-z-muted'>
+        {formatDate(member.joinedAt)}
+      </ZTd>
+      <ZTd slot='value'>
+        <span className='flex flex-wrap gap-1.5 max-[760px]:flex-col max-[760px]:items-end'>
           <span
             className='flex flex-wrap gap-1.5'
             title={member.status === MemberStatus.SUSPENDED ? member.statusReason : undefined}
@@ -53,7 +78,7 @@ export function MemberRow({ member, tenant, onView }: MemberRowProps) {
           )}
         </span>
       </ZTd>
-      <ZTd align='right'>
+      <ZTd slot='hidden' align='right'>
         <ZButton size='sm' onClick={() => onView(member)} aria-label={`Xem ${member.name}`}>
           Xem
         </ZButton>

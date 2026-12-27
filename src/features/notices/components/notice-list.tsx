@@ -13,7 +13,7 @@ interface NoticeListProps {
   tenantName: (code: string) => string;
   // Pages this admin may not open are shown as plain text
   canOpen: (href: string) => boolean;
-  onNavigate: () => void;
+  onNavigate?: () => void;
 }
 
 const ROW_CLASS = 'flex items-start gap-2.5 rounded-xl p-2.5';

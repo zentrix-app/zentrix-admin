@@ -84,7 +84,9 @@ export const NoteField = ({ errors, ...props }: ContentFieldProps) => (
 export function VariableList({ variables }: { variables: EmailVariable[] }) {
   return (
     <details className='text-[12px]'>
-      <summary className='cursor-pointer font-semibold'>Biến dùng được trong mẫu này</summary>
+      <summary className='cursor-pointer font-semibold pointer-coarse:py-3.5'>
+        Biến dùng được trong mẫu này
+      </summary>
       <dl className='mt-2 mb-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5'>
         {variables.map((v) => (
           <React.Fragment key={v.name}>
