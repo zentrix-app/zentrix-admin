@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ZDetailPane } from '@/components/zentrix/detail-pane';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { Capability } from '@/features/team/capabilities';
@@ -11,10 +12,13 @@ import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { useScopedPage } from '@/features/tenants/hooks/use-scoped-page';
 import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
+import { useCloseMissing, useDetailParam } from '@/hooks/use-detail-param';
+import { useIsStacked } from '@/hooks/use-mobile';
 import { hasFailed } from '@/lib/query-group';
+import { formatReportDay } from '@/lib/report-day';
 import { useSettlements } from '../api/queries';
 import type { SettlementStatus } from '../api/types';
-import { PAGE_EYEBROW } from '../constants';
+import { PAGE_EYEBROW, SETTLEMENT_PARAM } from '../constants';
 import { CreateSettlementDialog } from './create-settlement-dialog';
 import { ReceivablesCard } from './receivables-card';
 import { SettlementDetail } from './settlement-detail';
@@ -27,12 +31,15 @@ export function SettlementsView() {
     useScopedTenant();
   const [status, setStatus] = React.useState<SettlementStatus>();
   const [page, setPage] = useScopedPage(scope);
-  const [activeId, setActiveId] = React.useState<string>();
+  const detail = useDetailParam(SETTLEMENT_PARAM, useIsStacked());
   const [creating, setCreating] = React.useState<{ tenantId?: string } | null>(null);
   const list = useSettlements({ tenantId: tenant?.id, status, page, enabled: scopeKnown });
   const { data } = list;
   const canManage = can(Capability.MANAGE_SETTLEMENT);
-  const active = data?.items.find((s) => s.id === activeId) ?? data?.items[0];
+  const picked = data?.items.find((s) => s.id === detail.id);
+  const active = picked ?? data?.items[0];
+  // A new settlement is selected before the reloaded list contains it
+  useCloseMissing(detail, !!data && !list.isFetching, !!picked);
 
   const changeStatus = (next?: SettlementStatus) => {
     setStatus(next);
@@ -73,17 +80,23 @@ export function SettlementsView() {
             status={status}
             onStatusChange={changeStatus}
             activeId={active?.id}
-            onActivate={setActiveId}
+            onActivate={detail.open}
             stale={list.isPlaceholderData}
             onPageChange={setPage}
           />
           {active && (
-            <SettlementDetail
-              key={active.id}
-              settlement={active}
-              tenantName={tenantName(active.tenantCode)}
-              canManage={canManage}
-            />
+            <ZDetailPane
+              open={!!picked}
+              onClose={detail.close}
+              title={`Kỳ đến ${formatReportDay(active.lastDay)}`}
+            >
+              <SettlementDetail
+                key={active.id}
+                settlement={active}
+                tenantName={tenantName(active.tenantCode)}
+                canManage={canManage}
+              />
+            </ZDetailPane>
           )}
         </ZGrid>
       )}
@@ -93,7 +106,7 @@ export function SettlementsView() {
           tenantId={creating.tenantId}
           onCreated={(created) => {
             changeStatus(undefined);
-            setActiveId(created.id);
+            detail.open(created.id);
           }}
           onClose={() => setCreating(null)}
         />

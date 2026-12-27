@@ -19,7 +19,7 @@ export function AgentsTableCard({ table, selectedId, hrefFor, onSelect }: Agents
   return (
     <ZCard aria-label='Bảng đại lý F1'>
       <AgentsToolbar table={table} />
-      <ZTable>
+      <ZTable cards>
         <thead>
           <tr>
             {AGENT_COLUMNS.map((column) => (
@@ -47,7 +47,7 @@ export function AgentsTableCard({ table, selectedId, hrefFor, onSelect }: Agents
             <tr>
               <td
                 colSpan={AGENT_COLUMNS.length}
-                className='text-z-muted px-5 py-10 text-center text-[13px]'
+                className='text-z-muted col-span-full px-5 py-10 text-center text-[13px]'
               >
                 {table.scoped.length
                   ? 'Không tìm thấy đại lý phù hợp.'

@@ -10,9 +10,13 @@ const matchesQuery = (row: WithdrawalView, needle: string) =>
     .filter(Boolean)
     .some((field) => String(field).toLowerCase().includes(needle));
 
-export function useWithdrawalFilters(rows: WithdrawalView[]) {
+export function useWithdrawalFilters(rows: WithdrawalView[], linkedId?: string) {
   const { scope } = useTenantScope();
-  const [tab, setTab] = React.useState<WithdrawalTab>(WithdrawalTab.REVIEW);
+  // Until a tab is chosen, a link to one withdrawal opens the tab that holds it
+  const [firstId] = React.useState(linkedId);
+  const [chosenTab, setTab] = React.useState<WithdrawalTab>();
+  const linked = !chosenTab && firstId ? rows.find((row) => row.id === firstId) : undefined;
+  const tab = chosenTab ?? linked?.tab ?? WithdrawalTab.REVIEW;
   const [query, setQuery] = React.useState('');
   const [tenant, setTenant] = React.useState<string>(ALL_FILTER);
   const [tier, setTier] = React.useState<string>(ALL_FILTER);

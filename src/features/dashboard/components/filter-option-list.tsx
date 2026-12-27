@@ -45,7 +45,7 @@ export function FilterOptionList({ dim, rows, selected, onToggle }: FilterOption
   return (
     <div className='flex min-w-0 flex-col gap-1'>
       <div className='relative'>
-        <Icons.zSearch className='text-z-muted absolute top-[9px] left-2.5 size-4' />
+        <Icons.zSearch className='text-z-muted absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
         <input
           role='combobox'
           aria-expanded='true'
@@ -87,7 +87,7 @@ export function FilterOptionList({ dim, rows, selected, onToggle }: FilterOption
               }}
               onMouseEnter={() => setActive(i)}
               className={cn(
-                'text-z-fg flex h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]',
+                'text-z-fg flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]',
                 i === active && 'bg-z-hover'
               )}
             >

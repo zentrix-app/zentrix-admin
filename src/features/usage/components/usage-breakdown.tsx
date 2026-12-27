@@ -8,6 +8,7 @@ import {
   ZCardHeader,
   ZSegmented,
   ZTenantMark,
+  zTouchText,
   type ZBarListItem
 } from '@/components/zentrix/primitives';
 import { formatCount } from '@/features/plans/utils';
@@ -15,6 +16,7 @@ import { UsageMetric } from '@/features/subscriptions/api/types';
 import { USAGE_METRIC_LABEL } from '@/features/subscriptions/constants';
 import { HealthLevel } from '@/features/tenants/api/types';
 import { BREAKDOWN_LABEL } from '../constants';
+import { cn } from '@/lib/utils';
 import type { TenantUsageRow } from '../types';
 import { formatRatio, limitAlerts } from '../utils';
 
@@ -98,7 +100,7 @@ function NearLimitCard({
       <button
         type='button'
         onClick={() => onSelect(row.code)}
-        className='text-z-fg cursor-pointer border-0 bg-transparent p-0 text-left'
+        className={cn('text-z-fg cursor-pointer border-0 bg-transparent p-0 text-left', zTouchText)}
       >
         {row.tenant?.name ?? row.code}
         <span className='text-z-muted'> · {USAGE_METRIC_LABEL[usage.metric]}</span>

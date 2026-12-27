@@ -2,7 +2,8 @@
 
 import { Icons } from '@/components/icons';
 import { PageHeaderSlot } from '@/components/layout/header-slot';
-import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { HeaderActions } from '@/components/layout/header';
+import { HeaderTools } from '@/components/layout/header-tools';
 import { ZButton } from '@/components/zentrix/primitives';
 import type { Filters } from '@/features/analytics/lib/filters';
 import { customMinDate, type RangeSpec } from '@/features/analytics/lib/range';
@@ -32,10 +33,17 @@ export function OverviewHeader({
   return (
     <PageHeaderSlot>
       <div className='min-w-0 flex-1'>
-        <div className='text-z-muted truncate text-[11px]'>{scopeLabel}</div>
+        <div className='text-z-muted truncate text-[11px]'>
+          {scopeLabel}
+          {/* The range button is out of sight on phones */}
+          <span className='min-[760px]:hidden'> · {model.win.label}</span>
+        </div>
         <h1 className='m-0 truncate text-[20px] font-bold tracking-[-0.01em]'>{OVERVIEW_TITLE}</h1>
       </div>
-      <div className='flex flex-wrap items-center gap-2.5 max-[520px]:order-last max-[520px]:w-full'>
+      <HeaderTools
+        label='Bộ lọc, khoảng thời gian và xuất CSV'
+        active={Object.keys(model.query.filters).length > 0}
+      >
         <FilterPopover model={model} onApply={onFiltersChange} />
         <RangeMenu
           value={range}
@@ -48,9 +56,8 @@ export function OverviewHeader({
           <Icons.zDownload />
           CSV
         </ZButton>
-      </div>
-      {/* Keeps light/dark switchable; the group above drops to its own row on phones */}
-      <ThemeToggle />
+      </HeaderTools>
+      <HeaderActions />
     </PageHeaderSlot>
   );
 }

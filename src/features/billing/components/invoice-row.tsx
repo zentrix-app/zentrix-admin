@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { ZPill, ZTd, ZTenantMark, zText } from '@/components/zentrix/primitives';
+import { ZPill, ZTd, ZTenantMark, zCardHit, zText } from '@/components/zentrix/primitives';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { formatAmount } from '@/lib/format-number';
 import { formatLastDay, formatReportDay, reportDay } from '@/lib/report-day';
@@ -86,42 +86,43 @@ export function InvoiceRow({ invoice, tenant, asOf, onOpen, onAction }: InvoiceR
 
   return (
     <tr>
-      <ZTd>
+      <ZTd slot='title'>
+        {/* On phones the whole card opens the invoice, which has every action of the menu */}
         <button
           type='button'
           onClick={() => onOpen(invoice)}
-          className={cn(zText.mono, zText.link, 'cursor-pointer')}
+          className={cn(zText.mono, zText.link, 'cursor-pointer', zCardHit)}
         >
           {invoice.number}
         </button>
       </ZTd>
-      <ZTd>
+      <ZTd slot='start'>
         <span className='flex items-center gap-2'>
           <ZTenantMark initial={tenant?.initial ?? '?'} tone={tenant?.markTone} />
           <span className='max-w-[180px] truncate'>{tenant?.name ?? invoice.tenantCode}</span>
         </span>
       </ZTd>
-      <ZTd className='text-z-text2'>
+      <ZTd slot='start' className='text-z-text2 max-[760px]:order-1 max-[760px]:text-[12px]'>
         {formatReportDay(invoice.periodStart).slice(0, DAY_MONTH_LENGTH)} –{' '}
         {formatLastDay(invoice.periodEnd)}
       </ZTd>
-      <ZTd align='right'>
+      <ZTd slot='value' align='right'>
         <span className={cn('block font-semibold', voided && 'text-z-muted line-through')}>
           {formatAmount(invoice.totalUsd)}
         </span>
-        <span className='text-z-muted text-[11px]'>
+        <span className='text-z-muted text-[11px] max-[760px]:hidden'>
           Gói {formatAmount(plan)} · Chia sẻ {formatAmount(share)}
         </span>
       </ZTd>
-      <ZTd>
+      <ZTd slot='end'>
         <ZPill tone={status.tone} dot>
           {status.label}
         </ZPill>
       </ZTd>
-      <ZTd>
+      <ZTd slot='end' className='max-[760px]:order-1 max-[760px]:text-[12px]'>
         <DueCell invoice={invoice} asOf={asOf} />
       </ZTd>
-      <ZTd align='right'>
+      <ZTd slot='hidden' align='right'>
         <InvoiceActionsMenu invoice={invoice} onOpen={onOpen} onAction={onAction} />
       </ZTd>
     </tr>

@@ -41,7 +41,10 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
           <React.Fragment key={`${c.label}-${i}`}>
             {i > 0 && <Icons.chevronRight className='text-z-muted size-3.5 shrink-0' />}
             {c.href && !last ? (
-              <Link href={c.href} className='text-z-muted hover:text-z-fg truncate'>
+              <Link
+                href={c.href}
+                className='text-z-muted hover:text-z-fg truncate pointer-coarse:py-3'
+              >
                 {c.label}
               </Link>
             ) : (

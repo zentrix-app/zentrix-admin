@@ -34,7 +34,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       aria-label={isLight ? 'Chuyển sang Dark Theme' : 'Chuyển sang Light Theme'}
       title={isLight ? 'Chuyển sang Dark Theme' : 'Chuyển sang Light Theme'}
       className={cn(
-        'border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg inline-flex size-[34px] cursor-pointer items-center justify-center rounded-xl border transition-colors',
+        'border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg inline-flex size-[34px] pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-colors',
         className
       )}
     >

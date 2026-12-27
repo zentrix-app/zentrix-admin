@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { type DetailParam, useCloseMissing } from '@/hooks/use-detail-param';
 import type { WithdrawalView } from '../types';
 
 export enum SettleDialog {
@@ -11,16 +12,18 @@ export enum SettleDialog {
   REJECT = 'reject'
 }
 
-// Active row for the detail panel, checked rows for bulk actions, and the open dialog
-export function useRowSelection(visible: WithdrawalView[]) {
-  const [activeId, setActiveId] = React.useState<string>();
+// Active row for the detail panel, checked rows for bulk actions, and the open dialog;
+// `ready` is false while the rows are not known yet
+export function useRowSelection(visible: WithdrawalView[], detail: DetailParam, ready: boolean) {
   const [checked, setChecked] = React.useState<Set<string>>(() => new Set());
   const [dialog, setDialog] = React.useState<SettleDialog>(SettleDialog.NONE);
   // Row the dialog acts on, pinned so a refetch cannot swap it while open
   const [dialogView, setDialogView] = React.useState<WithdrawalView>();
 
   const byId = React.useMemo(() => new Map(visible.map((row) => [row.id, row])), [visible]);
-  const active = (activeId ? byId.get(activeId) : undefined) ?? visible[0];
+  const picked = detail.id ? byId.get(detail.id) : undefined;
+  const active = picked ?? visible[0];
+  useCloseMissing(detail, ready, !!picked);
 
   const toggle = React.useCallback((id: string) => {
     setChecked((prev) => {
@@ -39,7 +42,8 @@ export function useRowSelection(visible: WithdrawalView[]) {
 
   return {
     active,
-    setActiveId,
+    // Chosen by the admin, not just the first row
+    isPicked: !!picked,
     checked,
     checkedIds,
     toggle,

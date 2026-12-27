@@ -56,6 +56,7 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
         segment={{ value: tenantSeg, options: segOptions(TENANT_SEG), onChange: setTenantSeg }}
         column='Sàn'
         valueLabel={TENANT_SEG[tenantSeg].label}
+        openOnPhone
         items={tenantItems}
         empty={EMPTY_ROWS}
         footer={BREAKDOWN_FOOTER.tenant}

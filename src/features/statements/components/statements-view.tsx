@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { ZDetailPane } from '@/components/zentrix/detail-pane';
+import { ZPagination, useClientPagination } from '@/components/zentrix/pagination';
 import { ZButton, ZCard, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { Capability } from '@/features/team/capabilities';
@@ -11,13 +13,16 @@ import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-lo
 import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { ALL_TENANTS, inScope } from '@/features/tenants/tenant-scope';
 import { StatStrip } from '@/components/zentrix/stat-strip';
+import { useCloseMissing, useDetailParam } from '@/hooks/use-detail-param';
+import { useIsStacked } from '@/hooks/use-mobile';
 import { useNow } from '@/hooks/use-now';
 import { hasFailed } from '@/lib/query-group';
 import { isTruncated } from '@/lib/services/fetch-all';
 import { useStatements } from '../api/queries';
 import type { StatementRow } from '../types';
-import { PULL_SCHEDULE_NOTE } from '../constants';
+import { PULL_SCHEDULE_NOTE, STATEMENT_PARAM } from '../constants';
 import { exportStatementsCsv } from '../lib/export';
+import { formatStatementDate } from '../lib/format';
 import { brokerCodeOf } from '../lib/broker-code';
 import { buildStatementStats } from '../lib/stats';
 import { StatementDetail } from './statement-detail';
@@ -42,7 +47,7 @@ export function StatementsView() {
   const listNote = isTruncated(data)
     ? `${LIST_NOTE} · ${statements.length}/${data?.total} sao kê mới nhất`
     : LIST_NOTE;
-  const [activeId, setActiveId] = React.useState<string>();
+  const detail = useDetailParam(STATEMENT_PARAM, useIsStacked());
   const [uploadOpen, setUploadOpen] = React.useState(false);
 
   const singleTenant = scope !== ALL_TENANTS;
@@ -53,8 +58,11 @@ export function StatementsView() {
         .toSorted((a, b) => b.date.localeCompare(a.date)),
     [statements, scope]
   );
+  const { pagedItems, pagination, setPage } = useClientPagination(rows, 10, scope);
   const rowById = React.useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
-  const active = (activeId ? rowById.get(activeId) : undefined) ?? rows[0];
+  const picked = detail.id ? rowById.get(detail.id) : undefined;
+  const active = picked ?? rows[0];
+  useCloseMissing(detail, !!data, !!picked);
   const activeTenant = active ? byCode.get(active.tenantCode) : undefined;
 
   return (
@@ -98,19 +106,26 @@ export function StatementsView() {
                 action={<span className='text-z-muted text-[11px]'>{listNote}</span>}
               />
               <StatementTable
-                rows={rows}
+                rows={pagedItems}
                 tenants={byCode}
                 showTenant={!singleTenant}
                 activeId={active?.id}
-                onActivate={setActiveId}
+                onActivate={detail.open}
               />
+              <ZPagination pagination={pagination} onPageChange={setPage} className='px-6' />
             </ZCard>
             {active && (
-              <StatementDetail
-                key={active.id}
-                row={active}
-                brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
-              />
+              <ZDetailPane
+                open={!!picked}
+                onClose={detail.close}
+                title={`Sao kê ${formatStatementDate(active.date)}`}
+              >
+                <StatementDetail
+                  key={active.id}
+                  row={active}
+                  brokerCode={activeTenant ? brokerCodeOf(activeTenant) : active.tenantCode}
+                />
+              </ZDetailPane>
             )}
           </ZGrid>
         </>

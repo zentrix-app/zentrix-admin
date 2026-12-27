@@ -8,10 +8,11 @@ import { ROLE_LABEL } from '@/features/team/constants';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from './theme-toggle';
 
 // Two icon buttons share the row with the account name
 const ACTION_CLASS =
-  'text-z-muted inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg';
+  'text-z-muted inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg pointer-coarse:size-11';
 
 function initialsOf(email?: string): string {
   return (email ?? 'AD').slice(0, 2).toUpperCase();
@@ -32,6 +33,8 @@ export function SidebarUser() {
           {admin ? ROLE_LABEL[admin.role] : ''}
         </div>
       </div>
+      {/* Phones have no room for it in the header */}
+      <ThemeToggle className='border-0 bg-transparent min-[760px]:hidden' />
       <button
         type='button'
         onClick={() => setPasswordOpen(true)}

@@ -1,4 +1,4 @@
-import { ZButton, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
+import { ZButton, ZTable, ZTd, ZTh, zCardHit, zText } from '@/components/zentrix/primitives';
 import { formatAuditTime } from '@/features/team/utils/audit-format';
 import { timeAgo } from '@/lib/relative-time';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ interface KycTableProps {
 
 export function KycTable({ rows, tenantName, onOpen }: KycTableProps) {
   return (
-    <ZTable>
+    <ZTable cards>
       <thead>
         <tr>
           <ZTh>Thành viên</ZTh>
@@ -29,25 +29,31 @@ export function KycTable({ rows, tenantName, onOpen }: KycTableProps) {
       <tbody>
         {rows.map((row) => (
           <tr key={row.tenantUserId}>
-            <ZTd>
-              {/* The row button scrolls out of view on phones, the name does not */}
+            <ZTd slot='title'>
+              {/* On phones the whole card opens the profile, so the last column is left out */}
               <button
                 type='button'
                 onClick={() => onOpen(row)}
-                className={cn(zText.link, 'cursor-pointer')}
+                className={cn(zText.link, 'cursor-pointer text-left', zCardHit)}
               >
                 {row.memberName}
               </button>
-              <div className='text-z-muted text-[11px]'>{row.memberEmail}</div>
+              <div className='text-z-muted text-[11px] break-all'>{row.memberEmail}</div>
             </ZTd>
-            <ZTd className='text-z-text2 text-[12px]'>{tenantName(row.tenantCode)}</ZTd>
-            <ZTd className='text-[13px]'>{idTypeLabel(row.idType)}</ZTd>
-            <ZTd className='text-[13px]'>{countryLabel(row.country)}</ZTd>
-            <ZTd>
+            <ZTd slot='start' className='text-z-text2 text-[12px]'>
+              {tenantName(row.tenantCode)}
+            </ZTd>
+            <ZTd slot='end' className='text-[13px]'>
+              {idTypeLabel(row.idType)}
+            </ZTd>
+            <ZTd slot='hidden' className='text-[13px]'>
+              {countryLabel(row.country)}
+            </ZTd>
+            <ZTd slot='value'>
               <div className='text-[13px]'>{timeAgo(row.submittedAt)}</div>
               <div className='text-z-muted text-[11px]'>{formatAuditTime(row.submittedAt)}</div>
             </ZTd>
-            <ZTd align='right'>
+            <ZTd slot='hidden' align='right'>
               <ZButton
                 size='sm'
                 onClick={() => onOpen(row)}
