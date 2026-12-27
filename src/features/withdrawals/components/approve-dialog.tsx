@@ -8,19 +8,30 @@ import { ZButton } from '@/components/zentrix/primitives';
 import { useApproveWithdrawal } from '@/features/wallet/api/queries';
 import { handleSettleError, type SettleProblem } from '../lib/settle-error';
 import type { WithdrawalView } from '../types';
+import { ApprovalContext } from './approval-context';
 import { CodeConfirmInput, codeMatches } from './code-confirm-input';
 import { SettleBanner, SettleDialogShell } from './settle-dialog-shell';
 import { SettleProblemNotice } from './settle-problem-notice';
 
 interface ApproveDialogProps {
   view: WithdrawalView;
+  // Every loaded withdrawal, for the member's history
+  rows: WithdrawalView[];
+  complete: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   // The withdrawal was already handled elsewhere
   onStale: () => void;
 }
 
-export function ApproveDialog({ view, open, onOpenChange, onStale }: ApproveDialogProps) {
+export function ApproveDialog({
+  view,
+  rows,
+  complete,
+  open,
+  onOpenChange,
+  onStale
+}: ApproveDialogProps) {
   const approve = useApproveWithdrawal();
   const amountLabel = `${view.amountText} ${view.currency}`;
   // Why the backend refused, shown in the dialog until the next try
@@ -91,6 +102,7 @@ export function ApproveDialog({ view, open, onOpenChange, onStale }: ApproveDial
         <div className='text-z-muted'>Ví nhận</div>
         <div className='font-mono break-all'>{view.address ?? 'Không có địa chỉ ví'}</div>
       </div>
+      <ApprovalContext view={view} rows={rows} complete={complete} />
       <form.Field name='code'>
         {(field) => (
           <CodeConfirmInput
