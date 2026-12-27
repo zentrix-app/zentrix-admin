@@ -168,7 +168,7 @@ DASHBOARD 01: SUPER ADMIN
   - Cấu hình các gói thuê bao sàn: Starter, Growth, Enterprise.
   - Giám sát hạn mức số trader hoạt động và số lượng webhook giao dịch hàng tháng.
 - **Billing & Feature Flags động:**
-  - Theo dõi hóa đơn dịch vụ, doanh thu tháng và công nợ của các sàn.
+  - Theo dõi hóa đơn dịch vụ, MRR (Monthly Recurring Revenue) và công nợ của các sàn.
   - Bật/tắt tính năng theo thời gian thực (Zero-downtime): Rút tiền tự động, bảo trì cổng nạp/rút, tự động kéo sao kê.
 
 ---

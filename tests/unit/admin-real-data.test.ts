@@ -199,13 +199,15 @@ describe('member mapper', () => {
       memberRaw({
         commission_usd: '0.300003',
         commission_recalled_usd: '0.1',
-        held_balance: '0.100001'
+        held_balance: '0.100001',
+        total_withdrawn: '0.05'
       })
     );
     expect(commission).toEqual({
       net: '0.300003',
       held: '0.100001',
       released: '0.200002',
+      withdrawn: '0.05',
       recalled: '0.1',
       gross: '0.400003'
     });

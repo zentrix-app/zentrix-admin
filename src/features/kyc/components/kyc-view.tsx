@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LoadError } from '@/components/zentrix/load-error';
 import { ZCard, ZCardBody, ZTabs } from '@/components/zentrix/primitives';
 import { ZPager } from '@/components/zentrix/z-pager';
+import { ALL_TENANTS_LABEL } from '@/features/members/constants';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { hasFailed } from '@/lib/query-group';
@@ -21,9 +22,10 @@ const TABS = Object.values(KycStatus).map((status) => ({
 }));
 
 export function KycView() {
-  const { tenantsQuery, tenant, tenantName, manyTenants, scopeKnown } = useScopedTenant();
+  const { tenantsQuery, tenant, tenantName, scopeKnown } = useScopedTenant();
   return (
     <PageContainer
+      pageEyebrow={tenant?.name ?? ALL_TENANTS_LABEL}
       pageTitle='Xác minh danh tính'
       pageDescription='Mỗi lần mở một hồ sơ đều được ghi vào nhật ký'
     >
@@ -34,7 +36,6 @@ export function KycView() {
         tenantId={tenant?.id}
         ready={scopeKnown}
         tenantName={tenantName}
-        showTenant={manyTenants}
       />
     </PageContainer>
   );
@@ -44,10 +45,9 @@ interface KycQueueProps {
   tenantId?: string;
   ready: boolean;
   tenantName: (code: string) => string;
-  showTenant: boolean;
 }
 
-function KycQueue({ tenantId, ready, tenantName, showTenant }: KycQueueProps) {
+function KycQueue({ tenantId, ready, tenantName }: KycQueueProps) {
   const [status, setStatus] = React.useState(KycStatus.PENDING);
   const [page, setPage] = React.useState(1);
   const [open, setOpen] = React.useState<KycRowDto | null>(null);
@@ -75,12 +75,7 @@ function KycQueue({ tenantId, ready, tenantName, showTenant }: KycQueueProps) {
       {data && (
         <>
           {data.items.length ? (
-            <KycTable
-              rows={data.items}
-              tenantName={tenantName}
-              showTenant={showTenant}
-              onOpen={setOpen}
-            />
+            <KycTable rows={data.items} tenantName={tenantName} onOpen={setOpen} />
           ) : (
             <p className='text-z-muted m-0 px-6 py-10 text-center text-[13px]'>
               {EMPTY_COPY[status]}

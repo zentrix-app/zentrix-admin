@@ -8,21 +8,12 @@ import { TaskList } from '@/features/notices/components/task-list';
 import { useAttention } from '@/features/notices/use-attention';
 import type { TenantDto } from '@/features/tenants/api/types';
 
-interface AttentionCardProps {
-  tenant?: TenantDto;
-  // Key of a notice this screen already tells elsewhere
-  omit?: string;
-}
-
 // Critical warnings come first, so the short list never hides one behind a mild one
 const NOTICE_TOP = 3;
 
 // What an admin has to act on, above the figures; follows the sidebar tenant
-export function AttentionCard({ tenant, omit }: AttentionCardProps) {
-  const { tasks, notices, query, failed, summary, tenantName, canOpen } = useAttention({
-    tenant,
-    omit
-  });
+export function AttentionCard({ tenant }: { tenant?: TenantDto }) {
+  const { tasks, notices, query, failed, summary, tenantName, canOpen } = useAttention(tenant);
   const [expanded, setExpanded] = React.useState(false);
   const shown = expanded ? notices : notices.slice(0, NOTICE_TOP);
   const hasNotices = failed || notices.length > 0;

@@ -2,28 +2,25 @@
 
 import { Icons } from '@/components/icons';
 import { ZPagination, useClientPagination } from '@/components/zentrix/pagination';
-import { ZButton, ZCard, ZTabs, type ZSpan } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
+import { ZButton, ZCard, ZTabs } from '@/components/zentrix/primitives';
 import {
   ALL_FILTER,
+  COUNTED_TABS,
   EMPTY_COPY,
   FILTERED_EMPTY_COPY,
   TAB_LABEL,
-  TAB_ORDER,
-  WORK_TABS
+  TAB_ORDER
 } from '../constants';
 import type { useWithdrawalFilters } from '../hooks/use-withdrawal-filters';
-import { WithdrawalTab, type WithdrawalView } from '../types';
+import type { WithdrawalView } from '../types';
 import type { FilterOption } from './filter-menu';
 import { WithdrawalTable } from './withdrawal-table';
 import { WithdrawalToolbar } from './withdrawal-toolbar';
 
 interface WithdrawalListCardProps {
-  span: ZSpan;
   filters: ReturnType<typeof useWithdrawalFilters>;
   tenantOptions: FilterOption[];
-  // Tenant filter and column
-  showTenant: boolean;
+  showTenantFilter: boolean;
   now: Date;
   loading: boolean;
   activeId?: string;
@@ -37,12 +34,11 @@ interface WithdrawalListCardProps {
   rechecking: boolean;
 }
 
-// Status tabs with counts and sums, search and filters, table, bulk bar while rows are ticked
+// `.card.c8`: status tabs, search and filters, table, bulk bar
 export function WithdrawalListCard({
-  span,
   filters,
   tenantOptions,
-  showTenant,
+  showTenantFilter,
   now,
   loading,
   activeId,
@@ -54,17 +50,11 @@ export function WithdrawalListCard({
   onRecheck,
   rechecking
 }: WithdrawalListCardProps) {
-  const tabItems = TAB_ORDER.map((tab) => {
-    const { count, amount } = filters.totals[tab];
-    return {
-      value: tab,
-      label: TAB_LABEL[tab],
-      count: loading ? undefined : count,
-      quiet: !WORK_TABS.includes(tab),
-      // Paid, waiting and refunded money together is no meaningful sum
-      note: tab !== WithdrawalTab.ALL && amount > 0 ? formatAmount(amount) : undefined
-    };
-  });
+  const tabItems = TAB_ORDER.map((tab) => ({
+    value: tab,
+    label: TAB_LABEL[tab],
+    count: COUNTED_TABS.has(tab) && !loading ? filters.counts[tab] : undefined
+  }));
   const filtered =
     filters.query.trim() !== '' || filters.tenant !== ALL_FILTER || filters.tier !== ALL_FILTER;
   const visible: WithdrawalView[] = loading ? [] : filters.visible;
@@ -72,13 +62,13 @@ export function WithdrawalListCard({
   const { pagedItems, pagination, setPage } = useClientPagination(visible, 15, resetKey);
 
   return (
-    <ZCard span={span} aria-label='Danh sách lệnh rút' className='self-start overflow-clip'>
+    <ZCard span={8} aria-label='Danh sách lệnh rút' className='overflow-hidden'>
       <ZTabs
         ariaLabel='Lọc trạng thái'
         items={tabItems}
         value={filters.tab}
         onChange={filters.setTab}
-        className='px-2.5'
+        className='px-4'
       />
       <WithdrawalToolbar
         query={filters.query}
@@ -86,13 +76,12 @@ export function WithdrawalListCard({
         tenant={filters.tenant}
         tenantOptions={tenantOptions}
         onTenantChange={filters.setTenant}
-        showTenantFilter={showTenant}
+        showTenantFilter={showTenantFilter}
         tier={filters.tier}
         onTierChange={filters.setTier}
       />
       <WithdrawalTable
         rows={pagedItems}
-        showTenant={showTenant}
         now={now}
         loading={loading}
         emptyCopy={filtered ? FILTERED_EMPTY_COPY : EMPTY_COPY[filters.tab]}
@@ -102,13 +91,13 @@ export function WithdrawalListCard({
         onToggle={canRecheck ? onToggle : undefined}
       />
       <ZPagination pagination={pagination} onPageChange={setPage} />
-      {canRecheck && checkedCount > 0 && (
-        // In sight whichever row was ticked, above the phone tab bar
-        <div className='border-z-line bg-z-surface sticky bottom-0 z-10 flex flex-wrap items-center gap-2.5 border-t px-5 py-3 text-[12px] max-[900px]:bottom-[calc(56px+env(safe-area-inset-bottom))] max-[760px]:px-4'>
-          <span>Đã chọn {checkedCount} lệnh</span>
-          <ZButton size='sm' onClick={onRecheck} disabled={rechecking}>
+      {canRecheck && (
+        <div className='border-z-line flex flex-wrap items-center gap-2.5 border-t px-5 py-3 text-[12px] max-[760px]:px-4'>
+          <span className='text-z-muted'>Chọn nhiều để</span>
+          <ZButton size='sm' onClick={onRecheck} disabled={checkedCount === 0 || rechecking}>
             {rechecking ? <Icons.spinner className='animate-spin' /> : <Icons.zTrades />}
             Kiểm tra lại trên chain
+            {checkedCount > 0 && ` (${checkedCount})`}
           </ZButton>
           <span className='text-z-muted text-[11px]'>Hoàn tiền chỉ làm từng lệnh</span>
         </div>

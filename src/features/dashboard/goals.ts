@@ -24,6 +24,8 @@ export interface Goal {
   target: string;
   value: string;
   status: GoalStatus;
+  // Bar fill, 0–100
+  bar: number;
 }
 
 const LINKED_TARGET = 0.9;
@@ -35,20 +37,21 @@ const pct = (ratio: number): string => `${(ratio * PERCENT).toFixed(1)}%`;
 // Null when there is nothing to divide by
 const ratioOf = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
 
-type Measured = Pick<Goal, 'value' | 'status'>;
+type Measured = Pick<Goal, 'value' | 'status' | 'bar'>;
 
-const NO_DATA: Measured = { value: EMPTY, status: GoalStatus.NO_DATA };
+const NO_DATA: Measured = { value: EMPTY, status: GoalStatus.NO_DATA, bar: 0 };
 
-const measured = (value: string, met: boolean): Measured => ({
+const measured = (value: string, met: boolean, bar: number): Measured => ({
   value,
-  status: met ? GoalStatus.MET : GoalStatus.MISSED
+  status: met ? GoalStatus.MET : GoalStatus.MISSED,
+  bar: Math.min(PERCENT, bar * PERCENT)
 });
 
 const atLeast = (ratio: number | null, target: number): Measured =>
-  ratio === null ? NO_DATA : measured(pct(ratio), ratio >= target);
+  ratio === null ? NO_DATA : measured(pct(ratio), ratio >= target, ratio);
 
 const atMost = (ratio: number | null, cap: number): Measured =>
-  ratio === null ? NO_DATA : measured(pct(ratio), ratio <= cap);
+  ratio === null ? NO_DATA : measured(pct(ratio), ratio <= cap, ratio / cap);
 
 // Days with a statement due, and those where every due statement was fully processed.
 // A tenant owes statements from its first one on, so one still being set up does not fail every day
@@ -107,7 +110,7 @@ export function computeGoals(model: OverviewModel, activeTenants?: ReadonlySet<s
       key: 'statements',
       label: 'Sao kê xử lý đủ',
       target: due ? `mục tiêu ${due}/${due}` : 'chưa sàn nào gửi sao kê',
-      ...(due ? measured(`${done}/${due} ngày`, done === due) : NO_DATA)
+      ...(due ? measured(`${done}/${due} ngày`, done === due, done / due) : NO_DATA)
     },
     {
       // The backend times a withdrawal from its request, so waiting for an approval counts
@@ -122,7 +125,7 @@ export function computeGoals(model: OverviewModel, activeTenants?: ReadonlySet<s
       target: `mục tiêu ≤ ${CLAWBACK_CAP * PERCENT}%`,
       // Clawbacks with no commission left are the worst case, not a missing figure
       ...(clawback === null && clawedBack > 0
-        ? measured('> 100%', false)
+        ? measured('> 100%', false, 1)
         : atMost(clawback, CLAWBACK_CAP))
     }
   ];

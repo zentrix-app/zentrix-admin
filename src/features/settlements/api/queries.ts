@@ -45,11 +45,10 @@ export function useReceivables() {
   });
 }
 
-export function useSolvency(enabled = true) {
+export function useSolvency() {
   return useQuery({
     queryKey: settlementKeys.solvency(),
-    queryFn: () => settlementService.solvency(),
-    enabled
+    queryFn: () => settlementService.solvency()
   });
 }
 

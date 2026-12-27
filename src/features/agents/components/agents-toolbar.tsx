@@ -5,6 +5,8 @@ import { ZButton, ZSegmented } from '@/components/zentrix/primitives';
 import { ZSelect } from '@/components/zentrix/z-select';
 import { SearchField } from '@/features/members/components/search-field';
 import {
+  AGENT_COLUMN_BY_KEY,
+  AGENT_COLUMNS,
   AGENT_SCOPE_LABEL,
   AgentScopeFilter,
   type AgentSortKey,
@@ -18,6 +20,8 @@ const SCOPE_OPTIONS = Object.values(AgentScopeFilter).map((value) => ({
   label: AGENT_SCOPE_LABEL[value]
 }));
 
+const SORT_OPTIONS = AGENT_COLUMNS.map((c) => ({ value: c.key, label: `Sắp theo ${c.phrase}` }));
+
 // Phones have no column headers to sort by
 function PhoneSort({ table }: { table: AgentsTableState }) {
   const { key, dir } = table.sort;
@@ -29,7 +33,7 @@ function PhoneSort({ table }: { table: AgentsTableState }) {
         ariaLabel='Sắp xếp theo'
         value={key}
         onValueChange={(next) => table.toggleSort(next as AgentSortKey)}
-        options={table.columns.map((c) => ({ value: c.key, label: `Sắp theo ${c.phrase}` }))}
+        options={SORT_OPTIONS}
         className='flex-1'
       />
       <ZButton
@@ -43,6 +47,7 @@ function PhoneSort({ table }: { table: AgentsTableState }) {
 }
 
 export function AgentsToolbar({ table }: { table: AgentsTableState }) {
+  const column = AGENT_COLUMN_BY_KEY.get(table.sort.key);
   return (
     <div className='border-z-line flex flex-wrap items-center gap-2.5 border-b px-[18px] py-3.5 max-[760px]:px-4'>
       <SearchField
@@ -52,6 +57,9 @@ export function AgentsToolbar({ table }: { table: AgentsTableState }) {
         placeholder='Tìm theo tên đại lý'
         className='max-w-[360px] flex-[1_1_240px]'
       />
+      <span className='text-z-muted text-[11px]' aria-live='polite'>
+        {table.rows.length} đại lý · sắp theo {column?.phrase}, {SORT_DIR_PHRASE[table.sort.dir]}
+      </span>
       <span className='flex-1' />
       <ZSegmented
         size='xs'

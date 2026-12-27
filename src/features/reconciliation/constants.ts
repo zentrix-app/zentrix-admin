@@ -1,6 +1,7 @@
 import type { ZTone } from '@/components/zentrix/primitives';
 import { DifferenceType, LineKind } from './api/types';
 
+export const PAGE_EYEBROW = 'Sao kê của sàn so với lệnh hệ thống đã ghi nhận · ngày UTC';
 export const DATE_PARAM = 'date';
 
 export const DIFFERENCE_META: Record<DifferenceType, { label: string; tone: ZTone }> = {

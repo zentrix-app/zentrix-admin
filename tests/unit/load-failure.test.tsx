@@ -15,6 +15,7 @@ import {
 import { renderToStaticMarkup } from 'react-dom/server';
 import Header from '@/components/layout/header';
 import { HeaderSlotProvider } from '@/components/layout/header-slot';
+import { SidebarLive } from '@/components/layout/sidebar-live';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
 import { TenantScopeSwitcher } from '@/components/layout/tenant-scope-switcher';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -105,7 +106,7 @@ function render(node: React.ReactNode, loaded: [readonly unknown[], unknown][] =
 }
 
 const EMPTY_WORDING =
-  /Chưa có (sàn|đại lý|sao kê|lệnh|thao tác|cờ|hoá đơn|gói|thành viên|doanh thu|số liệu)|Không có (việc|lệnh|sàn|hoá đơn|dữ liệu)|Không tìm thấy (thành viên|đại lý)|\b0 (sàn|thành viên|gói|lệnh|tài khoản)/;
+  /Chưa có (sàn|đại lý|sao kê|lệnh|thao tác|cờ|hoá đơn|gói|thành viên|doanh thu|số liệu)|Không có (việc|lệnh|sàn|hoá đơn|dữ liệu)|Không tìm thấy (thành viên|đại lý)|đều đã có chủ|\b0 (sàn|thành viên|gói|lệnh|tài khoản)/;
 const tenant = { id: 't1', code: 'sim', name: 'Sim', status: TenantStatus.PAUSED } as TenantDto;
 const flag = { key: 'k', name: 'K', enabled: true, offTenantIds: [] } as never;
 const noop = () => {};
@@ -175,6 +176,7 @@ describe('a failed request', () => {
 
   it('is not counted as zero in the page frame', () => {
     expect(render(<TenantScopeSwitcher />)).toContain('Không tải được danh sách sàn');
+    expect(render(<SidebarLive />)).toContain('không đọc được số liệu');
     expect(render(<SidebarNav />)).toContain('Không đọc được số việc cần xử lý');
     const header = render(<Header />);
     expect(header).toContain('Không đọc được số việc cần xử lý');
@@ -187,45 +189,18 @@ describe('a failed request', () => {
     expect(html).toContain('Không tìm thấy thành viên phù hợp');
     expect(html).toContain('Không tải được tài khoản MT chưa có chủ');
     expect(html).toContain('Không tải được danh sách sàn');
+    expect(html).not.toContain('đều đã có chủ');
   });
 
-  // Statements page of one role; without `submissions` that request has failed
-  function statementsPage(role: AdminRole, submissions?: unknown[]) {
-    const admin = { id: 'a', role, allTenants: true, tenantIds: [] } as unknown as CurrentAdmin;
-    return render(<StatementsView />, [
-      [CURRENT_ADMIN_KEY, admin],
-      [statementKeys.list(), { items: [], total: 0 }],
-      [tenantKeys.list(), [tenant]],
-      ...(submissions
-        ? [[[...statementKeys.all, 'submissions', 't1'], submissions] as [unknown[], unknown]]
-        : [])
-    ]);
-  }
-  const submission = { id: 's1', tenantId: 't1', date: '2026-12-20', createdAt: '2026-12-21' };
-
-  it('to load the submissions shows, while none waiting hides the card from reviewers', () => {
-    const title = 'Sao kê sàn gửi, chờ duyệt';
-    const page = (...rows: unknown[]) => statementsPage(AdminRole.SUPER_ADMIN, rows);
-    expect(statementsPage(AdminRole.SUPER_ADMIN)).toContain('Không tải được sao kê đã gửi');
-    expect(page()).not.toContain(title);
-    expect(page({ ...submission, status: 'APPROVED' })).not.toContain(title);
-    const waiting = { ...submission, status: 'PENDING', rebateUsd: '1', clawbackUsd: '0' };
-    expect(page(waiting)).toContain(title);
-  });
-
-  it('to load the tenants does not claim that a broker sent nothing', () => {
-    const none = 'Bạn chưa gửi sao kê nào';
-    const admin = { id: 'a', role: AdminRole.TENANT, allTenants: false, tenantIds: ['t1'] };
+  it('to load the tenants does not claim that no submission waits', () => {
+    const admin = { id: 'a', role: AdminRole.SUPER_ADMIN, allTenants: true, tenantIds: [] };
     const loaded: [readonly unknown[], unknown][] = [
-      [CURRENT_ADMIN_KEY, admin],
+      [CURRENT_ADMIN_KEY, admin as unknown as CurrentAdmin],
       [statementKeys.list(), { items: [], total: 0 }]
     ];
-    expect(render(<StatementsView />, loaded)).not.toContain(none);
-    expect(statementsPage(AdminRole.TENANT, [])).toContain(none);
-    const refused = { ...submission, status: 'REJECTED', rejectReason: 'Thiếu lệnh Cent' };
-    expect(
-      statementsPage(AdminRole.TENANT, [{ ...refused, rebateUsd: '1', clawbackUsd: '0' }])
-    ).toContain('Thiếu lệnh Cent');
+    const waiting = 'Không có sao kê nào chờ duyệt';
+    expect(render(<StatementsView />, loaded)).not.toContain(waiting);
+    expect(render(<StatementsView />, [...loaded, [tenantKeys.list(), []]])).toContain(waiting);
   });
 
   it('is told apart from a list that is really empty', () => {
@@ -236,7 +211,7 @@ describe('a failed request', () => {
       [tenantKeys.list(), []]
     ]);
     expect(html).toContain('0 thành viên');
-    expect(html).not.toContain('Tài khoản MT chưa có chủ');
+    expect(html).toContain('đều đã có chủ');
     expect(html).not.toContain('Không tải được');
   });
 });

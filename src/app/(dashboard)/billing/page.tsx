@@ -8,7 +8,5 @@ interface BillingPageProps {
 
 export default async function BillingPage({ searchParams }: BillingPageProps) {
   const query = await searchParams;
-  const status = parseStatusParam(firstParam(query[BILLING_STATUS_PARAM]));
-  // The key restarts the filters when a link opens another status
-  return <BillingView key={status ?? 'all'} initialStatus={status} />;
+  return <BillingView initialStatus={parseStatusParam(firstParam(query[BILLING_STATUS_PARAM]))} />;
 }

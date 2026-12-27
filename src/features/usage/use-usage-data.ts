@@ -1,13 +1,12 @@
 import * as React from 'react';
 import { usePlans, useSubscriptions, useUsage } from '@/features/subscriptions/api/queries';
-import type { UsageMetric } from '@/features/subscriptions/api/types';
 import { useTenants } from '@/features/tenants/api/queries';
-import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
+import { ALL_TENANTS, inScope, useTenantScope } from '@/features/tenants/tenant-scope';
 import { queryGroup } from '@/lib/query-group';
 import { reportMonth, shiftMonth } from '@/lib/report-day';
-import { USAGE_FILTER_LABEL, USAGE_MONTHS } from './constants';
-import { UsageFilter } from './types';
-import { buildUsageRows, filterUsageRows, sortUsageRows } from './utils';
+import { USAGE_KPI_SORT, USAGE_MONTHS } from './constants';
+import { UsageFilter, UsageKpi } from './types';
+import { buildUsageRows, filterUsageRows, sortUsageRows, summarizeUsage } from './utils';
 
 export function useUsageData() {
   const currentMonth = reportMonth();
@@ -18,8 +17,7 @@ export function useUsageData() {
   const tenants = useTenants();
   const { scope } = useTenantScope();
   const [filter, setFilter] = React.useState<UsageFilter>(UsageFilter.ALL);
-  // Null puts the worst level first
-  const [sortBy, setSortBy] = React.useState<UsageMetric | null>(null);
+  const [kpi, setKpi] = React.useState<UsageKpi>(UsageKpi.NEAR);
   const [selectedCode, setSelectedCode] = React.useState<string | null>(null);
 
   const scopedRows = React.useMemo(() => {
@@ -32,28 +30,32 @@ export function useUsageData() {
     return rows.filter((r) => inScope(scope, r.code));
   }, [usage.data, subscriptions.data, plans.data, tenants.data, scope]);
 
+  const sortMetric = USAGE_KPI_SORT[kpi];
   const rows = React.useMemo(
-    () => sortUsageRows(filterUsageRows(scopedRows, filter), sortBy),
-    [scopedRows, filter, sortBy]
+    () => sortUsageRows(filterUsageRows(scopedRows, filter), sortMetric),
+    [scopedRows, filter, sortMetric]
   );
-  const filterOptions = Object.values(UsageFilter).map((f) => ({
-    value: f,
-    label: USAGE_FILTER_LABEL[f],
-    count: filterUsageRows(scopedRows, f).length
-  }));
+  const summary = React.useMemo(() => summarizeUsage(scopedRows), [scopedRows]);
   const selected = scopedRows.find((r) => r.code === selectedCode) ?? null;
+  const scopeLabel =
+    scope === ALL_TENANTS
+      ? 'Tất cả sàn'
+      : (tenants.data?.find((t) => t.code === scope)?.name ?? scope);
 
   return {
     ...queryGroup([usage, subscriptions, plans, tenants]),
     month,
     setMonth,
     months: Array.from({ length: USAGE_MONTHS }, (_, i) => shiftMonth(currentMonth, -i)),
+    scopeLabel,
+    scopedRows,
     rows,
+    summary,
     filter,
     setFilter,
-    filterOptions,
-    sortBy,
-    setSortBy,
+    kpi,
+    setKpi,
+    sortMetric,
     selected,
     select: setSelectedCode
   };

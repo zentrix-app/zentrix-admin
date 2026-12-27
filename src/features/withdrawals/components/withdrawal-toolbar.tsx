@@ -10,7 +10,7 @@ interface WithdrawalToolbarProps {
   tenant: string;
   tenantOptions: FilterOption[];
   onTenantChange: (value: string) => void;
-  // Hidden with one tenant in scope
+  // Hidden when the sidebar already scopes the page to one tenant
   showTenantFilter: boolean;
   tier: string;
   onTierChange: (value: string) => void;

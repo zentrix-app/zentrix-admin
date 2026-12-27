@@ -4,7 +4,7 @@ import { formatAmount } from '@/lib/format-number';
 import type { VaultSnapshotDto } from '../api/types';
 import { LOW_DAILY_SHARE, VAULT_ASSET } from '../constants';
 
-const STAT_KEYS = ['status', 'available', 'max', 'daily'] as const;
+const STAT_KEYS = ['status', 'available', 'max', 'daily', 'paid', 'fees'] as const;
 const SKELETON = <Skeleton className='h-[31px] w-24' />;
 
 function buildItems(v: VaultSnapshotDto): StatStripItem[] {
@@ -30,7 +30,14 @@ function buildItems(v: VaultSnapshotDto): StatStripItem[] {
       value: formatAmount(remaining),
       unit: VAULT_ASSET,
       highlight: remaining < Number(v.dailyLimit) * LOW_DAILY_SHARE
-    }
+    },
+    {
+      key: 'paid',
+      label: 'Đã chi từ trước tới nay',
+      value: formatAmount(v.totalPaidOut),
+      unit: VAULT_ASSET
+    },
+    { key: 'fees', label: 'Phí chờ rút', value: formatAmount(v.pendingFees), unit: VAULT_ASSET }
   ];
 }
 

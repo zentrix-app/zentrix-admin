@@ -1,12 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { Icons } from '@/components/icons';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { useIsStacked } from '@/hooks/use-mobile';
 
 interface ZDetailPaneProps {
-  // Only matters as a sheet: beside the list the children show whenever there are any
+  // Only matters as a sheet: beside the list the detail always shows
   open: boolean;
   onClose: () => void;
   title: string;
@@ -33,20 +32,6 @@ export function ZDetailPane({ open, onClose, title, children }: ZDetailPaneProps
         </div>
       </SheetContent>
     </Sheet>
-  );
-}
-
-// Close button in the head of a detail card beside the list; the sheet brings its own
-export function ZDetailClose({ onClose }: { onClose: () => void }) {
-  return (
-    <button
-      type='button'
-      aria-label='Đóng chi tiết'
-      onClick={onClose}
-      className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary -mr-2 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2 pointer-coarse:size-11 max-[1180px]:hidden'
-    >
-      <Icons.close className='size-4' aria-hidden='true' />
-    </button>
   );
 }
 

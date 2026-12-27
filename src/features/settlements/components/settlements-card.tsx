@@ -28,7 +28,6 @@ const STATUS_OPTIONS = Object.values(SettlementStatus).map((s) => ({
 interface SettlementsCardProps {
   data: Page<SettlementDto>;
   tenants: Map<string, TenantDto>;
-  showTenant: boolean;
   status?: SettlementStatus;
   onStatusChange: (status?: SettlementStatus) => void;
   activeId?: string;
@@ -40,13 +39,12 @@ interface SettlementsCardProps {
 }
 
 export function SettlementsCard(props: SettlementsCardProps) {
-  const { data, tenants, showTenant, status, onStatusChange, activeId, onActivate } = props;
-  const { stale, span } = props;
+  const { data, tenants, status, onStatusChange, activeId, onActivate, stale, span } = props;
   return (
     <ZCard span={span} aria-label='Kỳ đối soát' className='self-start'>
       <ZCardHeader
         title='Kỳ đối soát'
-        subtitle='Kỳ tính theo ngày UTC'
+        subtitle='Mới nhất trước'
         action={
           <ZFilterSelect
             ariaLabel='Lọc trạng thái kỳ'
@@ -62,7 +60,7 @@ export function SettlementsCard(props: SettlementsCardProps) {
         <thead>
           <tr>
             <ZTh>Đến hết ngày</ZTh>
-            {showTenant && <ZTh>Sàn</ZTh>}
+            <ZTh>Sàn</ZTh>
             <ZTh align='right'>Phải trả</ZTh>
             <ZTh align='right'>Đã trả</ZTh>
             <ZTh align='right'>Còn thiếu</ZTh>
@@ -72,11 +70,7 @@ export function SettlementsCard(props: SettlementsCardProps) {
         <tbody>
           {data.items.length === 0 && (
             <tr>
-              <ZTd
-                slot='full'
-                colSpan={showTenant ? 6 : 5}
-                className='text-z-muted py-10 text-center text-[13px]'
-              >
+              <ZTd slot='full' colSpan={6} className='text-z-muted py-10 text-center text-[13px]'>
                 Chưa có kỳ đối soát nào.
               </ZTd>
             </tr>
@@ -100,11 +94,9 @@ export function SettlementsCard(props: SettlementsCardProps) {
                     {formatReportDay(s.lastDay)}
                   </button>
                 </ZTd>
-                {showTenant && (
-                  <ZTd slot='start'>
-                    <TenantCell code={s.tenantCode} tenant={tenants.get(s.tenantCode)} />
-                  </ZTd>
-                )}
+                <ZTd slot='start'>
+                  <TenantCell code={s.tenantCode} tenant={tenants.get(s.tenantCode)} />
+                </ZTd>
                 <ZTd slot='hidden' align='right'>
                   {formatDecimal(s.expectedUsd)}
                 </ZTd>

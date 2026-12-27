@@ -9,11 +9,8 @@ import { chainLabel, sentHint } from '../lib/labels';
 import type { WithdrawalView } from '../types';
 import { WithdrawalEmptyRow, WithdrawalLoadingRows } from './withdrawal-table-states';
 
-const BASE_COLUMNS = 4;
-
 interface WithdrawalTableProps {
   rows: WithdrawalView[];
-  showTenant: boolean;
   now: Date;
   loading: boolean;
   emptyCopy: EmptyCopy;
@@ -26,7 +23,6 @@ interface WithdrawalTableProps {
 
 export function WithdrawalTable({
   rows,
-  showTenant,
   now,
   loading,
   emptyCopy,
@@ -35,7 +31,6 @@ export function WithdrawalTable({
   checked,
   onToggle
 }: WithdrawalTableProps) {
-  const columns = BASE_COLUMNS + Number(showTenant) + Number(!!onToggle);
   return (
     <ZTable cards aria-busy={loading || undefined}>
       <thead>
@@ -46,15 +41,15 @@ export function WithdrawalTable({
             </ZTh>
           )}
           <ZTh>Người rút</ZTh>
-          {showTenant && <ZTh>Sàn</ZTh>}
+          <ZTh>Sàn</ZTh>
           <ZTh align='right'>Số tiền</ZTh>
           <ZTh>Gửi lên chain</ZTh>
           <ZTh>Trên chain</ZTh>
         </tr>
       </thead>
       <tbody>
-        {loading && <WithdrawalLoadingRows selectable={!!onToggle} showTenant={showTenant} />}
-        {!loading && rows.length === 0 && <WithdrawalEmptyRow copy={emptyCopy} columns={columns} />}
+        {loading && <WithdrawalLoadingRows selectable={!!onToggle} />}
+        {!loading && rows.length === 0 && <WithdrawalEmptyRow copy={emptyCopy} />}
         {rows.map((row) => {
           const hint = sentHint(row, now);
           const active = row.id === activeId;
@@ -108,14 +103,12 @@ export function WithdrawalTable({
                   </span>
                 </button>
               </ZTd>
-              {showTenant && (
-                <ZTd slot='start' className='max-[760px]:order-last'>
-                  <span className='flex items-center gap-2'>
-                    <ZTenantMark initial={row.tenant.initial} tone={row.tenant.tone} />
-                    <span className='text-[12px]'>{row.tenant.name}</span>
-                  </span>
-                </ZTd>
-              )}
+              <ZTd slot='start' className='max-[760px]:order-last'>
+                <span className='flex items-center gap-2'>
+                  <ZTenantMark initial={row.tenant.initial} tone={row.tenant.tone} />
+                  <span className='text-[12px]'>{row.tenant.name}</span>
+                </span>
+              </ZTd>
               <ZTd slot='value' align='right' className='font-bold max-[760px]:text-[16px]'>
                 {row.amountText}
               </ZTd>

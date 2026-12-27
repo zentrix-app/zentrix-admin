@@ -5,7 +5,7 @@ const SERIES_CSV_HEADER = [
   'Tháng',
   'Phí gói (USD)',
   'Chia sẻ doanh thu (USD)',
-  'Doanh thu tháng (USD)',
+  'MRR (USD)',
   'Sàn trả phí',
   'Quá hạn (USD)'
 ];

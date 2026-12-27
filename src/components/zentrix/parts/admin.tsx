@@ -85,12 +85,7 @@ export function ZTenantMark({ initial, tone, size = 'sm', className, ...props }:
 export interface ZTabItem<T extends string> {
   value: T;
   label: React.ReactNode;
-  // A zero is not shown
   count?: number;
-  // Grey count for rows nobody has to act on
-  quiet?: boolean;
-  // Small second line, e.g. the sum of the rows behind the tab
-  note?: React.ReactNode;
   href?: string;
 }
 
@@ -106,11 +101,7 @@ const tabClass =
   'text-z-muted inline-flex h-11 cursor-pointer items-center gap-2 border-b-2 border-transparent bg-transparent px-3.5 font-medium whitespace-nowrap hover:text-z-fg';
 const tabActiveClass = 'text-z-fg border-z-primary font-semibold';
 const tabCountClass =
-  'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold';
-const tabCountTone = {
-  work: 'bg-z-warn-soft text-z-warn-text',
-  quiet: 'bg-z-neutral-soft text-z-text2'
-} as const;
+  'bg-z-warn-soft text-z-warn-text inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold';
 
 export function ZTabs<T extends string>({
   items,
@@ -119,50 +110,21 @@ export function ZTabs<T extends string>({
   ariaLabel,
   className
 }: ZTabsProps<T>) {
-  const hasNotes = items.some((item) => item.note);
-  const nav = React.useRef<HTMLElement>(null);
-  const placed = React.useRef('');
-  // On a narrow screen the open tab may lie outside the scroll box; tabs also grow when their counts arrive.
-  // Once per such change, so it never undoes a scroll by hand
-  const layout = [value, ...items.map((item) => item.count)].join();
-  React.useEffect(() => {
-    const box = nav.current;
-    const tab = box?.querySelector('[aria-current="page"], [aria-pressed="true"]');
-    if (!box || !tab || placed.current === layout) return;
-    placed.current = layout;
-    const [outer, inner] = [box.getBoundingClientRect(), tab.getBoundingClientRect()];
-    if (inner.left < outer.left || inner.right > outer.right) {
-      box.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
-    }
-  }, [layout]);
   return (
     <nav
-      ref={nav}
       aria-label={ariaLabel}
       // Baseline as an inset shadow so the scroll box never clips the active underline
       className={cn('flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--z-line)]', className)}
     >
       {items.map((item) => {
         const active = item.value === value;
-        const label = (
-          <span className='inline-flex items-center gap-2'>
+        const content = (
+          <>
             {item.label}
-            {item.count ? (
-              <span className={cn(tabCountClass, tabCountTone[item.quiet ? 'quiet' : 'work'])}>
-                {item.count}
-              </span>
-            ) : null}
-          </span>
+            {item.count ? <span className={tabCountClass}>{item.count}</span> : null}
+          </>
         );
-        const content = item.note ? (
-          <span className='flex flex-col items-start'>
-            {label}
-            <span className='num text-z-muted text-[11px] font-medium'>{item.note}</span>
-          </span>
-        ) : (
-          label
-        );
-        const cls = cn(tabClass, hasNotes && 'h-14 px-2.5', active && tabActiveClass);
+        const cls = cn(tabClass, active && tabActiveClass);
         return item.href ? (
           <Link
             key={item.value}

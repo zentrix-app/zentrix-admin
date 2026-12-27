@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ZDetailClose } from '@/components/zentrix/detail-pane';
 import { LoadError } from '@/components/zentrix/load-error';
 import { ZButton, ZCard, ZCardBody, ZNote, ZPill, zText } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
@@ -20,7 +19,7 @@ import { categoryLabel, supportErrorText, TICKET_STATUS_META } from '../constant
 import { ReplyForm } from './reply-form';
 import { TicketMessages } from './ticket-messages';
 
-function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantName?: string }) {
+function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantName: string }) {
   const status = TICKET_STATUS_META[ticket.status];
   const memberHref = `${ADMIN_ROUTES.members}?${QUERY_PARAM}=${encodeURIComponent(ticket.memberName)}`;
   return (
@@ -34,8 +33,7 @@ function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantNam
           {ticket.memberName}
         </Link>
         <span>
-          {tenantName && `${tenantName} · `}
-          {categoryLabel(ticket.category)}
+          {tenantName} · {categoryLabel(ticket.category)}
         </span>
         {ticket.reference && (
           <span>
@@ -49,12 +47,12 @@ function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantNam
 
 interface TicketConversationProps {
   ticketId: string;
-  // Absent when one tenant is in scope
-  tenantName?: (code: string) => string;
-  onClose: () => void;
+  tenantName: (code: string) => string;
+  // Back to the queue on narrow screens
+  onBack: () => void;
 }
 
-export function TicketConversation({ ticketId, tenantName, onClose }: TicketConversationProps) {
+export function TicketConversation({ ticketId, tenantName, onBack }: TicketConversationProps) {
   const query = useTicket(ticketId);
   const { can } = useCurrentAdmin();
   const close = useCloseTicket();
@@ -76,28 +74,20 @@ export function TicketConversation({ ticketId, tenantName, onClose }: TicketConv
   return (
     <ZCard aria-label='Nội dung yêu cầu'>
       <ZCardBody className='gap-4 pt-5'>
-        <ZButton size='sm' onClick={onClose} className='self-start min-[1181px]:hidden'>
+        <ZButton size='sm' onClick={onBack} className='self-start min-[1181px]:hidden'>
           <Icons.chevronLeft /> Danh sách
         </ZButton>
-        {!ticket && (
-          <span className='self-end'>
-            <ZDetailClose onClose={onClose} />
-          </span>
-        )}
         {hasFailed(query) && <LoadError title='Không mở được yêu cầu' query={query} />}
         {!ticket && !hasFailed(query) && <Skeleton className='h-64 w-full rounded-xl' />}
         {ticket && (
           <>
             <div className='flex flex-wrap items-start justify-between gap-3'>
-              <TicketHead ticket={ticket} tenantName={tenantName?.(ticket.tenantCode)} />
-              <span className='flex items-center gap-2'>
-                {canAnswer && (
-                  <ZButton size='sm' onClick={() => setClosing(true)}>
-                    <Icons.check /> Đóng yêu cầu
-                  </ZButton>
-                )}
-                <ZDetailClose onClose={onClose} />
-              </span>
+              <TicketHead ticket={ticket} tenantName={tenantName(ticket.tenantCode)} />
+              {canAnswer && (
+                <ZButton size='sm' onClick={() => setClosing(true)}>
+                  <Icons.check /> Đóng yêu cầu
+                </ZButton>
+              )}
             </div>
             <TicketMessages messages={ticket.messages} />
             {canAnswer && <ReplyForm ticketId={ticketId} />}

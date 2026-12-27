@@ -6,7 +6,7 @@ import { formatReportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
 import { SettlementStatus, type SettlementDto, type SettlementPaymentDto } from '../api/types';
 import { MONEY_UNIT, settlementMeta } from '../constants';
-import { isNonZero } from '../lib/money';
+import { isPositive } from '../lib/money';
 import { releaseNote } from '../lib/release-note';
 import { SettlementActions } from './settlement-actions';
 
@@ -41,10 +41,11 @@ function Shares({ settlement: s }: { settlement: SettlementDto }) {
   const note = releaseNote(s);
   return (
     <section aria-label='Tiền của kỳ chia cho ai' className='text-[12px]'>
-      <h3 className='m-0 mb-2 text-[13px] font-semibold'>Tổng phải trả chia cho ai</h3>
+      <h3 className='m-0 mb-2 text-[13px] font-semibold'>
+        {formatDecimal(s.expectedUsd)} {MONEY_UNIT} chia cho ai
+      </h3>
       <RoleSplit shares={s.shares} />
-      {/* The note already names the amount */}
-      {s.release && !note && (
+      {s.release && (
         <ZKv
           label={s.status === SettlementStatus.RELEASED ? 'Đã vào ví' : 'Vào ví khi giải ngân'}
           value={formatDecimal(s.release.amountUsd)}
@@ -64,17 +65,6 @@ interface SettlementDetailProps {
 export function SettlementDetail({ settlement: s, tenantName, canManage }: SettlementDetailProps) {
   const meta = settlementMeta(s);
   const day = formatReportDay(s.lastDay);
-  // The figure that matters now leads; the others follow only when there is something to tell
-  const released = s.status === SettlementStatus.RELEASED;
-  const owed = { label: 'Còn thiếu', amount: s.outstandingUsd };
-  const expected = { label: 'Tổng phải trả', amount: s.expectedUsd };
-  const lead = released ? expected : owed;
-  const rows = [
-    released ? owed : expected,
-    { label: 'Đã trả', amount: s.paidUsd },
-    { label: 'Trừ tiền dư kỳ trước', amount: s.carriedUsd }
-  ].filter((row) => isNonZero(row.amount));
-  const contents = [`${s.tradeCount} lệnh`, s.clawbackCount > 0 && `${s.clawbackCount} thu hồi`];
   return (
     <ZCard span={4} aria-label={`Kỳ đến ${day}`} className='self-start'>
       <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4'>
@@ -89,16 +79,19 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
       <ZCardBody className='gap-4'>
         <div>
           <div className={zText.mid}>
-            {formatDecimal(lead.amount)}{' '}
+            {formatDecimal(s.outstandingUsd)}{' '}
             <span className={cn(zText.unit, 'text-[13px]')}>{MONEY_UNIT}</span>
           </div>
-          <div className='text-z-muted text-[11px]'>{lead.label}</div>
+          <div className='text-z-muted text-[11px]'>Sàn còn phải trả</div>
         </div>
         <div className='text-[12px]'>
-          {rows.map((row) => (
-            <ZKv key={row.label} label={row.label} value={formatDecimal(row.amount)} />
-          ))}
-          <ZKv label='Gồm' value={contents.filter(Boolean).join(' · ')} />
+          <ZKv label='Tổng phải trả' value={formatDecimal(s.expectedUsd)} />
+          <ZKv label='Đã trả' value={formatDecimal(s.paidUsd)} />
+          {isPositive(s.carriedUsd) && (
+            <ZKv label='Trừ tiền dư kỳ trước' value={formatDecimal(s.carriedUsd)} />
+          )}
+          <ZKv label='Lệnh' value={s.tradeCount} />
+          <ZKv label='Thu hồi' value={s.clawbackCount} />
           {s.releasedAt && <ZKv label='Giải ngân ngày' value={formatReportDay(s.releasedAt)} />}
         </div>
         <Shares settlement={s} />

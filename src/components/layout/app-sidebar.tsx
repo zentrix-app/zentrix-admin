@@ -2,6 +2,7 @@
 
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { SidebarLive } from './sidebar-live';
 import { SidebarNav } from './sidebar-nav';
 import { SidebarSearch } from './sidebar-search';
 import { SidebarUser } from './sidebar-user';
@@ -38,9 +39,10 @@ export function SidebarContent({ onNavigate, brandClassName }: SidebarContentPro
       <AdminBrand className={brandClassName} />
       <TenantScopeSwitcher />
       <SidebarSearch />
-      <div className='-mx-3 flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-3'>
+      <div className='-mx-3 flex min-h-24 flex-1 flex-col gap-[18px] overflow-y-auto px-3'>
         <SidebarNav onNavigate={onNavigate} />
       </div>
+      <SidebarLive />
       <SidebarUser />
     </>
   );
@@ -50,7 +52,7 @@ export function AppSidebar() {
   return (
     <aside
       aria-label='Điều hướng'
-      className='bg-z-side border-z-line-soft sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col gap-2.5 overflow-y-auto border-r px-3 py-3 select-none max-[900px]:hidden'
+      className='bg-z-side border-z-line-soft sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col gap-[18px] overflow-y-auto border-r px-3 py-4 select-none max-[900px]:hidden'
     >
       <SidebarContent />
     </aside>

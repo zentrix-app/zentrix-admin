@@ -54,9 +54,6 @@ export const formatChange = (pct: number | null): string =>
 export const changeWord = (pct: number | null): string =>
   pct === null ? 'kỳ trước chưa có' : pct < 0 ? 'giảm' : 'tăng';
 
-// "Mới" on every agent says nothing, and neither does a change of zero on all of them
-export const hasComparison = (agents: AgentDto[]): boolean => agents.some((a) => !!a.changePct);
-
 export const isDown = (pct: number | null): boolean => pct !== null && pct < 0;
 
 // A rate always names what it is a share of; without a deal it says who keeps the money

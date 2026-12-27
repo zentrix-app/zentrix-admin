@@ -81,7 +81,6 @@ export function AgentsView() {
             agent={selected}
             tenantName={tenantName(selected.tenantCode)}
             periodLabel={rangeShortLabel(table.range)}
-            showChange={table.showChange}
             onClose={clear}
             onFilter={() => filterMembers(selected)}
             onCopyLink={() => copyLink(selected)}

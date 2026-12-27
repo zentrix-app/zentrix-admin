@@ -59,12 +59,10 @@ export function UsageDetailSheet({ row: current, onClose }: UsageDetailSheetProp
                   )
                 }
               />
-              {row.plan && (
-                <ZKv
-                  label='Mức sử dụng'
-                  value={<ZHealth level={row.level}>{USAGE_LEVEL_LABEL[row.level]}</ZHealth>}
-                />
-              )}
+              <ZKv
+                label='Mức sử dụng'
+                value={<ZHealth level={row.level}>{USAGE_LEVEL_LABEL[row.level]}</ZHealth>}
+              />
             </div>
             <h3 className='text-z-muted mt-5 mb-1 text-[12px] font-semibold'>Theo hạn mức</h3>
             <div>

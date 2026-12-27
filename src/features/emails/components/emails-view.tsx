@@ -32,6 +32,7 @@ export function EmailsView() {
   const Panel = OTHER_PANELS[tab];
   return (
     <PageContainer
+      pageEyebrow='Hệ thống · nội dung, người gửi và lịch sử email'
       pageTitle='Email'
       pageHeaderAction={
         <ZSegmented

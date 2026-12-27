@@ -12,23 +12,15 @@ interface ZPagerProps {
   onPageChange: (page: number) => void;
 }
 
-// Previous / next pager with a total, for server-paginated tables; an empty list says so itself
+// Previous / next pager with a total, for server-paginated tables
 export function ZPager({ page, totalPages, total, noun, disabled, onPageChange }: ZPagerProps) {
-  if (total === 0) return null;
-  if (totalPages <= 1) {
-    return (
-      <div className='border-z-line-soft text-z-muted border-t px-6 py-3 text-[12px] max-[760px]:px-4'>
-        {formatAmount(total, 0)} {noun}
-      </div>
-    );
-  }
   return (
     <nav
       aria-label='Phân trang'
       className='border-z-line-soft flex flex-wrap items-center justify-between gap-3 border-t px-6 py-3 max-[760px]:px-4'
     >
       <span className='text-z-muted text-[12px]'>
-        {formatAmount(total, 0)} {noun} · trang {page} / {totalPages}
+        {formatAmount(total, 0)} {noun} · trang {page} / {Math.max(totalPages, 1)}
       </span>
       <span className='flex gap-2'>
         <ZButton size='sm' disabled={disabled || page <= 1} onClick={() => onPageChange(page - 1)}>

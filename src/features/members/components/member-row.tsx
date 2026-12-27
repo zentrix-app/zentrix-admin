@@ -1,6 +1,14 @@
-import { ZAvatar, ZPill, ZTd, ZTenantMark } from '@/components/zentrix/primitives';
+import {
+  ZAvatar,
+  ZButton,
+  ZPill,
+  ZTd,
+  ZTenantMark,
+  zCardHit
+} from '@/components/zentrix/primitives';
 import { TenantDto } from '@/features/tenants/api/types';
 import { formatAmount } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
 import { MemberStatus, type MemberDto } from '../api/types';
 import {
   EMPTY_CELL,
@@ -12,30 +20,30 @@ import {
 
 interface MemberRowProps {
   member: MemberDto;
-  showTenant: boolean;
+  // Shown only when every tenant is in scope
   tenant?: TenantDto;
   onView: (member: MemberDto) => void;
 }
 
-export function MemberRow({ member, showTenant, tenant, onView }: MemberRowProps) {
+export function MemberRow({ member, tenant, onView }: MemberRowProps) {
   return (
-    <tr onClick={() => onView(member)} className='cursor-pointer'>
+    <tr>
       <ZTd slot='title'>
-        {/* Keyboard way in; its click reaches the row */}
+        {/* On phones the whole card opens the member, so the last column is left out */}
         <button
           type='button'
-          aria-haspopup='dialog'
-          className='flex cursor-pointer items-center gap-2.5 text-left'
+          onClick={() => onView(member)}
+          className={cn('flex cursor-pointer items-center gap-2.5 text-left', zCardHit)}
         >
           <ZAvatar size='sm' initials={member.initials} tone={member.avatarTone} />
           <span className='font-semibold'>{member.name}</span>
         </button>
       </ZTd>
-      {showTenant && (
+      {tenant && (
         <ZTd slot='start'>
           <span className='text-z-text2 flex items-center gap-2 text-[12px]'>
-            {tenant && <ZTenantMark initial={tenant.initial} tone={tenant.markTone} />}
-            {tenant?.name ?? member.tenantCode}
+            <ZTenantMark initial={tenant.initial} tone={tenant.markTone} />
+            {tenant.name}
           </span>
         </ZTd>
       )}
@@ -69,6 +77,11 @@ export function MemberRow({ member, showTenant, tenant, onView }: MemberRowProps
             </span>
           )}
         </span>
+      </ZTd>
+      <ZTd slot='hidden' align='right'>
+        <ZButton size='sm' onClick={() => onView(member)} aria-label={`Xem ${member.name}`}>
+          Xem
+        </ZButton>
       </ZTd>
     </tr>
   );

@@ -2,15 +2,16 @@
 
 import * as React from 'react';
 import { ZRange } from '@/components/zentrix/range-select';
-import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
-import { inScope } from '@/features/tenants/tenant-scope';
+import { useTenants } from '@/features/tenants/api/queries';
+import { TenantDto } from '@/features/tenants/api/types';
+import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
 import { queryGroup } from '@/lib/query-group';
 import { useAgents } from './api/queries';
 import { AgentDto } from './api/types';
 import {
   AGENT_COLUMN_BY_KEY,
-  AGENT_COLUMNS,
   AGENT_SCOPE_PREDICATE,
+  ALL_TENANTS_LABEL,
   AgentScopeFilter,
   AgentSortKey,
   DEFAULT_RANGE,
@@ -18,29 +19,26 @@ import {
   PAGE_SIZE,
   SortDir
 } from './constants';
-import { type AgentSort, hasComparison, matchesAgent, sortAgents } from './utils';
+import { type AgentSort, matchesAgent, sortAgents } from './utils';
 
 const EMPTY_AGENTS: AgentDto[] = [];
+const EMPTY_TENANTS: TenantDto[] = [];
 
 // Agent table state: tenant scope, range, filters, sort and "show more" paging
 export function useAgentsTable() {
-  const {
-    scope,
-    tenantsQuery,
-    tenants: allTenants,
-    byCode: tenantByCode,
-    manyTenants: showTenant
-  } = useScopedTenant();
+  const { scope } = useTenantScope();
   const [range, setRange] = React.useState<ZRange>(DEFAULT_RANGE);
   const [query, setQueryState] = React.useState('');
   const [scopeFilter, setScopeFilterState] = React.useState(AgentScopeFilter.ALL);
   // Empty means every tenant in scope
   const [tenantFilter, setTenantFilterState] = React.useState<string[]>([]);
-  const [chosenSort, setSort] = React.useState<AgentSort>(DEFAULT_SORT);
+  const [sort, setSort] = React.useState<AgentSort>(DEFAULT_SORT);
   const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
 
   const agentsQuery = useAgents(range);
+  const tenantsQuery = useTenants();
   const allAgents = agentsQuery.data ?? EMPTY_AGENTS;
+  const allTenants = tenantsQuery.data ?? EMPTY_TENANTS;
 
   const tenants = React.useMemo(
     () => allTenants.filter((t) => inScope(scope, t.code)),
@@ -50,13 +48,6 @@ export function useAgentsTable() {
     () => allAgents.filter((a) => inScope(scope, a.tenantCode)),
     [allAgents, scope]
   );
-  const showChange = hasComparison(scoped);
-  const columns = AGENT_COLUMNS.filter(
-    ({ key }) =>
-      (showTenant || key !== AgentSortKey.TENANT) && (showChange || key !== AgentSortKey.CHANGE)
-  );
-  // A column that is gone cannot order the table
-  const sort = columns.some((c) => c.key === chosenSort.key) ? chosenSort : DEFAULT_SORT;
   // Drop picks that fell out of the sidebar scope
   const activeTenants = React.useMemo(
     () => tenantFilter.filter((code) => inScope(scope, code)),
@@ -88,13 +79,20 @@ export function useAgentsTable() {
   };
 
   const toggleSort = (key: AgentSortKey) => {
-    if (sort.key === key) {
-      setSort({ key, dir: sort.dir === SortDir.DESC ? SortDir.ASC : SortDir.DESC });
-      return;
-    }
-    const numeric = AGENT_COLUMN_BY_KEY.get(key)?.numeric ?? true;
-    setSort({ key, dir: numeric ? SortDir.DESC : SortDir.ASC });
+    setSort((prev) => {
+      if (prev.key === key) {
+        return { key, dir: prev.dir === SortDir.DESC ? SortDir.ASC : SortDir.DESC };
+      }
+      const numeric = AGENT_COLUMN_BY_KEY.get(key)?.numeric ?? true;
+      return { key, dir: numeric ? SortDir.DESC : SortDir.ASC };
+    });
   };
+
+  const tenantByCode = React.useMemo(
+    () => new Map(allTenants.map((t) => [t.code, t])),
+    [allTenants]
+  );
+  const scopedTenant = tenantByCode.get(scope);
 
   return {
     range,
@@ -109,9 +107,7 @@ export function useAgentsTable() {
     toggleSort,
     tenants,
     tenantByCode,
-    columns,
-    showTenant,
-    showChange,
+    scopeLabel: scopedTenant?.name ?? ALL_TENANTS_LABEL,
     scoped,
     tenantList: queryGroup([tenantsQuery]),
     agents: queryGroup([agentsQuery]),

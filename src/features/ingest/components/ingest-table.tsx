@@ -16,7 +16,6 @@ import { INGEST_SOURCE_LABEL, INGEST_STATUS_META } from '../constants';
 interface IngestTableProps {
   rows: IngestFailureDto[];
   tenants: Map<string, TenantDto>;
-  showTenant: boolean;
   // Row whose retry is running
   retryingId?: string;
   onRetry: (row: IngestFailureDto) => void;
@@ -28,7 +27,7 @@ function Actions({
   retryingId,
   onRetry,
   onIgnore
-}: Omit<IngestTableProps, 'rows' | 'tenants' | 'showTenant'> & { row: IngestFailureDto }) {
+}: Omit<IngestTableProps, 'rows' | 'tenants'> & { row: IngestFailureDto }) {
   const busy = retryingId === row.id;
   return (
     <span className='flex justify-end gap-2 max-[760px]:mt-2 max-[760px]:justify-start'>
@@ -52,7 +51,7 @@ function Reason({ reason }: { reason: string }) {
   );
 }
 
-export function IngestTable({ rows, tenants, showTenant, ...handlers }: IngestTableProps) {
+export function IngestTable({ rows, tenants, ...handlers }: IngestTableProps) {
   const { can } = useCurrentAdmin();
   const actionable = can(Capability.RESOLVE_INGEST);
   return (
@@ -60,7 +59,7 @@ export function IngestTable({ rows, tenants, showTenant, ...handlers }: IngestTa
       <thead>
         <tr>
           <ZTh>Dòng</ZTh>
-          {showTenant && <ZTh className='max-[760px]:hidden'>Sàn</ZTh>}
+          <ZTh className='max-[760px]:hidden'>Sàn</ZTh>
           <ZTh className='max-[760px]:hidden'>Nguồn</ZTh>
           <ZTh>Lý do từ chối</ZTh>
           <ZTh align='right' className='max-[760px]:hidden'>
@@ -92,20 +91,16 @@ export function IngestTable({ rows, tenants, showTenant, ...handlers }: IngestTa
                 <span className={cn(zText.mono, 'block text-[12px] font-semibold')}>{row.ref}</span>
                 <span className='text-z-muted text-[11px]'>{lineKindLabel(row.kind)}</span>
                 {/* Phones have no room for the hidden columns, and the actions move under the reason */}
-                {showTenant && (
-                  <span className='text-z-muted hidden text-[11px] max-[760px]:block'>
-                    {tenants.get(row.tenantCode)?.name ?? row.tenantCode}
-                  </span>
-                )}
+                <span className='text-z-muted hidden text-[11px] max-[760px]:block'>
+                  {tenants.get(row.tenantCode)?.name ?? row.tenantCode}
+                </span>
                 <span className='text-z-muted hidden text-[11px] max-[760px]:block'>
                   {INGEST_SOURCE_LABEL[row.source]} · {status.label.toLowerCase()}
                 </span>
               </ZTd>
-              {showTenant && (
-                <ZTd className='max-[760px]:hidden'>
-                  <TenantCell code={row.tenantCode} tenant={tenants.get(row.tenantCode)} />
-                </ZTd>
-              )}
+              <ZTd className='max-[760px]:hidden'>
+                <TenantCell code={row.tenantCode} tenant={tenants.get(row.tenantCode)} />
+              </ZTd>
               <ZTd className='text-[12px] max-[760px]:hidden'>
                 <span className='block'>{INGEST_SOURCE_LABEL[row.source]}</span>
                 <span className='text-z-muted text-[11px]'>

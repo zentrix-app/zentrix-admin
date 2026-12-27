@@ -10,22 +10,12 @@ import { changeWord, formatChange, formatPct, isDown, tenantLabel } from '../uti
 interface AgentRowProps {
   agent: AgentDto;
   tenant?: TenantDto;
-  showTenant: boolean;
-  showChange: boolean;
   selected: boolean;
   href: string;
   onSelect: (id: string) => void;
 }
 
-export function AgentRow({
-  agent,
-  tenant,
-  showTenant,
-  showChange,
-  selected,
-  href,
-  onSelect
-}: AgentRowProps) {
+export function AgentRow({ agent, tenant, selected, href, onSelect }: AgentRowProps) {
   const down = isDown(agent.changePct);
   return (
     <tr
@@ -47,20 +37,18 @@ export function AgentRow({
           <span className='font-semibold'>{agent.name}</span>
         </Link>
       </ZTd>
-      {showTenant && (
-        <ZTd slot='start'>
-          <span className='flex items-center gap-1.5 text-[12px]'>
-            {tenant && (
-              <ZTenantMark
-                initial={tenant.initial}
-                tone={tenant.markTone}
-                className='size-[18px] rounded-[5px] text-[9px]'
-              />
-            )}
-            {tenantLabel(agent.tenantCode, tenant?.name)}
-          </span>
-        </ZTd>
-      )}
+      <ZTd slot='start'>
+        <span className='flex items-center gap-1.5 text-[12px]'>
+          {tenant && (
+            <ZTenantMark
+              initial={tenant.initial}
+              tone={tenant.markTone}
+              className='size-[18px] rounded-[5px] text-[9px]'
+            />
+          )}
+          {tenantLabel(agent.tenantCode, tenant?.name)}
+        </span>
+      </ZTd>
       <ZTd slot='start' label='Trader' align='right' className='max-[760px]:order-1'>
         {agent.traders}
       </ZTd>
@@ -73,16 +61,14 @@ export function AgentRow({
           cả nhánh {formatAmount(agent.branchUsd)}
         </span>
       </ZTd>
-      {showChange && (
-        <ZTd
-          slot='end'
-          align='right'
-          className={cn('font-semibold', down ? 'text-z-down-text' : 'text-z-up-text')}
-        >
-          <span className='sr-only'>{changeWord(agent.changePct)}</span>
-          {formatChange(agent.changePct)}
-        </ZTd>
-      )}
+      <ZTd
+        slot='end'
+        align='right'
+        className={cn('font-semibold', down ? 'text-z-down-text' : 'text-z-up-text')}
+      >
+        <span className='sr-only'>{changeWord(agent.changePct)}</span>
+        {formatChange(agent.changePct)}
+      </ZTd>
       <ZTd
         slot='start'
         label='Thu hồi'

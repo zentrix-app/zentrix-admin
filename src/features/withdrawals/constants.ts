@@ -5,11 +5,10 @@ import { ChainState, RefundReason, UserTier, WithdrawalTab } from './types';
 
 export const REQUIRED_CONFIRMATIONS = 15;
 export const PAYOUT_ASSET = 'USDT';
+export const PAGE_EYEBROW = `USDT trên BNB Chain · tự xác nhận khi đủ ${REQUIRED_CONFIRMATIONS} block`;
 export const ALL_FILTER = 'all';
 // Opens one withdrawal directly
 export const WITHDRAWAL_PARAM = 'withdrawal';
-// Opens one tab, e.g. ?tab=approval
-export const TAB_PARAM = 'tab';
 export const CSV_FILENAME = 'lenh-rut.csv';
 
 export const STATUS_TAB: Record<WithdrawalStatus, WithdrawalTab> = {
@@ -51,8 +50,12 @@ export const TAB_ORDER: WithdrawalTab[] = [
   WithdrawalTab.ALL
 ];
 
-// Queues that wait for an admin, most urgent first
-export const WORK_TABS: WithdrawalTab[] = [WithdrawalTab.REVIEW, WithdrawalTab.APPROVAL];
+// Tabs that show a count badge, as in the design
+export const COUNTED_TABS = new Set([
+  WithdrawalTab.REVIEW,
+  WithdrawalTab.APPROVAL,
+  WithdrawalTab.RUNNING
+]);
 
 export const TAB_TONE: Record<WithdrawalTab, ZTone> = {
   [WithdrawalTab.REVIEW]: 'warn',

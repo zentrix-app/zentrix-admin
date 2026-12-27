@@ -53,9 +53,7 @@ interface TrendCardProps {
 }
 
 export function TrendCard({ model, rows }: TrendCardProps) {
-  const [compareOn, setCompare] = React.useState(true);
-  const hasPrevious = React.useMemo(() => rows.some((r) => r.previous !== 0), [rows]);
-  const compare = compareOn && hasPrevious;
+  const [compare, setCompare] = React.useState(true);
   const compareId = React.useId();
   const meta = kpiMeta(model.kpi, model.query.filters);
   const parts = netParts(model);
@@ -89,7 +87,7 @@ export function TrendCard({ model, rows }: TrendCardProps) {
           {compare && <Legend label={model.win.prevLabel} dashed />}
         </div>
         <div className='flex flex-wrap items-center gap-3.5'>
-          {zoomSpan && (
+          {zoomSpan ? (
             <button
               type='button'
               onClick={zoom.reset}
@@ -97,16 +95,15 @@ export function TrendCard({ model, rows }: TrendCardProps) {
             >
               {zoomSpan} · Đặt lại
             </button>
+          ) : (
+            <span className='text-z-muted text-[11px] max-[760px]:hidden'>
+              Kéo để phóng to · Shift + ← →
+            </span>
           )}
-          {hasPrevious && (
-            <label
-              htmlFor={compareId}
-              className='flex cursor-pointer items-center gap-2 text-[12px]'
-            >
-              <ZSwitch id={compareId} checked={compare} onCheckedChange={setCompare} />
-              So sánh
-            </label>
-          )}
+          <label htmlFor={compareId} className='flex cursor-pointer items-center gap-2 text-[12px]'>
+            <ZSwitch id={compareId} checked={compare} onCheckedChange={setCompare} />
+            So sánh
+          </label>
         </div>
       </div>
       <div className='px-5 pt-2 pb-4 max-[760px]:px-4'>

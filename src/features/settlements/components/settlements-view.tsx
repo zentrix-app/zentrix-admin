@@ -18,7 +18,7 @@ import { hasFailed } from '@/lib/query-group';
 import { formatReportDay } from '@/lib/report-day';
 import { useSettlements } from '../api/queries';
 import type { SettlementStatus } from '../api/types';
-import { SETTLEMENT_PARAM } from '../constants';
+import { PAGE_EYEBROW, SETTLEMENT_PARAM } from '../constants';
 import { CreateSettlementDialog } from './create-settlement-dialog';
 import { ReceivablesCard } from './receivables-card';
 import { SettlementDetail } from './settlement-detail';
@@ -27,7 +27,7 @@ import { SolvencyCard } from './solvency-card';
 
 export function SettlementsView() {
   const { can } = useCurrentAdmin();
-  const { scope, tenantsQuery, tenants, byCode, tenant, tenantName, scopeKnown, manyTenants } =
+  const { scope, tenantsQuery, tenants, byCode, tenant, tenantName, scopeKnown } =
     useScopedTenant();
   const [status, setStatus] = React.useState<SettlementStatus>();
   const [page, setPage] = useScopedPage(scope);
@@ -36,7 +36,6 @@ export function SettlementsView() {
   const list = useSettlements({ tenantId: tenant?.id, status, page, enabled: scopeKnown });
   const { data } = list;
   const canManage = can(Capability.MANAGE_SETTLEMENT);
-  const showsSolvency = can(Capability.VIEW_SOLVENCY);
   const picked = data?.items.find((s) => s.id === detail.id);
   const active = picked ?? data?.items[0];
   // A new settlement is selected before the reloaded list contains it
@@ -49,6 +48,7 @@ export function SettlementsView() {
 
   return (
     <PageContainer
+      pageEyebrow={PAGE_EYEBROW}
       pageTitle='Đối soát sàn'
       pageHeaderAction={
         canManage && (
@@ -63,11 +63,10 @@ export function SettlementsView() {
       }
     >
       <TenantsLoadNote query={tenantsQuery} />
-      {showsSolvency && <SolvencyCard />}
+      {can(Capability.VIEW_SOLVENCY) && <SolvencyCard />}
       <ReceivablesCard
         scope={scope}
         tenants={byCode}
-        showHeld={!showsSolvency || manyTenants}
         onCreate={canManage ? (tenantId) => setCreating({ tenantId }) : undefined}
       />
       {hasFailed(list) && <LoadErrorCard title='Không tải được các kỳ đối soát' query={list} />}
@@ -78,7 +77,6 @@ export function SettlementsView() {
             span={active ? 8 : 12}
             data={data}
             tenants={byCode}
-            showTenant={manyTenants}
             status={status}
             onStatusChange={changeStatus}
             activeId={active?.id}

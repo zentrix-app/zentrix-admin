@@ -51,6 +51,7 @@ export const MEMBER_LEVEL_TONE: Record<MemberLevel, ZTone> = {
 
 // Lot columns cover the current calendar month
 export const PERIOD_LABEL = 'tháng này';
+export const ALL_TENANTS_LABEL = 'Tất cả sàn';
 export const EMPTY_CELL = '—';
 export const NO_AGENT_LABEL = 'Chưa có đại lý (theo dữ liệu sàn)';
 export const SEARCH_PLACEHOLDER = 'Tên, email, mã khách, tài khoản MT';

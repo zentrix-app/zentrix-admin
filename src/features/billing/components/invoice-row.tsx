@@ -24,7 +24,6 @@ const DAY_MONTH_LENGTH = 5;
 interface InvoiceRowProps {
   invoice: InvoiceDto;
   tenant?: TenantDto;
-  showTenant: boolean;
   asOf: string;
   onOpen: (invoice: InvoiceDto) => void;
   // Absent for admins who may only read
@@ -35,7 +34,7 @@ function InvoiceActionsMenu({
   invoice,
   onOpen,
   onAction
-}: Omit<InvoiceRowProps, 'tenant' | 'showTenant' | 'asOf'>) {
+}: Omit<InvoiceRowProps, 'tenant' | 'asOf'>) {
   const actions = onAction ? availableActions(invoice) : [];
   return (
     <DropdownMenu>
@@ -79,8 +78,7 @@ function DueCell({ invoice, asOf }: { invoice: InvoiceDto; asOf: string }) {
   );
 }
 
-export function InvoiceRow(props: InvoiceRowProps) {
-  const { invoice, tenant, showTenant, asOf, onOpen, onAction } = props;
+export function InvoiceRow({ invoice, tenant, asOf, onOpen, onAction }: InvoiceRowProps) {
   const status = INVOICE_STATUS_META[invoice.status];
   const voided = invoice.status === InvoiceStatus.VOID;
   const plan = linesTotal(invoice, InvoiceLineKind.PLAN_FEE);
@@ -98,14 +96,12 @@ export function InvoiceRow(props: InvoiceRowProps) {
           {invoice.number}
         </button>
       </ZTd>
-      {showTenant && (
-        <ZTd slot='start'>
-          <span className='flex items-center gap-2'>
-            <ZTenantMark initial={tenant?.initial ?? '?'} tone={tenant?.markTone} />
-            <span className='max-w-[180px] truncate'>{tenant?.name ?? invoice.tenantCode}</span>
-          </span>
-        </ZTd>
-      )}
+      <ZTd slot='start'>
+        <span className='flex items-center gap-2'>
+          <ZTenantMark initial={tenant?.initial ?? '?'} tone={tenant?.markTone} />
+          <span className='max-w-[180px] truncate'>{tenant?.name ?? invoice.tenantCode}</span>
+        </span>
+      </ZTd>
       <ZTd slot='start' className='text-z-text2 max-[760px]:order-1 max-[760px]:text-[12px]'>
         {formatReportDay(invoice.periodStart).slice(0, DAY_MONTH_LENGTH)} –{' '}
         {formatLastDay(invoice.periodEnd)}

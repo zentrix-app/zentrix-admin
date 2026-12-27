@@ -33,6 +33,7 @@ const commissionOf = (raw: AdminMemberRaw): MemberCommissionDto => {
     net: raw.commission_usd,
     held: raw.held_balance,
     released: subtractDecimal(raw.commission_usd, raw.held_balance),
+    withdrawn: raw.total_withdrawn,
     recalled,
     gross: recalled && subtractDecimal(raw.commission_usd, `-${recalled}`)
   };
@@ -58,6 +59,7 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   commission: commissionOf(raw),
   availableBalance: num(raw.available_balance),
   pendingBalance: num(raw.pending_balance),
+  heldBalance: num(raw.held_balance),
   totalWithdrawn: num(raw.total_withdrawn),
   lastTradeAt: raw.last_trade_at ? reportDay(raw.last_trade_at) : undefined,
   joinedAt: reportDay(raw.linked_at ?? raw.created_at),

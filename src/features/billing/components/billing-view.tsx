@@ -4,23 +4,16 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
-import { isLive } from '@/features/subscriptions/schema';
+import { useTenants } from '@/features/tenants/api/queries';
+import type { TenantDto } from '@/features/tenants/api/types';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { PanelError } from '@/features/tenants/components/detail/panel-error';
-import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { apiErrorMessage } from '@/lib/api-error';
-import { reportDaysAgo } from '@/lib/report-day';
+import { formatReportDay, reportDaysAgo } from '@/lib/report-day';
 import type { InvoiceDto } from '../api/types';
 import type { InvoiceStatusFilter } from '../constants';
 import type { InvoiceAction } from '../invoice-actions';
-import { exportInvoices } from '../invoices-export';
-import { hasRevenue } from '../metrics';
-import { exportBillingSeries } from '../series-export';
 import { useBillingMetrics } from '../use-billing-metrics';
-import { useInvoiceFilters } from '../use-invoice-filters';
-import { useRevenueSeries } from '../use-revenue-series';
-import { BillingEmpty } from './billing-empty';
-import { BillingExport } from './billing-export';
 import { GenerateDialog } from './generate-dialog';
 import { InvoiceActionDialog } from './invoice-action-dialog';
 import { InvoiceSheet } from './invoice-sheet';
@@ -28,20 +21,15 @@ import { InvoicesCard } from './invoices-card';
 import { RevenueSection } from './revenue-section';
 import { SubscriptionPanel } from './subscription-panel';
 
-const NO_INVOICES: InvoiceDto[] = [];
+const EMPTY_TENANTS: TenantDto[] = [];
 
 export function BillingView({ initialStatus }: { initialStatus?: InvoiceStatusFilter }) {
   const billing = useBillingMetrics();
   const { isSuperAdmin, metrics, overview, invoices, subscriptions } = billing;
-  const {
-    tenantsQuery,
-    tenants,
-    byCode: tenantByCode,
-    tenantName,
-    manyTenants
-  } = useScopedTenant();
-  const filters = useInvoiceFilters(invoices ?? NO_INVOICES, tenantByCode, initialStatus);
-  const { range, setRange, series } = useRevenueSeries(overview, invoices);
+  const tenantsQuery = useTenants();
+  const tenants = tenantsQuery.data ?? EMPTY_TENANTS;
+  const tenantByCode = React.useMemo(() => new Map(tenants.map((t) => [t.code, t])), [tenants]);
+  const tenantName = (code: string) => tenantByCode.get(code)?.name ?? code;
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [generating, setGenerating] = React.useState(false);
   const [pending, setPending] = React.useState<{
@@ -52,30 +40,18 @@ export function BillingView({ initialStatus }: { initialStatus?: InvoiceStatusFi
     ? (action: InvoiceAction, invoice: InvoiceDto) => setPending({ action, invoice })
     : undefined;
   const asOf = overview?.asOf ?? reportDaysAgo(0);
-  const revenue = metrics && series && hasRevenue(metrics) ? { metrics, series } : undefined;
-  // Without an error only: a figure that did not load is not a zero
-  const isEmpty = !billing.error && !revenue && invoices?.length === 0;
 
   return (
     <PageContainer
       isLoading={billing.isLoading || tenantsQuery.isLoading}
+      pageEyebrow={`Nền tảng · số liệu đến ${formatReportDay(asOf)}`}
       pageTitle='Hoá đơn & doanh thu'
       pageHeaderAction={
-        <>
-          <BillingExport
-            onInvoices={
-              filters.visible.length
-                ? () => exportInvoices(filters.visible, tenantByCode, asOf)
-                : undefined
-            }
-            onRevenue={revenue && (() => exportBillingSeries(revenue.series, asOf))}
-          />
-          {isSuperAdmin && (
-            <ZButton variant='primary' onClick={() => setGenerating(true)}>
-              <Icons.add aria-hidden='true' /> Tạo hoá đơn tháng
-            </ZButton>
-          )}
-        </>
+        isSuperAdmin && (
+          <ZButton variant='primary' onClick={() => setGenerating(true)}>
+            <Icons.add aria-hidden='true' /> Tạo hoá đơn tháng
+          </ZButton>
+        )
       }
     >
       <TenantsLoadNote query={tenantsQuery} />
@@ -91,31 +67,28 @@ export function BillingView({ initialStatus }: { initialStatus?: InvoiceStatusFi
           </ZCardBody>
         </ZCard>
       )}
-      {isEmpty && <BillingEmpty hasPlan={!!subscriptions?.some(isLive)} canEdit={isSuperAdmin} />}
-      {revenue && overview && subscriptions && (
+      {metrics && overview && invoices && subscriptions && (
         <RevenueSection
-          {...revenue}
-          range={range}
-          onRangeChange={setRange}
+          metrics={metrics}
           overview={overview}
+          invoices={invoices}
           subscriptions={subscriptions}
           tenantByCode={tenantByCode}
           tenantName={tenantName}
-          manyTenants={manyTenants}
         />
       )}
       <ZGrid className='max-[760px]:gap-3.5'>
-        {!revenue && !!subscriptions?.length && (
+        {!isSuperAdmin && subscriptions && (
           <SubscriptionPanel subscriptions={subscriptions} tenantByCode={tenantByCode} span={12} />
         )}
-        {invoices && !isEmpty && (
+        {invoices && (
           <InvoicesCard
+            key={initialStatus ?? 'all'}
             invoices={invoices}
-            filters={filters}
             tenants={tenants}
             tenantByCode={tenantByCode}
-            manyTenants={manyTenants}
             asOf={asOf}
+            initialStatus={initialStatus}
             onOpen={(invoice) => setOpenId(invoice.id)}
             onAction={onAction}
           />

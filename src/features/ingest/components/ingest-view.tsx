@@ -14,6 +14,7 @@ import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { hasFailed } from '@/lib/query-group';
 import { useIgnoreIngest, useIngestFailures, useRetryIngest } from '../api/queries';
 import { IngestStatus, type IngestFailureDto, type IngestFilters } from '../api/types';
+import { PAGE_EYEBROW } from '../constants';
 import { ingestErrorText } from '../lib/reason-text';
 import { IngestFiltersBar } from './ingest-filters';
 import { IngestTable } from './ingest-table';
@@ -21,7 +22,7 @@ import { IngestTable } from './ingest-table';
 type IngestViewProps = Pick<IngestFilters, 'source' | 'date'>;
 
 export function IngestView({ source, date }: IngestViewProps) {
-  const { scope, tenantsQuery, byCode, tenant, manyTenants, scopeKnown } = useScopedTenant();
+  const { scope, tenantsQuery, byCode, tenant, scopeKnown } = useScopedTenant();
   const [filters, setFilters] = React.useState<IngestFilters>({
     status: IngestStatus.OPEN,
     source,
@@ -54,12 +55,12 @@ export function IngestView({ source, date }: IngestViewProps) {
   };
 
   return (
-    <PageContainer pageTitle='Dữ liệu lỗi'>
+    <PageContainer pageEyebrow={PAGE_EYEBROW} pageTitle='Dữ liệu lỗi'>
       <TenantsLoadNote query={tenantsQuery} />
       <ZCard aria-label='Dòng bị từ chối'>
         <ZCardHeader
           title='Dòng bị từ chối'
-          subtitle='Chưa được tính hoa hồng. Sửa nguyên nhân rồi thử lại; dòng sàn gửi lại đúng sẽ tự đóng.'
+          subtitle='Sửa nguyên nhân trước rồi thử lại. Dòng sàn gửi lại đúng sẽ tự đóng.'
         />
         <IngestFiltersBar
           value={filters}
@@ -79,7 +80,6 @@ export function IngestView({ source, date }: IngestViewProps) {
             <IngestTable
               rows={data.items}
               tenants={byCode}
-              showTenant={manyTenants}
               retryingId={retry.isPending ? retry.variables.id : undefined}
               onRetry={(row) => void runRetry(row)}
               onIgnore={setIgnoring}

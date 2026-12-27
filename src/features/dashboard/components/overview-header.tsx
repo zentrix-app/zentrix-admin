@@ -6,7 +6,6 @@ import { HeaderActions } from '@/components/layout/header';
 import { HeaderTools } from '@/components/layout/header-tools';
 import { ZButton } from '@/components/zentrix/primitives';
 import type { Filters } from '@/features/analytics/lib/filters';
-import type { SavedViewId } from '@/features/analytics/saved-views';
 import { customMinDate, type RangeSpec } from '@/features/analytics/lib/range';
 import { OVERVIEW_TITLE } from '../constants';
 import type { OverviewModel } from '../hooks/use-overview-data';
@@ -15,17 +14,17 @@ import { RangeMenu } from './range-menu';
 
 interface OverviewHeaderProps {
   model: OverviewModel;
-  viewId: SavedViewId;
+  scopeLabel: string;
   range: RangeSpec;
   onRangeChange: (range: RangeSpec) => void;
   onFiltersChange: (filters: Filters) => void;
   onExport: () => void;
 }
 
-// Replaces the default header: title, then filter, range and CSV
+// Replaces the default header: scope + title, then filter, range and CSV
 export function OverviewHeader({
   model,
-  viewId,
+  scopeLabel,
   range,
   onRangeChange,
   onFiltersChange,
@@ -34,17 +33,18 @@ export function OverviewHeader({
   return (
     <PageHeaderSlot>
       <div className='min-w-0 flex-1'>
-        <h1 className='m-0 truncate text-[20px] font-bold tracking-[-0.01em]'>{OVERVIEW_TITLE}</h1>
-        {/* The range button is out of sight on phones */}
-        <div className='text-z-muted truncate text-[11px] min-[760px]:hidden'>
-          {model.win.label}
+        <div className='text-z-muted truncate text-[11px]'>
+          {scopeLabel}
+          {/* The range button is out of sight on phones */}
+          <span className='min-[760px]:hidden'> · {model.win.label}</span>
         </div>
+        <h1 className='m-0 truncate text-[20px] font-bold tracking-[-0.01em]'>{OVERVIEW_TITLE}</h1>
       </div>
       <HeaderTools
         label='Bộ lọc, khoảng thời gian và xuất CSV'
         active={Object.keys(model.query.filters).length > 0}
       >
-        <FilterPopover model={model} viewId={viewId} onApply={onFiltersChange} />
+        <FilterPopover model={model} onApply={onFiltersChange} />
         <RangeMenu
           value={range}
           win={model.win}

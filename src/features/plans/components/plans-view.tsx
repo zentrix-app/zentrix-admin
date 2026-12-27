@@ -4,7 +4,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
+import { ZButton, ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
 import type { PlanDto } from '@/features/subscriptions/api/types';
 import { TenantPlansCard } from '@/features/subscriptions/components/tenant-plans-card';
@@ -15,6 +15,7 @@ import { useArchivePlan } from '../api/queries';
 import { usePlansData } from '../use-plans-data';
 import { formatUsd, planStatsOf } from '../utils';
 import { PlanCard } from './plan-card';
+import { PlanCompareTable } from './plan-compare-table';
 import { PlanFormDialog } from './plan-form-dialog';
 import { PlansEmpty } from './plans-empty';
 
@@ -31,8 +32,6 @@ export function PlansView() {
   const archive = useArchivePlan();
   const [editor, setEditor] = React.useState<EditorState>({ open: false, plan: null, nonce: 0 });
   const [archiving, setArchiving] = React.useState<PlanDto | null>(null);
-  // Plans that failed to load are not "no plan"
-  const isEmpty = !data.error && data.plans.length === 0;
   const openEditor = (plan: PlanDto | null) =>
     setEditor((prev) => ({ open: true, plan, nonce: prev.nonce + 1 }));
 
@@ -52,13 +51,14 @@ export function PlansView() {
   return (
     <PageContainer
       isLoading={data.isLoading}
-      pageTitle='Gói dịch vụ'
-      pageDescription={
-        data.totalFeesUsd > 0 && `Tổng phí gói ${formatUsd(data.totalFeesUsd)} / tháng`
+      pageEyebrow={
+        data.error
+          ? 'Nền tảng'
+          : `Nền tảng · ${data.plans.length} gói · phí gói ${formatUsd(data.totalFeesUsd)} / tháng`
       }
+      pageTitle='Gói dịch vụ'
       pageHeaderAction={
-        isSuperAdmin &&
-        !isEmpty && (
+        isSuperAdmin && (
           <ZButton variant='primary' onClick={() => openEditor(null)}>
             <Icons.add aria-hidden='true' /> Tạo gói
           </ZButton>
@@ -78,30 +78,35 @@ export function PlansView() {
         </ZCard>
       ) : (
         <div className='flex flex-col gap-5 max-[760px]:gap-3.5'>
-          {isEmpty ? (
+          {data.plans.length === 0 && (
             <PlansEmpty onCreate={isSuperAdmin ? () => openEditor(null) : undefined} />
-          ) : (
-            <div className='grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5 max-[760px]:gap-3.5'>
-              {data.plans.map((plan) => (
-                <PlanCard
-                  key={plan.id}
-                  plan={plan}
-                  stats={planStatsOf(data.stats, plan.id)}
-                  onEdit={isSuperAdmin ? openEditor : undefined}
-                  onArchive={isSuperAdmin ? setArchiving : undefined}
-                />
-              ))}
+          )}
+          <div className='grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5 max-[760px]:gap-3.5'>
+            {data.plans.map((plan) => (
+              <PlanCard
+                key={plan.id}
+                plan={plan}
+                stats={planStatsOf(data.stats, plan.id)}
+                onEdit={isSuperAdmin ? openEditor : undefined}
+                onArchive={isSuperAdmin ? setArchiving : undefined}
+              />
+            ))}
+          </div>
+          <ZGrid className='max-[760px]:gap-3.5'>
+            {data.plans.length > 1 && (
+              <div className={zSpan(12)}>
+                <PlanCompareTable plans={data.plans} />
+              </div>
+            )}
+            <div className={zSpan(12)}>
+              <TenantPlansCard
+                tenants={data.tenants}
+                plans={data.plans}
+                subscriptions={data.subscriptions}
+                canEdit={isSuperAdmin}
+              />
             </div>
-          )}
-          {/* Without a plan there is nothing to assign, only old subscriptions to look at */}
-          {(!isEmpty || data.subscriptions.length > 0) && (
-            <TenantPlansCard
-              tenants={data.tenants}
-              plans={data.plans}
-              subscriptions={data.subscriptions}
-              canEdit={isSuperAdmin}
-            />
-          )}
+          </ZGrid>
         </div>
       )}
       <PlanFormDialog

@@ -6,6 +6,7 @@ import { isLiveAt, measuredAt, sum } from './utils';
 
 export enum BillingKpi {
   MRR = 'MRR',
+  ARR = 'ARR',
   PAYING = 'PAYING',
   OVERDUE = 'OVERDUE'
 }

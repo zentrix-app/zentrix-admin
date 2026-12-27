@@ -12,7 +12,7 @@ import { StepInfo } from './step-info';
 import { StepReview } from './step-review';
 import { StepSso } from './step-sso';
 import { useWizard, WizardProvider } from './wizard-context';
-import { WizardStep } from './wizard-config';
+import { WIZARD_STEPS, WizardStep } from './wizard-config';
 import { WizardRail } from './wizard-rail';
 import { WizardSuccess } from './wizard-success';
 
@@ -58,7 +58,10 @@ function WizardGate() {
 
 export function TenantWizard() {
   return (
-    <PageContainer pageTitle='Thêm sàn'>
+    <PageContainer
+      pageEyebrow={`${WIZARD_STEPS.length} bước, sàn mới ở trạng thái tạm ngưng`}
+      pageTitle='Thêm sàn'
+    >
       <TenantHeaderSlot
         crumbs={[{ label: 'Sàn đối tác', href: ADMIN_ROUTES.tenants }, { label: 'Thêm sàn' }]}
       />

@@ -4,7 +4,7 @@ import { PlanTier, UsageMetric } from '@/features/subscriptions/api/types';
 import { usageLevel, usageRatio } from '@/features/subscriptions/utils';
 import { HealthLevel, type TenantDto } from '@/features/tenants/api/types';
 import { ARCHIVED_PLAN_LABEL, LEVEL_RANK, USAGE_FILTER_LEVELS } from './constants';
-import type { MetricUsage, TenantUsageRow, UsageFilter } from './types';
+import type { MetricUsage, TenantUsageRow, UsageFilter, UsageSummary } from './types';
 
 const metricOf = (row: TenantUsageRow, metric: UsageMetric): MetricUsage | undefined =>
   row.metrics.find((m) => m.metric === metric);
@@ -79,6 +79,19 @@ export function filterUsageRows(rows: TenantUsageRow[], filter: UsageFilter): Te
   return levels ? rows.filter((r) => levels.has(r.level)) : rows;
 }
 
+function metricTotal(rows: TenantUsageRow[], metric: UsageMetric): number {
+  return rows.reduce((sum, r) => sum + (metricOf(r, metric)?.value ?? 0), 0);
+}
+
+export function summarizeUsage(rows: TenantUsageRow[]): UsageSummary {
+  return {
+    nearCount: rows.filter((r) => r.level === HealthLevel.WARN).length,
+    overCount: rows.filter((r) => r.level === HealthLevel.DOWN).length,
+    members: metricTotal(rows, UsageMetric.MEMBERS),
+    trades: metricTotal(rows, UsageMetric.TRADES)
+  };
+}
+
 const maxRatio = (row: TenantUsageRow): number => Math.max(0, ...row.metrics.map((m) => m.ratio));
 
 // Highest value of a metric first, or worst level then highest ratio when metric is null
@@ -91,4 +104,20 @@ export function sortUsageRows(
       ? (metricOf(b, metric)?.value ?? 0) - (metricOf(a, metric)?.value ?? 0)
       : LEVEL_RANK[b.level] - LEVEL_RANK[a.level] || maxRatio(b) - maxRatio(a)
   );
+}
+
+export interface LimitAlert {
+  row: TenantUsageRow;
+  usage: MetricUsage;
+}
+
+// Capped metrics at or above the warn level, closest to the limit first
+export function limitAlerts(rows: TenantUsageRow[]): LimitAlert[] {
+  return rows
+    .flatMap((row) =>
+      row.metrics
+        .filter((m) => m.limit !== null && LEVEL_RANK[m.level] >= LEVEL_RANK[HealthLevel.WARN])
+        .map((usage) => ({ row, usage }))
+    )
+    .toSorted((a, b) => b.usage.ratio - a.usage.ratio);
 }

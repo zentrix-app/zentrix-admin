@@ -13,6 +13,7 @@ import { isDay, utcYesterday } from '@/lib/utc-day';
 import { cn } from '@/lib/utils';
 import { useReconciliation } from '../api/queries';
 import type { ReconciliationDto } from '../api/types';
+import { PAGE_EYEBROW } from '../constants';
 import { exportReconciliationCsv } from '../lib/export';
 import { ReconciliationCard } from './reconciliation-card';
 
@@ -31,8 +32,8 @@ export function ReconciliationView({ initialDate }: { initialDate?: string }) {
 
   return (
     <PageContainer
+      pageEyebrow={PAGE_EYEBROW}
       pageTitle='Đối chiếu sao kê'
-      pageDescription='Ngày tính theo giờ UTC'
       pageHeaderAction={
         <>
           <input

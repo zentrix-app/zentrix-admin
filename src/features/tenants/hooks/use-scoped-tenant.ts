@@ -22,8 +22,6 @@ export function useScopedTenant() {
     tenant,
     // The code stands in until the tenant list is loaded
     tenantName: (code: string) => byCode.get(code)?.name ?? code,
-    // A tenant column says nothing for one tenant; while the list is unknown it stays
-    manyTenants: scope === ALL_TENANTS && tenants.length !== 1,
     // Without its id the chosen tenant would silently turn into every tenant
     scopeKnown: scope === ALL_TENANTS || !!tenant
   };

@@ -22,7 +22,7 @@ import { SectionHeading } from './section-heading';
 // Admin actions, filtered and paged by the backend; the sidebar scope picks the tenant
 export function AuditView() {
   const { isSuperAdmin } = useCurrentAdmin();
-  const { scope, tenantsQuery, tenant, manyTenants, scopeKnown } = useScopedTenant();
+  const { scope, tenantsQuery, tenant, scopeKnown } = useScopedTenant();
   const tenantNames = useTenantNames();
   const [filters, setFilters] = React.useState<AuditFilters>({});
   const [page, setPage] = useScopedPage(scope);
@@ -36,7 +36,7 @@ export function AuditView() {
   };
 
   return (
-    <PageContainer isLoading={log.isLoading} pageTitle='Nhật ký thao tác'>
+    <PageContainer isLoading={log.isLoading} pageEyebrow='Hệ thống' pageTitle='Nhật ký thao tác'>
       <TenantsLoadNote query={tenantsQuery} />
       <ZCard aria-label='Nhật ký'>
         <SectionHeading
@@ -68,7 +68,7 @@ export function AuditView() {
           </ZCardBody>
         ) : (
           <>
-            <AuditTable rows={rows} tenantName={tenantName} showTenant={manyTenants} />
+            <AuditTable rows={rows} tenantName={tenantName} />
             {log.data && !rows.length && (
               <p className='text-z-muted m-0 px-6 py-10 text-center text-[13px]'>
                 Chưa có thao tác nào khớp bộ lọc và phạm vi sàn đang chọn.

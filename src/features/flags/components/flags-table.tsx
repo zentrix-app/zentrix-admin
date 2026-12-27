@@ -1,9 +1,10 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import { ZHealth, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
+import { ZHealth, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
 import { HealthLevel } from '@/features/tenants/api/types';
 import { formatReportDay } from '@/lib/report-day';
+import { cn } from '@/lib/utils';
 import type { FeatureFlagDto } from '../api/types';
 
 interface FlagsTableProps {
@@ -12,7 +13,6 @@ interface FlagsTableProps {
 }
 
 export function FlagsTable({ flags, onOpen }: FlagsTableProps) {
-  const someOff = flags.some((flag) => flag.offTenantIds.length > 0);
   if (flags.length === 0) {
     return (
       <p className='text-z-muted m-0 px-6 py-10 text-center text-[13px]'>
@@ -26,7 +26,7 @@ export function FlagsTable({ flags, onOpen }: FlagsTableProps) {
         <tr>
           <ZTh>Tính năng</ZTh>
           <ZTh>Toàn hệ thống</ZTh>
-          {someOff && <ZTh align='right'>Tắt riêng</ZTh>}
+          <ZTh align='right'>Tắt riêng</ZTh>
           <ZTh>Đổi lần cuối</ZTh>
           <ZTh align='right'>
             <span className='sr-only'>Mở</span>
@@ -47,6 +47,7 @@ export function FlagsTable({ flags, onOpen }: FlagsTableProps) {
               >
                 <span className='block font-semibold'>{flag.name}</span>
                 <span className='text-z-muted block text-[12px]'>{flag.description}</span>
+                <span className={cn(zText.mono, 'text-z-muted text-[11px]')}>{flag.key}</span>
               </button>
             </ZTd>
             <ZTd>
@@ -54,14 +55,12 @@ export function FlagsTable({ flags, onOpen }: FlagsTableProps) {
                 {flag.enabled ? 'Bật' : 'Tắt'}
               </ZHealth>
             </ZTd>
-            {someOff && (
-              <ZTd
-                align='right'
-                className={flag.offTenantIds.length ? 'font-semibold' : 'text-z-muted'}
-              >
-                {flag.offTenantIds.length ? `${flag.offTenantIds.length} sàn` : '—'}
-              </ZTd>
-            )}
+            <ZTd
+              align='right'
+              className={flag.offTenantIds.length ? 'font-semibold' : 'text-z-muted'}
+            >
+              {flag.offTenantIds.length ? `${flag.offTenantIds.length} sàn` : '—'}
+            </ZTd>
             <ZTd className='text-[13px]'>
               {flag.updatedBy ? (
                 <>

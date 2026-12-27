@@ -3,6 +3,7 @@ import { VaultEventType, VaultRole } from './api/types';
 
 export const VAULT_ASSET = 'USDT';
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
+export const PAGE_EYEBROW = 'ZentrixRebateVault · đọc trực tiếp từ chain, tự làm mới mỗi 30 giây';
 // Below this a relayer or pauser may not afford its next transaction
 export const LOW_GAS_BNB = 0.001;
 // Highlight the daily figure once less than this share of the limit is left

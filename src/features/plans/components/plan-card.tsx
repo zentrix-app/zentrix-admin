@@ -78,12 +78,10 @@ export function PlanCard({ plan, stats, onEdit, onArchive }: PlanCardProps) {
               />
             }
           />
-          {stats.feesUsd > 0 && (
-            <ZKv
-              label='Tổng phí mỗi tháng'
-              value={<StatValue value={formatUsd(stats.feesUsd)} hint='theo giá đang áp dụng' />}
-            />
-          )}
+          <ZKv
+            label='Phí gói mỗi tháng'
+            value={<StatValue value={formatUsd(stats.feesUsd)} hint='theo giá đang áp dụng' />}
+          />
         </div>
         <PlanLimitList plan={plan} />
       </ZCardBody>

@@ -14,13 +14,13 @@ import { UnownedMtCard } from './unowned-mt-card';
 
 const CSV_FILENAME = 'zentrix-thanh-vien.csv';
 
-// The table needs ~760px, or ~910px with "Sàn": 8/4 split only where that fits
+// The table needs ~830px (7 cols) or ~980px (with "Sàn"): 8/4 split only where that fits
 const LAYOUT = {
-  split: {
+  scoped: {
     table: 'col-span-12 min-[1600px]:col-span-8',
     side: 'col-span-12 min-[1600px]:col-span-4'
   },
-  stacked: { table: 'col-span-12', side: 'col-span-12' }
+  all: { table: 'col-span-12', side: 'col-span-12' }
 } as const;
 
 function exportMembers(rows: MemberDto[], tenantName: (code: string) => string) {
@@ -44,22 +44,19 @@ function exportMembers(rows: MemberDto[], tenantName: (code: string) => string) 
 export function MembersView({ initialQuery }: { initialQuery?: string }) {
   const data = useMembersData(initialQuery);
   const tenantName = (code: string) => data.tenantByCode.get(code)?.name ?? code;
-  // Accounts without an owner are an exception, so the card is there only for them or a failed read
-  const showUnowned = !!data.unowned.error || data.accounts.length > 0;
-  const layout = LAYOUT[showUnowned && !data.showTenant ? 'split' : 'stacked'];
+  const layout = LAYOUT[data.showTenant ? 'all' : 'scoped'];
   // Count only once loaded: the sidebar may have fetched tenants before this hydrates
-  const description = [
-    !data.isLoading && data.memberTotal !== undefined && `${data.memberTotal} thành viên`,
-    data.truncated && 'danh sách bị giới hạn, dùng ô tìm kiếm để thu hẹp'
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const eyebrow =
+    data.isLoading || data.memberTotal === undefined
+      ? data.scopeLabel
+      : `${data.scopeLabel} · ${data.memberTotal} thành viên`;
+  const note = data.truncated ? ' · danh sách bị giới hạn, dùng ô tìm kiếm để thu hẹp' : '';
 
   return (
     <PageContainer
       isLoading={data.isLoading}
+      pageEyebrow={`${eyebrow}${note}`}
       pageTitle='Đại lý & trader'
-      pageDescription={description}
       pageHeaderAction={
         <ZButton onClick={() => exportMembers(data.rows, tenantName)} disabled={!data.rows.length}>
           <Icons.zDownload /> Xuất CSV
@@ -87,14 +84,12 @@ export function MembersView({ initialQuery }: { initialQuery?: string }) {
             className={layout.table}
           />
         )}
-        {showUnowned && (
-          <UnownedMtCard
-            query={data.unowned}
-            accounts={data.accounts}
-            tenantName={data.scopedTenant?.name}
-            className={layout.side}
-          />
-        )}
+        <UnownedMtCard
+          query={data.unowned}
+          accounts={data.accounts}
+          tenantName={data.scopedTenant?.name}
+          className={layout.side}
+        />
       </ZGrid>
     </PageContainer>
   );

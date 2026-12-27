@@ -7,6 +7,13 @@ export enum UsageFilter {
   OVER = 'OVER'
 }
 
+export enum UsageKpi {
+  NEAR = 'NEAR',
+  OVER = 'OVER',
+  MEMBERS = 'MEMBERS',
+  TRADES = 'TRADES'
+}
+
 export interface MetricUsage {
   metric: UsageMetric;
   value: number;
@@ -27,4 +34,11 @@ export interface TenantUsageRow {
   metrics: MetricUsage[];
   // Worst level across metrics
   level: HealthLevel;
+}
+
+export interface UsageSummary {
+  nearCount: number;
+  overCount: number;
+  members: number;
+  trades: number;
 }

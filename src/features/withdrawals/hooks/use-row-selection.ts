@@ -21,8 +21,9 @@ export function useRowSelection(visible: WithdrawalView[], detail: DetailParam, 
   const [dialogView, setDialogView] = React.useState<WithdrawalView>();
 
   const byId = React.useMemo(() => new Map(visible.map((row) => [row.id, row])), [visible]);
-  const active = detail.id ? byId.get(detail.id) : undefined;
-  useCloseMissing(detail, ready, !!active);
+  const picked = detail.id ? byId.get(detail.id) : undefined;
+  const active = picked ?? visible[0];
+  useCloseMissing(detail, ready, !!picked);
 
   const toggle = React.useCallback((id: string) => {
     setChecked((prev) => {
@@ -41,6 +42,8 @@ export function useRowSelection(visible: WithdrawalView[], detail: DetailParam, 
 
   return {
     active,
+    // Chosen by the admin, not just the first row
+    isPicked: !!picked,
     checked,
     checkedIds,
     toggle,

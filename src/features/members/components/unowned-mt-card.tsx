@@ -48,12 +48,13 @@ export function UnownedMtCard({ query, accounts, tenantName, className }: Unowne
         {!!query.error && (
           <LoadError title='Không tải được tài khoản MT chưa có chủ' query={query} />
         )}
-        {accounts.length > 0 && (
-          <p className='text-z-muted mt-1.5 text-[11px]'>
-            F0 đang giữ 100%. Tự gắn chủ khi {tenantName ?? 'sàn'} báo khách đó trong cây và có lệnh
-            mới, hoặc khi khách đăng nhập.
-          </p>
+        {!query.error && !accounts.length && (
+          <p className='text-z-muted py-2 text-[12px]'>Mọi tài khoản MT đều đã có chủ.</p>
         )}
+        <p className='text-z-muted mt-1.5 text-[11px]'>
+          F0 đang giữ 100%. Tự gắn chủ khi {tenantName ?? 'sàn'} báo khách đó trong cây và có lệnh
+          mới, hoặc khi khách đăng nhập.
+        </p>
       </ZCardBody>
     </ZCard>
   );

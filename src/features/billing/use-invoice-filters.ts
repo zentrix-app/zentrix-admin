@@ -6,24 +6,12 @@ import { inScope, useTenantScope } from '@/features/tenants/tenant-scope';
 import type { InvoiceDto } from './api/types';
 import { INVOICE_STATUS_FILTERS, InvoiceStatusFilter, STATUS_ALL } from './constants';
 
-export interface InvoiceFilters {
-  scope: string;
-  setScope: (scope: string) => void;
-  status: InvoiceStatusFilter;
-  setStatus: (status: InvoiceStatusFilter) => void;
-  query: string;
-  setQuery: (query: string) => void;
-  counts: Map<InvoiceStatusFilter, number>;
-  // Invoices that pass every filter
-  visible: InvoiceDto[];
-}
-
 // Status + search filtering on top of the shared tenant scope
 export function useInvoiceFilters(
   invoices: InvoiceDto[],
   tenantByCode: Map<string, TenantDto>,
   initialStatus: InvoiceStatusFilter = STATUS_ALL
-): InvoiceFilters {
+) {
   const { scope, setScope } = useTenantScope();
   const [status, setStatus] = React.useState<InvoiceStatusFilter>(initialStatus);
   const [query, setQuery] = React.useState('');
