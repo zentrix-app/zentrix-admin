@@ -10,7 +10,14 @@ import {
   Measure
 } from '../api/types';
 import { apportion, sum } from './apportion';
-import { activeIds, type AnalyticsQuery, type Filters, narrow, selectedTenants } from './filters';
+import {
+  activeIds,
+  type AnalyticsQuery,
+  type Filters,
+  narrow,
+  onlyKind,
+  selectedTenants
+} from './filters';
 
 export interface PeriodIndex {
   start: number;
@@ -22,9 +29,13 @@ export interface BreakdownRow {
   value: number;
 }
 
-const KIND_MEASURE: Record<CommissionKind, Measure> = {
-  [CommissionKind.PROCESSED]: Measure.COMMISSION,
-  [CommissionKind.CLAWBACK]: Measure.CLAWBACK
+const NET_COMMISSION: [Measure, number][] = [
+  [Measure.COMMISSION, 1],
+  [Measure.CLAWBACK, -1]
+];
+const KIND_PARTS: Record<CommissionKind, [Measure, number][]> = {
+  [CommissionKind.PROCESSED]: [[Measure.COMMISSION, 1]],
+  [CommissionKind.CLAWBACK]: [[Measure.CLAWBACK, 1]]
 };
 
 const WITHDRAWAL_FACTS = new Set<FactKey>([
@@ -37,11 +48,11 @@ const HEADCOUNT_FACTS = new Set<FactKey>([Measure.MEMBER_TOTAL, GoalFact.LINKED]
 
 export const measureDigits = (m: Measure): number => MEASURE_DIGITS[m];
 
-// Commission follows the kind filter (processed by default, clawback on request)
-function measureParts(measure: Measure, filters: Filters): Measure[] {
-  if (measure !== Measure.COMMISSION) return [measure];
-  const kinds = activeIds(filters, Dim.KIND) ?? [CommissionKind.PROCESSED];
-  return kinds.map((k) => KIND_MEASURE[k as CommissionKind]).filter(Boolean);
+// Commission is net of clawbacks; a filter on one kind alone shows that kind as a positive amount
+function measureParts(measure: Measure, filters: Filters): [Measure, number][] {
+  if (measure !== Measure.COMMISSION) return [[measure, 1]];
+  const kind = onlyKind(filters);
+  return kind ? KIND_PARTS[kind] : NET_COMMISSION;
 }
 
 // Filters checked against row keys; kind picks the measure and size only splits withdrawals
@@ -84,8 +95,8 @@ export function dailyValues(
 ): number[] {
   const out = Array.from({ length: Math.max(0, period.end - period.start) }, () => 0);
   if (measure === Measure.MEMBER_TOTAL) return out;
-  for (const part of measureParts(measure, q.filters)) {
-    collect(ds, q, part, period).forEach((v, i) => (out[i] += v));
+  for (const [part, sign] of measureParts(measure, q.filters)) {
+    collect(ds, q, part, period).forEach((v, i) => (out[i] += sign * v));
   }
   return out;
 }

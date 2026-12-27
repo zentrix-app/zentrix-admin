@@ -9,7 +9,7 @@ import { useWizard } from './wizard-context';
 const NEXT_STEPS = [
   'Mục Kết nối: điền SSO nếu còn thiếu, tạo khóa webhook và gửi cho sàn, khai báo địa chỉ sao kê.',
   'Mục Cài đặt sàn: kích hoạt sàn để thành viên đăng nhập được.',
-  'Mục Cây & F0: gán tổng đại lý F0 sau khi người đó đăng nhập lần đầu.'
+  'Mục Cây & F0: F0, F1, F2 tự hiện khi sàn gửi dữ liệu tuyến, bạn không phải nhập gì.'
 ];
 
 export function WizardSuccess() {

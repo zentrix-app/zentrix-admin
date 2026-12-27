@@ -5,12 +5,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { ZNote } from '@/components/zentrix/primitives';
 import { StatStrip } from '@/components/zentrix/stat-strip';
-import { formatDecimal } from '@/lib/decimal';
+import { formatDecimal, subtractDecimal } from '@/lib/decimal';
 import { hasFailed } from '@/lib/query-group';
 import { useSolvency } from '../api/queries';
 import type { SolvencyDto } from '../api/types';
 import { MONEY_UNIT } from '../constants';
-import { shortfall } from '../lib/money';
 
 function Verdict({ data }: { data: SolvencyDto }) {
   if (data.covered) return null;
@@ -22,7 +21,7 @@ function Verdict({ data }: { data: SolvencyDto }) {
       <Icons.alertCircle className='size-4 shrink-0' aria-hidden='true' />
       {data.vaultUsdt === undefined
         ? 'Chưa đọc được số dư vault nên chưa biết có đủ trả cho thành viên hay không.'
-        : `Vault thiếu ${formatDecimal(shortfall(data.vaultUsdt, data.payableUsd))} USDT so với số thành viên có thể rút ngay.`}
+        : `Vault thiếu ${formatDecimal(subtractDecimal(data.payableUsd, data.vaultUsdt))} USDT so với số thành viên có thể rút ngay.`}
     </ZNote>
   );
 }

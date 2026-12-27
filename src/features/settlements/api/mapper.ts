@@ -1,3 +1,4 @@
+import { toRoleShares } from '@/lib/role-shares';
 import type { ReceivableRaw, SettlementRaw, SolvencyRaw } from '@/lib/services/finance.types';
 import { lastUtcDay } from '@/lib/utc-day';
 import {
@@ -15,6 +16,15 @@ export const toSettlement = (raw: SettlementRaw): SettlementDto => ({
   status:
     raw.status === SettlementStatus.RELEASED ? SettlementStatus.RELEASED : SettlementStatus.OPEN,
   expectedUsd: raw.expected_usd,
+  shares: toRoleShares(raw.shares),
+  release:
+    raw.release_usd === undefined
+      ? undefined
+      : {
+          amountUsd: raw.release_usd,
+          alreadyAvailableUsd: raw.already_available_usd ?? '0',
+          recalledUsd: raw.recalled_released_usd ?? '0'
+        },
   paidUsd: raw.paid_usd,
   carriedUsd: raw.carried_usd,
   outstandingUsd: raw.outstanding_usd,

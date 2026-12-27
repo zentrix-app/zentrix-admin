@@ -1,4 +1,4 @@
-// Daily measures; MEMBER_TOTAL is the current headcount
+// Daily measures; MEMBER_TOTAL is the current headcount. COMMISSION rows are before clawback, its totals are net
 export enum Measure {
   COMMISSION = 'commission',
   CLAWBACK = 'clawback',

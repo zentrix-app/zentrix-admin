@@ -119,7 +119,7 @@ export function BillingOverviewCard({
         {first && last && (
           <p className='text-z-muted mt-0.5 text-[11px]'>
             {first.label}–{last.label} · cột {last.label} tạm tính đến {formatReportDay(asOf)} ·
-            chia sẻ doanh thu tính trên hoa hồng đã xử lý
+            chia sẻ doanh thu tính trên hoa hồng đã trừ thu hồi
           </p>
         )}
       </ZCardBody>

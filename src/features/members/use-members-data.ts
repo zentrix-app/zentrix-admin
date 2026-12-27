@@ -62,7 +62,6 @@ export function useMembersData(initialQuery = '') {
 
   return {
     showTenant: scope === ALL_TENANTS,
-    tenants,
     scopedTenant,
     scopeLabel: scopedTenant?.name ?? ALL_TENANTS_LABEL,
     // Unknown while the tenant list is missing, never zero

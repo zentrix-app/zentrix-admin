@@ -1,3 +1,5 @@
+import type { RoleShares } from '@/lib/role-shares';
+
 export enum SettlementStatus {
   OPEN = 'OPEN',
   RELEASED = 'RELEASED'
@@ -11,6 +13,15 @@ export interface SettlementPaymentDto {
   paidAt: string;
 }
 
+// Money that moves to available balances when the settlement is released, and why it may differ from the amount owed
+export interface SettlementReleaseDto {
+  amountUsd: string;
+  // Commission from before the holding step
+  alreadyAvailableUsd: string;
+  // Recalled from money an earlier settlement released
+  recalledUsd: string;
+}
+
 // Money stays decimal strings: what a broker owes is compared exactly
 export interface SettlementDto {
   id: string;
@@ -20,6 +31,9 @@ export interface SettlementDto {
   lastDay: string;
   status: SettlementStatus;
   expectedUsd: string;
+  // Who gets expectedUsd; absent on an older backend, like release
+  shares?: RoleShares;
+  release?: SettlementReleaseDto;
   paidUsd: string;
   // Credit from earlier overpaid settlements, already taken off outstandingUsd
   carriedUsd: string;

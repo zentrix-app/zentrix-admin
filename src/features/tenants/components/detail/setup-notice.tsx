@@ -24,11 +24,9 @@ export function SetupNotice({ tenant }: { tenant: TenantDto }) {
           <Link href={tenantDetailHref(tenant.code, TenantTab.CONNECTIONS)}>Cấu hình SSO</Link>
         </ZButton>
       )}
-      {can(Capability.MANAGE_TREE) && tenant.setupGaps.includes(TenantSetupGap.F0) && (
-        <ZButton asChild variant='primary' size='sm'>
-          <Link href={tenantDetailHref(tenant.code, TenantTab.TREE)}>
-            Gán F0 <Icons.zChevronRight size={14} />
-          </Link>
+      {tenant.setupGaps.includes(TenantSetupGap.F0) && (
+        <ZButton asChild size='sm'>
+          <Link href={tenantDetailHref(tenant.code, TenantTab.TREE)}>Xem Cây & F0</Link>
         </ZButton>
       )}
     </ZCard>

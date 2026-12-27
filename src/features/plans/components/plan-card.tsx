@@ -65,7 +65,7 @@ export function PlanCard({ plan, stats, onEdit, onArchive }: PlanCardProps) {
           <span className={zText.mid}>{formatUsd(plan.monthlyPriceUsd)}</span>{' '}
           <span className={zText.unit}>{PRICE_PERIOD_LABEL}</span>
           <div className='text-z-muted mt-0.5 text-[12px]'>
-            + {formatPercent(plan.revenueSharePct)} chia sẻ doanh thu trên hoa hồng đã xử lý
+            + {formatPercent(plan.revenueSharePct)} chia sẻ doanh thu trên hoa hồng đã trừ thu hồi
           </div>
         </div>
         <div className='text-[13px]'>

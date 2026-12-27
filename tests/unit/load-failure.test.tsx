@@ -28,7 +28,7 @@ import { IngestView } from '@/features/ingest/components/ingest-view';
 import { ReconciliationView } from '@/features/reconciliation/components/reconciliation-view';
 import { SettlementsView } from '@/features/settlements/components/settlements-view';
 import { MembersView } from '@/features/members/components/members-view';
-import { memberKeys, useCreateF0 } from '@/features/members/api/queries';
+import { memberKeys } from '@/features/members/api/queries';
 import { sumCounts } from '@/features/navigation/use-nav-counts';
 import { PlansView } from '@/features/plans/components/plans-view';
 import { statementKeys, usePullStatement } from '@/features/statements/api/queries';
@@ -43,9 +43,9 @@ import { AuditView } from '@/features/team/components/audit-view';
 import { TenantScopeField } from '@/features/team/components/tenant-scope-field';
 import { tenantKeys } from '@/features/tenants/api/queries';
 import { TenantStatus, type TenantDto } from '@/features/tenants/api/types';
-import { SetF0Form } from '@/features/tenants/components/set-f0-form';
 import { StatementsCard } from '@/features/tenants/components/detail/statements-card';
 import { StatusCard } from '@/features/tenants/components/detail/status-card';
+import { TreePanel } from '@/features/tenants/components/detail/tree-panel';
 import { TenantsView } from '@/features/tenants/components/list/tenants-view';
 import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
 import { UsageView } from '@/features/usage/components/usage-view';
@@ -145,7 +145,7 @@ const SCREENS: [string, React.ReactNode, string][] = [
     <AuditFiltersBar key='s' value={{}} onChange={noop} canPickAdmin />,
     'Không tải được danh sách người thao tác'
   ],
-  ['F0 select', <SetF0Form key='s' tenantId='t1' />, 'Không tải được danh sách thành viên'],
+  ['broker tree', <TreePanel key='s' tenant={tenant} />, 'Không tải được dữ liệu tuyến'],
   ['tenant status', <StatusCard key='s' tenant={tenant} />, 'Không đọc được cấu hình SSO'],
   [
     'tenant statements',
@@ -261,11 +261,8 @@ describe('a change', () => {
     expect(await keptFresh(usePullStatement, vars, keys)).toEqual([]);
   });
 
-  it('that releases commission or assigns an F0 reloads the member list', async () => {
-    const keys = [memberKeys.list()];
-    expect(await keptFresh(useReleaseSettlement, 's1', keys)).toEqual([]);
-    const f0 = { tenantId: 't1', userId: 5, referralCode: 'MINH888' };
-    expect(await keptFresh(useCreateF0, f0, keys)).toEqual([]);
+  it('that releases commission reloads the member list', async () => {
+    expect(await keptFresh(useReleaseSettlement, 's1', [memberKeys.list()])).toEqual([]);
   });
 });
 

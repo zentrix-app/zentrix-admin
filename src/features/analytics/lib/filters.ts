@@ -1,4 +1,4 @@
-import { type AnalyticsDataset, Dim } from '../api/types';
+import { type AnalyticsDataset, CommissionKind, Dim } from '../api/types';
 
 // Selected option ids per dimension; a missing or empty list means "all"
 export type Filters = Partial<Record<Dim, string[]>>;
@@ -15,6 +15,12 @@ export const activeIds = (filters: Filters, dim: Dim): string[] | undefined => {
   const ids = filters[dim];
   return ids && ids.length ? ids : undefined;
 };
+
+// The one commission kind the filter leaves; undefined means net, both kinds together
+export function onlyKind(filters: Filters): CommissionKind | undefined {
+  const ids = activeIds(filters, Dim.KIND);
+  return ids?.length === 1 ? Object.values(CommissionKind).find((k) => k === ids[0]) : undefined;
+}
 
 export function selectedTenants(ds: AnalyticsDataset, q: AnalyticsQuery): string[] {
   const ids = activeIds(q.filters, Dim.TENANT);

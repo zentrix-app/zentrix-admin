@@ -5,7 +5,10 @@ import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZCard } from '@/components/zentrix/primitives';
 import { ZSwitch } from '@/components/zentrix/z-switch';
+import { CommissionKind, Dim, Kpi, Measure } from '@/features/analytics/api/types';
 import { formatSpan } from '@/features/analytics/lib/dates';
+import { totalOf } from '@/features/analytics/lib/engine';
+import { onlyKind } from '@/features/analytics/lib/filters';
 import { CHART_PANEL_ID } from '../constants';
 import { formatMeasure } from '../format';
 import { useChartZoom } from '../hooks/use-chart-zoom';
@@ -34,6 +37,16 @@ function Legend({ label, dashed }: { label: string; dashed?: boolean }) {
   );
 }
 
+// "Trước thu hồi 100.00 · thu hồi 10.00" under a net commission figure
+function netParts({ ds, query, cur, kpi }: OverviewModel): string | null {
+  if (kpi !== Kpi.COMMISSION || onlyKind(query.filters)) return null;
+  const gross = { ...query, filters: { ...query.filters, [Dim.KIND]: [CommissionKind.PROCESSED] } };
+  const [before, recalled] = [Measure.COMMISSION, Measure.CLAWBACK].map((m) =>
+    formatMeasure(totalOf(ds, gross, m, cur), m)
+  );
+  return `Đã trừ thu hồi: trước thu hồi ${before} · thu hồi ${recalled} USD`;
+}
+
 interface TrendCardProps {
   model: OverviewModel;
   rows: ChartRow[];
@@ -43,6 +56,7 @@ export function TrendCard({ model, rows }: TrendCardProps) {
   const [compare, setCompare] = React.useState(true);
   const compareId = React.useId();
   const meta = kpiMeta(model.kpi, model.query.filters);
+  const parts = netParts(model);
   const zoom = useChartZoom(rows.length, `${model.kpi}:${model.win.from}`);
   const visible = React.useMemo(
     () => rows.slice(zoom.view[0], zoom.view[1] + 1),
@@ -93,6 +107,7 @@ export function TrendCard({ model, rows }: TrendCardProps) {
         </div>
       </div>
       <div className='px-5 pt-2 pb-4 max-[760px]:px-4'>
+        {parts && <p className='num text-z-muted m-0 text-[11px]'>{parts}</p>}
         <div
           tabIndex={0}
           role='slider'

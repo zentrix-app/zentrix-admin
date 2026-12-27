@@ -7,7 +7,8 @@ const TENANT_REFRESH_MS = 60_000;
 export const tenantKeys = {
   all: ['tenants'] as const,
   list: () => [...tenantKeys.all, 'list'] as const,
-  statements: (tenantId: string) => [...tenantKeys.all, 'statements', tenantId] as const
+  statements: (tenantId: string) => [...tenantKeys.all, 'statements', tenantId] as const,
+  brokerTree: (tenantId: string) => [...tenantKeys.all, 'broker-tree', tenantId] as const
 };
 
 export function useTenants() {
@@ -35,6 +36,15 @@ export function useLatestTenant(tenantId: string) {
 export function useTenant(code: string) {
   const query = useTenants();
   return { ...query, data: query.data?.find((t) => t.code === code) };
+}
+
+// Refreshed together with the tenant figures shown beside it
+export function useBrokerTree(tenantId: string) {
+  return useQuery({
+    queryKey: tenantKeys.brokerTree(tenantId),
+    queryFn: () => tenantService.brokerTree(tenantId),
+    refetchInterval: TENANT_REFRESH_MS
+  });
 }
 
 export function useTenantStatements(tenantId: string | undefined) {

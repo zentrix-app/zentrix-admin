@@ -17,7 +17,7 @@ import { DifferenceTable } from './difference-table';
 
 const MEASURES: { label: string; read: (side: ReconciliationSideDto) => string }[] = [
   { label: 'Số lệnh', read: (s) => String(s.trades) },
-  { label: 'Hoa hồng (USD)', read: (s) => formatDecimal(s.rebateUsd) },
+  { label: 'Sàn trả cho lệnh (USD)', read: (s) => formatDecimal(s.rebateUsd) },
   { label: 'Số khoản thu hồi', read: (s) => String(s.clawbacks) },
   { label: 'Tiền thu hồi (USD)', read: (s) => formatDecimal(s.clawbackUsd) }
 ];

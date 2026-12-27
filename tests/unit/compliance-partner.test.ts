@@ -15,7 +15,6 @@ import { ApiError } from '@/lib/services/base.service';
 import { complianceApi } from '@/lib/services/compliance.service';
 import type { KycRowRaw } from '@/lib/services/compliance.types';
 import type { EmailLogRaw } from '@/lib/services/email.types';
-import { walletService } from '@/lib/services/wallet.service';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -86,6 +85,7 @@ describe('suspended members', () => {
     parent_tenant_user_id: null,
     accounts: [],
     available_balance: '-1',
+    commission_usd: '3.5',
     held_balance: '3.5',
     created_at: '2026-12-01T00:00:00Z'
   } as unknown as AdminMemberRaw;
@@ -95,23 +95,6 @@ describe('suspended members', () => {
     expect([member.status, member.statusReason]).toEqual([MemberStatus.SUSPENDED, 'nghi gian lận']);
     expect(member.heldBalance).toBe(3.5);
     expect(MEMBER_FILTER_PREDICATE[MemberFilter.UNLINKED](member)).toBe(true);
-  });
-});
-
-describe('replacing the F0', () => {
-  it('leaves the code out when the old one is taken over', async () => {
-    const bodies: unknown[] = [];
-    answer((_, init) => {
-      bodies.push(JSON.parse(String(init?.body)));
-      return Response.json({ success: true, data: {} });
-    });
-    const input = { tenantId: 't1', userId: 5, reason: 'nghỉ' };
-    await walletService.replaceF0(input);
-    await walletService.replaceF0({ ...input, referralCode: 'TU99' });
-    expect(bodies).toEqual([
-      { tenant_id: 't1', new_user_id: 5, reason: 'nghỉ' },
-      { tenant_id: 't1', new_user_id: 5, referral_code: 'TU99', reason: 'nghỉ' }
-    ]);
   });
 });
 

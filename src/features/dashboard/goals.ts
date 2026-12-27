@@ -1,6 +1,6 @@
-import { Dim, GoalFact, Measure } from '@/features/analytics/api/types';
+import { CommissionKind, Dim, GoalFact, Measure } from '@/features/analytics/api/types';
 import { goalTotal, totalOf } from '@/features/analytics/lib/engine';
-import { selectedTenants, withoutDim } from '@/features/analytics/lib/filters';
+import { selectedTenants } from '@/features/analytics/lib/filters';
 import { StatementStatus } from '@/features/tenants/api/types';
 import type { OverviewModel } from './hooks/use-overview-data';
 
@@ -45,10 +45,10 @@ export function computeGoals(model: OverviewModel): Goal[] {
     goalTotal(ds, query, GoalFact.WD_CONFIRMED, cur)
   );
 
-  const noKind = { ...query, filters: withoutDim(query.filters, Dim.KIND) };
+  const gross = { ...query, filters: { ...query.filters, [Dim.KIND]: [CommissionKind.PROCESSED] } };
   const clawback = ratioOf(
-    totalOf(ds, noKind, Measure.CLAWBACK, cur),
-    totalOf(ds, noKind, Measure.COMMISSION, cur)
+    totalOf(ds, gross, Measure.CLAWBACK, cur),
+    totalOf(ds, gross, Measure.COMMISSION, cur)
   );
 
   return [
@@ -78,7 +78,7 @@ export function computeGoals(model: OverviewModel): Goal[] {
     },
     {
       key: 'clawback',
-      label: 'Thu hồi / hoa hồng',
+      label: 'Thu hồi / hoa hồng trước thu hồi',
       target: `mục tiêu ≤ ${CLAWBACK_CAP * PERCENT}%`,
       value: pct(clawback),
       met: clawback <= CLAWBACK_CAP,

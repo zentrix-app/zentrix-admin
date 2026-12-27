@@ -32,6 +32,17 @@ export const MEMBER_STATUS_META: Record<MemberStatus, { tone: ZTone; label: stri
   [MemberStatus.UNLINKED]: { tone: 'warn', label: 'Chưa liên kết' }
 };
 
+const NOT_SIGNED_IN_META = { tone: 'neu', label: 'Chưa đăng nhập' } as const;
+
+// "Hoạt động" says nothing about somebody who never signed in; every other state shows beside it
+export function memberStates(member: MemberDto): { tone: ZTone; label: string }[] {
+  const status = MEMBER_STATUS_META[member.status];
+  if (member.signedIn) return [status];
+  return member.status === MemberStatus.ACTIVE
+    ? [NOT_SIGNED_IN_META]
+    : [status, NOT_SIGNED_IN_META];
+}
+
 export const MEMBER_LEVEL_TONE: Record<MemberLevel, ZTone> = {
   [MemberLevel.F0]: 'pri',
   [MemberLevel.F1]: 'neu',
@@ -42,7 +53,8 @@ export const MEMBER_LEVEL_TONE: Record<MemberLevel, ZTone> = {
 export const PERIOD_LABEL = 'tháng này';
 export const ALL_TENANTS_LABEL = 'Tất cả sàn';
 export const EMPTY_CELL = '—';
-export const SEARCH_PLACEHOLDER = 'Tên, email, mã giới thiệu, tài khoản MT';
+export const NO_AGENT_LABEL = 'Chưa có đại lý (theo dữ liệu sàn)';
+export const SEARCH_PLACEHOLDER = 'Tên, email, mã khách, tài khoản MT';
 // Prefills the search, e.g. from the agent panel's "Lọc theo đại lý này"
 export const QUERY_PARAM = 'q';
 
@@ -52,7 +64,7 @@ export const CSV_HEADER = [
   'Email',
   'Cấp',
   'Cấp trên',
-  'Mã giới thiệu',
+  'Mã khách bên sàn',
   'Tài khoản MT',
   'Lot tháng',
   'Vào cây',
@@ -85,8 +97,8 @@ export function matchesMember(member: MemberDto, query: string): boolean {
   if (!q) return true;
   const haystack = [
     member.name,
-    member.email,
-    member.referralCode ?? '',
+    member.email ?? '',
+    member.clientId ?? '',
     member.uplineName ?? '',
     ...member.mtAccounts
   ];

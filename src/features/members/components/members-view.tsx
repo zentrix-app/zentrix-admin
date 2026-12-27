@@ -4,13 +4,11 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
-import { cn } from '@/lib/utils';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { MemberDto } from '../api/types';
-import { CSV_HEADER, MEMBER_STATUS_META } from '../constants';
+import { CSV_HEADER, memberStates } from '../constants';
 import { useMembersData } from '../use-members-data';
 import { downloadCsv } from '@/lib/csv';
-import { BranchTransferCard } from './branch-transfer-card';
 import { MembersTable } from './members-table';
 import { UnownedMtCard } from './unowned-mt-card';
 
@@ -20,23 +18,25 @@ const CSV_FILENAME = 'zentrix-thanh-vien.csv';
 const LAYOUT = {
   scoped: {
     table: 'col-span-12 min-[1600px]:col-span-8',
-    side: 'min-[1600px]:col-span-4 min-[1600px]:grid-cols-1'
+    side: 'col-span-12 min-[1600px]:col-span-4'
   },
-  all: { table: 'col-span-12', side: '' }
+  all: { table: 'col-span-12', side: 'col-span-12' }
 } as const;
 
 function exportMembers(rows: MemberDto[], tenantName: (code: string) => string) {
   const data = rows.map((m) => [
     tenantName(m.tenantCode),
     m.name,
-    m.email,
+    m.email ?? '',
     m.level,
     m.uplineName ?? '',
-    m.referralCode ?? '',
+    m.clientId ?? '',
     m.mtAccounts.join(' '),
     m.monthLots,
     m.joinedAt ?? '',
-    MEMBER_STATUS_META[m.status].label
+    memberStates(m)
+      .map((state) => state.label)
+      .join(', ')
   ]);
   downloadCsv(CSV_FILENAME, CSV_HEADER, data);
 }
@@ -84,19 +84,12 @@ export function MembersView({ initialQuery }: { initialQuery?: string }) {
             className={layout.table}
           />
         )}
-        <div
-          className={cn(
-            'col-span-12 grid min-w-0 content-start items-start gap-5 max-[760px]:gap-3.5 min-[761px]:grid-cols-2',
-            layout.side
-          )}
-        >
-          <UnownedMtCard
-            query={data.unowned}
-            accounts={data.accounts}
-            tenantName={data.scopedTenant?.name}
-          />
-          <BranchTransferCard tenants={data.tenants} tenantId={data.scopedTenant?.id} />
-        </div>
+        <UnownedMtCard
+          query={data.unowned}
+          accounts={data.accounts}
+          tenantName={data.scopedTenant?.name}
+          className={layout.side}
+        />
       </ZGrid>
     </PageContainer>
   );

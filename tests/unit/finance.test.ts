@@ -9,6 +9,7 @@ import { toReconciliation } from '@/features/reconciliation/api/service';
 import { toSettlement } from '@/features/settlements/api/mapper';
 import { SettlementStatus } from '@/features/settlements/api/types';
 import { canDelete, canRelease, centsToCover } from '@/features/settlements/lib/money';
+import { releaseNote } from '@/features/settlements/lib/release-note';
 import { paymentSchema } from '@/features/settlements/lib/schema';
 import { submissionService } from '@/features/statements/api/submission-service';
 import { FilePicker } from '@/features/statements/components/file-picker';
@@ -94,6 +95,27 @@ describe('settlement money', () => {
     expect(canDelete(s)).toBe(true);
     const payment = { id: 'p', amountUsd: '1', reference: 'r', note: '', paidAt: s.createdAt };
     expect(canDelete({ ...s, payments: [payment] })).toBe(false);
+  });
+});
+
+describe('settlement release', () => {
+  const note = (over: Partial<SettlementRaw>) =>
+    releaseNote(toSettlement({ ...settlement, ...over }));
+
+  it('is explained only when members get another amount than the broker owes', () => {
+    expect(note({})).toBeUndefined();
+    expect(note({ expected_usd: '100', release_usd: '100.000000' })).toBeUndefined();
+    const recalled = note({ expected_usd: '80', release_usd: '100', recalled_released_usd: '20' });
+    expect(recalled).toContain('chuyển 100.00 USD');
+    expect(recalled).toContain('20.00 là tiền thu hồi');
+    const old = note({
+      status: 'RELEASED',
+      expected_usd: '5480',
+      release_usd: '800',
+      already_available_usd: '4680'
+    });
+    expect(old).toContain('Đã chuyển 800.00 USD');
+    expect(old).toContain('4,680.00 là hoa hồng cũ');
   });
 });
 

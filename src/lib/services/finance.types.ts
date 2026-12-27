@@ -1,5 +1,5 @@
 // Raw settlement, reconciliation, refused-data and notice payloads; money is decimal strings
-import type { Decimal } from './admin.types';
+import type { Decimal, RoleSharesRaw } from './admin.types';
 
 export interface SettlementPaymentRaw {
   id: string;
@@ -18,6 +18,12 @@ export interface SettlementRaw {
   cutoff: string;
   status: string;
   expected_usd: Decimal;
+  // This and the next three are missing from a backend without the breakdown
+  shares?: RoleSharesRaw;
+  // What reaches available balances: expected - already_available + recalled_released
+  release_usd?: Decimal;
+  already_available_usd?: Decimal;
+  recalled_released_usd?: Decimal;
   paid_usd: Decimal;
   // Credit from earlier overpaid settlements, already taken off outstanding_usd
   carried_usd: Decimal;

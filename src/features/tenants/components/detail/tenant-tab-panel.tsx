@@ -4,6 +4,7 @@ import { DevelopersPanel } from '@/features/developers/components/developers-pan
 import type { QueryLike } from '@/lib/query-group';
 import type { TenantDto, TenantStatementDto } from '../../api/types';
 import { TenantTab } from '../../routes';
+import { CommissionCard } from './commission-card';
 import { ConnectionCard } from './connection-card';
 import { ConnectionPanel } from './connection-panel';
 import { F0Card } from './f0-card';
@@ -30,6 +31,11 @@ const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
         <div className={zSpan(4)}>
           <F0Card tenant={tenant} />
         </div>
+        {tenant.commission30d && (
+          <div className={zSpan(12)}>
+            <CommissionCard commission={tenant.commission30d} />
+          </div>
+        )}
         <div className={zSpan(12)}>
           <StatementsCard tenant={tenant} statements={statements} query={statementsQuery} />
         </div>

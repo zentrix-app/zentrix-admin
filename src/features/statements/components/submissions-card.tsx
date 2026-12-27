@@ -96,7 +96,7 @@ export function SubmissionsCard({ tenants, canReview }: SubmissionsCardProps) {
           open
           onOpenChange={(open) => !open && close()}
           title={`Duyệt sao kê ${day} của ${names.get(ask.row.tenantId) ?? ''}?`}
-          description={`${ask.row.tradeCount} lệnh, hoa hồng ${formatDecimal(ask.row.rebateUsd)} USD và ${ask.row.clawbackCount} khoản thu hồi ${formatDecimal(ask.row.clawbackUsd)} USD sẽ được ghi nhận ngay. Dòng đã nhận từ trước không tính lại.`}
+          description={`${ask.row.tradeCount} lệnh, sàn trả ${formatDecimal(ask.row.rebateUsd)} USD và ${ask.row.clawbackCount} khoản thu hồi ${formatDecimal(ask.row.clawbackUsd)} USD sẽ được ghi nhận ngay. Dòng đã nhận từ trước không tính lại.`}
           confirmLabel='Duyệt sao kê'
           pending={approve.isPending}
           onConfirm={() => void runApprove(ask.row)}

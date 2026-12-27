@@ -2,7 +2,7 @@ import { ZAvatar, ZButton, ZPill, ZTd, ZTenantMark } from '@/components/zentrix/
 import { TenantDto } from '@/features/tenants/api/types';
 import { formatAmount } from '@/lib/format-number';
 import { MemberStatus, type MemberDto } from '../api/types';
-import { EMPTY_CELL, MEMBER_LEVEL_TONE, MEMBER_STATUS_META, formatDate } from '../constants';
+import { EMPTY_CELL, MEMBER_LEVEL_TONE, formatDate, memberStates } from '../constants';
 
 interface MemberRowProps {
   member: MemberDto;
@@ -12,7 +12,6 @@ interface MemberRowProps {
 }
 
 export function MemberRow({ member, tenant, onView }: MemberRowProps) {
-  const status = MEMBER_STATUS_META[member.status];
   return (
     <tr>
       <ZTd>
@@ -37,10 +36,15 @@ export function MemberRow({ member, tenant, onView }: MemberRowProps) {
       <ZTd className='num text-z-muted'>{formatDate(member.joinedAt)}</ZTd>
       <ZTd>
         <span className='flex flex-wrap gap-1.5'>
-          <span title={member.status === MemberStatus.SUSPENDED ? member.statusReason : undefined}>
-            <ZPill tone={status.tone} dot>
-              {status.label}
-            </ZPill>
+          <span
+            className='flex flex-wrap gap-1.5'
+            title={member.status === MemberStatus.SUSPENDED ? member.statusReason : undefined}
+          >
+            {memberStates(member).map((state) => (
+              <ZPill key={state.label} tone={state.tone} dot>
+                {state.label}
+              </ZPill>
+            ))}
           </span>
           {member.walletFrozen && (
             <span title={member.frozenReason}>

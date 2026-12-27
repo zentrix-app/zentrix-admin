@@ -11,6 +11,17 @@ export enum MemberStatus {
   UNLINKED = 'UNLINKED'
 }
 
+// All-time commission as decimal strings: gross - recalled = net = held + released
+export interface MemberCommissionDto {
+  net: string;
+  held: string;
+  released: string;
+  withdrawn: string;
+  // Absent on a backend that does not report the recalled amount
+  gross?: string;
+  recalled?: string;
+}
+
 export interface MemberDto {
   id: string;
   tenantId: string;
@@ -22,21 +33,24 @@ export interface MemberDto {
   // Joined the broker but no F1 has them yet
   unlinked: boolean;
   uplineName?: string;
-  email: string;
-  referralCode?: string;
+  // Absent until the member signs in to Zentrix
+  email?: string;
+  // The broker's own id of this client
+  clientId?: string;
+  // False: placed in the tree by the broker, never logged in; commission waits in the wallet
+  signedIn: boolean;
   mtAccounts: string[];
   // Traded lots in the current month
   monthLots: number;
   totalLots: number;
   trades: number;
-  // Commission this member received, net of clawbacks
-  commissionUsd: number;
+  commission: MemberCommissionDto;
   availableBalance: number;
   pendingBalance: number;
   heldBalance: number;
   totalWithdrawn: number;
   lastTradeAt?: string;
-  // Date the member joined the referral tree (YYYY-MM-DD)
+  // Date the member joined the tree (YYYY-MM-DD)
   joinedAt?: string;
   status: MemberStatus;
   // Kept after the member is active again, so read it together with the status

@@ -24,7 +24,7 @@ export function SubmissionsTable(props: SubmissionsTableProps) {
             Lệnh
           </ZTh>
           <ZTh align='right' className='max-[760px]:hidden'>
-            Hoa hồng (USD)
+            Sàn trả cho lệnh (USD)
           </ZTh>
           <ZTh align='right' className='max-[760px]:hidden'>
             Thu hồi (USD)

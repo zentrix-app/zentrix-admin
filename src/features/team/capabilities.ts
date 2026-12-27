@@ -8,7 +8,7 @@ export enum Capability {
   SUBMIT_STATEMENT = 'SUBMIT_STATEMENT',
   // Approve, reject, confirm or refund a withdrawal, and recheck its payout
   SETTLE_WITHDRAWAL = 'SETTLE_WITHDRAWAL',
-  // Balance, ledger and downline tree of one member
+  // Balance and ledger of one member
   VIEW_WALLET = 'VIEW_WALLET',
   // Freeze a wallet, suspend a member
   MANAGE_MEMBER = 'MANAGE_MEMBER',
@@ -26,8 +26,6 @@ export enum Capability {
   MANAGE_SETTLEMENT = 'MANAGE_SETTLEMENT',
   VIEW_SOLVENCY = 'VIEW_SOLVENCY',
   ADJUST_BALANCE = 'ADJUST_BALANCE',
-  // Assign or replace the F0, move a branch
-  MANAGE_TREE = 'MANAGE_TREE',
   // Add tenants, change their status, connection, billing email and partner API
   MANAGE_TENANT = 'MANAGE_TENANT',
   MANAGE_BILLING = 'MANAGE_BILLING',

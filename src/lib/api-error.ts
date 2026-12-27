@@ -28,7 +28,7 @@ export function apiErrorMessage(
 // Same, for an API that names its refusals with stable codes; other failures keep the wording per status
 export const codedErrorText =
   (reasons: ReadonlyMap<string, string>) =>
-  (err: unknown, fallback: string, overrides?: Partial<Record<number, string>>): string => {
+  (err: unknown, fallback: string): string => {
     const reason = err instanceof ApiError && err.code ? reasons.get(err.code) : undefined;
-    return reason ? `${fallback}: ${reason}` : apiErrorMessage(err, fallback, overrides);
+    return reason ? `${fallback}: ${reason}` : apiErrorMessage(err, fallback);
   };

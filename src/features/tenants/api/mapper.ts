@@ -1,7 +1,8 @@
 import { StatementSource } from '@/features/statements/types';
 import type { AdminStatementRaw, AdminTenantRaw } from '@/lib/services/admin.types';
-import { initialsOf, num, toneOf } from '@/lib/identity';
+import { initialsOf, num, realEmail, toneOf } from '@/lib/identity';
 import { hoursSince, timeAgo } from '@/lib/relative-time';
+import { toRoleShares } from '@/lib/role-shares';
 import { formatDayMonth, markInitial } from '../utils/format';
 import {
   HealthLevel,
@@ -82,6 +83,7 @@ function statusOf(raw: AdminTenantRaw, gaps: TenantSetupGap[]): TenantStatus {
 
 export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantDto {
   const gaps = setupGaps(raw);
+  const shares = toRoleShares(raw.window.shares);
   return {
     id: raw.id,
     code: raw.code,
@@ -103,6 +105,12 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     partnerClientCount: raw.partner_clients,
     monthCommissionUsd: num(raw.window.month_commission_usd),
     commission30dUsd: num(raw.window.commission_usd),
+    commission30d: shares && {
+      net: raw.window.commission_usd,
+      gross: raw.window.rebate_usd,
+      recalled: raw.window.clawback_usd,
+      shares
+    },
     trades30d: raw.window.trades,
     lots30d: num(raw.window.lots),
     clawback30dUsd: num(raw.window.clawback_usd),
@@ -118,13 +126,11 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
       ? {
           name: raw.f0.name,
           initials: initialsOf(raw.f0.name),
-          email: raw.f0.email,
-          referralCode: raw.f0.referral_code ?? '',
+          email: realEmail(raw.f0.email),
           brokerClientId: raw.f0.client_id,
           since: raw.f0.since
         }
-      : undefined,
-    f0TenantUserId: raw.f0?.tenant_user_id
+      : undefined
   };
 }
 

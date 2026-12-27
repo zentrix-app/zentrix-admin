@@ -1,6 +1,13 @@
 // Raw /api/v1/admin/* payloads (backend-go admin-svc); money and lots are decimal strings
 export type Decimal = string;
 
+// Net commission by role in the trade; the three parts add up to the amount beside them
+export interface RoleSharesRaw {
+  f0_usd: Decimal;
+  f1_usd: Decimal;
+  f2_usd: Decimal;
+}
+
 // Status, role and source fields stay plain strings: they are unvalidated wire values that each mapper normalizes to its domain enum
 
 export interface AdminTenantRaw {
@@ -21,7 +28,6 @@ export interface AdminTenantRaw {
     client_id: string;
     name: string;
     email: string;
-    referral_code: string | null;
     since: string;
   } | null;
   last_trade_received_at: string | null;
@@ -33,6 +39,8 @@ export interface AdminTenantRaw {
     rebate_usd: Decimal;
     clawback_usd: Decimal;
     commission_usd: Decimal;
+    // Missing from a backend without the breakdown
+    shares?: RoleSharesRaw;
     month_commission_usd: Decimal;
   };
   withdrawals_in_review: number;
@@ -42,6 +50,25 @@ export interface AdminTenantRaw {
   withdrawals_in_progress_amount: Decimal;
 }
 
+// F0/F1/F2 positions as the broker reported them
+export interface AdminBrokerTreeRaw {
+  // Null: this broker does not send the tree yet
+  last_reported_at: string | null;
+  clients_total: number;
+  in_tree: number;
+  not_signed_in: number;
+  problems:
+    | {
+        client_id: string;
+        name?: string | null;
+        tier?: string | null;
+        parent_client_id?: string | null;
+        problem?: string | null;
+        reported_at?: string | null;
+      }[]
+    | null;
+}
+
 export interface AdminMemberRaw {
   tenant_user_id: string;
   tenant_id: string;
@@ -49,9 +76,12 @@ export interface AdminMemberRaw {
   user_id: number;
   name: string;
   email: string;
+  // The broker's own id of this client
+  client_id?: string;
+  // False: placed by the broker, never logged in to Zentrix; missing from an older backend
+  signed_in?: boolean;
   role: string;
   status: string;
-  referral_code: string | null;
   parent_tenant_user_id: string | null;
   parent_name: string | null;
   linked_at: string | null;
@@ -61,7 +91,10 @@ export interface AdminMemberRaw {
   lots: Decimal;
   month_lots: Decimal;
   rebate_usd: Decimal;
+  // Net of commission_recalled_usd, held_balance included
   commission_usd: Decimal;
+  // Missing from an older backend
+  commission_recalled_usd?: Decimal;
   available_balance: Decimal;
   pending_balance: Decimal;
   held_balance: Decimal;
@@ -156,7 +189,6 @@ export interface AdminAgentRaw {
   tenant_code: string;
   name: string;
   email: string;
-  referral_code: string | null;
   joined_at: string;
   traders: number;
   active_traders: number;

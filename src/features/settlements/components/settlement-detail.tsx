@@ -1,10 +1,12 @@
 import { ZCard, ZCardBody, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
+import { RoleSplit } from '@/components/zentrix/role-split';
 import { formatDecimal } from '@/lib/decimal';
 import { formatReportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
-import type { SettlementDto, SettlementPaymentDto } from '../api/types';
+import { SettlementStatus, type SettlementDto, type SettlementPaymentDto } from '../api/types';
 import { MONEY_UNIT, settlementMeta } from '../constants';
 import { isPositive } from '../lib/money';
+import { releaseNote } from '../lib/release-note';
 import { SettlementActions } from './settlement-actions';
 
 function Payments({ payments }: { payments: SettlementPaymentDto[] }) {
@@ -28,6 +30,27 @@ function Payments({ payments }: { payments: SettlementPaymentDto[] }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// Who the broker's money goes to, and what reaches the members' wallets
+function Shares({ settlement: s }: { settlement: SettlementDto }) {
+  if (!s.shares) return null;
+  const note = releaseNote(s);
+  return (
+    <section aria-label='Tiền của kỳ chia cho ai' className='text-[12px]'>
+      <h3 className='m-0 mb-2 text-[13px] font-semibold'>
+        {formatDecimal(s.expectedUsd)} {MONEY_UNIT} chia cho ai
+      </h3>
+      <RoleSplit shares={s.shares} />
+      {s.release && (
+        <ZKv
+          label={s.status === SettlementStatus.RELEASED ? 'Đã vào ví' : 'Vào ví khi giải ngân'}
+          value={formatDecimal(s.release.amountUsd)}
+        />
+      )}
+      {note && <p className='text-z-muted m-0 text-[11px]'>{note}</p>}
     </section>
   );
 }
@@ -70,6 +93,7 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
           <ZKv label='Thu hồi' value={s.clawbackCount} />
           {s.releasedAt && <ZKv label='Giải ngân ngày' value={formatReportDay(s.releasedAt)} />}
         </div>
+        <Shares settlement={s} />
         {s.note && <p className='text-z-text2 m-0 text-[12px] break-words'>Ghi chú: {s.note}</p>}
         <Payments payments={s.payments} />
         {canManage && <SettlementActions settlement={s} tenantName={tenantName} />}

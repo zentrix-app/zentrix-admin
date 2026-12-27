@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { toAgent } from '@/features/agents/api/mapper';
-import { formatRate } from '@/features/agents/utils';
+import { r1Text, r2Text } from '@/features/agents/utils';
 import {
   canOverrideCheck,
   classifySettleError,
@@ -165,7 +165,7 @@ describe('settle errors', () => {
 });
 
 describe('absent rates', () => {
-  it('shows a dash instead of a default', () => {
+  it('say who keeps the money instead of showing a default', () => {
     const raw = {
       name: 'A B',
       tenant_user_id: 'u',
@@ -174,7 +174,10 @@ describe('absent rates', () => {
       r1: null
     };
     const agent = toAgent(raw as unknown as AdminAgentRaw);
-    expect([formatRate(agent.r1Pct), formatRate(agent.r2Pct)]).toEqual(['—', '—']);
+    expect([r1Text(agent.r1Pct), r2Text(agent.r2Pct)]).toEqual([
+      'Chưa đặt, F0 giữ 100%',
+      'Chưa đặt, F1 giữ cả phần của nhánh'
+    ]);
   });
 });
 

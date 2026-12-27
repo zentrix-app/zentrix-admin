@@ -13,7 +13,7 @@ export interface KpiMeta {
 
 export const KPI_META: Record<Kpi, KpiMeta> = {
   [Kpi.COMMISSION]: {
-    label: 'Hoa hồng xử lý',
+    label: 'Hoa hồng',
     short: 'Hoa hồng',
     unit: 'USD',
     valueMeasure: Measure.COMMISSION,
@@ -46,16 +46,18 @@ export const KPI_META: Record<Kpi, KpiMeta> = {
   }
 };
 
-// Commission KPI when only clawbacks are selected
-export const CLAWBACK_META: Pick<KpiMeta, 'label' | 'short'> = {
-  label: 'Hoa hồng thu hồi',
-  short: 'Thu hồi'
+// Commission KPI when only one kind is selected; plain "Hoa hồng" always means net of clawbacks
+export const KIND_META: Record<CommissionKind, Pick<KpiMeta, 'label' | 'short'>> = {
+  [CommissionKind.PROCESSED]: { label: 'Hoa hồng trước thu hồi', short: 'Trước thu hồi' },
+  [CommissionKind.CLAWBACK]: { label: 'Hoa hồng thu hồi', short: 'Thu hồi' }
 };
+
+export const BRANCH_TOTAL_LABEL = 'cả nhánh';
 
 export const KPI_ORDER = Object.values(Kpi);
 
 export const MEASURE_LABEL: Record<Measure, string> = {
-  [Measure.COMMISSION]: 'Hoa hồng xử lý',
+  [Measure.COMMISSION]: 'Hoa hồng',
   [Measure.CLAWBACK]: 'Thu hồi',
   [Measure.LOT]: 'Lot',
   [Measure.TRADES]: 'Lệnh đóng',
@@ -112,9 +114,6 @@ export const DIM_VALUE_MEASURE: Partial<Record<Dim, Measure>> = {
   [Dim.WD_SIZE]: Measure.WD_AMOUNT,
   [Dim.KIND]: Measure.COMMISSION
 };
-
-export const isClawbackOnly = (kinds: string[] | undefined): boolean =>
-  !!kinds && kinds.length === 1 && kinds[0] === CommissionKind.CLAWBACK;
 
 export const OVERVIEW_TITLE = 'Tổng quan nền tảng';
 export const ALL_TENANTS_LABEL = 'Tất cả sàn';

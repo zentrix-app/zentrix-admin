@@ -14,10 +14,12 @@ import { MemberStatus, type MemberDto } from '../api/types';
 import {
   EMPTY_CELL,
   MEMBER_LEVEL_TONE,
-  MEMBER_STATUS_META,
+  NO_AGENT_LABEL,
   PERIOD_LABEL,
-  formatDate
+  formatDate,
+  memberStates
 } from '../constants';
+import { MemberCommission } from './member-commission';
 import { MemberStatusAction } from './member-status-action';
 import { MemberWalletPanel } from './member-wallet-panel';
 
@@ -41,7 +43,7 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                   <ZPill tone={MEMBER_LEVEL_TONE[member.level]}>{member.level}</ZPill>
                 </SheetTitle>
                 <SheetDescription className='text-z-muted truncate text-[12px]'>
-                  {member.email}
+                  {member.email ?? 'Có email sau khi đăng nhập lần đầu'}
                 </SheetDescription>
               </div>
             </SheetHeader>
@@ -50,9 +52,13 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
               <ZKv
                 label='Trạng thái'
                 value={
-                  <ZPill tone={MEMBER_STATUS_META[member.status].tone} dot>
-                    {MEMBER_STATUS_META[member.status].label}
-                  </ZPill>
+                  <span className='flex flex-wrap justify-end gap-1.5'>
+                    {memberStates(member).map((state) => (
+                      <ZPill key={state.label} tone={state.tone} dot>
+                        {state.label}
+                      </ZPill>
+                    ))}
+                  </span>
                 }
               />
               {member.status === MemberStatus.SUSPENDED && member.statusReason && (
@@ -61,10 +67,17 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                   value={<span className='block text-right'>{member.statusReason}</span>}
                 />
               )}
-              <ZKv label='Cấp trên' value={member.uplineName ?? EMPTY_CELL} />
               <ZKv
-                label='Mã giới thiệu'
-                value={<span className={zText.mono}>{member.referralCode ?? EMPTY_CELL}</span>}
+                label='Cấp trên'
+                value={member.unlinked ? NO_AGENT_LABEL : (member.uplineName ?? EMPTY_CELL)}
+              />
+              <ZKv
+                label='Mã khách bên sàn'
+                value={
+                  <span className={cn(zText.mono, 'break-all')}>
+                    {member.clientId ?? EMPTY_CELL}
+                  </span>
+                }
               />
               <ZKv
                 label='Tài khoản MT'
@@ -79,13 +92,13 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                 label='Tổng lot · lệnh'
                 value={`${formatAmount(member.totalLots)} · ${member.trades} lệnh`}
               />
-              <ZKv label='Hoa hồng đã nhận' value={`${formatAmount(member.commissionUsd)} USD`} />
               <ZKv
                 label='Lệnh gần nhất'
                 value={member.lastTradeAt ? formatDate(member.lastTradeAt) : EMPTY_CELL}
               />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
+            <MemberCommission commission={member.commission} />
             <MemberStatusAction key={`status-${member.id}`} member={member} />
             <MemberWalletPanel key={`wallet-${member.id}`} member={member} />
           </>

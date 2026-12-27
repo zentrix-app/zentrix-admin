@@ -23,7 +23,7 @@ export function AgentsToolbar({ table }: { table: AgentsTableState }) {
         value={table.query}
         onValueChange={table.setQuery}
         label='Tìm đại lý'
-        placeholder='Tìm đại lý, mã giới thiệu'
+        placeholder='Tìm theo tên đại lý'
         className='max-w-[360px] flex-[1_1_240px]'
       />
       <span className='text-z-muted text-[11px]' aria-live='polite'>

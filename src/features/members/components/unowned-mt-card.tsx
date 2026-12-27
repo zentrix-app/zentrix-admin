@@ -11,33 +11,40 @@ interface UnownedMtCardProps {
   accounts: UnownedMtAccountDto[];
   // Current scoped tenant; generic copy when every tenant is in scope
   tenantName?: string;
+  className?: string;
 }
 
 const lastTradeLabel = (a: UnownedMtAccountDto): string =>
   a.lastTradeAt ? `lệnh gần nhất ${formatShortDate(a.lastTradeAt)}` : 'chưa có lệnh';
 
-export function UnownedMtCard({ query, accounts, tenantName }: UnownedMtCardProps) {
+// As many columns as the card is wide: it sits beside the table or takes the full row below it
+const LIST_CLASS =
+  'grid gap-x-10 @2xl:grid-cols-2 @2xl:[&>:nth-child(2)]:border-t-0 @5xl:grid-cols-3 @5xl:[&>:nth-child(3)]:border-t-0';
+
+export function UnownedMtCard({ query, accounts, tenantName, className }: UnownedMtCardProps) {
   return (
-    <ZCard aria-label='Tài khoản MT chưa có chủ'>
+    <ZCard aria-label='Tài khoản MT chưa có chủ' className={cn('self-start', className)}>
       <ZCardHeader
         title='Tài khoản MT chưa có chủ'
         action={!query.error && <ZPill tone='warn'>{accounts.length}</ZPill>}
       />
-      <ZCardBody className='gap-1.5'>
-        {accounts.map((a) => (
-          <ZKv
-            key={a.account}
-            label={
-              <span className='text-z-fg'>
-                <span className={cn(zText.mono, 'font-bold')}>{a.account}</span>
-                <span className='text-z-muted block text-[11px]'>
-                  {a.platform} · {lastTradeLabel(a)}
+      <ZCardBody className='@container gap-1.5'>
+        <div className={LIST_CLASS}>
+          {accounts.map((a) => (
+            <ZKv
+              key={a.account}
+              label={
+                <span className='text-z-fg'>
+                  <span className={cn(zText.mono, 'font-bold')}>{a.account}</span>
+                  <span className='text-z-muted block text-[11px]'>
+                    {a.platform} · {lastTradeLabel(a)}
+                  </span>
                 </span>
-              </span>
-            }
-            value={<span className='text-[12px]'>{formatAmount(a.monthLots)}</span>}
-          />
-        ))}
+              }
+              value={<span className='text-[12px]'>{formatAmount(a.monthLots)}</span>}
+            />
+          ))}
+        </div>
         {!!query.error && (
           <LoadError title='Không tải được tài khoản MT chưa có chủ' query={query} />
         )}
@@ -45,7 +52,8 @@ export function UnownedMtCard({ query, accounts, tenantName }: UnownedMtCardProp
           <p className='text-z-muted py-2 text-[12px]'>Mọi tài khoản MT đều đã có chủ.</p>
         )}
         <p className='text-z-muted mt-1.5 text-[11px]'>
-          F0 đang giữ 100%. Tự gắn chủ khi khách đăng nhập bằng tài khoản {tenantName ?? 'sàn'}.
+          F0 đang giữ 100%. Tự gắn chủ khi {tenantName ?? 'sàn'} báo khách đó trong cây và có lệnh
+          mới, hoặc khi khách đăng nhập.
         </p>
       </ZCardBody>
     </ZCard>

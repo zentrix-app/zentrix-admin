@@ -20,9 +20,6 @@ export const exceeds = (amount: string, limit: string): boolean => {
 
 export const isPositive = (amount: string): boolean => micro(amount) > ZERO_MICRO;
 
-export const shortfall = (have: string, need: string): string =>
-  fromMicro(micro(need) - micro(have));
-
 // Nothing is left to pay after a clawback or a credit; an unreadable amount never releases
 export const canRelease = (s: SettlementDto): boolean => {
   const outstanding = toMicro(s.outstandingUsd);

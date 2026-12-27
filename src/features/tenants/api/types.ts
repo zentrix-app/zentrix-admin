@@ -1,4 +1,5 @@
 import { StatementSource } from '@/features/statements/types';
+import type { RoleShares } from '@/lib/role-shares';
 
 export enum TenantStatus {
   ACTIVE = 'ACTIVE',
@@ -39,10 +40,18 @@ export interface TenantSignal {
 export interface TenantF0Dto {
   name: string;
   initials: string;
-  email: string;
-  referralCode: string;
+  // Absent until this person signs in to Zentrix
+  email?: string;
   brokerClientId: string;
   since: string;
+}
+
+// Rolling 30-day commission as decimal strings: net = gross - recalled = the three shares
+export interface TenantCommissionDto {
+  net: string;
+  gross: string;
+  recalled: string;
+  shares: RoleShares;
 }
 
 // Broker tenant as admin-svc reports it; every figure comes from the backend
@@ -72,6 +81,8 @@ export interface TenantDto {
   monthCommissionUsd: number;
   // Rolling 30-day figures
   commission30dUsd: number;
+  // Absent on a backend without the breakdown
+  commission30d?: TenantCommissionDto;
   trades30d: number;
   lots30d: number;
   clawback30dUsd: number;
@@ -84,20 +95,11 @@ export interface TenantDto {
   webhook: TenantSignal;
   statement: TenantSignal;
   f0?: TenantF0Dto;
-  // F0 tenant_user id; enables the wallet-svc tree in the detail page
-  f0TenantUserId?: string;
 }
 
 export enum TenantSetupGap {
   SSO = 'SSO',
   F0 = 'F0'
-}
-
-// Tree tab counts; undefined renders as an empty value
-export interface TenantTreeCounts {
-  f1?: number;
-  f2?: number;
-  unlinked?: number;
 }
 
 export interface TenantStatementDto {

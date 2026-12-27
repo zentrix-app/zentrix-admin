@@ -1,18 +1,12 @@
 import { toLedgerEntry, toWalletAccount } from '@/features/wallet/api/account-mapper';
-import { toWalletTree } from '@/features/wallet/api/tree-mapper';
 import {
   AdjustBalanceInput,
   ConfirmWithdrawalInput,
-  CreateF0Input,
   LedgerEntryDto,
   LedgerEntryRaw,
-  MoveBranchInput,
-  ReplaceF0Input,
   WalletAccountDto,
   WalletAccountRaw,
-  WalletRef,
-  WalletTreeDto,
-  WalletTreeRaw
+  WalletRef
 } from '@/features/wallet/api/types';
 import { BaseService, type Page } from './base.service';
 
@@ -22,50 +16,6 @@ const refPath = ({ tenantId, tenantUserId }: WalletRef) =>
 export class WalletService extends BaseService {
   constructor() {
     super('/api/wallet');
-  }
-
-  /**
-   * Downline tree below a tenant user; admin token bypasses the ownership check.
-   * Matches Go backend: GET /api/v1/wallet/tree/:tenantId/:tenantUserId (no dev fallback).
-   */
-  async getTree(tenantId: string, tenantUserId: string): Promise<WalletTreeDto> {
-    const path = `/tree/${encodeURIComponent(tenantId)}/${encodeURIComponent(tenantUserId)}`;
-    return toWalletTree(await this.get<WalletTreeRaw>(path));
-  }
-
-  /**
-   * Admin: make a member the tenant's F0. Matches Go backend: POST /api/v1/wallet/tree/f0
-   */
-  async createF0({ tenantId, userId, referralCode }: CreateF0Input): Promise<unknown> {
-    return this.post('/tree/f0', {
-      tenant_id: tenantId,
-      user_id: userId,
-      referral_code: referralCode
-    });
-  }
-
-  /**
-   * Super admin: hand every F2 of one F1 to another F1; only trades closed later follow it.
-   */
-  async moveBranch(input: MoveBranchInput): Promise<{ moved: number }> {
-    return this.post('/tree/move-branch', {
-      tenant_id: input.tenantId,
-      from_f1_id: input.fromF1Id,
-      to_f1_id: input.toF1Id,
-      reason: input.reason
-    });
-  }
-
-  /**
-   * Super admin: put another member at the top of the tenant's tree.
-   */
-  async replaceF0(input: ReplaceF0Input): Promise<unknown> {
-    return this.post('/tree/replace-f0', {
-      tenant_id: input.tenantId,
-      new_user_id: input.userId,
-      ...(input.referralCode && { referral_code: input.referralCode }),
-      reason: input.reason
-    });
   }
 
   async suspendMember(ref: WalletRef, reason: string): Promise<unknown> {

@@ -1,8 +1,15 @@
 import { WalletAccountStatus } from '@/features/wallet/api/types';
-import { initialsOf, num, toneOf } from '@/lib/identity';
+import { subtractDecimal } from '@/lib/decimal';
+import { initialsOf, num, realEmail, toneOf } from '@/lib/identity';
 import { reportDay } from '@/lib/report-day';
 import type { AdminMemberRaw, AdminUnownedAccountRaw } from '@/lib/services/admin.types';
-import { MemberLevel, MemberStatus, type MemberDto, type UnownedMtAccountDto } from './types';
+import {
+  type MemberCommissionDto,
+  type MemberDto,
+  MemberLevel,
+  MemberStatus,
+  type UnownedMtAccountDto
+} from './types';
 
 const LEVELS = new Set<string>(Object.values(MemberLevel));
 
@@ -20,6 +27,18 @@ function statusOf(raw: AdminMemberRaw): MemberStatus {
   return MemberStatus.ACTIVE;
 }
 
+const commissionOf = (raw: AdminMemberRaw): MemberCommissionDto => {
+  const recalled = raw.commission_recalled_usd;
+  return {
+    net: raw.commission_usd,
+    held: raw.held_balance,
+    released: subtractDecimal(raw.commission_usd, raw.held_balance),
+    withdrawn: raw.total_withdrawn,
+    recalled,
+    gross: recalled && subtractDecimal(raw.commission_usd, `-${recalled}`)
+  };
+};
+
 export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   id: raw.tenant_user_id,
   tenantId: raw.tenant_id,
@@ -30,13 +49,14 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   level: levelOf(raw.role),
   unlinked: isUnlinked(raw),
   uplineName: raw.parent_name ?? undefined,
-  email: raw.email,
-  referralCode: raw.referral_code ?? undefined,
+  email: realEmail(raw.email),
+  clientId: raw.client_id || undefined,
+  signedIn: raw.signed_in !== false,
   mtAccounts: raw.accounts,
   monthLots: num(raw.month_lots),
   totalLots: num(raw.lots),
   trades: raw.trades,
-  commissionUsd: num(raw.commission_usd),
+  commission: commissionOf(raw),
   availableBalance: num(raw.available_balance),
   pendingBalance: num(raw.pending_balance),
   heldBalance: num(raw.held_balance),

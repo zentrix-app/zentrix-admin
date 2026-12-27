@@ -66,7 +66,6 @@ export const CAPABILITY_ROWS: { label: string; capability: Capability }[] = [
   { label: 'Tạo kỳ đối soát, ghi tiền sàn trả', capability: Capability.MANAGE_SETTLEMENT },
   { label: 'Xem khả năng chi trả của nền tảng', capability: Capability.VIEW_SOLVENCY },
   { label: 'Điều chỉnh số dư ví', capability: Capability.ADJUST_BALANCE },
-  { label: 'Gán hoặc thay F0, chuyển nhánh', capability: Capability.MANAGE_TREE },
   {
     label: 'Thêm sàn, đổi trạng thái, kết nối và API đối tác',
     capability: Capability.MANAGE_TENANT

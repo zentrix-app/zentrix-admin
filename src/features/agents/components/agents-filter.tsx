@@ -59,7 +59,10 @@ export function AgentsFilter({ tenants, agents, value, onApply }: AgentsFilterPr
         aria-label='Bộ lọc đại lý'
         className='bg-z-surface border-z-line text-z-fg shadow-z-pop w-72 rounded-[14px] p-1.5'
       >
-        <div className='text-z-muted px-2.5 py-1.5 text-[11px]'>Sàn</div>
+        <div className='text-z-muted flex justify-between px-2.5 py-1.5 text-[11px]'>
+          <span>Sàn</span>
+          <span>Hoa hồng các F1</span>
+        </div>
         {tenants.map((t) => {
           const total = commissionByTenant.get(t.code);
           return (

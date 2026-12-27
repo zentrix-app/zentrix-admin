@@ -1,25 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tenantKeys } from '@/features/tenants/api/queries';
 import { walletService } from './service';
-import { ConfirmWithdrawalInput, WalletTreeDto } from './types';
+import { ConfirmWithdrawalInput } from './types';
 
 export const walletKeys = {
   all: ['wallet'] as const,
   withdrawals: () => [...walletKeys.all, 'withdrawals'] as const,
   withdrawalSummary: () => [...walletKeys.withdrawals(), 'summary'] as const,
-  accounts: () => [...walletKeys.all, 'account'] as const,
-  trees: () => [...walletKeys.all, 'tree'] as const,
-  tree: (tenantId: string, tenantUserId: string) =>
-    [...walletKeys.trees(), tenantId, tenantUserId] as const
+  accounts: () => [...walletKeys.all, 'account'] as const
 };
-
-export function useWalletTree(tenantId: string, tenantUserId?: string) {
-  return useQuery<WalletTreeDto>({
-    queryKey: walletKeys.tree(tenantId, tenantUserId ?? ''),
-    queryFn: () => walletService.getTree(tenantId, tenantUserId ?? ''),
-    enabled: !!tenantId && !!tenantUserId
-  });
-}
 
 // All four refresh on failure too: a 409 means the withdrawal was already handled
 export function useConfirmWithdrawal() {

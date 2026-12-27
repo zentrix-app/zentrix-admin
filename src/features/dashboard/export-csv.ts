@@ -7,6 +7,7 @@ import { kpiMeta } from './kpi-meta';
 
 const CSV_MEASURES = [
   Measure.COMMISSION,
+  Measure.CLAWBACK,
   Measure.LOT,
   Measure.TRADES,
   Measure.NEW_MEMBERS,

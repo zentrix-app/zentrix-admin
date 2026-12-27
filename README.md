@@ -92,7 +92,7 @@ flowchart LR
 | **Auth**       | `/login`                                         | Admin login form with TOTP 2FA input                          |
 | **Analytics**  | `/`                                              | Platform overview (commissions, volume, members, withdrawals) |
 | **Analytics**  | `/agents`                                        | F1 agent leaderboard by rebate, volume, and traders           |
-| **Operations** | `/tenants`, `/tenants/new`, `/tenants/[code]`    | Partner broker tenants, connectivity, hot wallets, F0 setup   |
+| **Operations** | `/tenants`, `/tenants/new`, `/tenants/[code]`    | Partner broker tenants, connectivity, hot wallets, F0 tree    |
 | **Operations** | `/withdrawals`                                   | Monitor on-chain withdrawals, confirm or refund               |
 | **Operations** | `/statements`                                    | Daily broker statements, re-pull or upload CSV                |
 | **Operations** | `/members`                                       | Lookup F0/F1/F2 hierarchy and trading accounts                |
