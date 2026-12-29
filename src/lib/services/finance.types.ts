@@ -1,0 +1,144 @@
+// Raw settlement, reconciliation, refused-data and notice payloads; money is decimal strings
+import type { Decimal, RoleSharesRaw } from './admin.types';
+
+export interface SettlementPaymentRaw {
+  id: string;
+  amount_usd: Decimal;
+  reference: string;
+  note: string;
+  paid_at: string;
+  created_at: string;
+}
+
+export interface SettlementRaw {
+  id: string;
+  tenant_id: string;
+  tenant_code: string;
+  // Exclusive UTC instant: the last covered day ends right before it
+  cutoff: string;
+  status: string;
+  expected_usd: Decimal;
+  // This and the next three are missing from a backend without the breakdown
+  shares?: RoleSharesRaw;
+  // What reaches available balances: expected - already_available + recalled_released
+  release_usd?: Decimal;
+  already_available_usd?: Decimal;
+  recalled_released_usd?: Decimal;
+  paid_usd: Decimal;
+  // Credit from earlier overpaid settlements, already taken off outstanding_usd
+  carried_usd: Decimal;
+  outstanding_usd: Decimal;
+  trade_count: number;
+  clawback_count: number;
+  note: string;
+  created_at: string;
+  released_at: string | null;
+  payments: SettlementPaymentRaw[] | null;
+}
+
+export interface ReceivableRaw {
+  tenant_id: string;
+  tenant_code: string;
+  unsettled_usd: Decimal;
+  oldest_unsettled_close_time: string | null;
+  open_expected_usd: Decimal;
+  open_paid_usd: Decimal;
+  outstanding_usd: Decimal;
+  held_usd: Decimal;
+  // What the broker overpaid and has not used yet
+  credit_usd: Decimal;
+}
+
+export interface SolvencyRaw {
+  // Null when the vault could not be read
+  vault_usdt: Decimal | null;
+  available_usd: Decimal;
+  pending_usd: Decimal;
+  held_usd: Decimal;
+  payable_usd: Decimal;
+  outstanding_from_brokers_usd: Decimal;
+  covered: boolean;
+}
+
+export interface CreateSettlementBody {
+  tenant_id: string;
+  // Last UTC day the settlement covers, YYYY-MM-DD
+  cutoff_date: string;
+  note?: string;
+}
+
+export interface SettlementPaymentBody {
+  amount_usd: Decimal;
+  reference: string;
+  note?: string;
+  paid_at: string;
+}
+
+export interface ReconciliationSideRaw {
+  trades: number;
+  clawbacks: number;
+  rebate_usd: Decimal;
+  clawback_usd: Decimal;
+}
+
+export interface ReconciliationLineRaw {
+  kind: string;
+  ref: string;
+  amount_usd: Decimal;
+}
+
+export interface ReconciliationRaw {
+  tenant_id: string;
+  tenant_code: string;
+  date: string;
+  statement_status: string | null;
+  statement: ReconciliationSideRaw;
+  recorded: ReconciliationSideRaw;
+  // Each list holds at most 100 rows; counts has the real numbers
+  missing: ReconciliationLineRaw[] | null;
+  mismatched: { kind: string; ref: string; statement_usd: Decimal; recorded_usd: Decimal }[] | null;
+  not_in_statement: ReconciliationLineRaw[] | null;
+  counts: { missing: number; mismatched: number; not_in_statement: number };
+  ok: boolean;
+}
+
+export interface IngestFailureRaw {
+  id: string;
+  tenant_id: string;
+  tenant_code: string;
+  source: string;
+  kind: string;
+  ref: string;
+  statement_date: string | null;
+  reason: string;
+  status: string;
+  attempts: number;
+  created_at: string;
+  updated_at: string;
+  resolved_note: string;
+}
+
+export interface NoticeRaw {
+  key: string;
+  level: string;
+  tenant_id: string | null;
+  tenant_code: string | null;
+  title: string;
+  detail: string;
+  href: string;
+}
+
+export interface SubmissionRaw {
+  id: string;
+  statement_date: string;
+  file_name: string;
+  trade_count: number;
+  clawback_count: number;
+  rebate_total_usd: Decimal;
+  clawback_total_usd: Decimal;
+  status: string;
+  reject_reason: string;
+  submitted_by_email: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+}

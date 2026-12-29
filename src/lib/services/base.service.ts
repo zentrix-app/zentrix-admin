@@ -198,8 +198,12 @@ export class BaseService {
     return this.handleResponse<T>(res, envelope);
   }
 
-  // GET a paginated list, keeping the backend pagination block
-  public async getPage<T>(endpoint: string, params?: Record<string, unknown>): Promise<Page<T>> {
+  // GET a paginated list, keeping the backend pagination block. A page past the end answers with the last one:
+  // handling the only row of the last page must not leave an empty list on screen
+  public async getPage<T>(
+    endpoint: string,
+    params?: Record<string, unknown> & { page?: number }
+  ): Promise<Page<T>> {
     const json = await this.request<{ data?: T[]; pagination?: PaginationDto }>(
       endpoint,
       { method: 'GET', params },
@@ -208,6 +212,10 @@ export class BaseService {
     );
     const items = json.data ?? [];
     const p = json.pagination;
+    const lastPage = Math.max(p?.total_pages ?? 1, 1);
+    if (p && params?.page && params.page > lastPage) {
+      return this.getPage(endpoint, { ...params, page: lastPage });
+    }
     return {
       items,
       page: p?.page ?? 1,

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { SidebarSavedViews } from './sidebar-saved-views';
 
 export const sideLinkClass =
-  'text-z-text2 hover:bg-z-hover hover:text-z-text2 flex h-9 items-center gap-2.5 rounded-[10px] border border-transparent px-2.5 text-[13px] font-medium';
+  'text-z-text2 hover:bg-z-hover hover:text-z-text2 flex h-9 items-center gap-2.5 rounded-[10px] border border-transparent pointer-coarse:h-11 px-2.5 text-[13px] font-medium';
 export const sideLinkActiveClass =
   'bg-z-surface text-z-fg border-z-card-line shadow-z-elev hover:bg-z-surface hover:text-z-fg';
 export const sideLabelClass =
@@ -62,8 +62,8 @@ function NavGroup({ group, onNavigate }: { group: AdminNavGroup; onNavigate?: ()
 
 // Analytics group, saved views, then the remaining groups
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const { isSuperAdmin } = useCurrentAdmin();
-  const [first, ...rest] = visibleNavGroups(isSuperAdmin);
+  const { can } = useCurrentAdmin();
+  const [first, ...rest] = visibleNavGroups(can);
   return (
     <>
       <NavGroup group={first} onNavigate={onNavigate} />

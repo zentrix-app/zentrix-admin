@@ -1,16 +1,12 @@
 import { toLedgerEntry, toWalletAccount } from '@/features/wallet/api/account-mapper';
-import { toWalletTree } from '@/features/wallet/api/tree-mapper';
 import {
   AdjustBalanceInput,
   ConfirmWithdrawalInput,
-  CreateF0Input,
   LedgerEntryDto,
   LedgerEntryRaw,
   WalletAccountDto,
   WalletAccountRaw,
-  WalletRef,
-  WalletTreeDto,
-  WalletTreeRaw
+  WalletRef
 } from '@/features/wallet/api/types';
 import { BaseService, type Page } from './base.service';
 
@@ -22,24 +18,12 @@ export class WalletService extends BaseService {
     super('/api/wallet');
   }
 
-  /**
-   * Downline tree below a tenant user; admin token bypasses the ownership check.
-   * Matches Go backend: GET /api/v1/wallet/tree/:tenantId/:tenantUserId (no dev fallback).
-   */
-  async getTree(tenantId: string, tenantUserId: string): Promise<WalletTreeDto> {
-    const path = `/tree/${encodeURIComponent(tenantId)}/${encodeURIComponent(tenantUserId)}`;
-    return toWalletTree(await this.get<WalletTreeRaw>(path));
+  async suspendMember(ref: WalletRef, reason: string): Promise<unknown> {
+    return this.post(`/members/${refPath(ref)}/suspend`, { reason });
   }
 
-  /**
-   * Admin: make a member the tenant's F0. Matches Go backend: POST /api/v1/wallet/tree/f0
-   */
-  async createF0({ tenantId, userId, referralCode }: CreateF0Input): Promise<unknown> {
-    return this.post('/tree/f0', {
-      tenant_id: tenantId,
-      user_id: userId,
-      referral_code: referralCode
-    });
+  async activateMember(ref: WalletRef, reason: string): Promise<unknown> {
+    return this.post(`/members/${refPath(ref)}/activate`, { reason });
   }
 
   /**
@@ -67,6 +51,14 @@ export class WalletService extends BaseService {
       reason,
       ...(overrideChainCheck && { override_chain_check: true })
     });
+  }
+
+  /**
+   * Largest withdrawal an operator may approve, in USDT.
+   */
+  async operatorApprovalMax(): Promise<string | undefined> {
+    const limits = await this.get<{ operator_approval_max?: string }>('/withdrawals/limits');
+    return limits.operator_approval_max;
   }
 
   /**

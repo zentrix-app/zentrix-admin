@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
-import { ZAvatar, ZBarList, ZButton, zText } from '@/components/zentrix/primitives';
+import { ZAvatar, ZBarList, ZButton, ZKv } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { AgentDto } from '../api/types';
-import { changeWord, formatChange, formatPct, formatRate, isDown } from '../utils';
+import { changeWord, formatChange, formatPct, isDown, r1Text, r2Text } from '../utils';
 import { AgentTrend } from './agent-trend';
 
 export interface AgentDetailProps {
@@ -36,8 +36,8 @@ export function AgentDetail({
 }: AgentDetailProps) {
   const down = isDown(agent.changePct);
   const topTraders = agent.topTraders.map((t) => ({
-    key: t.name,
-    label: t.name,
+    key: t.id,
+    label: t.self ? `${t.name} (lệnh của chính F1)` : t.name,
     value: t.commissionUsd,
     display: <span className='text-[11px]'>{formatAmount(t.commissionUsd)}</span>
   }));
@@ -48,9 +48,7 @@ export function AgentDetail({
         <ZAvatar initials={agent.initials} tone={agent.avatarTone} />
         <div className='min-w-0 flex-1'>
           <Title className='text-z-fg truncate text-sm font-bold'>{agent.name}</Title>
-          <div className='text-z-muted text-[11px]'>
-            F1 · {tenantName} · mã <span className={zText.mono}>{agent.referralCode}</span>
-          </div>
+          <div className='text-z-muted text-[11px]'>F1 · {tenantName}</div>
         </div>
         <button
           type='button'
@@ -63,7 +61,7 @@ export function AgentDetail({
       </div>
       <div className='flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[18px] py-4'>
         <div>
-          <div className='text-z-muted text-[11px]'>Hoa hồng F1 nhận · {periodLabel}</div>
+          <div className='text-z-muted text-[11px]'>Hoa hồng của F1 · {periodLabel}</div>
           <div className='flex items-baseline gap-2'>
             <span className='num text-[26px] font-bold tracking-[-0.02em]'>
               {formatAmount(agent.commissionUsd)}
@@ -80,16 +78,24 @@ export function AgentDetail({
           <AgentTrend values={agent.trend} />
         </div>
         <div className='grid grid-cols-2 gap-2'>
+          <StatTile label='Hoa hồng cả nhánh' value={formatAmount(agent.branchUsd)} />
           <StatTile
-            label='R1 · R2'
-            value={`${formatRate(agent.r1Pct)} · ${formatRate(agent.r2Pct)}`}
+            label='Thu hồi cả nhánh'
+            value={`${formatAmount(agent.branchRecalledUsd)} · ${formatPct(agent.clawbackPct)}`}
           />
           <StatTile label='Trader' value={`${agent.activeTraders}/${agent.traders} có lệnh`} />
           <StatTile label='Lot' value={formatAmount(agent.lots)} />
-          <StatTile label='Tỉ lệ thu hồi' value={formatPct(agent.clawbackPct)} />
         </div>
+        <section aria-label='Mức chia hôm nay' className='text-[12px]'>
+          <h3 className='m-0 mb-1 text-[12px] font-semibold'>Mức chia hôm nay</h3>
+          <ZKv label='R1 · F0 chia cho nhánh' value={r1Text(agent.r1Pct)} />
+          <ZKv label='R2 · F1 chia cho trader' value={r2Text(agent.r2Pct)} />
+          <p className='text-z-muted m-0 text-[11px]'>
+            Hoa hồng ở trên tính theo mức lúc từng lệnh đóng.
+          </p>
+        </section>
         <div>
-          <div className='text-z-muted mb-1.5 text-[11px]'>Trader hàng đầu trong nhánh (USD)</div>
+          <div className='text-z-muted mb-1.5 text-[11px]'>Hoa hồng F1 có từ từng trader (USD)</div>
           <ZBarList items={topTraders} className='gap-0 [&>div]:h-[30px]' />
         </div>
       </div>

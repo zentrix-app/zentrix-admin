@@ -7,6 +7,7 @@ const TAB_LABELS: Record<TenantTab, string> = {
   [TenantTab.STATEMENTS]: 'Sao kê',
   [TenantTab.TREE]: 'Cây & F0',
   [TenantTab.WALLET]: 'Ví nóng',
+  [TenantTab.DEVELOPERS]: 'API & webhook',
   [TenantTab.SETTINGS]: 'Cài đặt sàn'
 };
 
@@ -19,12 +20,14 @@ export function parseTenantTab(value: string | undefined): TenantTab {
 interface TenantTabsProps {
   code: string;
   active: TenantTab;
+  // Tabs this admin may open, in order
+  tabs: TenantTab[];
   // Statements needing attention, shown as a badge; absent while unknown
   statementAlerts?: number;
 }
 
-export function TenantTabs({ code, active, statementAlerts }: TenantTabsProps) {
-  const items: ZTabItem<TenantTab>[] = Object.values(TenantTab).map((tab) => ({
+export function TenantTabs({ code, active, tabs, statementAlerts }: TenantTabsProps) {
+  const items: ZTabItem<TenantTab>[] = tabs.map((tab) => ({
     value: tab,
     label: TAB_LABELS[tab],
     href: tenantDetailHref(code, tab),

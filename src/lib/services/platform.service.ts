@@ -74,7 +74,8 @@ export class PlatformApiService extends BaseService {
     return this.post('/invoices/generate', { month });
   }
 
-  issueInvoice(id: string): Promise<unknown> {
+  // emailed is false when the tenant has no billing email
+  issueInvoice(id: string): Promise<{ emailed: boolean }> {
     return this.post(`/invoices/${seg(id)}/send`);
   }
 

@@ -78,7 +78,7 @@ export function FilterPopover({ model, onApply }: FilterPopoverProps) {
                 aria-pressed={d === dim}
                 onClick={() => setDim(d)}
                 className={cn(
-                  'text-z-fg hover:bg-z-hover flex h-9 w-full cursor-pointer items-center gap-2 rounded-[9px] border-0 bg-transparent px-2.5 text-left text-[13px]',
+                  'text-z-fg hover:bg-z-hover flex h-9 pointer-coarse:h-11 w-full cursor-pointer items-center gap-2 rounded-[9px] border-0 bg-transparent px-2.5 text-left text-[13px]',
                   d === dim && 'bg-z-hover font-semibold'
                 )}
               >

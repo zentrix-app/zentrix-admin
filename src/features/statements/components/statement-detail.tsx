@@ -1,6 +1,10 @@
 'use client';
 
-import { ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
+import Link from 'next/link';
+import { ZDetailActions } from '@/components/zentrix/detail-pane';
+import { ZButton, ZCard, ZCardBody, ZKv, ZPill } from '@/components/zentrix/primitives';
+import { statementFailuresHref } from '@/features/ingest/constants';
+import { useTenantScope } from '@/features/tenants/tenant-scope';
 import { StatementStatus } from '@/features/tenants/api/types';
 import { RETRYABLE_STATUSES, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from '../constants';
 import { formatShortDate, formatStatementDate, formatVnDayTime } from '../lib/format';
@@ -26,6 +30,7 @@ interface StatementDetailProps {
 }
 
 export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
+  const { setScope } = useTenantScope();
   const note = STATUS_NOTE[row.status]?.(row.linesRejected);
   const shortDate = formatShortDate(row.date);
 
@@ -46,16 +51,25 @@ export function StatementDetail({ row, brokerCode }: StatementDetailProps) {
         </div>
         <RejectedLines count={row.linesRejected} error={row.error} />
         {note && <div className='text-z-muted text-[11px]'>{note}</div>}
-        {RETRYABLE_STATUSES.has(row.status) && (
-          <RepullButton
-            brokerCode={brokerCode}
-            date={row.date}
-            variant='primary'
-            className='w-full'
-          >
-            Kéo lại {shortDate}
-          </RepullButton>
-        )}
+        <ZDetailActions>
+          {row.linesRejected > 0 && (
+            <ZButton asChild className='w-full'>
+              <Link href={statementFailuresHref(row.date)} onClick={() => setScope(row.tenantCode)}>
+                Xem từng dòng bị từ chối
+              </Link>
+            </ZButton>
+          )}
+          {RETRYABLE_STATUSES.has(row.status) && (
+            <RepullButton
+              brokerCode={brokerCode}
+              date={row.date}
+              variant='primary'
+              className='w-full'
+            >
+              Kéo lại {shortDate}
+            </RepullButton>
+          )}
+        </ZDetailActions>
       </ZCardBody>
     </ZCard>
   );

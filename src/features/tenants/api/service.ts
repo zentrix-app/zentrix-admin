@@ -1,4 +1,5 @@
 import { adminService, ADMIN_MAX_PAGE_SIZE } from '@/lib/services/admin.service';
+import { toBrokerTree, type BrokerTreeDto } from './broker-tree';
 import { toTenant, toTenantStatement } from './mapper';
 import type { TenantDto, TenantStatementDto } from './types';
 
@@ -9,6 +10,10 @@ export const tenantService = {
   async list(): Promise<TenantDto[]> {
     const now = Date.now();
     return (await adminService.tenants()).map((raw) => toTenant(raw, now));
+  },
+
+  async brokerTree(tenantId: string): Promise<BrokerTreeDto> {
+    return toBrokerTree(await adminService.brokerTree(tenantId));
   },
 
   async statements(tenantId: string): Promise<TenantStatementDto[]> {

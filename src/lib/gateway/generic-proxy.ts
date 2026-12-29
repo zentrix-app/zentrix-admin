@@ -92,12 +92,15 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
 
       const contentType = upstream.headers.get('content-type') ?? '';
 
-      // Non-JSON responses (e.g. raw text, html, blob) are passed through
+      // Files and images pass through byte for byte; without a word from upstream nothing may store them
       if (!contentType.includes('application/json')) {
-        const text = await upstream.text();
-        return new NextResponse(text, {
+        return new NextResponse(upstream.body, {
           status: upstream.status,
-          headers: { 'Content-Type': contentType || 'text/plain' }
+          headers: {
+            'Content-Type': contentType || 'text/plain',
+            'Cache-Control': upstream.headers.get('cache-control') ?? 'no-store',
+            'X-Content-Type-Options': 'nosniff'
+          }
         });
       }
 

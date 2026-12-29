@@ -37,7 +37,7 @@ export function WithdrawalToolbar({
       <div className='relative min-w-0 flex-[1_1_220px]'>
         <Icons.zSearch
           aria-hidden='true'
-          className='text-z-muted pointer-events-none absolute top-3 left-[13px] size-4'
+          className='text-z-muted pointer-events-none absolute top-1/2 left-[13px] size-4 -translate-y-1/2'
         />
         <input
           type='search'

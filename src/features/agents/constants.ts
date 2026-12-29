@@ -34,7 +34,12 @@ export const AGENT_COLUMNS: AgentColumn[] = [
   { key: AgentSortKey.TENANT, label: 'Sàn', phrase: 'sàn', numeric: false },
   { key: AgentSortKey.TRADERS, label: 'Trader', phrase: 'trader', numeric: true },
   { key: AgentSortKey.LOTS, label: 'Lot', phrase: 'lot', numeric: true },
-  { key: AgentSortKey.COMMISSION, label: 'Hoa hồng (USD)', phrase: 'hoa hồng', numeric: true },
+  {
+    key: AgentSortKey.COMMISSION,
+    label: 'Hoa hồng F1 (USD)',
+    phrase: 'hoa hồng F1',
+    numeric: true
+  },
   { key: AgentSortKey.CHANGE, label: 'Thay đổi', phrase: 'thay đổi', numeric: true },
   { key: AgentSortKey.CLAWBACK, label: 'Thu hồi', phrase: 'thu hồi', numeric: true }
 ];
@@ -69,11 +74,11 @@ export const CSV_FILENAME = 'zentrix-dai-ly-f1.csv';
 
 export const CSV_HEADER = [
   'Đại lý',
-  'Mã giới thiệu',
   'Sàn',
   'Trader',
   'Lot',
-  'Hoa hồng (USD)',
+  'Hoa hồng F1 (USD)',
+  'Hoa hồng cả nhánh (USD)',
   'Thay đổi (%)',
   'Thu hồi (%)'
 ];

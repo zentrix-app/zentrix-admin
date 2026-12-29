@@ -1,13 +1,13 @@
 import type { ZDeltaValue } from '@/components/zentrix/primitives';
-import { Dim, type DimOption, Measure } from '@/features/analytics/api/types';
+import { Dim, type DimOption, Kpi, Measure, Tier } from '@/features/analytics/api/types';
 import { breakdown, dailyValues, totalOf } from '@/features/analytics/lib/engine';
-import { narrow } from '@/features/analytics/lib/filters';
+import { activeIds, narrow } from '@/features/analytics/lib/filters';
 import { formatSigned } from '@/lib/format-number';
 import type { PanelTarget } from './breakdown-items';
-import { DIM_META, MEASURE_LABEL } from './constants';
+import { BRANCH_TOTAL_LABEL, DIM_META, MEASURE_LABEL } from './constants';
 import { buildDelta, formatMeasure, shareLabel } from './format';
 import type { OverviewModel } from './hooks/use-overview-data';
-import { kpiMeta } from './kpi-meta';
+import { kpiMeta, showsOwnCut } from './kpi-meta';
 import { findOption, optionLabel } from './labels';
 
 const STAT_MEASURES = [
@@ -51,21 +51,32 @@ export function computePanel(model: OverviewModel, target: PanelTarget): PanelDa
   };
   const q = { ...query, filters };
   const meta = kpiMeta(model.kpi, query.filters);
-  const current = totalOf(ds, q, meta.measure, cur);
-  const delta = buildDelta(current, totalOf(ds, q, meta.measure, prev));
+  const isAgent = target.dim === Dim.AGENT;
+  const ownCut = isAgent && showsOwnCut(model.kpi, query.filters);
+  // The headline of an F1 is their own commission, as on the Agents page; the stats below cover the branch
+  const main = ownCut ? { ...q, filters: { ...filters, [Dim.TIER]: [Tier.F1] } } : q;
+  const current = totalOf(ds, main, meta.measure, cur);
+  const delta = buildDelta(current, totalOf(ds, main, meta.measure, prev));
   const title = optionLabel(ds, target.dim, option, query.scope);
 
-  const stats = STAT_MEASURES.filter((m) => m !== meta.measure)
+  const wholeBranch = isAgent && !activeIds(query.filters, Dim.TIER);
+  const statLabel = (m: Measure): string => {
+    const label =
+      m === Measure.COMMISSION ? kpiMeta(Kpi.COMMISSION, query.filters).label : MEASURE_LABEL[m];
+    const isMoney = m === Measure.COMMISSION || m === Measure.CLAWBACK;
+    return wholeBranch && isMoney ? `${label} ${BRANCH_TOTAL_LABEL}` : label;
+  };
+  const stats = STAT_MEASURES.filter((m) => ownCut || m !== meta.measure)
     .slice(0, STAT_COUNT)
     .map((m) => {
       const value = totalOf(ds, q, m, cur);
       return m === Measure.CLAWBACK
-        ? { label: MEASURE_LABEL[m], value: formatSigned(-value), negative: value > 0 }
-        : { label: MEASURE_LABEL[m], value: formatMeasure(value, m) };
+        ? { label: statLabel(m), value: formatSigned(-value), negative: value > 0 }
+        : { label: statLabel(m), value: formatMeasure(value, m) };
     });
 
   const topDim = target.dim === Dim.SYMBOL ? Dim.TENANT : Dim.SYMBOL;
-  const rows = breakdown(ds, q, topDim, meta.measure, cur).filter((r) => r.value > 0);
+  const rows = breakdown(ds, main, topDim, meta.measure, cur).filter((r) => r.value > 0);
   const total = rows.reduce((a, r) => a + r.value, 0);
   const max = rows[0]?.value ?? 0;
   const dimMeta = DIM_META[target.dim];
@@ -73,10 +84,10 @@ export function computePanel(model: OverviewModel, target: PanelTarget): PanelDa
   return {
     option,
     title,
-    headlineLabel: meta.label,
+    headlineLabel: ownCut ? `${meta.label} của F1` : meta.label,
     headline: formatMeasure(current, meta.measure),
     delta: { ...delta, hint: delta.hint?.split(' ')[0] },
-    spark: dailyValues(ds, q, meta.measure, cur),
+    spark: dailyValues(ds, main, meta.measure, cur),
     stats,
     topTitle: topDim === Dim.TENANT ? `Sàn hàng đầu với ${title}` : `Symbol hàng đầu trên ${title}`,
     top: rows.slice(0, TOP_COUNT).map((r) => ({

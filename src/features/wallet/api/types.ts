@@ -23,7 +23,9 @@ export enum WalletAccountStatus {
 }
 
 export enum LedgerType {
+  // Earned but held until the broker has paid Zentrix for the trade
   COMMISSION = 'COMMISSION',
+  COMMISSION_RELEASE = 'COMMISSION_RELEASE',
   CLAWBACK = 'CLAWBACK',
   WITHDRAW_HOLD = 'WITHDRAW_HOLD',
   WITHDRAW_SUCCESS = 'WITHDRAW_SUCCESS',
@@ -43,6 +45,7 @@ export interface WalletAccountRaw {
   currency: string;
   available_balance: string;
   pending_balance: string;
+  held_balance: string;
   total_withdrawn: string;
   status: string;
   frozen_reason?: string | null;
@@ -53,7 +56,10 @@ export interface WalletAccountDto {
   id: string;
   currency: string;
   available: string;
+  // Held for withdrawals on their way out
   pending: string;
+  // Commission waiting for the broker's payment
+  held: string;
   withdrawn: string;
   status: WalletAccountStatus;
   frozenReason?: string;
@@ -68,8 +74,14 @@ export interface LedgerEntryRaw {
   available_after: string;
   pending_before: string;
   pending_after: string;
+  held_before: string;
+  held_after: string;
   reference_type: string;
   reference_id: string;
+  // Ticket or withdrawal id, or empty
+  ref: string;
+  // Clawback reason code or the text of an adjustment, or empty
+  reason: string;
   created_at: string;
 }
 
@@ -80,7 +92,10 @@ export interface LedgerEntryDto {
   availableAfter: string;
   pendingChange: string;
   pendingAfter: string;
-  referenceId: string;
+  heldChange: string;
+  heldAfter: string;
+  reference: string;
+  reason: string;
   createdAt: string;
 }
 
@@ -113,62 +128,4 @@ export interface ConfirmWithdrawalInput {
   blockNumber: number;
   // Super admins only, after the chain check refused
   overrideChainCheck?: boolean;
-}
-
-// Promotes a member who already logged in via SSO to the tenant's F0
-export interface CreateF0Input {
-  tenantId: string;
-  userId: number;
-  referralCode: string;
-}
-
-export enum TreeRole {
-  F0 = 'F0',
-  F1 = 'F1',
-  F2 = 'F2'
-}
-
-// Raw tenant_user row from wallet-svc GET /tree/:tenantId/:tenantUserId
-export interface TreeMemberRaw {
-  id: string;
-  external_user_uuid: string;
-  role: TreeRole;
-  referral_code?: string;
-  parent_tenant_user_id?: string;
-  linked_at?: string;
-  status: string;
-  user_name?: string;
-  user_email?: string;
-  account_number?: string;
-  total_lots: string;
-  total_commission: string;
-}
-
-// Go nil slices serialize as null; unlinked is only sent for an F0 viewer
-export interface WalletTreeRaw {
-  viewer: TreeMemberRaw;
-  downlines: TreeMemberRaw[] | null;
-  unlinked?: TreeMemberRaw[] | null;
-}
-
-export interface TreeMemberDto {
-  id: string;
-  externalUserId: string;
-  role: TreeRole;
-  referralCode?: string;
-  parentId?: string;
-  linkedAt?: string;
-  status: string;
-  name?: string;
-  email?: string;
-  accountNumber?: string;
-  totalLots: number;
-  totalCommission: number;
-}
-
-// Viewer plus every member below it (all depths) and the tenant's unlinked traders
-export interface WalletTreeDto {
-  viewer: TreeMemberDto;
-  downlines: TreeMemberDto[];
-  unlinked: TreeMemberDto[];
 }

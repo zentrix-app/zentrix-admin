@@ -13,6 +13,6 @@ export const wdSizeOptions = (threshold: number): DimOption[] => [
 ];
 
 export const KIND_OPTIONS: DimOption[] = [
-  { id: CommissionKind.PROCESSED, label: 'Đã xử lý' },
+  { id: CommissionKind.PROCESSED, label: 'Trước thu hồi' },
   { id: CommissionKind.CLAWBACK, label: 'Thu hồi' }
 ];

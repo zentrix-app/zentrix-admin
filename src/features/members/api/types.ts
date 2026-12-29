@@ -6,8 +6,17 @@ export enum MemberLevel {
 
 export enum MemberStatus {
   ACTIVE = 'ACTIVE',
+  SUSPENDED = 'SUSPENDED',
   NEGATIVE_BALANCE = 'NEGATIVE_BALANCE',
   UNLINKED = 'UNLINKED'
+}
+
+// All-time commission as decimal strings: gross - recalled = net
+export interface MemberCommissionDto {
+  net: string;
+  // Absent on a backend that does not report the recalled amount
+  gross?: string;
+  recalled?: string;
 }
 
 export interface MemberDto {
@@ -18,23 +27,31 @@ export interface MemberDto {
   initials: string;
   avatarTone: 1 | 2 | 3 | 4 | 5;
   level: MemberLevel;
+  // Joined the broker but no F1 has them yet
+  unlinked: boolean;
   uplineName?: string;
-  email: string;
-  referralCode?: string;
+  // Absent until the member signs in to Zentrix
+  email?: string;
+  // The broker's own id of this client
+  clientId?: string;
+  // False: placed in the tree by the broker, never logged in; commission waits in the wallet
+  signedIn: boolean;
   mtAccounts: string[];
   // Traded lots in the current month
   monthLots: number;
   totalLots: number;
   trades: number;
-  // Commission this member received, net of clawbacks
-  commissionUsd: number;
+  commission: MemberCommissionDto;
   availableBalance: number;
   pendingBalance: number;
+  heldBalance: number;
   totalWithdrawn: number;
   lastTradeAt?: string;
-  // Date the member joined the referral tree (YYYY-MM-DD)
+  // Date the member joined the tree (YYYY-MM-DD)
   joinedAt?: string;
   status: MemberStatus;
+  // Kept after the member is active again, so read it together with the status
+  statusReason?: string;
   walletFrozen: boolean;
   frozenReason?: string;
 }

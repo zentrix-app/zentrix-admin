@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { statementService } from '@/features/statements/api/service';
+import { submissionService } from '@/features/statements/api/submission-service';
 import { PULL_FORBIDDEN, UPLOAD_SUPER_ADMIN_ONLY } from '@/features/statements/constants';
-import { pullErrorText, uploadErrorText } from '@/features/statements/lib/error-text';
-import { CAPABILITIES, Access } from '@/features/team/constants';
+import {
+  pullErrorText,
+  submitErrorText,
+  uploadErrorText
+} from '@/features/statements/lib/error-text';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -39,9 +43,15 @@ describe('statement permissions', () => {
     expect(pullErrorText(await pull())).toBe('line 3: bad date');
   });
 
-  it('lists uploading as super admin only and pulling as allowed in scope', () => {
-    const access = (text: string) => CAPABILITIES.find((c) => c.label.startsWith(text))?.operator;
-    expect(access('Tải file sao kê')).toBe(Access.NONE);
-    expect(access('Kéo lại sao kê')).toBe(Access.SCOPED);
+  it('tells the reasons a submission is refused apart', async () => {
+    const refused = async (status: number, message: string) => {
+      answer(status, message);
+      return submitErrorText(
+        await submissionService.submit('b', 'a.json', '{}').catch((err: unknown) => err)
+      );
+    };
+    expect(await refused(409, 'submission_already_pending')).toContain('ngày này đang chờ duyệt');
+    expect(await refused(409, 'too_many_pending_submissions')).toContain('10 sao kê chờ duyệt');
+    expect(await refused(422, 'statement_date_too_old')).toContain('quá 90 ngày');
   });
 });

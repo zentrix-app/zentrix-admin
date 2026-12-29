@@ -94,7 +94,7 @@ export function SubscriptionPanel({ subscriptions, tenantByCode, span }: Subscri
               <span className='min-w-0 flex-1'>
                 <Link
                   href={tenantDetailHref(sub.tenantCode)}
-                  className='text-z-fg block truncate font-semibold'
+                  className='text-z-fg block truncate font-semibold pointer-coarse:pt-3'
                 >
                   {tenant?.name ?? sub.tenantCode}
                 </Link>

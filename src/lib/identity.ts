@@ -18,6 +18,12 @@ export function toneOf(id: string): ZAvatarTone {
   return TONES[hash % TONES.length];
 }
 
+// Stands in for the address of a member who never signed in; nobody reads mail there
+const PLACEHOLDER_EMAIL_DOMAIN = '.invalid';
+
+export const realEmail = (email: string | null | undefined): string | undefined =>
+  email && !email.endsWith(PLACEHOLDER_EMAIL_DOMAIN) ? email : undefined;
+
 // Decimal string from the backend to a number for display and charts
 export const num = (value: string | number | null | undefined): number => {
   const n = typeof value === 'number' ? value : Number(value ?? 0);

@@ -17,7 +17,8 @@ interface WithdrawalTableProps {
   activeId?: string;
   onActivate: (id: string) => void;
   checked: Set<string>;
-  onToggle: (id: string) => void;
+  // Absent hides the selection column
+  onToggle?: (id: string) => void;
 }
 
 export function WithdrawalTable({
@@ -31,12 +32,14 @@ export function WithdrawalTable({
   onToggle
 }: WithdrawalTableProps) {
   return (
-    <ZTable aria-busy={loading || undefined}>
+    <ZTable cards aria-busy={loading || undefined}>
       <thead>
         <tr>
-          <ZTh className='w-11'>
-            <span className='sr-only'>Chọn</span>
-          </ZTh>
+          {onToggle && (
+            <ZTh className='w-11'>
+              <span className='sr-only'>Chọn</span>
+            </ZTh>
+          )}
           <ZTh>Người rút</ZTh>
           <ZTh>Sàn</ZTh>
           <ZTh align='right'>Số tiền</ZTh>
@@ -45,7 +48,7 @@ export function WithdrawalTable({
         </tr>
       </thead>
       <tbody>
-        {loading && <WithdrawalLoadingRows />}
+        {loading && <WithdrawalLoadingRows selectable={!!onToggle} />}
         {!loading && rows.length === 0 && <WithdrawalEmptyRow copy={emptyCopy} />}
         {rows.map((row) => {
           const hint = sentHint(row, now);
@@ -56,18 +59,27 @@ export function WithdrawalTable({
               onClick={() => onActivate(row.id)}
               className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
             >
-              <ZTd onClick={(e) => e.stopPropagation()}>
-                <input
-                  type='checkbox'
-                  aria-label={`Chọn ${row.code}`}
-                  checked={checked.has(row.id)}
+              {onToggle && (
+                <ZTd
+                  slot='end'
+                  onClick={(e) => e.stopPropagation()}
                   // Never sent on chain, so there is nothing to recheck
-                  disabled={row.approvable}
-                  onChange={() => onToggle(row.id)}
-                  className='accent-z-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed disabled:opacity-40'
-                />
-              </ZTd>
-              <ZTd>
+                  className={cn('max-[760px]:order-last', row.approvable && 'max-[760px]:hidden')}
+                >
+                  {/* The label widens the hit area to the padding around the box */}
+                  <label className='-m-3 inline-flex cursor-pointer p-3 align-middle pointer-coarse:-m-3.5 pointer-coarse:p-3.5'>
+                    <input
+                      type='checkbox'
+                      aria-label={`Chọn ${row.code}`}
+                      checked={checked.has(row.id)}
+                      disabled={row.approvable}
+                      onChange={() => onToggle(row.id)}
+                      className='accent-z-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed disabled:opacity-40'
+                    />
+                  </label>
+                </ZTd>
+              )}
+              <ZTd slot='title'>
                 <button
                   type='button'
                   aria-label={`Xem chi tiết ${row.code}`}
@@ -91,22 +103,22 @@ export function WithdrawalTable({
                   </span>
                 </button>
               </ZTd>
-              <ZTd>
+              <ZTd slot='start' className='max-[760px]:order-last'>
                 <span className='flex items-center gap-2'>
                   <ZTenantMark initial={row.tenant.initial} tone={row.tenant.tone} />
                   <span className='text-[12px]'>{row.tenant.name}</span>
                 </span>
               </ZTd>
-              <ZTd align='right' className='font-bold'>
+              <ZTd slot='value' align='right' className='font-bold max-[760px]:text-[16px]'>
                 {row.amountText}
               </ZTd>
-              <ZTd>
+              <ZTd slot='end'>
                 <div className='num text-[12px]'>
                   {formatDayTime(row.broadcastAt ?? row.createdAt)}
                 </div>
                 <div className={cn('text-[11px]', hint.className)}>{hint.text}</div>
               </ZTd>
-              <ZTd>
+              <ZTd slot='start'>
                 <ZPill tone={CHAIN_TONE[row.chain.state]} dot>
                   {chainLabel(row)}
                 </ZPill>

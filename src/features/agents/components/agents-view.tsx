@@ -20,11 +20,11 @@ import { AgentsTableCard } from './agents-table-card';
 
 const toCsvRow = (a: AgentDto, tenant: string) => [
   a.name,
-  a.referralCode,
   tenant,
   a.traders,
   a.lots,
   a.commissionUsd,
+  a.branchUsd,
   a.changePct ?? '',
   a.clawbackPct
 ];

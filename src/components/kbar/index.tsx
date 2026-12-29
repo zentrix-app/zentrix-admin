@@ -13,11 +13,11 @@ export interface KBarProps {
 
 export default function KBar({ children }: KBarProps) {
   const router = useRouter();
-  const { isSuperAdmin } = useCurrentAdmin();
+  const { can } = useCurrentAdmin();
 
   const actions = React.useMemo(
     () =>
-      visibleNavGroups(isSuperAdmin).flatMap((group) =>
+      visibleNavGroups(can).flatMap((group) =>
         group.items.map((item) => ({
           id: `nav:${item.url}`,
           name: item.title,
@@ -27,7 +27,7 @@ export default function KBar({ children }: KBarProps) {
           perform: () => router.push(item.url)
         }))
       ),
-    [router, isSuperAdmin]
+    [router, can]
   );
 
   return (

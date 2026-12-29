@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Icons } from '@/components/icons';
+import { ZPagination, useClientPagination } from '@/components/zentrix/pagination';
 import { ZCard, ZCardBody, ZSegmented } from '@/components/zentrix/primitives';
 import { TenantStatus, type TenantDto } from '../../api/types';
 import { TenantTable } from './tenant-table';
@@ -49,10 +50,18 @@ export function TenantListCard({ tenants }: { tenants: TenantDto[] }) {
   const [filter, setFilter] = React.useState<TenantFilter>(TenantFilter.ALL);
   const [query, setQuery] = React.useState('');
 
-  if (tenants.length === 0) return <EmptyTenants />;
-
   const needle = query.trim().toLowerCase();
-  const visible = tenants.filter((t) => matches(t, filter, needle));
+  const visible = React.useMemo(
+    () => tenants.filter((t) => matches(t, filter, needle)),
+    [tenants, filter, needle]
+  );
+  const { pagedItems, pagination, setPage } = useClientPagination(
+    visible,
+    10,
+    `${filter}|${needle}`
+  );
+
+  if (tenants.length === 0) return <EmptyTenants />;
 
   return (
     <ZCard aria-label='Danh sách sàn'>
@@ -61,7 +70,7 @@ export function TenantListCard({ tenants }: { tenants: TenantDto[] }) {
           <Icons.zSearch
             size={18}
             aria-hidden='true'
-            className='text-z-muted pointer-events-none absolute top-[11px] left-[13px]'
+            className='text-z-muted pointer-events-none absolute top-1/2 left-[13px] -translate-y-1/2'
           />
           <input
             type='search'
@@ -84,7 +93,10 @@ export function TenantListCard({ tenants }: { tenants: TenantDto[] }) {
         </div>
       </div>
       {visible.length ? (
-        <TenantTable tenants={visible} />
+        <>
+          <TenantTable tenants={pagedItems} />
+          <ZPagination pagination={pagination} onPageChange={setPage} />
+        </>
       ) : (
         <p className='text-z-muted m-0 px-6 py-8 text-center text-[13px]'>
           Không có sàn phù hợp bộ lọc.

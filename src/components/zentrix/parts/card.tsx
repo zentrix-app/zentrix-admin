@@ -98,6 +98,12 @@ export function ZCardBody({ className, ...props }: React.HTMLAttributes<HTMLDivE
   );
 }
 
+/* ---------- Touch helpers ---------- */
+
+// Text-sized link or button with a taller hit area on touch screens; the layout does not move
+export const zTouchText =
+  'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1.5 pointer-coarse:after:-inset-y-3';
+
 /* ---------- Text helpers ---------- */
 
 export const zText = {

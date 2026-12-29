@@ -24,7 +24,7 @@ import { CustomRangeDialog } from './custom-range-dialog';
 export const MENU_CLASS =
   'border-z-line bg-z-surface text-z-fg shadow-z-pop min-w-[220px] rounded-[14px] border p-1.5';
 export const MENU_ITEM_CLASS =
-  'text-z-fg focus:bg-z-hover data-[highlighted]:bg-z-hover flex h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]';
+  'text-z-fg focus:bg-z-hover data-[highlighted]:bg-z-hover flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]';
 
 interface RangeMenuProps {
   value: RangeSpec;

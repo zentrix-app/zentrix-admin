@@ -10,10 +10,13 @@ import {
   WdSize
 } from '@/features/analytics/api/types';
 import { breakdown, goalTotal, totalOf } from '@/features/analytics/lib/engine';
+import type { AnalyticsQuery } from '@/features/analytics/lib/filters';
 import { toMember } from '@/features/members/api/mapper';
 import { MemberLevel, MemberStatus } from '@/features/members/api/types';
+import { memberStates } from '@/features/members/constants';
 import { statementSourceOf } from '@/features/statements/api/mapper';
 import { StatementSource } from '@/features/statements/types';
+import { toBrokerTree } from '@/features/tenants/api/broker-tree';
 import { statementStatusOf, toTenant } from '@/features/tenants/api/mapper';
 import {
   HealthLevel,
@@ -42,6 +45,7 @@ const tenantRaw = (over: Partial<AdminTenantRaw> = {}): AdminTenantRaw => ({
   code: 'sim',
   name: 'Sim Broker',
   status: 'ACTIVE',
+  billing_email: '',
   created_at: '2026-12-01T00:00:00Z',
   sso_configured: true,
   members: { f0: 1, f1: 1, f2: 2, total: 4, unlinked: 1 },
@@ -53,7 +57,6 @@ const tenantRaw = (over: Partial<AdminTenantRaw> = {}): AdminTenantRaw => ({
     client_id: 'sim-minh',
     name: 'Nguyễn Văn Minh',
     email: 'minh@example.test',
-    referral_code: 'MINH',
     since: '2026-12-02T00:00:00Z'
   },
   last_trade_received_at: new Date(NOW - HOUR).toISOString(),
@@ -90,7 +93,6 @@ describe('tenant mapper', () => {
     expect(t.webhook.level).toBe(HealthLevel.OK);
     expect(t.statement.level).toBe(HealthLevel.OK);
     expect(t.f0?.initials).toBe('MN');
-    expect(t.f0TenantUserId).toBe('f0-id');
   });
 
   it('flags missing SSO and F0 as setup gaps and stale webhooks as down', () => {
@@ -113,6 +115,36 @@ describe('tenant mapper', () => {
   });
 });
 
+describe('broker tree mapper', () => {
+  const problem = { client_id: 'exn-x', tier: 'F2', parent_client_id: 'exn-y' };
+
+  it('keeps "never reported" apart and accepts a missing problem list', () => {
+    const tree = toBrokerTree({
+      last_reported_at: null,
+      clients_total: 0,
+      in_tree: 0,
+      not_signed_in: 0,
+      problems: null
+    });
+    expect([tree.lastReportedAt, tree.problems]).toEqual([undefined, []]);
+  });
+
+  it('names the parent in the reason and shows a code it does not know', () => {
+    const [known, unknown] = toBrokerTree({
+      last_reported_at: '2026-12-26T09:00:00Z',
+      clients_total: 2,
+      in_tree: 0,
+      not_signed_in: 0,
+      problems: [
+        { ...problem, problem: 'parent_not_f1' },
+        { ...problem, problem: 'cycle' }
+      ]
+    }).problems;
+    expect(known.reason).toContain('exn-y không phải F1');
+    expect(unknown.reason).toContain('cycle');
+  });
+});
+
 describe('member mapper', () => {
   const memberRaw = (over: Partial<AdminMemberRaw> = {}): AdminMemberRaw =>
     ({
@@ -124,7 +156,6 @@ describe('member mapper', () => {
       role: 'F2',
       parent_tenant_user_id: 'f1',
       parent_name: 'Trần Thị Lan',
-      referral_code: null,
       accounts: ['51200001'],
       trades: 3,
       lots: '1.5',
@@ -132,6 +163,7 @@ describe('member mapper', () => {
       commission_usd: '4',
       available_balance: '4',
       pending_balance: '0',
+      held_balance: '0',
       total_withdrawn: '0',
       last_trade_at: null,
       linked_at: '2026-12-03T00:00:00Z',
@@ -146,6 +178,34 @@ describe('member mapper', () => {
       MemberStatus.NEGATIVE_BALANCE
     );
     expect(toMember(memberRaw()).joinedAt).toBe('2026-12-03');
+  });
+
+  it('marks members who never signed in and hides their placeholder email', () => {
+    const labels = (over: Partial<AdminMemberRaw>) =>
+      memberStates(toMember(memberRaw(over))).map((s) => s.label);
+    expect(labels({ signed_in: false })).toEqual(['Chưa đăng nhập']);
+    expect(labels({ signed_in: false, parent_tenant_user_id: null })).toEqual([
+      'Chưa liên kết',
+      'Chưa đăng nhập'
+    ]);
+    // An older backend does not report it
+    expect(labels({})).toEqual(['Hoạt động']);
+    const email = 'client.u1@unclaimed.invalid';
+    expect(toMember(memberRaw({ signed_in: false, email })).email).toBeUndefined();
+  });
+
+  it('takes recalls out of the commission without rounding', () => {
+    const { commission } = toMember(
+      memberRaw({
+        commission_usd: '0.300003',
+        commission_recalled_usd: '0.1'
+      })
+    );
+    expect(commission).toEqual({
+      net: '0.300003',
+      recalled: '0.1',
+      gross: '0.400003'
+    });
   });
 
   it('marks frozen wallets and accepts members without a wallet', () => {
@@ -211,7 +271,6 @@ describe('agent mapper', () => {
     tenant_code: 'sim',
     name: 'Trần Thị Lan',
     email: 'lan@example.test',
-    referral_code: 'LAN',
     joined_at: '2026-12-02T00:00:00Z',
     traders: 2,
     active_traders: 1,
@@ -232,6 +291,8 @@ describe('agent mapper', () => {
     const a = toAgent(agentRaw());
     expect(a.changePct).toBe(50);
     expect(a.clawbackPct).toBe(5);
+    // 100 for the branch's trades less 5 recalled; the F1's own 30 is a part of it
+    expect([a.commissionUsd, a.branchUsd]).toEqual([30, 95]);
     expect(a.r1Pct).toBe(70);
     expect(a.r2Pct).toBeNull();
     expect(a.trend).toEqual([1, 2]);
@@ -329,8 +390,17 @@ describe('analytics engine over facts', () => {
     expect(ds.tenants[0].statements['2026-12-20']).toBe('PARTIAL');
   });
 
+  it('subtracts clawbacks when both commission kinds are selected', () => {
+    const kinds = (...ids: CommissionKind[]) => q({ [Dim.KIND]: ids });
+    const total = (query: AnalyticsQuery) => totalOf(ds, query, Measure.COMMISSION, all);
+    expect(total(kinds(CommissionKind.PROCESSED, CommissionKind.CLAWBACK))).toBe(13.5);
+    expect(total(kinds(CommissionKind.PROCESSED))).toBe(15);
+    expect(total(kinds(CommissionKind.CLAWBACK))).toBe(1.5);
+  });
+
   it('sums facts exactly under filters', () => {
-    expect(totalOf(ds, q(), Measure.COMMISSION, all)).toBe(15);
+    // Net of the 1.5 recalled
+    expect(totalOf(ds, q(), Measure.COMMISSION, all)).toBe(13.5);
     expect(totalOf(ds, q({ [Dim.KIND]: [CommissionKind.CLAWBACK] }), Measure.COMMISSION, all)).toBe(
       1.5
     );
@@ -339,14 +409,14 @@ describe('analytics engine over facts', () => {
     expect(totalOf(ds, q({ [Dim.TIER]: [Tier.NONE] }), Measure.TRADES, all)).toBe(1);
     expect(totalOf(ds, q({ [Dim.WD_SIZE]: [WdSize.LARGE] }), Measure.WD_AMOUNT, all)).toBe(5000);
     // Size only splits withdrawals; commission ignores it
-    expect(totalOf(ds, q({ [Dim.WD_SIZE]: [WdSize.LARGE] }), Measure.COMMISSION, all)).toBe(15);
+    expect(totalOf(ds, q({ [Dim.WD_SIZE]: [WdSize.LARGE] }), Measure.COMMISSION, all)).toBe(13.5);
     // Signups carry no symbol, so a symbol filter leaves none
     expect(totalOf(ds, q({ [Dim.SYMBOL]: ['XAUUSD'] }), Measure.NEW_MEMBERS, all)).toBe(0);
     expect(totalOf(ds, q(), Measure.MEMBER_TOTAL, { start: 0, end: 1 })).toBe(4);
   });
 
   it('respects the period and goal counters', () => {
-    expect(totalOf(ds, q(), Measure.COMMISSION, { start: 1, end: 3 })).toBe(5);
+    expect(totalOf(ds, q(), Measure.COMMISSION, { start: 1, end: 3 })).toBe(3.5);
     expect(goalTotal(ds, q(), GoalFact.WD_FAST, all)).toBe(2);
     expect(goalTotal(ds, q(), GoalFact.WD_CONFIRMED, all)).toBe(3);
     expect(goalTotal(ds, q(), GoalFact.LINKED, all)).toBe(3);
@@ -356,7 +426,7 @@ describe('analytics engine over facts', () => {
     const rows = breakdown(ds, q(), Dim.TIER, Measure.COMMISSION, all);
     expect(rows.map((r) => [r.option.id, r.value])).toEqual([
       ['F1', 10],
-      ['F0', 5],
+      ['F0', 3.5],
       ['F2', 0],
       ['NONE', 0]
     ]);

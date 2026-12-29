@@ -9,6 +9,8 @@ export function chainLabel(view: WithdrawalView): string {
     : CHAIN_LABEL[state];
 }
 
+const UNSENT = new Set([ChainState.NOT_SENT, ChainState.QUEUED]);
+
 export interface SentHint {
   text: string;
   className: string;
@@ -22,7 +24,7 @@ export function sentHint(view: WithdrawalView, now: Date): SentHint {
     [WithdrawalTab.REVIEW]: { text: `chờ ${waited}`, className: 'text-z-warn-text' },
     [WithdrawalTab.APPROVAL]: { text: `chờ duyệt ${waited}`, className: 'text-z-warn-text' },
     [WithdrawalTab.RUNNING]: {
-      text: view.chain.state === ChainState.NOT_SENT ? `tạo ${waited} trước` : `chờ ${waited}`,
+      text: UNSENT.has(view.chain.state) ? `tạo ${waited} trước` : `chờ ${waited}`,
       className: 'text-z-muted'
     },
     [WithdrawalTab.SUCCESS]: {

@@ -60,12 +60,12 @@ export function ZModal({
             </div>
             <DialogPrimitive.Close
               aria-label='Đóng'
-              className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary ml-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2'
+              className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary ml-auto inline-flex size-9 pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2'
             >
               <Icons.x className='size-[18px]' />
             </DialogPrimitive.Close>
           </div>
-          <div className='flex min-h-0 flex-col gap-4 overflow-y-auto px-6 py-5 max-[760px]:px-4'>
+          <div className='flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5 max-[760px]:px-4'>
             {children}
           </div>
           <div className='border-z-line-soft bg-z-sunken flex flex-wrap items-center justify-end gap-2.5 border-t px-6 py-4 max-[760px]:px-4'>

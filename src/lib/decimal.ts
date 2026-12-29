@@ -26,6 +26,10 @@ export function fromMicro(micro: bigint): string {
   return `${micro < ZERO_MICRO ? '-' : ''}${whole}${trimmed && `.${trimmed}`}`;
 }
 
+// Exact a - b; unreadable input counts as zero
+export const subtractDecimal = (a: string, b: string): string =>
+  fromMicro((toMicro(a) ?? ZERO_MICRO) - (toMicro(b) ?? ZERO_MICRO));
+
 // Display text with 2 to 6 decimals: 1,234.50, −0.000001
 export function formatMicro(micro: bigint, signed = false): string {
   const { whole, fraction } = parts(micro);

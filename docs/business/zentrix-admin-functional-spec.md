@@ -70,7 +70,7 @@ flowchart TD
 | Thuật ngữ                        | Định nghĩa nghiệp vụ                                                                                                                             |
 | :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Tenant**                       | Một sàn giao dịch forex đối tác (Exness, XM...). Mọi dữ liệu cây đại lý, ví tiền, cấu hình đều phân lập tuyệt đối theo Tenant.                   |
-| **F0 (Tổng đại lý)**             | Người đứng đầu cây đại lý của một sàn. Do Admin tạo/chỉ định. Mỗi sàn có duy nhất 1 F0.                                                          |
+| **F0 (Tổng đại lý)**             | Người đứng đầu cây đại lý của một sàn, theo dữ liệu sàn gửi. Mỗi sàn có duy nhất 1 F0.                                                           |
 | **F1 (Đại lý cấp 1)**            | Đại lý cấp dưới trực tiếp của F0, phát triển mạng lưới trader (F2).                                                                              |
 | **F2 (Trader)**                  | Người trực tiếp mở tài khoản MT4/MT5 giao dịch trên sàn, đứng dưới F1 để nhận hoàn tiền rebate.                                                  |
 | **Hoa hồng sàn ($P$)**           | Tổng số tiền sàn trả cho Zentrix/đại lý trên mỗi lot giao dịch đã đóng lệnh (tính bằng USD).                                                     |
@@ -123,13 +123,15 @@ DASHBOARD 01: SUPER ADMIN
 - **Cấu hình Single Sign-On (SSO):**
   - Thiết lập `SsoIssuer`, `SsoClientId`, và `SsoClientSecretEnc` (được mã hóa đối xứng AES-GCM trong database).
   - Xác thực người dùng qua định danh `sub` của sàn, đảm bảo trader đăng nhập bằng chính tài khoản sàn mà không cần tạo mật khẩu mới.
-- **Chỉ định & Nâng cấp Tổng đại lý F0:**
-  - Mỗi sàn có duy nhất 1 F0 (ràng buộc Database Unique Index).
-  - Super Admin chỉ định hoặc nâng cấp từ tài khoản người dùng của sàn.
-  - Cấp mã giới thiệu `ReferralCode` cho F0 để phát triển mạng lưới F1.
-- **Gợi ý Partner từ Sàn:**
-  - Dữ liệu `is_partner: true` do sàn gửi chỉ là gợi ý hiển thị hỗ trợ Admin chọn F0.
-  - Hệ thống tuyệt đối không tự động thay đổi cấu trúc cây khi chưa có chỉ định của Quản trị viên.
+- **Cây & F0 (chỉ xem):**
+  - Dữ liệu của sàn (`tier`, `parent_client_id`) là nguồn duy nhất cho biết ai là F0, F1, F2 và ai thuộc ai. Admin không tạo F0, không thay F0, không chuyển nhánh.
+  - Mỗi sàn có duy nhất 1 F0 (ràng buộc Database Unique Index). Khi tạo sàn không có bước chọn F0; F0 hiện ra khi sàn báo.
+  - Thay đổi do sàn báo được áp dụng tự động cho lệnh đóng từ thời điểm đó. Lệnh cũ không chia lại.
+  - Màn hình hiện F0, lần báo gần nhất, số khách sàn báo có cấp, số đã vào cây, số chưa đăng nhập Zentrix, và từng khách chưa xếp được kèm lý do: chưa có cấp trên trong dữ liệu, cấp trên không phải F1, cấp trên không phải F0, sàn chưa báo F0, sàn báo hai F0 cùng lúc. Sàn sửa dữ liệu rồi gửi lại, hệ thống tự thử lại.
+  - Sàn chưa gửi dữ liệu tuyến: màn hình báo rõ và cây hiện tại giữ nguyên.
+- **Khách chưa đăng nhập:**
+  - Khách sàn đã xếp vào cây được chia hoa hồng ngay, kể cả khi chưa đăng nhập Zentrix. Tiền chờ trong ví của họ.
+  - Danh sách thành viên ghi "Chưa đăng nhập"; chi tiết thành viên có mã khách bên sàn.
 
 ### 01.3 Vận hành Tài chính & On-Chain (Finance & Payouts)
 
@@ -204,10 +206,10 @@ DASHBOARD 02: TENANT / BROKER B2B DASHBOARD
 ### 02.2 Cây Affiliate & Mạng lưới Trader 3 Tầng (3-Tier Tree)
 
 - **Cấu trúc Cây 3 tầng:**
-  - **F0 (Tổng đại lý):** Đứng đầu cây của sàn, nhận mã từ Admin.
-  - **F1 (Đại lý cấp 1):** Nhập mã F0 để phát triển mạng lưới trader.
-  - **F2 (Trader):** Nhập mã F1 để nhận hoàn tiền rebate.
-  - **Nguyên tắc bất biến:** Không đổi tuyến, không tự liên kết, độc lập từng sàn, giấu tuyến trên và minh bạch tuyến dưới.
+  - **F0 (Tổng đại lý):** Đứng đầu cây của sàn, do sàn báo.
+  - **F1 (Đại lý cấp 1):** Sàn báo nằm ngay dưới F0, phát triển mạng lưới trader.
+  - **F2 (Trader):** Sàn báo nằm dưới một F1 để nhận hoàn tiền rebate. Sàn không báo đại lý thì F0 giữ 100%.
+  - **Nguyên tắc bất biến:** Chỉ sàn đổi được tuyến, thành viên và Admin không tự liên kết, độc lập từng sàn, giấu tuyến trên và minh bạch tuyến dưới.
 - **Giao kèo & Lịch sử % hoa hồng (Agreements):**
   - **Thỏa thuận $R_1$:** F0 đặt riêng cho từng F1 cụ thể ($R_1 \in [0.00, 100.00]\%$).
   - **Thỏa thuận $R_2$:** F1 đặt chung cho toàn bộ F2 của mình ($R_2 \in [0.00, 100.00]\%$).
@@ -222,7 +224,7 @@ DASHBOARD 02: TENANT / BROKER B2B DASHBOARD
     $$\text{Bảo toàn dòng tiền:} \quad \text{F0} + \text{F1} + \text{F2} = P$$
 - **Xử lý Lệnh mồ côi (Unassigned Accounts):**
   - Lệnh từ số tài khoản MT chưa có membership trên Zentrix: **F0 giữ 100% hoa hồng sàn ($P$)**.
-  - Khi khách lần đầu login SSO: Hệ thống tự động liên kết tài khoản MT vào thành viên để tính hoa hồng cho các lệnh tiếp theo.
+  - Tài khoản MT tự gắn vào thành viên khi có lệnh mới của khách sàn đã xếp vào cây, hoặc khi khách lần đầu login SSO. Các lệnh từ đó được chia hoa hồng cho người đó.
 
 ### 02.3 Dữ liệu & Đối soát Sao kê Ngày (Data & Statements)
 
@@ -269,7 +271,7 @@ DASHBOARD 02: TENANT / BROKER B2B DASHBOARD
 | :-------------------------------- | :---------: | :---------------: | :----------: | :----------: | :------------: | :--------------: |
 | **Xem Dashboard vĩ mô toàn sàn**  | Toàn quyền  | Xem sàn phụ trách |    Không     |    Không     |     Không      |      Không       |
 | **Tạo sàn mới & Cấu hình SSO**    | Toàn quyền  |       Không       |    Không     |    Không     |     Không      |      Không       |
-| **Chỉ định & Nâng cấp F0**        | Toàn quyền  |       Không       |  Xem gợi ý   |    Không     |     Không      |      Không       |
+| **Đổi F0, F1, F2**                |    Không    |       Không       | Qua dữ liệu  |    Không     |     Không      |      Không       |
 | **Xem Cây đại lý hệ thống**       |  Toàn sàn   |   Sàn phụ trách   | Cây của sàn  | Cây của mình | Nhánh của mình | Chỉ xem bản thân |
 | **Điều chỉnh tỷ lệ % chia $R_1$** |  Quản trị   |       Không       |    Không     |  Đặt cho F1  |     Không      |      Không       |
 | **Điều chỉnh tỷ lệ % chia $R_2$** |  Quản trị   |       Không       |    Không     |    Không     |   Đặt cho F2   |      Không       |

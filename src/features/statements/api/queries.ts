@@ -1,5 +1,5 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { NAV_COUNTS_KEY } from '@/features/navigation/use-nav-counts';
+import { invalidateBrokerLines } from '@/features/ingest/api/queries';
 import { CURRENT_ADMIN_KEY } from '@/features/team/hooks/use-current-admin';
 import { tenantKeys } from '@/features/tenants/api/queries';
 import { statementService } from './service';
@@ -10,12 +10,12 @@ export const statementKeys = {
   list: () => [...statementKeys.all, 'list'] as const
 };
 
-// A new statement changes the statement list, every tenant's last statement and the sidebar badge
-function invalidateStatementViews(queryClient: QueryClient) {
+// A new statement changes the statement list, every tenant's last statement and whatever its lines touch
+export function invalidateStatementViews(queryClient: QueryClient) {
   return Promise.all([
+    invalidateBrokerLines(queryClient),
     queryClient.invalidateQueries({ queryKey: statementKeys.all }),
-    queryClient.invalidateQueries({ queryKey: tenantKeys.all }),
-    queryClient.invalidateQueries({ queryKey: NAV_COUNTS_KEY })
+    queryClient.invalidateQueries({ queryKey: tenantKeys.all })
   ]);
 }
 

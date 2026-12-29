@@ -7,6 +7,7 @@ export enum TenantTab {
   STATEMENTS = 'statements',
   TREE = 'tree',
   WALLET = 'wallet',
+  DEVELOPERS = 'developers',
   SETTINGS = 'settings'
 }
 

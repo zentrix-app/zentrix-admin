@@ -2,7 +2,10 @@
 
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
+import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
+import { formatDecimal } from '@/lib/decimal';
+import { useOperatorApprovalMax } from '../api/queries';
 import { SettleDialog } from '../hooks/use-row-selection';
 import type { WithdrawalView } from '../types';
 
@@ -36,18 +39,26 @@ interface WithdrawalActionsProps {
 
 // Buttons depend on the status: approve/reject before sending, confirm/refund after
 export function WithdrawalActions({ view, onAction }: WithdrawalActionsProps) {
-  const { admin, canAccessTenant, isLoading } = useCurrentAdmin();
+  const { admin, can, isLoading } = useCurrentAdmin();
+  const approvalMax = useOperatorApprovalMax();
+  if (admin && !can(Capability.SETTLE_WITHDRAWAL)) return null;
   if (!view.approvable && !view.settleable) {
     return <div className='text-z-muted text-[11px]'>{READ_ONLY_NOTE}</div>;
   }
   const copy = view.approvable ? APPROVAL_COPY : REVIEW_COPY;
-  const allowed = canAccessTenant(view.tenantId);
+  const allowed = can(Capability.SETTLE_WITHDRAWAL, view.tenantId);
+  const aboveLimit =
+    view.approvable && approvalMax !== undefined && view.amount > Number(approvalMax);
   const denied = admin
     ? 'Tài khoản của bạn không có quyền trên sàn này.'
     : 'Chưa đọc được quyền của tài khoản nên thao tác đang tắt. Hãy tải lại trang.';
   return (
     <>
-      <ZButton className='w-full' disabled={!allowed} onClick={() => onAction(copy.confirm.dialog)}>
+      <ZButton
+        className='w-full'
+        disabled={!allowed || aboveLimit}
+        onClick={() => onAction(copy.confirm.dialog)}
+      >
         <Icons.zCheck /> {copy.confirm.label}
       </ZButton>
       <ZButton
@@ -57,6 +68,12 @@ export function WithdrawalActions({ view, onAction }: WithdrawalActionsProps) {
       >
         {copy.cancel.label}
       </ZButton>
+      {allowed && aboveLimit && (
+        <div className='text-z-warn-text text-[12px] font-semibold'>
+          Bạn duyệt được tối đa {formatDecimal(approvalMax)} USDT mỗi lệnh. Lệnh này cần quản trị
+          cấp cao duyệt.
+        </div>
+      )}
       <div className='text-z-muted text-[11px]'>{allowed || isLoading ? copy.note : denied}</div>
     </>
   );

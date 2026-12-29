@@ -449,19 +449,19 @@
                 </ul>
               </div>
               <div class="section">
-                <h3>03. Chỉ định Tổng đại lý F0</h3>
+                <h3>03. Cây &amp; F0 (chỉ xem)</h3>
                 <ul class="items">
                   <li>Mỗi sàn có duy nhất 1 F0 (Ràng buộc Database Unique Index)</li>
-                  <li>Admin chỉ định hoặc nâng cấp từ tài khoản người dùng của sàn</li>
-                  <li>Cấp mã giới thiệu ReferralCode cho F0 để phát triển F1</li>
+                  <li>F0, F1, F2 lấy từ dữ liệu sàn gửi (tier, parent_client_id)</li>
+                  <li>Hiện lần báo gần nhất, số đã vào cây và khách chưa xếp được kèm lý do</li>
                 </ul>
               </div>
               <div class="section">
-                <h3>04. Gợi ý Partner từ Sàn</h3>
+                <h3>04. Thay đổi tuyến từ Sàn</h3>
                 <ul class="items">
-                  <li>Sàn gửi cờ is_partner = true kèm mã PartnerCode</li>
-                  <li>Gợi ý trực quan cho Admin xem xét chỉ định F0</li>
-                  <li>Hệ thống tuyệt đối không tự động đổi cây đại lý khi chưa có lệnh Admin</li>
+                  <li>Tự áp dụng cho lệnh đóng từ thời điểm sàn báo, lệnh cũ không chia lại</li>
+                  <li>Khách chưa đăng nhập vẫn được chia hoa hồng, tiền chờ trong ví</li>
+                  <li>Admin không tạo F0, không thay F0, không chuyển nhánh</li>
                 </ul>
               </div>
             </div>
@@ -644,16 +644,14 @@
               <div class="section">
                 <h3>01. Cấu trúc Cây 3 tầng</h3>
                 <ul class="items">
-                  <li><strong>F0 (Tổng đại lý):</strong> Đứng đầu cây của sàn, nhận mã từ Admin</li>
+                  <li><strong>F0 (Tổng đại lý):</strong> Đứng đầu cây của sàn, do sàn báo</li>
+                  <li><strong>F1 (Đại lý cấp 1):</strong> Sàn báo nằm ngay dưới F0</li>
                   <li>
-                    <strong>F1 (Đại lý cấp 1):</strong> Nhập mã F0 để phát triển mạng lưới trader
+                    <strong>F2 (Trader giao dịch):</strong> Sàn báo nằm dưới một F1 để nhận rebate
                   </li>
                   <li>
-                    <strong>F2 (Trader giao dịch):</strong> Nhập mã F1 để nhận hoàn tiền rebate
-                  </li>
-                  <li>
-                    <strong>Nguyên tắc:</strong> Không đổi tuyến, không tự liên kết, độc lập từng
-                    sàn
+                    <strong>Nguyên tắc:</strong> Chỉ sàn đổi được tuyến, không tự liên kết, độc lập
+                    từng sàn
                   </li>
                 </ul>
               </div>
@@ -691,7 +689,7 @@
                 <ul class="items">
                   <li>Lệnh từ số tài khoản MT chưa có membership trên Zentrix</li>
                   <li><strong>Nguyên tắc:</strong> F0 của sàn giữ 100% hoa hồng sàn (P)</li>
-                  <li>Khi khách login SSO: Tự động gắn tài khoản vào thành viên</li>
+                  <li>Tự gắn khi khách đã vào cây có lệnh mới, hoặc khi khách login SSO</li>
                 </ul>
               </div>
             </div>

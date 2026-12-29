@@ -1,5 +1,5 @@
-import { apiErrorMessage } from '@/lib/api-error';
-import { ApiError, isConflict } from '@/lib/services/base.service';
+import { codedErrorText } from '@/lib/api-error';
+import { isConflict } from '@/lib/services/base.service';
 
 // Stable refusal codes of the wallet-svc freeze, unfreeze and adjust routes
 export enum WalletCode {
@@ -32,7 +32,4 @@ export const isFreezeDone = (err: unknown): boolean =>
   isConflict(err) && (!err.code || ALREADY_DONE.has(err.code));
 
 // Vietnamese reason of a refused wallet action
-export function walletErrorText(err: unknown, fallback: string): string {
-  const reason = err instanceof ApiError && err.code ? WALLET_REASON.get(err.code) : undefined;
-  return reason ? `${fallback}: ${reason}` : apiErrorMessage(err, fallback);
-}
+export const walletErrorText = codedErrorText(WALLET_REASON);

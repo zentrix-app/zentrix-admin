@@ -1,5 +1,5 @@
 import { AgentDto } from './api/types';
-import { AgentSortKey, EMPTY_CELL, SortDir } from './constants';
+import { AgentSortKey, SortDir } from './constants';
 
 export interface AgentSort {
   key: AgentSortKey;
@@ -44,9 +44,7 @@ const normalize = (text: string): string =>
     .toLowerCase();
 
 export function matchesAgent(agent: AgentDto, query: string): boolean {
-  const q = normalize(query.trim());
-  if (!q) return true;
-  return [agent.name, agent.referralCode].some((field) => normalize(field).includes(q));
+  return normalize(agent.name).includes(normalize(query.trim()));
 }
 
 // 11.2 → "▲ 11.2%", -3.1 → "▼ 3.1%", null → "mới"
@@ -58,6 +56,11 @@ export const changeWord = (pct: number | null): string =>
 
 export const isDown = (pct: number | null): boolean => pct !== null && pct < 0;
 
-export const formatRate = (pct: number | null): string => (pct === null ? EMPTY_CELL : `${pct}%`);
+// A rate always names what it is a share of; without a deal it says who keeps the money
+export const r1Text = (pct: number | null): string =>
+  pct === null ? 'Chưa đặt, F0 giữ 100%' : `${pct}% số sàn trả`;
+
+export const r2Text = (pct: number | null): string =>
+  pct === null ? 'Chưa đặt, F1 giữ cả phần của nhánh' : `${pct}% phần của nhánh`;
 
 export const formatPct = (pct: number): string => `${pct.toFixed(1)}%`;

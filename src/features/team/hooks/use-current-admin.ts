@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { retryUpTo } from '@/lib/query-retry';
 import { teamApi } from '@/lib/services/team.service';
+import { roleCan, type Capability } from '../capabilities';
 import { hasTenantAccess, isSuperAdminRole, mapCurrentAdmin } from '../utils/access';
 
 export const CURRENT_ADMIN_KEY = ['admin', 'current'] as const;
@@ -26,16 +27,18 @@ export function useCurrentAdmin() {
     retry: retryUpTo(1)
   });
 
-  // Takes the tenant UUID, not its code
-  const canAccessTenant = React.useCallback(
-    (tenantId: string) => hasTenantAccess(admin, tenantId),
+  // Every nav entry, page and action button asks this; pass the tenant UUID when acting on one tenant
+  const can = React.useCallback(
+    (capability: Capability, tenantId?: string) =>
+      roleCan(admin?.role, capability) &&
+      (tenantId === undefined || hasTenantAccess(admin, tenantId)),
     [admin]
   );
 
   return {
     admin,
+    can,
     isSuperAdmin: isSuperAdminRole(admin),
-    canAccessTenant,
     isLoading,
     isError,
     isFetching,

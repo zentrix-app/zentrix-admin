@@ -7,10 +7,10 @@ import { LINE_KIND_LABEL, MONEY_UNIT, PAYMENT_METHOD_META } from '../constants';
 
 const sectionTitle = 'text-z-muted mb-2 text-[12px] font-semibold';
 
-// "12 × 1,290.00" or "2% × 13,870.00 hoa hồng xử lý"
+// "12 × 1,290.00" or "2% × 13,870.00 hoa hồng"
 function lineDetail(line: InvoiceLineDto): string {
   if (line.kind === InvoiceLineKind.REVENUE_SHARE) {
-    return `${formatPercent(line.ratePct)} × ${formatAmount(line.baseUsd)} hoa hồng đã xử lý`;
+    return `${formatPercent(line.ratePct)} × ${formatAmount(line.baseUsd)} hoa hồng, đã trừ thu hồi`;
   }
   if (line.quantity && line.unitAmountUsd !== undefined) {
     return `${line.quantity} × ${formatAmount(line.unitAmountUsd)} / tháng`;

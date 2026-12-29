@@ -13,6 +13,8 @@ export enum WithdrawalTab {
 // What the chain watcher last saw for the payout tx
 export enum ChainState {
   NOT_SENT = 'not_sent',
+  // payout-svc holds it unsigned until the vault can pay
+  QUEUED = 'queued',
   PENDING = 'pending',
   NOT_FOUND = 'not_found',
   CONFIRMED = 'confirmed',
@@ -47,6 +49,9 @@ export interface WithdrawalChain {
   block?: number;
   failureReason?: string;
   checkedAt?: Date;
+  // Why the payout waits, and when it is tried again; only while QUEUED
+  queueReason?: string;
+  nextAttemptAt?: Date;
 }
 
 export interface WithdrawalTenantView {

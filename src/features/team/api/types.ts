@@ -2,7 +2,9 @@ import type { ZAvatarTone } from '@/components/zentrix/primitives';
 
 export enum AdminRole {
   SUPER_ADMIN = 'SUPER_ADMIN',
-  OPERATOR = 'OPERATOR'
+  OPERATOR = 'OPERATOR',
+  // Read-only account of one broker
+  TENANT = 'TENANT'
 }
 
 export enum AdminStatus {
@@ -46,7 +48,12 @@ export enum AuditCategory {
   TEAM = 'TEAM',
   BILLING = 'BILLING',
   FLAG = 'FLAG',
-  EMAIL = 'EMAIL'
+  EMAIL = 'EMAIL',
+  SETTLEMENT = 'SETTLEMENT',
+  MEMBER = 'MEMBER',
+  PARTNER = 'PARTNER',
+  KYC = 'KYC',
+  SUPPORT = 'SUPPORT'
 }
 
 export interface AuditEntryDto {

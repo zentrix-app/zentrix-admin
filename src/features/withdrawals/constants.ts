@@ -1,11 +1,14 @@
 import type { ZTone } from '@/components/zentrix/primitives';
 import { WithdrawalSource, WithdrawalStatus } from '@/features/wallet/api/types';
+import { QueueReason } from '@/features/payout/api/types';
 import { ChainState, RefundReason, UserTier, WithdrawalTab } from './types';
 
 export const REQUIRED_CONFIRMATIONS = 15;
 export const PAYOUT_ASSET = 'USDT';
 export const PAGE_EYEBROW = `USDT trên BNB Chain · tự xác nhận khi đủ ${REQUIRED_CONFIRMATIONS} block`;
 export const ALL_FILTER = 'all';
+// Opens one withdrawal directly
+export const WITHDRAWAL_PARAM = 'withdrawal';
 export const CSV_FILENAME = 'lenh-rut.csv';
 
 export const STATUS_TAB: Record<WithdrawalStatus, WithdrawalTab> = {
@@ -64,6 +67,7 @@ export const TAB_TONE: Record<WithdrawalTab, ZTone> = {
 };
 
 export const CHAIN_TONE: Record<ChainState, ZTone> = {
+  [ChainState.QUEUED]: 'warn',
   [ChainState.NOT_SENT]: 'neu',
   [ChainState.PENDING]: 'info',
   [ChainState.NOT_FOUND]: 'neu',
@@ -72,6 +76,7 @@ export const CHAIN_TONE: Record<ChainState, ZTone> = {
 };
 
 export const CHAIN_LABEL: Record<ChainState, string> = {
+  [ChainState.QUEUED]: 'Đang xếp hàng',
   [ChainState.NOT_SENT]: 'Chưa gửi',
   [ChainState.PENDING]: 'Đang chờ',
   [ChainState.NOT_FOUND]: 'Chưa thấy trên chain',
@@ -80,12 +85,22 @@ export const CHAIN_LABEL: Record<ChainState, string> = {
 };
 
 export const EXPLORER_LABEL: Record<ChainState, string> = {
+  [ChainState.QUEUED]: 'Chưa có tx',
   [ChainState.NOT_SENT]: 'Chưa có tx',
   [ChainState.PENDING]: 'Đang chờ block',
   [ChainState.NOT_FOUND]: 'Không tìm thấy tx',
   [ChainState.CONFIRMED]: 'Thành công',
   [ChainState.FAILED]: 'Fail'
 };
+
+const QUEUE_REASON_LABEL = new Map<string, string>([
+  [QueueReason.DAILY_LIMIT, 'Vault đã chi hết hạn mức trong ngày'],
+  [QueueReason.VAULT_FUNDS, 'Vault không đủ USDT'],
+  [QueueReason.VAULT_PAUSED, 'Vault đang tạm dừng']
+]);
+
+export const queueReasonLabel = (reason?: string): string =>
+  (reason && QUEUE_REASON_LABEL.get(reason)) || 'Vault chưa chi được';
 
 export const TIER_OPTIONS: UserTier[] = [UserTier.F1, UserTier.F2];
 

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Dim } from '@/features/analytics/api/types';
+import { Dim, type DimOption, Kpi } from '@/features/analytics/api/types';
 import { F1Tab } from '@/features/analytics/view-presets';
 import {
   BREAKDOWN_FOOTER,
@@ -14,9 +14,9 @@ import {
   TIER_SEG,
   TierSeg
 } from '../breakdown-config';
-import { buildItems, type PanelTarget } from '../breakdown-items';
+import { buildItems, buildOwnCutItems, type PanelTarget } from '../breakdown-items';
 import type { OverviewModel } from '../hooks/use-overview-data';
-import { kpiMeta } from '../kpi-meta';
+import { agentValueLabel, kpiMeta, showsOwnCut } from '../kpi-meta';
 import { BreakdownCard } from './breakdown-card';
 import { GoalsCard } from './goals-card';
 
@@ -36,15 +36,19 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
   const [tenantSeg, setTenantSeg] = React.useState(TenantSeg.COMMISSION);
   const [symbolSeg, setSymbolSeg] = React.useState(SymbolSeg.SYMBOL);
   const [tierSeg, setTierSeg] = React.useState(TierSeg.KPI);
-  const meta = kpiMeta(model.kpi, model.query.filters);
+  const { filters } = model.query;
+  const meta = kpiMeta(model.kpi, filters);
   const opts = { selected, onSelect };
   const isNew = f1 === F1Tab.NEW;
   // Cheap aggregates over at most a few hundred days; no memo needed
   const tenantItems = buildItems(model, Dim.TENANT, TENANT_SEG[tenantSeg].measure, opts);
-  const agentItems = buildItems(model, Dim.AGENT, meta.measure, {
+  const agentOpts = {
     ...opts,
-    include: isNew ? (o) => (o.joinedAt ?? '') >= model.win.from : undefined
-  });
+    include: isNew ? (o: DimOption) => (o.joinedAt ?? '') >= model.win.from : undefined
+  };
+  const agentItems = showsOwnCut(model.kpi, filters)
+    ? buildOwnCutItems(model, meta.measure, agentOpts)
+    : buildItems(model, Dim.AGENT, meta.measure, agentOpts);
   const symbolItems = buildItems(model, SYMBOL_SEG[symbolSeg].dim, meta.measure, opts);
   const tierMeasure = TIER_SEG[tierSeg].measure ?? meta.measure;
   const tierItems = buildItems(model, Dim.TIER, tierMeasure, opts);
@@ -55,7 +59,12 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
         title='Theo sàn'
         segment={{ value: tenantSeg, options: segOptions(TENANT_SEG), onChange: setTenantSeg }}
         column='Sàn'
-        valueLabel={TENANT_SEG[tenantSeg].label}
+        valueLabel={
+          tenantSeg === TenantSeg.COMMISSION
+            ? kpiMeta(Kpi.COMMISSION, filters).short
+            : TENANT_SEG[tenantSeg].label
+        }
+        openOnPhone
         items={tenantItems}
         empty={EMPTY_ROWS}
         footer={BREAKDOWN_FOOTER.tenant}
@@ -64,7 +73,7 @@ export function BreakdownGrid({ model, f1, onF1Change, selected, onSelect }: Bre
         title='Theo đại lý F1'
         segment={{ value: f1, options: segOptions(F1_TAB), onChange: onF1Change }}
         column='Đại lý'
-        valueLabel={meta.short}
+        valueLabel={agentValueLabel(model.kpi, filters)}
         items={agentItems}
         empty={isNew ? EMPTY_NEW_F1 : EMPTY_ROWS}
         footer={BREAKDOWN_FOOTER.agent}

@@ -15,7 +15,7 @@ export interface ZSelectOption {
   label: string;
 }
 
-interface ZSelectProps {
+export interface ZSelectProps {
   id?: string;
   value: string;
   onValueChange: (value: string) => void;
@@ -26,8 +26,8 @@ interface ZSelectProps {
 }
 
 const SIZE_CLASS = {
-  md: 'data-[size=default]:h-9',
-  sm: 'data-[size=default]:h-8 text-[13px]'
+  md: 'data-[size=default]:h-9 pointer-coarse:data-[size=default]:h-11',
+  sm: 'data-[size=default]:h-8 text-[13px] pointer-coarse:data-[size=default]:h-11'
 } as const;
 
 // Design `.field` styled select

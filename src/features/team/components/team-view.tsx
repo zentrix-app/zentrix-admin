@@ -13,7 +13,6 @@ import type { AdminCredentials, TeamMemberDto } from '../api/types';
 import { AdminFormDialog } from './admin-form-dialog';
 import { CredentialsDialog } from './credentials-dialog';
 import { RoleCard } from './role-card';
-import { SuperAdminGate } from './super-admin-gate';
 import { TeamMembersCard } from './team-members-card';
 
 interface EditorState {
@@ -23,7 +22,8 @@ interface EditorState {
   nonce: number;
 }
 
-function TeamPage() {
+// Admin accounts and what each role can do; the route guard keeps other roles out
+export function TeamView() {
   const members = useTeamMembers();
   const tenantsQuery = useTenants();
   const [editor, setEditor] = React.useState<EditorState>({ open: false, member: null, nonce: 0 });
@@ -73,14 +73,5 @@ function TeamPage() {
       />
       <CredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
     </PageContainer>
-  );
-}
-
-// Admin accounts and what the two roles can do; super admins only
-export function TeamView() {
-  return (
-    <SuperAdminGate>
-      <TeamPage />
-    </SuperAdminGate>
   );
 }

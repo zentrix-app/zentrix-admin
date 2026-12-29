@@ -16,6 +16,7 @@ export function SettingsCard({ tenant }: { tenant: TenantDto }) {
       value: `${tenant.tradingAccountCount} (${tenant.unownedAccountCount} chưa có chủ)`
     },
     { label: 'Khách partner sàn báo', value: tenant.partnerClientCount },
+    { label: 'Email nhận hoá đơn', value: tenant.billingEmail || EMPTY_VALUE },
     { label: 'Tạo lúc', value: formatDate(tenant.createdAt) }
   ];
   return (

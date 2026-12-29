@@ -2,6 +2,7 @@ import type {
   AdminActivityRaw,
   AdminAgentRaw,
   AdminAnalyticsRaw,
+  AdminBrokerTreeRaw,
   AdminListParams,
   AdminMemberRaw,
   AdminStatementRaw,
@@ -29,6 +30,10 @@ export class AdminService extends BaseService {
 
   tenant(id: string, days?: number): Promise<AdminTenantRaw> {
     return this.get(`/tenants/${encodeURIComponent(id)}`, { days });
+  }
+
+  brokerTree(tenantId: string): Promise<AdminBrokerTreeRaw> {
+    return this.get(`/tenants/${encodeURIComponent(tenantId)}/broker-tree`);
   }
 
   members(p?: AdminListParams): Promise<Page<AdminMemberRaw>> {

@@ -9,6 +9,8 @@ import {
   SheetTitle
 } from '@/components/ui/sheet';
 import { ZButton, ZKv, ZNote, ZPill, ZTenantMark } from '@/components/zentrix/primitives';
+import { Capability } from '@/features/team/capabilities';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { useRetained } from '@/features/usage/hooks/use-retained';
 import { formatAmount } from '@/lib/format-number';
@@ -16,6 +18,7 @@ import { formatLastDay, formatReportDay } from '@/lib/report-day';
 import { InvoiceStatus, type InvoiceDto } from '../api/types';
 import { EMPTY_CELL, INVOICE_STATUS_META, MONEY_UNIT } from '../constants';
 import { availableActions, INVOICE_ACTION_META, type InvoiceAction } from '../invoice-actions';
+import { InvoiceEmailRow } from './invoice-email-row';
 import { InvoiceLines, PaymentHistory } from './invoice-lines';
 import { ShareCheckNotice } from './share-check-notice';
 
@@ -30,7 +33,8 @@ const UNBILLED = new Set([InvoiceStatus.DRAFT, InvoiceStatus.VOID]);
 
 const dayOrEmpty = (at?: string): string => (at ? formatReportDay(at) : EMPTY_CELL);
 
-function Summary({ invoice }: { invoice: InvoiceDto }) {
+function Summary({ invoice, tenant }: { invoice: InvoiceDto; tenant?: TenantDto }) {
+  const { can } = useCurrentAdmin();
   const outstanding = UNBILLED.has(invoice.status) ? 0 : invoice.outstandingUsd;
   return (
     <div className='text-[13px]'>
@@ -39,6 +43,9 @@ function Summary({ invoice }: { invoice: InvoiceDto }) {
         value={`${formatReportDay(invoice.periodStart)} – ${formatLastDay(invoice.periodEnd)}`}
       />
       <ZKv label='Phát hành' value={dayOrEmpty(invoice.issuedAt)} />
+      {invoice.issuedAt && tenant && can(Capability.MANAGE_EMAILS) && (
+        <InvoiceEmailRow invoice={invoice} billingEmail={tenant.billingEmail} />
+      )}
       <ZKv label='Hạn thanh toán' value={dayOrEmpty(invoice.dueAt)} />
       <ZKv label='Đã thu' value={`${formatAmount(invoice.paidUsd)} ${MONEY_UNIT}`} />
       <ZKv
@@ -77,7 +84,7 @@ export function InvoiceSheet(props: InvoiceSheetProps) {
                 </SheetDescription>
               </div>
             </SheetHeader>
-            <Summary invoice={invoice} />
+            <Summary invoice={invoice} tenant={tenant} />
             {invoice.note && (
               <ZNote>
                 <Icons.info className='text-z-muted mt-0.5 size-4 shrink-0' aria-hidden='true' />

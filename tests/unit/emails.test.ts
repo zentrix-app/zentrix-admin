@@ -8,6 +8,8 @@ import {
   placeholderProblem
 } from '@/features/emails/schema';
 import { visibleNavGroups } from '@/config/admin-nav-config';
+import { AdminRole } from '@/features/team/api/types';
+import { roleCan } from '@/features/team/capabilities';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -105,8 +107,8 @@ describe('email data', () => {
 });
 
 it('hides the email page from operators', () => {
-  const urls = (superAdmin: boolean) =>
-    visibleNavGroups(superAdmin).flatMap((g) => g.items.map((i) => i.url as string));
-  expect(urls(true)).toContain('/emails');
-  expect(urls(false)).not.toContain('/emails');
+  const urls = (role: AdminRole) =>
+    visibleNavGroups((c) => roleCan(role, c)).flatMap((g) => g.items.map((i) => i.url as string));
+  expect(urls(AdminRole.SUPER_ADMIN)).toContain('/emails');
+  expect(urls(AdminRole.OPERATOR)).not.toContain('/emails');
 });

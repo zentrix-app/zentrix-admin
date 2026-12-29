@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/auth/[...path]/route';
-import { isF0Candidate } from '@/features/tenants/api/f0-candidates';
-import type { AdminMemberRaw } from '@/lib/services/admin.types';
 import { fetchWithRefresh } from '@/lib/services/base.service';
 import { walletService } from '@/lib/services/wallet.service';
 
@@ -73,15 +71,6 @@ describe('admin write calls', () => {
     });
   });
 
-  it('creates the F0 through wallet-svc', async () => {
-    const calls = stubFetch();
-    await walletService.createF0({ tenantId: 't1', userId: 5, referralCode: 'MINH888' });
-    expect(calls[0]).toEqual({
-      url: '/api/wallet/tree/f0',
-      body: { tenant_id: 't1', user_id: 5, referral_code: 'MINH888' }
-    });
-  });
-
   it('retries an upload once after refreshing the session', async () => {
     const calls = stubFetch(new Response(null, { status: 401 }), Response.json({}));
     expect((await fetchWithRefresh('/api/broker/reports/csv', { method: 'POST' })).status).toBe(
@@ -92,17 +81,5 @@ describe('admin write calls', () => {
       '/api/auth/refresh',
       '/api/broker/reports/csv'
     ]);
-  });
-
-  it('offers only unlinked active members as F0', () => {
-    const member = {
-      role: 'F2',
-      status: 'ACTIVE',
-      parent_tenant_user_id: null,
-      linked_at: null
-    } as AdminMemberRaw;
-    expect(isF0Candidate(member)).toBe(true);
-    expect(isF0Candidate({ ...member, linked_at: '2026-01-01T00:00:00Z' })).toBe(false);
-    expect(isF0Candidate({ ...member, role: 'F0' })).toBe(false);
   });
 });

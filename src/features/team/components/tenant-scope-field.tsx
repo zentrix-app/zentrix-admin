@@ -11,6 +11,8 @@ const CHECKBOX_CLASS =
   'border-z-line2 data-[state=checked]:bg-z-primary data-[state=checked]:border-z-primary data-[state=checked]:text-z-on-primary';
 
 interface TenantScopeFieldProps {
+  // Off for a broker's own account, which needs an explicit list
+  allowAll: boolean;
   allTenants: boolean;
   tenantIds: string[];
   error?: string;
@@ -20,7 +22,8 @@ interface TenantScopeFieldProps {
 
 // Either every tenant, now and later, or an explicit list
 export function TenantScopeField(props: TenantScopeFieldProps) {
-  const { allTenants, tenantIds, error, onAllChange, onIdsChange } = props;
+  const { allowAll, tenantIds, error, onAllChange, onIdsChange } = props;
+  const allTenants = allowAll && props.allTenants;
   const tenantsQuery = useTenants();
   const { data: tenants = [], isLoading } = tenantsQuery;
   const chosen = new Set(tenantIds);
@@ -30,12 +33,14 @@ export function TenantScopeField(props: TenantScopeFieldProps) {
   return (
     <fieldset className='m-0 border-0 p-0'>
       <legend className={zText.label}>Phạm vi sàn</legend>
-      <label htmlFor='admin-all-tenants' className='flex items-center gap-2.5 text-[13px]'>
-        <ZSwitch id='admin-all-tenants' checked={allTenants} onCheckedChange={onAllChange} />
-        Tất cả sàn, kể cả sàn thêm sau này
-      </label>
+      {allowAll && (
+        <label htmlFor='admin-all-tenants' className='mb-3 flex items-center gap-2.5 text-[13px]'>
+          <ZSwitch id='admin-all-tenants' checked={allTenants} onCheckedChange={onAllChange} />
+          Tất cả sàn, kể cả sàn thêm sau này
+        </label>
+      )}
       {!allTenants && (
-        <div className='border-z-line mt-3 flex max-h-44 flex-col gap-2.5 overflow-y-auto rounded-xl border p-3'>
+        <div className='border-z-line flex max-h-44 flex-col gap-2.5 overflow-y-auto rounded-xl border p-3'>
           {tenants.map((t) => {
             const id = `admin-tenant-${t.code}`;
             return (

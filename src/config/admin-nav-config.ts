@@ -1,18 +1,24 @@
 import { Icons } from '@/components/icons';
+import { Capability } from '@/features/team/capabilities';
 
 export enum NavCountKey {
   WITHDRAWALS = 'WITHDRAWALS',
-  STATEMENTS = 'STATEMENTS'
+  STATEMENTS = 'STATEMENTS',
+  INGEST_FAILURES = 'INGEST_FAILURES',
+  KYC = 'KYC',
+  SUPPORT = 'SUPPORT'
 }
 
 export interface AdminNavItem {
   title: string;
+  // For the phone tab bar, where the title does not fit
+  shortTitle?: string;
   url: string;
   icon: keyof typeof Icons;
   description?: string;
   countKey?: NavCountKey;
-  // Hidden from operators; the page itself is guarded too
-  superAdminOnly?: boolean;
+  // Right needed to see the entry and open the page; none means every admin
+  capability?: Capability;
   // Shown in the phone bottom tab bar
   mobile?: boolean;
 }
@@ -36,6 +42,11 @@ export const ADMIN_ROUTES = {
   vault: '/vault',
   statements: '/statements',
   members: '/members',
+  kyc: '/kyc',
+  support: '/support',
+  settlements: '/settlements',
+  reconciliation: '/reconciliation',
+  ingestFailures: '/ingest-failures',
   team: '/team',
   audit: '/audit',
   login: '/login'
@@ -68,8 +79,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Sàn đối tác',
         url: ADMIN_ROUTES.tenants,
         icon: 'zLayers',
-        description: 'Tenant, kết nối, ví nóng và F0 của từng sàn',
-        mobile: true
+        description: 'Tenant, kết nối, ví nóng và F0 của từng sàn'
       },
       {
         title: 'Lệnh rút',
@@ -83,7 +93,44 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Vault chi trả',
         url: ADMIN_ROUTES.vault,
         icon: 'lock',
-        description: 'Trạng thái vault on-chain, ví giữ quyền và sự kiện gần đây'
+        description: 'Trạng thái vault on-chain, ví giữ quyền và sự kiện gần đây',
+        capability: Capability.VIEW_VAULT
+      },
+      {
+        title: 'Đại lý & trader',
+        shortTitle: 'Thành viên',
+        url: ADMIN_ROUTES.members,
+        icon: 'zUsers',
+        description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn',
+        mobile: true
+      },
+      {
+        title: 'Xác minh danh tính',
+        url: ADMIN_ROUTES.kyc,
+        icon: 'shieldCheck',
+        description: 'Xem và duyệt hồ sơ giấy tờ của thành viên',
+        countKey: NavCountKey.KYC,
+        capability: Capability.REVIEW_KYC
+      },
+      {
+        title: 'Hỗ trợ',
+        url: ADMIN_ROUTES.support,
+        icon: 'chat',
+        description: 'Yêu cầu hỗ trợ của thành viên',
+        countKey: NavCountKey.SUPPORT,
+        mobile: true,
+        capability: Capability.ANSWER_SUPPORT
+      }
+    ]
+  },
+  {
+    label: 'Đối soát & dữ liệu',
+    items: [
+      {
+        title: 'Đối soát sàn',
+        url: ADMIN_ROUTES.settlements,
+        icon: 'coin',
+        description: 'Tiền từng sàn còn phải trả, kỳ đối soát và giải ngân hoa hồng'
       },
       {
         title: 'Sao kê',
@@ -93,10 +140,17 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         countKey: NavCountKey.STATEMENTS
       },
       {
-        title: 'Đại lý & trader',
-        url: ADMIN_ROUTES.members,
-        icon: 'zUsers',
-        description: 'Tra cứu F0, F1, F2 và tài khoản MT trên mọi sàn'
+        title: 'Đối chiếu sao kê',
+        url: ADMIN_ROUTES.reconciliation,
+        icon: 'tasks',
+        description: 'So sao kê của sàn với lệnh hệ thống đã ghi nhận theo ngày'
+      },
+      {
+        title: 'Dữ liệu lỗi',
+        url: ADMIN_ROUTES.ingestFailures,
+        icon: 'warning',
+        description: 'Dòng bị từ chối từ sao kê, webhook và hệ thống hoa hồng',
+        countKey: NavCountKey.INGEST_FAILURES
       }
     ]
   },
@@ -130,37 +184,41 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Cờ tính năng',
         url: ADMIN_ROUTES.flags,
         icon: 'settings',
-        description: 'Bật tắt tính năng cho mọi sàn hoặc tắt riêng từng sàn'
+        description: 'Bật tắt tính năng cho mọi sàn hoặc tắt riêng từng sàn',
+        capability: Capability.VIEW_FLAGS
       },
       {
         title: 'Email',
         url: ADMIN_ROUTES.emails,
         icon: 'mail',
         description: 'Nội dung, người gửi và lịch sử của mọi email hệ thống',
-        superAdminOnly: true
+        capability: Capability.MANAGE_EMAILS
       },
       {
         title: 'Nhóm & quyền',
         url: ADMIN_ROUTES.team,
         icon: 'shieldCheck',
         description: 'Thêm người, phân quyền theo sàn và cấp lại đăng nhập',
-        superAdminOnly: true
+        capability: Capability.MANAGE_TEAM
       },
       {
         title: 'Nhật ký thao tác',
         url: ADMIN_ROUTES.audit,
         icon: 'history',
-        description: 'Ai đã làm gì, lúc nào, trên sàn nào'
+        description: 'Ai đã làm gì, lúc nào, trên sàn nào',
+        capability: Capability.VIEW_AUDIT
       }
     ]
   }
 ];
 
-// Groups an admin may open; until the role is known, super-admin pages stay hidden
-export const visibleNavGroups = (isSuperAdmin: boolean): AdminNavGroup[] =>
+type Can = (capability: Capability) => boolean;
+
+// Groups an admin may open; until the role is known, pages that need a right stay hidden
+export const visibleNavGroups = (can: Can): AdminNavGroup[] =>
   ADMIN_NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => isSuperAdmin || !item.superAdminOnly)
+    items: group.items.filter((item) => !item.capability || can(item.capability))
   })).filter((group) => group.items.length > 0);
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
@@ -171,3 +229,13 @@ export function isActivePath(pathname: string, url: string): boolean {
   if (url === '/') return pathname === '/';
   return pathname === url || pathname.startsWith(`${url}/`);
 }
+
+// Pages without a nav entry of their own come first, so they win over their parent
+const GUARDED_ROUTES: { url: string; capability?: Capability }[] = [
+  { url: ADMIN_ROUTES.tenantNew, capability: Capability.MANAGE_TENANT },
+  ...ADMIN_NAV_ITEMS
+];
+
+// Right a direct visit to this path needs
+export const routeCapability = (pathname: string): Capability | undefined =>
+  GUARDED_ROUTES.find((route) => isActivePath(pathname, route.url))?.capability;

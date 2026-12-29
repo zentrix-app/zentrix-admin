@@ -1,10 +1,13 @@
 'use client';
 
 import { notFound } from 'next/navigation';
+import { ZNote } from '@/components/zentrix/primitives';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { apiErrorMessage } from '@/lib/api-error';
 import { StatementStatus } from '../../api/types';
 import { useTenant, useTenantStatements } from '../../api/queries';
-import type { TenantTab } from '../../routes';
+import { TenantTab } from '../../routes';
+import { TAB_CAPABILITY } from '../../tab-access';
 import { PanelError } from './panel-error';
 import { PanelLoading } from './panel-loading';
 import { SetupNotice } from './setup-notice';
@@ -17,6 +20,7 @@ const ATTENTION_STATEMENTS = new Set([StatementStatus.PARTIAL, StatementStatus.F
 export function TenantDetailView({ code, tab }: { code: string; tab: TenantTab }) {
   const { data: tenant, error, isPending, isFetching, refetch } = useTenant(code);
   const statements = useTenantStatements(tenant?.id);
+  const { admin, can } = useCurrentAdmin();
 
   if (isPending) return <PanelLoading label='Đang tải sàn' />;
   if (error) {
@@ -31,14 +35,18 @@ export function TenantDetailView({ code, tab }: { code: string; tab: TenantTab }
   }
   if (!tenant) notFound();
 
+  const tabs = Object.values(TenantTab).filter((t) => can(TAB_CAPABILITY[t], tenant.id));
   const rows = statements.data ?? [];
   const alerts = statements.data && rows.filter((s) => ATTENTION_STATEMENTS.has(s.status)).length;
   return (
     <>
       <TenantHead tenant={tenant} />
-      <TenantTabs code={tenant.code} active={tab} statementAlerts={alerts} />
+      <TenantTabs code={tenant.code} active={tab} tabs={tabs} statementAlerts={alerts} />
       {tenant.setupGaps.length > 0 && <SetupNotice tenant={tenant} />}
-      <TenantTabPanel tab={tab} tenant={tenant} statements={rows} statementsQuery={statements} />
+      {tabs.includes(tab) && (
+        <TenantTabPanel tab={tab} tenant={tenant} statements={rows} statementsQuery={statements} />
+      )}
+      {admin && !tabs.includes(tab) && <ZNote>Tài khoản của bạn không mở được mục này.</ZNote>}
     </>
   );
 }

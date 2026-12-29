@@ -20,12 +20,23 @@ interface ConfirmCopy {
   failed: string;
 }
 
-const CONFIRM_COPY: Record<ConfirmAction, (invoice: InvoiceDto) => ConfirmCopy> = {
-  [InvoiceAction.ISSUE]: (i) => ({
+// billingEmail is undefined while the tenant itself could not be loaded
+const emailPlan = (billingEmail?: string): string => {
+  if (billingEmail) return `Hệ thống gửi email hoá đơn tới ${billingEmail}.`;
+  return billingEmail === undefined
+    ? 'Nếu sàn có email nhận hoá đơn, hệ thống gửi hoá đơn tới đó.'
+    : 'Sàn chưa có email nhận hoá đơn nên bạn cần tự báo cho sàn. Thêm email ở mục Cài đặt sàn.';
+};
+
+const CONFIRM_COPY: Record<
+  ConfirmAction,
+  (invoice: InvoiceDto, billingEmail?: string) => ConfirmCopy
+> = {
+  [InvoiceAction.ISSUE]: (i, billingEmail) => ({
     title: `Phát hành ${i.number}?`,
-    description: `Hoá đơn ${formatAmount(i.totalUsd)} ${MONEY_UNIT} chuyển sang "Đã phát hành", hạn thanh toán sau ${PAYMENT_TERM_DAYS} ngày. Hệ thống không gửi email, bạn cần tự báo cho sàn.`,
+    description: `Hoá đơn ${formatAmount(i.totalUsd)} ${MONEY_UNIT} chuyển sang "Đã phát hành", hạn thanh toán sau ${PAYMENT_TERM_DAYS} ngày. ${emailPlan(billingEmail)}`,
     confirm: 'Phát hành',
-    done: `Đã phát hành ${i.number}, hãy báo cho sàn`,
+    done: `Đã phát hành ${i.number}`,
     failed: `Chưa phát hành được ${i.number}`
   }),
   [InvoiceAction.VOID]: (i) => ({
@@ -41,23 +52,35 @@ const CONFIRM_COPY: Record<ConfirmAction, (invoice: InvoiceDto) => ConfirmCopy> 
 interface InvoiceActionDialogProps {
   action: InvoiceAction;
   invoice: InvoiceDto;
+  billingEmail?: string;
   onClose: () => void;
 }
 
 // Confirmation or form for one invoice action; mount it only while open
-export function InvoiceActionDialog({ action, invoice, onClose }: InvoiceActionDialogProps) {
+export function InvoiceActionDialog({
+  action,
+  invoice,
+  billingEmail,
+  onClose
+}: InvoiceActionDialogProps) {
   const issue = useIssueInvoice();
   const cancel = useVoidInvoice();
   if (action === InvoiceAction.RECORD_PAYMENT) {
     return <PaymentDialog invoice={invoice} onClose={onClose} />;
   }
 
-  const mutation = action === InvoiceAction.ISSUE ? issue : cancel;
-  const copy = CONFIRM_COPY[action](invoice);
+  const issuing = action === InvoiceAction.ISSUE;
+  const copy = CONFIRM_COPY[action](invoice, billingEmail);
   const run = async () => {
     try {
-      await mutation.mutateAsync(invoice.id);
-      toast.success(copy.done);
+      if (!issuing) {
+        await cancel.mutateAsync(invoice.id);
+        toast.success(copy.done);
+      } else if (await issue.mutateAsync(invoice.id)) {
+        toast.success(copy.done, { description: 'Email hoá đơn đang được gửi cho sàn.' });
+      } else {
+        toast.warning(copy.done, { description: 'Chưa gửi email, bạn cần tự báo cho sàn.' });
+      }
       onClose();
     } catch (err) {
       toast.error(apiErrorMessage(err, copy.failed));
@@ -71,7 +94,7 @@ export function InvoiceActionDialog({ action, invoice, onClose }: InvoiceActionD
       title={copy.title}
       description={copy.description}
       confirmLabel={copy.confirm}
-      pending={mutation.isPending}
+      pending={issue.isPending || cancel.isPending}
       onConfirm={() => void run()}
     />
   );

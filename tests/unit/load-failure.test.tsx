@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 import * as React from 'react';
 import {
   hashKey,
@@ -24,19 +24,28 @@ import { BillingView } from '@/features/billing/components/billing-view';
 import { OverviewView } from '@/features/dashboard/components/overview-view';
 import { FlagTenantList } from '@/features/flags/components/flag-tenant-list';
 import { FlagsView } from '@/features/flags/components/flags-view';
+import { IngestView } from '@/features/ingest/components/ingest-view';
+import { ReconciliationView } from '@/features/reconciliation/components/reconciliation-view';
+import { SettlementsView } from '@/features/settlements/components/settlements-view';
 import { MembersView } from '@/features/members/components/members-view';
 import { memberKeys } from '@/features/members/api/queries';
 import { sumCounts } from '@/features/navigation/use-nav-counts';
 import { PlansView } from '@/features/plans/components/plans-view';
+import { statementKeys, usePullStatement } from '@/features/statements/api/queries';
 import { StatementsView } from '@/features/statements/components/statements-view';
+import { ingestKeys } from '@/features/ingest/api/queries';
+import { reconciliationKeys } from '@/features/reconciliation/api/queries';
+import { settlementKeys, useReleaseSettlement } from '@/features/settlements/api/queries';
+import { AdminRole, type CurrentAdmin } from '@/features/team/api/types';
+import { CURRENT_ADMIN_KEY } from '@/features/team/hooks/use-current-admin';
 import { AuditFiltersBar } from '@/features/team/components/audit-filters';
 import { AuditView } from '@/features/team/components/audit-view';
 import { TenantScopeField } from '@/features/team/components/tenant-scope-field';
 import { tenantKeys } from '@/features/tenants/api/queries';
 import { TenantStatus, type TenantDto } from '@/features/tenants/api/types';
-import { SetF0Form } from '@/features/tenants/components/set-f0-form';
 import { StatementsCard } from '@/features/tenants/components/detail/statements-card';
 import { StatusCard } from '@/features/tenants/components/detail/status-card';
+import { TreePanel } from '@/features/tenants/components/detail/tree-panel';
 import { TenantsView } from '@/features/tenants/components/list/tenants-view';
 import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
 import { UsageView } from '@/features/usage/components/usage-view';
@@ -107,6 +116,9 @@ const SCREENS: [string, React.ReactNode, string][] = [
   ['agents', <AgentsView key='s' />, 'Không tải được danh sách đại lý'],
   ['overview', <OverviewView key='s' />, 'Không tải được số liệu tổng quan'],
   ['statements', <StatementsView key='s' />, 'Không tải được danh sách sao kê'],
+  ['settlements', <SettlementsView key='s' />, 'Không tải được các kỳ đối soát'],
+  ['reconciliation', <ReconciliationView key='s' />, 'Không tải được kết quả đối chiếu'],
+  ['refused data', <IngestView key='s' />, 'Không tải được dữ liệu lỗi'],
   ['withdrawals', <WithdrawalsView key='s' />, 'Không tải được danh sách lệnh rút'],
   ['tenants', <TenantsView key='s' />, 'Không tải được danh sách sàn'],
   ['billing', <BillingView key='s' />, 'Không tải được số liệu thu phí'],
@@ -120,6 +132,7 @@ const SCREENS: [string, React.ReactNode, string][] = [
     'admin tenant scope',
     <TenantScopeField
       key='s'
+      allowAll
       allTenants={false}
       tenantIds={[]}
       onAllChange={noop}
@@ -132,7 +145,7 @@ const SCREENS: [string, React.ReactNode, string][] = [
     <AuditFiltersBar key='s' value={{}} onChange={noop} canPickAdmin />,
     'Không tải được danh sách người thao tác'
   ],
-  ['F0 select', <SetF0Form key='s' tenantId='t1' />, 'Không tải được danh sách thành viên'],
+  ['broker tree', <TreePanel key='s' tenant={tenant} />, 'Không tải được dữ liệu tuyến'],
   ['tenant status', <StatusCard key='s' tenant={tenant} />, 'Không đọc được cấu hình SSO'],
   [
     'tenant statements',
@@ -179,6 +192,17 @@ describe('a failed request', () => {
     expect(html).not.toContain('đều đã có chủ');
   });
 
+  it('to load the tenants does not claim that no submission waits', () => {
+    const admin = { id: 'a', role: AdminRole.SUPER_ADMIN, allTenants: true, tenantIds: [] };
+    const loaded: [readonly unknown[], unknown][] = [
+      [CURRENT_ADMIN_KEY, admin as unknown as CurrentAdmin],
+      [statementKeys.list(), { items: [], total: 0 }]
+    ];
+    const waiting = 'Không có sao kê nào chờ duyệt';
+    expect(render(<StatementsView />, loaded)).not.toContain(waiting);
+    expect(render(<StatementsView />, [...loaded, [tenantKeys.list(), []]])).toContain(waiting);
+  });
+
   it('is told apart from a list that is really empty', () => {
     const none = { items: [], total: 0 };
     const html = render(<MembersView />, [
@@ -189,6 +213,56 @@ describe('a failed request', () => {
     expect(html).toContain('0 thành viên');
     expect(html).toContain('đều đã có chủ');
     expect(html).not.toContain('Không tải được');
+  });
+});
+
+describe('a change', () => {
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  // Runs one mutation hook against a backend that accepts everything; returns the keys left fresh
+  async function keptFresh<V>(
+    useHook: () => { mutateAsync: (vars: V) => Promise<unknown> },
+    vars: V,
+    keys: (readonly unknown[])[]
+  ) {
+    globalThis.fetch = (async () =>
+      Response.json({
+        success: true,
+        data: { payments: [], cutoff: 0 }
+      })) as unknown as typeof fetch;
+    const client = new QueryClient();
+    for (const key of keys) client.setQueryData(key, []);
+    let run: (vars: V) => Promise<unknown> = async () => undefined;
+    const Probe = () => {
+      run = useHook().mutateAsync;
+      return null;
+    };
+    renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <Probe />
+      </QueryClientProvider>
+    );
+    await run(vars);
+    return keys.filter((key) => !client.getQueryState(key)?.isInvalidated);
+  }
+
+  it('to a statement reloads refused lines, comparison and money owed', async () => {
+    const keys = [
+      statementKeys.list(),
+      ingestKeys.list({ date: '2026-12-20' }, 't1', 1),
+      reconciliationKeys.day('2026-12-20', 't1'),
+      settlementKeys.receivables(),
+      tenantKeys.list()
+    ];
+    const vars = { brokerCode: 'acme', date: '2026-12-20' };
+    expect(await keptFresh(usePullStatement, vars, keys)).toEqual([]);
+  });
+
+  it('that releases commission reloads the member list', async () => {
+    expect(await keptFresh(useReleaseSettlement, 's1', [memberKeys.list()])).toEqual([]);
   });
 });
 

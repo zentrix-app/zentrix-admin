@@ -7,7 +7,8 @@ const TENANT_REFRESH_MS = 60_000;
 export const tenantKeys = {
   all: ['tenants'] as const,
   list: () => [...tenantKeys.all, 'list'] as const,
-  statements: (tenantId: string) => [...tenantKeys.all, 'statements', tenantId] as const
+  statements: (tenantId: string) => [...tenantKeys.all, 'statements', tenantId] as const,
+  brokerTree: (tenantId: string) => [...tenantKeys.all, 'broker-tree', tenantId] as const
 };
 
 export function useTenants() {
@@ -19,7 +20,7 @@ export function useTenants() {
 }
 
 // Read again right before a save, to notice another admin's change
-export function useLatestTenantName(tenantId: string) {
+export function useLatestTenant(tenantId: string) {
   const queryClient = useQueryClient();
   return async () => {
     const tenants = await queryClient.fetchQuery({
@@ -27,7 +28,7 @@ export function useLatestTenantName(tenantId: string) {
       queryFn: () => tenantService.list(),
       staleTime: 0
     });
-    return tenants.find((t) => t.id === tenantId)?.name;
+    return tenants.find((t) => t.id === tenantId);
   };
 }
 
@@ -35,6 +36,15 @@ export function useLatestTenantName(tenantId: string) {
 export function useTenant(code: string) {
   const query = useTenants();
   return { ...query, data: query.data?.find((t) => t.code === code) };
+}
+
+// Refreshed together with the tenant figures shown beside it
+export function useBrokerTree(tenantId: string) {
+  return useQuery({
+    queryKey: tenantKeys.brokerTree(tenantId),
+    queryFn: () => tenantService.brokerTree(tenantId),
+    refetchInterval: TENANT_REFRESH_MS
+  });
 }
 
 export function useTenantStatements(tenantId: string | undefined) {

@@ -59,13 +59,16 @@ export function AgentsFilter({ tenants, agents, value, onApply }: AgentsFilterPr
         aria-label='Bộ lọc đại lý'
         className='bg-z-surface border-z-line text-z-fg shadow-z-pop w-72 rounded-[14px] p-1.5'
       >
-        <div className='text-z-muted px-2.5 py-1.5 text-[11px]'>Sàn</div>
+        <div className='text-z-muted flex justify-between px-2.5 py-1.5 text-[11px]'>
+          <span>Sàn</span>
+          <span>Hoa hồng các F1</span>
+        </div>
         {tenants.map((t) => {
           const total = commissionByTenant.get(t.code);
           return (
             <label
               key={t.code}
-              className='hover:bg-z-hover flex h-9 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]'
+              className='hover:bg-z-hover flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-[13px]'
             >
               <input
                 type='checkbox'

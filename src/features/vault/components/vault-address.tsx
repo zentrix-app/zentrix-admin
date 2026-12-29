@@ -1,4 +1,4 @@
-import { zText } from '@/components/zentrix/primitives';
+import { zText, zTouchText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 
 const HEAD = 6;
@@ -19,7 +19,7 @@ export function VaultAddress({ address, explorerUrl, className }: VaultAddressPr
       target='_blank'
       rel='noopener noreferrer'
       title={address}
-      className={cn(zText.mono, zText.link, className)}
+      className={cn(zText.mono, zText.link, zTouchText, className)}
     >
       {`${address.slice(0, HEAD)}…${address.slice(-TAIL)}`}
     </a>

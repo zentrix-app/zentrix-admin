@@ -18,7 +18,7 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { submitFresh } from '@/lib/form-submit';
 import { useCreateAdmin, useUpdateAdmin } from '../api/queries';
 import { AdminRole, type AdminCredentials, type TeamMemberDto } from '../api/types';
-import { ROLE_LABEL, ROLE_ORDER } from '../constants';
+import { ROLE_HINT, ROLE_LABEL, ROLE_ORDER } from '../constants';
 import { useCurrentAdmin } from '../hooks/use-current-admin';
 import {
   accessBody,
@@ -134,6 +134,9 @@ export function AdminFormDialog({ open, member, onOpenChange, onCreated }: Admin
                       onValueChange={(v) => field.handleChange(v as AdminRole)}
                       options={ROLE_OPTIONS}
                     />
+                    <p className='text-z-muted mt-1.5 mb-0 text-[11px]'>
+                      {ROLE_HINT[field.state.value]}
+                    </p>
                   </div>
                 )}
               </form.AppField>
@@ -144,12 +147,9 @@ export function AdminFormDialog({ open, member, onOpenChange, onCreated }: Admin
                 })}
               >
                 {({ values, issue }) =>
-                  values.role === AdminRole.SUPER_ADMIN ? (
-                    <p className='text-z-muted m-0 text-[12px]'>
-                      Quản trị cấp cao luôn thấy và sửa được mọi sàn.
-                    </p>
-                  ) : (
+                  values.role !== AdminRole.SUPER_ADMIN && (
                     <TenantScopeField
+                      allowAll={values.role === AdminRole.OPERATOR}
                       allTenants={values.allTenants}
                       tenantIds={values.tenantIds}
                       error={issue?.message}
