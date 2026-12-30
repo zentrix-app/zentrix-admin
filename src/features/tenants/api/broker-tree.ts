@@ -6,8 +6,7 @@ export enum TreeProblem {
   PARENT_UNKNOWN = 'parent_unknown',
   PARENT_NOT_F1 = 'parent_not_f1',
   PARENT_NOT_F0 = 'parent_not_f0',
-  NO_F0 = 'no_f0',
-  ANOTHER_F0 = 'another_f0'
+  HAS_AGENTS = 'has_agents'
 }
 
 export interface TreeProblemDto {
@@ -37,11 +36,11 @@ const PROBLEM_REASON: Record<TreeProblem, (parent: string) => string> = {
   [TreeProblem.PARENT_UNKNOWN]: (parent) =>
     `${parent} chưa có trong dữ liệu sàn gửi. Khi sàn báo người đó, khách này tự vào cây.`,
   [TreeProblem.PARENT_NOT_F1]: (parent) =>
-    `${parent} không phải F1. Cấp trên của F2 phải là một F1 của sàn.`,
+    `${parent} không phải F1 hay F0. Cấp trên của F2 phải là một F1 hoặc F0 của sàn.`,
   [TreeProblem.PARENT_NOT_F0]: (parent) =>
     `${parent} không phải F0 của sàn. F1 phải nằm ngay dưới F0.`,
-  [TreeProblem.NO_F0]: () => 'Sàn chưa báo ai là F0 nên chưa xếp được khách này.',
-  [TreeProblem.ANOTHER_F0]: () => 'Sàn báo hai F0 cùng lúc. F0 hiện tại được giữ nguyên.'
+  [TreeProblem.HAS_AGENTS]: () =>
+    'F0 này vẫn còn F1 bên dưới. Sàn cần chuyển các F1 sang F0 khác trước.'
 };
 
 const PROBLEMS = enumLookup(TreeProblem);

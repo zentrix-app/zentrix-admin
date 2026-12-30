@@ -94,7 +94,9 @@ export interface TenantDto {
   sso: TenantSignal;
   webhook: TenantSignal;
   statement: TenantSignal;
+  // The F0 who has been here longest; f0Count counts all
   f0?: TenantF0Dto;
+  f0Count: number;
 }
 
 export enum TenantSetupGap {

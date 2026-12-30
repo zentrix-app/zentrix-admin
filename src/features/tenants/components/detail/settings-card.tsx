@@ -1,7 +1,7 @@
 import { ZCard, ZCardBody, ZCardHeader, ZKv } from '@/components/zentrix/primitives';
 import type { TenantDto } from '../../api/types';
 import { EMPTY_VALUE, TENANT_STATUS_META } from '../../constants';
-import { formatDate } from '../../utils/format';
+import { f0Names, formatDate } from '../../utils/format';
 
 export function SettingsCard({ tenant }: { tenant: TenantDto }) {
   const rows = [
@@ -10,7 +10,7 @@ export function SettingsCard({ tenant }: { tenant: TenantDto }) {
     { label: 'Mã broker', value: <span className='font-mono'>{tenant.brokerCode}</span> },
     { label: 'Trạng thái', value: TENANT_STATUS_META[tenant.status].label },
     { label: 'Đăng nhập SSO', value: tenant.sso.label },
-    { label: 'Tổng đại lý F0', value: tenant.f0?.name ?? EMPTY_VALUE },
+    { label: 'Tổng đại lý F0', value: f0Names(tenant) },
     {
       label: 'Tài khoản MT',
       value: `${tenant.tradingAccountCount} (${tenant.unownedAccountCount} chưa có chủ)`

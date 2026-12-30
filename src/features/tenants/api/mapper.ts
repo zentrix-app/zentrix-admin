@@ -97,6 +97,7 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     setupGaps: gaps,
     createdAt: raw.created_at,
     memberCount: raw.members.total,
+    f0Count: raw.members.f0,
     f1Count: raw.members.f1,
     f2Count: raw.members.f2,
     unlinkedCount: raw.members.unlinked,

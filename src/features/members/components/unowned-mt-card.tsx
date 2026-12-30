@@ -52,8 +52,8 @@ export function UnownedMtCard({ query, accounts, tenantName, className }: Unowne
           <p className='text-z-muted py-2 text-[12px]'>Mọi tài khoản MT đều đã có chủ.</p>
         )}
         <p className='text-z-muted mt-1.5 text-[11px]'>
-          F0 đang giữ 100%. Tự gắn chủ khi {tenantName ?? 'sàn'} báo khách đó trong cây và có lệnh
-          mới, hoặc khi khách đăng nhập.
+          Lệnh của các tài khoản này đang chờ, chưa chia cho ai. Tự gắn chủ và chia khi{' '}
+          {tenantName ?? 'sàn'} báo khách đó thuộc nhánh nào.
         </p>
       </ZCardBody>
     </ZCard>
