@@ -52,6 +52,7 @@ const tenantRaw = (over: Partial<AdminTenantRaw> = {}): AdminTenantRaw => ({
   trading_accounts: 5,
   unowned_accounts: 2,
   partner_clients: 3,
+  f0_names: ['Nguyễn Văn Minh'],
   f0: {
     tenant_user_id: 'f0-id',
     client_id: 'sim-minh',

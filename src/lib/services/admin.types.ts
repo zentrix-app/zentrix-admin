@@ -23,6 +23,7 @@ export interface AdminTenantRaw {
   trading_accounts: number;
   unowned_accounts: number;
   partner_clients: number;
+  f0_names: string[];
   f0: {
     tenant_user_id: string;
     client_id: string;

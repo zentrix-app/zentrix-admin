@@ -102,7 +102,7 @@ const QUEUE_REASON_LABEL = new Map<string, string>([
 export const queueReasonLabel = (reason?: string): string =>
   (reason && QUEUE_REASON_LABEL.get(reason)) || 'Vault chưa chi được';
 
-export const TIER_OPTIONS: UserTier[] = [UserTier.F1, UserTier.F2];
+export const TIER_OPTIONS: UserTier[] = [UserTier.F0, UserTier.F1, UserTier.F2];
 
 export const REFUND_REASON_LABEL: Record<RefundReason, string> = {
   [RefundReason.DROPPED]: 'Tx không lên chain (dropped)',
