@@ -36,7 +36,7 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
     <ZCard aria-label='Sàn còn phải trả'>
       <ZCardHeader
         title='Sàn còn phải trả'
-        subtitle='Đơn vị USD. Hoa hồng chờ đối soát được chuyển sang khả dụng khi sàn trả đủ kỳ.'
+        subtitle='Đơn vị USD. Hoa hồng chờ đối soát chuyển sang khả dụng khi sàn trả đủ kỳ và quản trị cấp cao duyệt.'
       />
       {hasFailed(query) ? (
         <ZCardBody>

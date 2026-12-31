@@ -1,4 +1,4 @@
-import { PULL_HOUR_UTC, VN_TIME_ZONE } from '../constants';
+import { VN_TIME_ZONE } from '../constants';
 
 const vnDayMonth = new Intl.DateTimeFormat('en-GB', {
   timeZone: VN_TIME_ZONE,
@@ -29,16 +29,21 @@ export function formatVnDayTime(iso: string): string {
   return `${vnDayMonth.format(date)} ${vnTime.format(date)}`;
 }
 
-// Next scheduled pull at 02:00 UTC
-export function nextPullAt(now: Date): Date {
+// broker-svc pulls once a day from this UTC hour on
+export function nextPullAt(now: Date, pullHourUtc: number): Date {
   const next = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), PULL_HOUR_UTC)
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), pullHourUtc)
   );
   if (next <= now) next.setUTCDate(next.getUTCDate() + 1);
   return next;
 }
 
-export function formatNextPull(now: Date): string {
-  const next = nextPullAt(now);
+export function formatNextPull(now: Date, pullHourUtc: number): string {
+  const next = nextPullAt(now, pullHourUtc);
   return `${vnDayMonth.format(next)} · ${vnTime.format(next)}`;
+}
+
+export function pullScheduleNote(now: Date, pullHourUtc: number): string {
+  const utc = `${String(pullHourUtc).padStart(2, '0')}:00 UTC`;
+  return `tự kéo sao kê ngày hôm trước lúc ${vnTime.format(nextPullAt(now, pullHourUtc))} giờ VN (${utc})`;
 }

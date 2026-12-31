@@ -27,8 +27,10 @@ export interface MemberDto {
   initials: string;
   avatarTone: 1 | 2 | 3 | 4 | 5;
   level: MemberLevel;
-  // Joined the broker but no F1 has them yet
+  // F2 the broker has placed under nobody yet; their trades wait
   unlinked: boolean;
+  // F2 placed directly under an F0, with no F1 between them
+  underF0: boolean;
   uplineName?: string;
   // Absent until the member signs in to Zentrix
   email?: string;

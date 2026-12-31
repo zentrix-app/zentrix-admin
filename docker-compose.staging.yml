@@ -28,6 +28,10 @@ services:
       BACKEND_API_URL: http://server-staging:8080
       # broker-svc-staging of zentrix-broker listens on the host network
       BROKER_SERVICE_URL: http://host.docker.internal:8085
+      # Vault page: the BSC testnet vault of zentrix-contract/deployments/bsc-testnet.json
+      VAULT_RPC_URL: ${VAULT_RPC_URL:-https://bsc-testnet-rpc.publicnode.com}
+      VAULT_ADDRESS: ${VAULT_ADDRESS:-0xfc546ec4eae38c3d8e37a3cfecab495990c60989}
+      VAULT_ACCOUNTS: ${VAULT_ACCOUNTS:-Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5}
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     healthcheck:

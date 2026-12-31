@@ -33,6 +33,7 @@ const ACTION_LABEL = new Map<string, string>([
   ['ingest_failure.ignore', 'Bỏ qua dòng bị từ chối'],
   ['settlement.create', 'Tạo kỳ đối soát'],
   ['settlement.payment', 'Ghi khoản sàn trả'],
+  ['settlement.payment_void', 'Huỷ khoản sàn trả'],
   ['settlement.release', 'Giải ngân kỳ đối soát'],
   ['settlement.delete', 'Xoá kỳ đối soát'],
   ['member.suspend', 'Tạm ngưng thành viên'],

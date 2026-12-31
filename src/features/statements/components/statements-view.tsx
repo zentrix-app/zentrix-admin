@@ -18,11 +18,11 @@ import { useIsStacked } from '@/hooks/use-mobile';
 import { useNow } from '@/hooks/use-now';
 import { hasFailed } from '@/lib/query-group';
 import { isTruncated } from '@/lib/services/fetch-all';
-import { useStatements } from '../api/queries';
+import { useStatements, useStatementSchedule } from '../api/queries';
 import type { StatementRow } from '../types';
-import { PULL_SCHEDULE_NOTE, STATEMENT_PARAM } from '../constants';
+import { STATEMENT_PARAM } from '../constants';
 import { exportStatementsCsv } from '../lib/export';
-import { formatStatementDate } from '../lib/format';
+import { formatStatementDate, pullScheduleNote } from '../lib/format';
 import { brokerCodeOf } from '../lib/broker-code';
 import { buildStatementStats } from '../lib/stats';
 import { StatementDetail } from './statement-detail';
@@ -42,6 +42,7 @@ export function StatementsView() {
   const canReview = can(Capability.REVIEW_SUBMISSION);
   const { scope, tenantsQuery, tenants, byCode, tenant: scopedTenant } = useScopedTenant();
   const query = useStatements();
+  const pullHourUtc = useStatementSchedule().data?.pull_hour_utc;
   const { data, isLoading } = query;
   const statements = data?.items ?? EMPTY_ROWS;
   const listNote = isTruncated(data)
@@ -68,7 +69,10 @@ export function StatementsView() {
   return (
     <PageContainer
       isLoading={isLoading}
-      pageEyebrow={`${scopedTenant?.name ?? ALL_TENANTS_LABEL} · ${PULL_SCHEDULE_NOTE}`}
+      pageEyebrow={[
+        scopedTenant?.name ?? ALL_TENANTS_LABEL,
+        ...(pullHourUtc === undefined ? [] : [pullScheduleNote(now, pullHourUtc)])
+      ].join(' · ')}
       pageTitle='Sao kê'
       pageHeaderAction={
         <>
@@ -98,7 +102,10 @@ export function StatementsView() {
         <LoadErrorCard title='Không tải được danh sách sao kê' query={query} />
       ) : (
         <>
-          <StatStrip ariaLabel='Số liệu' items={buildStatementStats(rows, singleTenant, now)} />
+          <StatStrip
+            ariaLabel='Số liệu'
+            items={buildStatementStats(rows, singleTenant, now, pullHourUtc)}
+          />
           <ZGrid>
             <ZCard span={active ? 8 : 12} aria-label='Sao kê đã nhận'>
               <ZCardHeader

@@ -32,8 +32,10 @@ import { memberKeys } from '@/features/members/api/queries';
 import { sumCounts } from '@/features/navigation/use-nav-counts';
 import { PlansView } from '@/features/plans/components/plans-view';
 import { statementKeys, usePullStatement } from '@/features/statements/api/queries';
+import { useApproveSubmission } from '@/features/statements/api/submission-queries';
 import { StatementsView } from '@/features/statements/components/statements-view';
-import { ingestKeys } from '@/features/ingest/api/queries';
+import { ingestKeys, useRetryIngest } from '@/features/ingest/api/queries';
+import { IngestSource } from '@/features/ingest/api/types';
 import { reconciliationKeys } from '@/features/reconciliation/api/queries';
 import { settlementKeys, useReleaseSettlement } from '@/features/settlements/api/queries';
 import { AdminRole, type CurrentAdmin } from '@/features/team/api/types';
@@ -49,6 +51,13 @@ import { TreePanel } from '@/features/tenants/components/detail/tree-panel';
 import { TenantsView } from '@/features/tenants/components/list/tenants-view';
 import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
 import { UsageView } from '@/features/usage/components/usage-view';
+import {
+  useApproveWithdrawal,
+  useConfirmWithdrawal,
+  useFailWithdrawal,
+  useRejectWithdrawal,
+  walletKeys
+} from '@/features/wallet/api/queries';
 import { VaultView } from '@/features/vault/components/vault-view';
 import { WithdrawalsView } from '@/features/withdrawals/components/withdrawals-view';
 import { queryGroup } from '@/lib/query-group';
@@ -263,6 +272,24 @@ describe('a change', () => {
 
   it('that releases commission reloads the member list', async () => {
     expect(await keptFresh(useReleaseSettlement, 's1', [memberKeys.list()])).toEqual([]);
+  });
+
+  it('that books commission or moves a withdrawal reloads members and wallets', async () => {
+    const keys = [memberKeys.list(), walletKeys.accounts()];
+    const retry = { id: 'f1', source: IngestSource.STATEMENT };
+    const reasoned = { withdrawalId: 'w1', reason: 'x' };
+    expect(await keptFresh(useApproveSubmission, 'b1', keys)).toEqual([]);
+    expect(await keptFresh(useRetryIngest, retry, keys)).toEqual([]);
+    expect(await keptFresh(useApproveWithdrawal, 'w1', keys)).toEqual([]);
+    expect(await keptFresh(useRejectWithdrawal, reasoned, keys)).toEqual([]);
+    expect(await keptFresh(useFailWithdrawal, reasoned, keys)).toEqual([]);
+    expect(
+      await keptFresh(
+        useConfirmWithdrawal,
+        { withdrawalId: 'w1', txHash: '0x1', blockNumber: 1 },
+        keys
+      )
+    ).toEqual([]);
   });
 });
 

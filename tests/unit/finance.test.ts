@@ -8,9 +8,17 @@ import { toNotice } from '@/features/notices/api/service';
 import { toReconciliation } from '@/features/reconciliation/api/service';
 import { toSettlement } from '@/features/settlements/api/mapper';
 import { SettlementStatus } from '@/features/settlements/api/types';
-import { canDelete, canRelease, centsToCover } from '@/features/settlements/lib/money';
+import {
+  canDelete,
+  canRelease,
+  centsToCover,
+  paymentExcess,
+  surplusOf
+} from '@/features/settlements/lib/money';
+import { settlementErrorText } from '@/features/settlements/lib/error-text';
+import { settlementService } from '@/features/settlements/api/service';
 import { releaseNote } from '@/features/settlements/lib/release-note';
-import { paymentSchema } from '@/features/settlements/lib/schema';
+import { paymentSchema, toPaymentBody } from '@/features/settlements/lib/schema';
 import { submissionService } from '@/features/statements/api/submission-service';
 import { FilePicker } from '@/features/statements/components/file-picker';
 import { parseStatementFile } from '@/features/statements/lib/statement-file';
@@ -19,6 +27,7 @@ import { ChainState } from '@/features/withdrawals/types';
 import type { AdminWithdrawalRaw } from '@/lib/services/admin.types';
 import { financeReadApi } from '@/lib/services/finance.service';
 import type { SettlementRaw } from '@/lib/services/finance.types';
+import { ApiError } from '@/lib/services/base.service';
 import { config as proxyConfig } from '@/proxy';
 
 const realFetch = globalThis.fetch;
@@ -68,18 +77,55 @@ describe('settlement money', () => {
     expect(centsToCover('-3')).toBe('0');
   });
 
-  it('accepts exactly the outstanding amount and nothing above', () => {
-    const pay = (amount: string) =>
-      paymentSchema('1000.01').safeParse({
-        amount,
-        reference: 'FT1',
-        note: '',
-        paidDay: '2026-12-01'
-      }).success;
+  const payment = (amount: string, acceptedExcess = '') => ({
+    amount,
+    reference: 'FT1',
+    note: '',
+    paidDay: '2026-12-01',
+    acceptedExcess
+  });
+
+  it('accepts more than the outstanding amount only with its exact excess confirmed', () => {
+    const pay = (amount: string, acceptedExcess?: string) =>
+      paymentSchema('1000.01').safeParse(payment(amount, acceptedExcess)).success;
     expect(pay('1000.01')).toBe(true);
     expect(pay('1000.02')).toBe(false);
+    expect(pay('1000.02', '0.01')).toBe(true);
+    // Ticked for another amount
+    expect(pay('10000.02', '0.01')).toBe(false);
     expect(pay('0')).toBe(false);
     expect(pay('10.001')).toBe(false);
+  });
+
+  it('asks the backend for an overpayment only when there is one', () => {
+    const allowed = (amount: string, excess?: string) =>
+      toPaymentBody(payment(amount, excess), '1000.01').allow_overpaid;
+    expect(paymentExcess('1000.01', '1000.004')).toBeUndefined();
+    expect(allowed('1000.01')).toBeUndefined();
+    expect(allowed('1000.02')).toBeUndefined();
+    expect(allowed('1000.02', '0.01')).toBe(true);
+    // Lowered after the tick
+    expect(allowed('900', '0.01')).toBeUndefined();
+  });
+
+  it('counts as credit what was paid beyond the debt, not the cent rounding', () => {
+    const s = toSettlement(settlement);
+    expect(surplusOf({ ...s, paidUsd: '1000.01' })).toBeUndefined();
+    expect(surplusOf({ ...s, expectedUsd: '1000', paidUsd: '1000', carriedUsd: '25.5' })).toBe(
+      '25.5'
+    );
+  });
+
+  it('voids one payment and explains a refusal', async () => {
+    const calls = stubFetch(200, { success: true, data: settlement });
+    expect((await settlementService.voidPayment('s1', 'p1')).id).toBe('s1');
+    expect(calls.map((c) => c.url)).toEqual(['/api/wallet/settlements/s1/payments/p1']);
+    const gone = new ApiError({
+      statusCode: 404,
+      message: 'x',
+      error: { code: 'settlement_payment_not_found' }
+    });
+    expect(settlementErrorText(gone, 'Chưa huỷ được')).toContain('có thể đã được huỷ');
   });
 
   it('offers a release only when nothing is owed, and a delete only without payments', () => {

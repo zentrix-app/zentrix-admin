@@ -1,6 +1,6 @@
 import type { BlockRangeDto, VaultEventDto } from '../api/types';
 import { decodeVaultLog } from './abi';
-import { MAX_EVENTS, VAULT_CONFIG } from './config';
+import { MAX_EVENTS, VAULT_CONFIG, vaultAddress } from './config';
 import { readLogs } from './logs';
 import { rpcBatch, toHex } from './rpc';
 
@@ -39,7 +39,7 @@ function emptyCache(head: number, vault: string): EventCache {
 }
 
 async function scan(head: number, decimals: number): Promise<EventCache> {
-  const vault = VAULT_CONFIG.vault.toLowerCase();
+  const vault = vaultAddress().toLowerCase();
   const prev = cache?.vault === vault ? cache : emptyCache(head, vault);
   const fresh = head > prev.lastBlock ? [{ from: prev.lastBlock + 1, to: head }] : [];
   const { logs, missing } = await readLogs(vault, [...prev.missingRanges, ...fresh]);

@@ -6,13 +6,22 @@ const TAIL = 4;
 
 interface VaultAddressProps {
   address?: string;
-  explorerUrl: string;
+  // Null on a chain without a known explorer
+  explorerUrl: string | null;
   className?: string;
 }
 
 // Short mono address linking to the explorer: 0x5DEF…8A8e
 export function VaultAddress({ address, explorerUrl, className }: VaultAddressProps) {
   if (!address) return <span className='text-z-muted'>—</span>;
+  const short = `${address.slice(0, HEAD)}…${address.slice(-TAIL)}`;
+  if (!explorerUrl) {
+    return (
+      <span title={address} className={cn(zText.mono, className)}>
+        {short}
+      </span>
+    );
+  }
   return (
     <a
       href={`${explorerUrl}/address/${address}`}
@@ -21,7 +30,7 @@ export function VaultAddress({ address, explorerUrl, className }: VaultAddressPr
       title={address}
       className={cn(zText.mono, zText.link, zTouchText, className)}
     >
-      {`${address.slice(0, HEAD)}…${address.slice(-TAIL)}`}
+      {short}
     </a>
   );
 }

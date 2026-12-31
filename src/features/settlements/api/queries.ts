@@ -75,6 +75,11 @@ export const useRecordSettlementPayment = () =>
     settlementService.recordPayment(id, body)
   );
 
+export const useVoidSettlementPayment = () =>
+  useSettlementMutation(({ id, paymentId }: { id: string; paymentId: string }) =>
+    settlementService.voidPayment(id, paymentId)
+  );
+
 export const useReleaseSettlement = () =>
   useSettlementMutation((id: string) => settlementService.release(id));
 

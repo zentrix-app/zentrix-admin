@@ -9,7 +9,8 @@ const countBy = (rows: StatementRow[], status: StatementStatus) =>
 export function buildStatementStats(
   rows: StatementRow[],
   singleTenant: boolean,
-  now: Date
+  now: Date,
+  pullHourUtc?: number
 ): StatItem[] {
   return [
     {
@@ -33,8 +34,8 @@ export function buildStatementStats(
     {
       key: 'next',
       label: 'Lần kéo tiếp theo',
-      value: formatNextPull(now),
-      unit: 'giờ VN',
+      value: pullHourUtc === undefined ? '—' : formatNextPull(now, pullHourUtc),
+      unit: pullHourUtc === undefined ? undefined : 'giờ VN',
       valueClassName: 'text-[20px]'
     }
   ];
