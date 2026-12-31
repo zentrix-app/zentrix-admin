@@ -1,14 +1,8 @@
-// Testnet vault from zentrix-contract/deployments/bsc-testnet.json
-const DEFAULT_VAULT = '0xfc546ec4eae38c3d8e37a3cfecab495990c60989';
-// data-seed-prebsc refuses eth_getLogs; publicnode serves it up to 10k blocks per query
-const DEFAULT_RPC_URL = 'https://bsc-testnet-rpc.publicnode.com';
-const DEFAULT_EXPLORER_URL = 'https://testnet.bscscan.com';
-const DEFAULT_NETWORK = 'BSC Testnet';
-// Wallets whose roles and gas are shown; label=address, comma separated
-const DEFAULT_ACCOUNTS =
-  'Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,' +
-  'Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,' +
-  'Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5';
+// Known chains; the chain id itself is read from the RPC
+const CHAINS: ReadonlyMap<number, { network: string; explorerUrl: string }> = new Map([
+  [56, { network: 'BNB Smart Chain', explorerUrl: 'https://bscscan.com' }],
+  [97, { network: 'BSC Testnet', explorerUrl: 'https://testnet.bscscan.com' }]
+]);
 // About one day of BSC testnet blocks
 const DEFAULT_LOOKBACK_BLOCKS = 200_000;
 
@@ -35,10 +29,20 @@ function parseAccounts(raw: string): VaultAccountConfig[] {
 }
 
 export const VAULT_CONFIG = {
-  rpcUrl: process.env.VAULT_RPC_URL || DEFAULT_RPC_URL,
-  vault: process.env.VAULT_ADDRESS || DEFAULT_VAULT,
-  explorerUrl: process.env.VAULT_EXPLORER_URL || DEFAULT_EXPLORER_URL,
-  network: process.env.VAULT_NETWORK_NAME || DEFAULT_NETWORK,
-  accounts: parseAccounts(process.env.VAULT_ACCOUNTS || DEFAULT_ACCOUNTS),
+  // Wallets whose roles and gas are shown; label=address, comma separated
+  accounts: parseAccounts(process.env.VAULT_ACCOUNTS ?? ''),
   lookbackBlocks: Number(process.env.VAULT_EVENT_LOOKBACK_BLOCKS) || DEFAULT_LOOKBACK_BLOCKS
 } as const;
+
+function required(name: 'VAULT_RPC_URL' | 'VAULT_ADDRESS'): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`chưa cấu hình ${name}`);
+  return value;
+}
+
+export const vaultRpcUrl = () => required('VAULT_RPC_URL');
+export const vaultAddress = () => required('VAULT_ADDRESS');
+
+export function describeChain(chainId: number): { network: string; explorerUrl: string | null } {
+  return CHAINS.get(chainId) ?? { network: `Chain ${chainId}`, explorerUrl: null };
+}

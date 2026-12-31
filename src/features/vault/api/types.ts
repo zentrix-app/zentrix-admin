@@ -54,7 +54,7 @@ export interface VaultAccountDto {
 export interface VaultSnapshotDto {
   network: string;
   chainId: number;
-  explorerUrl: string;
+  explorerUrl: string | null;
   vault: string;
   token: string;
   paused: boolean;

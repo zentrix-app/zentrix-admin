@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
+import { memberKeys } from '@/features/members/api/queries';
 import { tenantKeys } from '@/features/tenants/api/queries';
 import { walletService } from './service';
 import { ConfirmWithdrawalInput } from './types';
@@ -11,45 +12,38 @@ export const walletKeys = {
   accounts: () => [...walletKeys.all, 'account'] as const
 };
 
-// All four refresh on failure too: a 409 means the withdrawal was already handled
-export function useConfirmWithdrawal() {
+// A withdrawal moves its member's balances and the tenant's totals; only the withdrawal list is waited for
+export function invalidateWithdrawalViews(queryClient: QueryClient) {
+  for (const queryKey of [walletKeys.accounts(), memberKeys.all, tenantKeys.all]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+  return queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() });
+}
+
+// Refreshes on failure too: a 409 means the withdrawal was already handled
+function useWithdrawalMutation<V, R>(mutationFn: (vars: V) => Promise<R>) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (vars: { withdrawalId: string } & ConfirmWithdrawalInput) =>
-      walletService.confirmWithdrawal(vars.withdrawalId, vars),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() })
+    mutationFn,
+    onSettled: () => invalidateWithdrawalViews(queryClient)
   });
 }
 
-export function useFailWithdrawal() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (vars: { withdrawalId: string; reason: string; overrideChainCheck?: boolean }) =>
-      walletService.failWithdrawal(vars.withdrawalId, vars.reason, vars.overrideChainCheck),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() })
-  });
-}
+export const useConfirmWithdrawal = () =>
+  useWithdrawalMutation((vars: { withdrawalId: string } & ConfirmWithdrawalInput) =>
+    walletService.confirmWithdrawal(vars.withdrawalId, vars)
+  );
 
-export function useApproveWithdrawal() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (withdrawalId: string) => walletService.approveWithdrawal(withdrawalId),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: tenantKeys.all });
-      return queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() });
-    }
-  });
-}
+export const useFailWithdrawal = () =>
+  useWithdrawalMutation(
+    (vars: { withdrawalId: string; reason: string; overrideChainCheck?: boolean }) =>
+      walletService.failWithdrawal(vars.withdrawalId, vars.reason, vars.overrideChainCheck)
+  );
 
-export function useRejectWithdrawal() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (vars: { withdrawalId: string; reason: string }) =>
-      walletService.rejectWithdrawal(vars.withdrawalId, vars.reason),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: walletKeys.accounts() });
-      void queryClient.invalidateQueries({ queryKey: tenantKeys.all });
-      return queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() });
-    }
-  });
-}
+export const useApproveWithdrawal = () =>
+  useWithdrawalMutation((withdrawalId: string) => walletService.approveWithdrawal(withdrawalId));
+
+export const useRejectWithdrawal = () =>
+  useWithdrawalMutation((vars: { withdrawalId: string; reason: string }) =>
+    walletService.rejectWithdrawal(vars.withdrawalId, vars.reason)
+  );

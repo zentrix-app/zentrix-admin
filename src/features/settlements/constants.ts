@@ -12,7 +12,7 @@ export const SETTLEMENT_STATUS_META: Record<SettlementStatus, { label: string; t
   [SettlementStatus.RELEASED]: { label: 'Đã giải ngân', tone: 'up' }
 };
 
-const PAID_META = { label: 'Đủ tiền, chờ giải ngân', tone: 'info' } as const;
+const PAID_META = { label: 'Đủ tiền, chờ duyệt', tone: 'info' } as const;
 
 // An open settlement can owe nothing after a clawback or a credit, and then waits for us rather than the broker
 export const settlementMeta = (s: SettlementDto): { label: string; tone: ZTone } =>

@@ -7,10 +7,13 @@ export function MemberCommission({ commission: c }: { commission: MemberCommissi
   const recalled = c.recalled && toMicro(c.recalled) !== ZERO_MICRO;
   return (
     <ZKv
-      label='Hoa hồng đã nhận'
+      label='Hoa hồng đã ghi nhận'
       value={
         <span className='block text-right'>
           {formatDecimal(c.net)} USD
+          <span className='text-z-muted block text-[11px] font-normal'>
+            gồm cả tiền chờ đối soát
+          </span>
           {recalled && c.gross && (
             <span className='text-z-muted block text-[11px] font-normal'>
               đã trừ thu hồi {formatDecimal(c.recalled ?? '')} từ {formatDecimal(c.gross)}

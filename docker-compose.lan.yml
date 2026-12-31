@@ -20,5 +20,8 @@ services:
       - WALLET_SERVICE_URL=http://host.docker.internal:8080
       - PAYOUT_SERVICE_URL=http://host.docker.internal:8080
       - BROKER_SERVICE_URL=http://host.docker.internal:8082
+      - VAULT_RPC_URL=${VAULT_RPC_URL:-}
+      - VAULT_ADDRESS=${VAULT_ADDRESS:-}
+      - VAULT_ACCOUNTS=${VAULT_ACCOUNTS:-}
     extra_hosts:
       - 'host.docker.internal:host-gateway'

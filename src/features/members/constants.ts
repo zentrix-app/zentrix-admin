@@ -49,11 +49,21 @@ export const MEMBER_LEVEL_TONE: Record<MemberLevel, ZTone> = {
   [MemberLevel.F2]: 'neu'
 };
 
+// An F2 placed directly under an F0 has no agent, but their trades are paid
+export function uplineLabel({ unlinked, underF0, uplineName }: MemberDto): string {
+  if (unlinked) return UNPLACED_LABEL;
+  if (underF0)
+    return [NO_AGENT_LABEL, uplineName && `F0 ${uplineName}`].filter(Boolean).join(' · ');
+  return uplineName ?? EMPTY_CELL;
+}
+
 // Lot columns cover the current calendar month
 export const PERIOD_LABEL = 'tháng này';
 export const ALL_TENANTS_LABEL = 'Tất cả sàn';
 export const EMPTY_CELL = '—';
-export const NO_AGENT_LABEL = 'Chưa có đại lý (theo dữ liệu sàn)';
+// The broker has not placed them yet
+const UNPLACED_LABEL = 'Chưa thuộc ai (lệnh đang chờ)';
+const NO_AGENT_LABEL = 'Không có đại lý';
 export const SEARCH_PLACEHOLDER = 'Tên, email, mã khách, tài khoản MT';
 // Prefills the search, e.g. from the agent panel's "Lọc theo đại lý này"
 export const QUERY_PARAM = 'q';

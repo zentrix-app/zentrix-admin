@@ -13,6 +13,11 @@ import { BaseService, type Page } from './base.service';
 const refPath = ({ tenantId, tenantUserId }: WalletRef) =>
   `${encodeURIComponent(tenantId)}/${encodeURIComponent(tenantUserId)}`;
 
+interface WithdrawalLimitsRaw {
+  operator_approval_max?: string;
+  required_confirmations?: number;
+}
+
 export class WalletService extends BaseService {
   constructor() {
     super('/api/wallet');
@@ -54,11 +59,11 @@ export class WalletService extends BaseService {
   }
 
   /**
-   * Largest withdrawal an operator may approve, in USDT.
+   * operator_approval_max: largest withdrawal an operator may approve, in USDT.
+   * required_confirmations: blocks payout-svc waits for before a withdrawal succeeds.
    */
-  async operatorApprovalMax(): Promise<string | undefined> {
-    const limits = await this.get<{ operator_approval_max?: string }>('/withdrawals/limits');
-    return limits.operator_approval_max;
+  async withdrawalLimits(): Promise<WithdrawalLimitsRaw> {
+    return this.get('/withdrawals/limits');
   }
 
   /**

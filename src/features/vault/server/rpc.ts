@@ -1,4 +1,4 @@
-import { VAULT_CONFIG } from './config';
+import { vaultRpcUrl } from './config';
 
 const RPC_TIMEOUT_MS = 20_000;
 
@@ -22,7 +22,7 @@ export async function rpcBatchSettled<T = unknown>(
   timeoutMs: number = RPC_TIMEOUT_MS
 ): Promise<RpcOutcome<T>[]> {
   if (requests.length === 0) return [];
-  const res = await fetch(VAULT_CONFIG.rpcUrl, {
+  const res = await fetch(vaultRpcUrl(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(requests.map((r, id) => ({ jsonrpc: '2.0', id, ...r }))),

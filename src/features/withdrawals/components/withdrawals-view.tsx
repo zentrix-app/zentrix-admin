@@ -17,8 +17,8 @@ import { useDetailParam } from '@/hooks/use-detail-param';
 import { useIsStacked } from '@/hooks/use-mobile';
 import { useNow } from '@/hooks/use-now';
 import { hasFailed } from '@/lib/query-group';
-import { useRecheckOnChain, useWithdrawalViews } from '../api/queries';
-import { PAGE_EYEBROW, WITHDRAWAL_PARAM } from '../constants';
+import { useRecheckOnChain, useWithdrawalLimits, useWithdrawalViews } from '../api/queries';
+import { pageEyebrow, WITHDRAWAL_PARAM } from '../constants';
 import { SettleDialog, useRowSelection } from '../hooks/use-row-selection';
 import { useWithdrawalFilters } from '../hooks/use-withdrawal-filters';
 import { exportWithdrawalsCsv } from '../lib/export';
@@ -42,9 +42,9 @@ export function WithdrawalsView() {
   const failed = hasFailed(list);
   // The page cap keeps only the newest rows; say so rather than show partial totals silently
   const complete = total <= rows.length;
-  const eyebrow = complete
-    ? PAGE_EYEBROW
-    : `${PAGE_EYEBROW} · ${rows.length}/${total} lệnh mới nhất`;
+  const { data: limits } = useWithdrawalLimits();
+  const baseEyebrow = pageEyebrow(limits?.required_confirmations);
+  const eyebrow = complete ? baseEyebrow : `${baseEyebrow} · ${rows.length}/${total} lệnh mới nhất`;
   const tenantsQuery = useTenants();
   const { data: tenants = [] } = tenantsQuery;
   const detail = useDetailParam(WITHDRAWAL_PARAM, useIsStacked());

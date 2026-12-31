@@ -72,6 +72,8 @@ export interface SettlementPaymentBody {
   reference: string;
   note?: string;
   paid_at: string;
+  // Confirms an amount above the outstanding one; the excess becomes the broker's credit
+  allow_overpaid?: boolean;
 }
 
 export interface ReconciliationSideRaw {

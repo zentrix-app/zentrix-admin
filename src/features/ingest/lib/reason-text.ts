@@ -12,7 +12,7 @@ const REASON_TEXT: [RegExp, string][] = [
   [/^clawback exceeds/, 'Số thu hồi lớn hơn hoa hồng còn lại của lệnh gốc'],
   [/^trader does not belong/, 'Tài khoản này thuộc thành viên của sàn khác'],
   [/^transaction id already used/, 'Mã này đã dùng cho một lệnh khác'],
-  [/^master F0 not found/, 'Sàn chưa có tổng đại lý F0'],
+  [/^original trade waits/, 'Lệnh gốc đang chờ sàn xếp nhánh; khoản thu hồi tự xử lý sau đó'],
   [/^parent tenant user not found/, 'Không tìm thấy tuyến trên của thành viên']
 ];
 

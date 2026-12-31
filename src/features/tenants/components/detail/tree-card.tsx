@@ -116,7 +116,8 @@ export function TreeCard({ tenant, tree, query }: TreeCardProps) {
           </section>
         </div>
         <p className='text-z-muted m-0 text-[12px]'>
-          Trader chưa liên kết là người sàn chưa báo đại lý. F0 giữ 100% phần của họ.
+          Trader chưa liên kết là người sàn chưa báo thuộc ai. Lệnh của họ được giữ lại, chia khi
+          sàn xếp nhánh.
         </p>
       </ZCardBody>
     </ZCard>

@@ -34,7 +34,8 @@ export enum SettleCode {
   WITHDRAWALS_DISABLED = 'withdrawals_disabled',
   ABOVE_MAX = 'above_max_amount',
   ABOVE_OPERATOR_LIMIT = 'above_operator_limit',
-  KYC_REQUIRED = 'kyc_required'
+  KYC_REQUIRED = 'kyc_required',
+  WALLET_COOLING_DOWN = 'payout_wallet_cooling_down'
 }
 
 // Codes missing here are plain refusals
@@ -73,7 +74,9 @@ export const CODE_REASON: Record<SettleCode, string> = {
   [SettleCode.ABOVE_MAX]: 'số tiền vượt mức tối đa cho một lệnh rút',
   [SettleCode.ABOVE_OPERATOR_LIMIT]:
     'số tiền vượt mức tài khoản vận hành được duyệt, cần quản trị cấp cao duyệt',
-  [SettleCode.KYC_REQUIRED]: 'thành viên chưa xác minh danh tính'
+  [SettleCode.KYC_REQUIRED]: 'thành viên chưa xác minh danh tính',
+  [SettleCode.WALLET_COOLING_DOWN]:
+    'ví nhận tiền mới được thêm nên chưa dùng được, hãy chờ hết thời gian khoá rồi duyệt lại'
 };
 
 // Fallback for a backend that sends no code yet; the first match wins
@@ -94,7 +97,8 @@ const TEXT_CODE: [string, SettleCode][] = [
   ['account is locked', SettleCode.MEMBER_SUSPENDED],
   ['wallet account is frozen', SettleCode.WALLET_FROZEN],
   ['negative balance', SettleCode.NEGATIVE_BALANCE],
-  ['withdrawals are temporarily disabled', SettleCode.WITHDRAWALS_DISABLED]
+  ['withdrawals are temporarily disabled', SettleCode.WITHDRAWALS_DISABLED],
+  ['payout wallet was added recently', SettleCode.WALLET_COOLING_DOWN]
 ];
 
 const KNOWN = new Set<string>(Object.values(SettleCode));

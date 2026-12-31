@@ -30,6 +30,10 @@ export const settlementService = {
     return toSettlement(await financeWalletApi.recordPayment(id, body));
   },
 
+  async voidPayment(id: string, paymentId: string): Promise<SettlementDto> {
+    return toSettlement(await financeWalletApi.voidPayment(id, paymentId));
+  },
+
   async release(id: string): Promise<SettlementDto> {
     return toSettlement(await financeWalletApi.releaseSettlement(id));
   },

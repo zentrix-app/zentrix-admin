@@ -13,10 +13,10 @@ import { formatDate } from '../../utils/format';
 
 const KV_LABEL = 'text-[12px]';
 
-export function F0Card({ tenant: { f0 } }: { tenant: TenantDto }) {
+export function F0Card({ tenant: { f0, f0Count } }: { tenant: TenantDto }) {
   return (
     <ZCard aria-label='Tổng đại lý F0' className='h-full'>
-      <ZCardHeader title='Tổng đại lý F0' action={<ZPill tone='neu'>1 sàn = 1 F0</ZPill>} />
+      <ZCardHeader title='Tổng đại lý F0' action={<ZPill tone='neu'>{f0Count} F0</ZPill>} />
       <ZCardBody className='gap-3.5'>
         {f0 ? (
           <>
@@ -43,6 +43,11 @@ export function F0Card({ tenant: { f0 } }: { tenant: TenantDto }) {
                 }
               />
             </div>
+            {f0Count > 1 && (
+              <p className='text-z-muted m-0 text-[12px]'>
+                Và {f0Count - 1} F0 khác, xem ở danh sách thành viên.
+              </p>
+            )}
           </>
         ) : (
           <p className='text-z-muted m-0 text-[13px]'>

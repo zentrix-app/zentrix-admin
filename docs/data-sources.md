@@ -25,11 +25,13 @@ Admin không dùng dữ liệu mẫu ở trang nào. Số liệu đọc từ bac
 | Email                     | `/admin/emails/*`                                                                                                                                             | Chỉ quản trị cấp cao.                                                                                                                                                                                                                                                                     |
 | Nhóm & quyền, nhật ký     | `/auth/admin/admins`, `/admin/audit-logs`                                                                                                                     |                                                                                                                                                                                                                                                                                           |
 
+Giờ kéo sao kê đọc từ `/brokers/statements/schedule`, số block xác nhận đọc từ `/wallet/withdrawals/limits`; admin không ghi cứng hai số này.
+
 Danh sách tải hết về client (thành viên, lệnh rút, sao kê) lấy tối đa 20 trang × 500 dòng. Nếu vượt, trang ghi rõ danh sách bị giới hạn.
 
 Ngày hiển thị (ngày vào cây, lệnh gần nhất, khoảng thời gian bảng đại lý) tính theo giờ Việt Nam, giống backend.
 
-Trang Vault đọc trực tiếp từ chain. Trước khi đọc, route `/api/vault` hỏi backend-go (`/auth/admin/me`) để xác thực phiên và vai trò admin, vì cookie hết hạn hay bị giả cũng không qua được bước kiểm chữ ký của backend.
+Trang Vault đọc trực tiếp từ chain, theo `VAULT_RPC_URL` và `VAULT_ADDRESS` (bắt buộc, không có giá trị mặc định); tên mạng suy từ chain id. Trước khi đọc, route `/api/vault` hỏi backend-go (`/auth/admin/me`) để xác thực phiên và vai trò admin, vì cookie hết hạn hay bị giả cũng không qua được bước kiểm chữ ký của backend.
 
 ## Quyền
 

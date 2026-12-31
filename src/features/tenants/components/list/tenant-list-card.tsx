@@ -28,7 +28,7 @@ const FILTER_OPTIONS = Object.values(TenantFilter).map((f) => ({
 
 const matches = (tenant: TenantDto, filter: TenantFilter, needle: string): boolean => {
   const status = FILTER_META[filter].status;
-  const text = `${tenant.name} ${tenant.code} ${tenant.f0?.name ?? ''}`.toLowerCase();
+  const text = `${tenant.name} ${tenant.code} ${tenant.f0Names.join(' ')}`.toLowerCase();
   return (status === null || tenant.status === status) && (!needle || text.includes(needle));
 };
 

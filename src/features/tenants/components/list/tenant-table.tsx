@@ -3,7 +3,8 @@ import { ZHealth, ZTable, ZTd, ZTenantMark, ZTh, zCardHit } from '@/components/z
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { TenantDto } from '../../api/types';
-import { COMMISSION_30D_LABEL, EMPTY_VALUE } from '../../constants';
+import { COMMISSION_30D_LABEL } from '../../constants';
+import { f0Names } from '../../utils/format';
 import { tenantDetailHref } from '../../routes';
 import { TenantStatusHealth } from '../shared/tenant-status';
 
@@ -26,7 +27,7 @@ function TenantRow({ tenant }: { tenant: TenantDto }) {
         <TenantStatusHealth status={tenant.status} />
       </ZTd>
       <ZTd slot='hidden' className='text-z-text2 text-[12px]'>
-        {tenant.f0?.name ?? EMPTY_VALUE}
+        {f0Names(tenant)}
       </ZTd>
       <ZTd slot='end' label='Thành viên' align='right'>
         {tenant.memberCount}

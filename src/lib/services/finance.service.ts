@@ -71,6 +71,10 @@ class FinanceWalletService extends BaseService {
     return this.post(`/settlements/${seg(id)}/payments`, body);
   }
 
+  voidPayment(id: string, paymentId: string): Promise<SettlementRaw> {
+    return this.delete(`/settlements/${seg(id)}/payments/${seg(paymentId)}`);
+  }
+
   releaseSettlement(id: string): Promise<SettlementRaw> {
     return this.post(`/settlements/${seg(id)}/release`);
   }
@@ -99,6 +103,11 @@ interface SubmissionResultRaw {
 class FinanceBrokerService extends BaseService {
   constructor() {
     super('/api/broker');
+  }
+
+  // The UTC hour from which broker-svc pulls the previous day's statement
+  statementSchedule(): Promise<{ pull_hour_utc: number }> {
+    return this.get('/statements/schedule');
   }
 
   retryIngest(id: string): Promise<unknown> {

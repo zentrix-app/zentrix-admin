@@ -45,6 +45,13 @@ describe('settle errors', () => {
     expect(classifySettleError(new Error('offline'))).toBe(SettleFailure.OTHER);
   });
 
+  it('explains a payout wallet that was just added, with or without the code', () => {
+    const message = 'payout wallet was added recently and cannot be used yet';
+    expect(fail(422, message)).toBe(SettleFailure.REFUSED);
+    expect(settleReason(message)).toContain('ví nhận tiền mới được thêm');
+    expect(settleReason('x', 'payout_wallet_cooling_down')).toContain('ví nhận tiền mới');
+  });
+
   it('explains that another admin must approve a withdrawal you created', () => {
     const own = 'you created this withdrawal for the member, another admin must approve it';
     expect(fail(403, own)).toBe(SettleFailure.REFUSED);

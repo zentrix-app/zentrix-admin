@@ -16,6 +16,8 @@ interface ZConfirmProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description: React.ReactNode;
+  // Figures to check before confirming
+  children?: React.ReactNode;
   confirmLabel: string;
   pending?: boolean;
   onConfirm: () => void;
@@ -23,7 +25,8 @@ interface ZConfirmProps {
 
 // Yes/no question before an action that is hard to undo; stays open while the call runs
 export function ZConfirm(props: ZConfirmProps) {
-  const { open, onOpenChange, title, description, confirmLabel, pending, onConfirm } = props;
+  const { open, onOpenChange, title, description, confirmLabel, pending, onConfirm, children } =
+    props;
   return (
     <AlertDialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <AlertDialogContent className='bg-z-surface border-z-card-line text-z-fg shadow-z-pop rounded-[20px] p-6 sm:max-w-[460px]'>
@@ -33,6 +36,7 @@ export function ZConfirm(props: ZConfirmProps) {
             {description}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter className='mt-2 gap-2'>
           <ZButton onClick={() => onOpenChange(false)} disabled={pending}>
             Để sau

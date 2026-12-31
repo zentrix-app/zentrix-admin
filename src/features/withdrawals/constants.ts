@@ -3,9 +3,12 @@ import { WithdrawalSource, WithdrawalStatus } from '@/features/wallet/api/types'
 import { QueueReason } from '@/features/payout/api/types';
 import { ChainState, RefundReason, UserTier, WithdrawalTab } from './types';
 
-export const REQUIRED_CONFIRMATIONS = 15;
 export const PAYOUT_ASSET = 'USDT';
-export const PAGE_EYEBROW = `USDT trên BNB Chain · tự xác nhận khi đủ ${REQUIRED_CONFIRMATIONS} block`;
+// The block count comes from payout-svc's own setting
+export const pageEyebrow = (requiredConfirmations?: number) =>
+  requiredConfirmations
+    ? `USDT trên BNB Chain · tự xác nhận khi đủ ${requiredConfirmations} block`
+    : 'USDT trên BNB Chain';
 export const ALL_FILTER = 'all';
 // Opens one withdrawal directly
 export const WITHDRAWAL_PARAM = 'withdrawal';
@@ -102,7 +105,7 @@ const QUEUE_REASON_LABEL = new Map<string, string>([
 export const queueReasonLabel = (reason?: string): string =>
   (reason && QUEUE_REASON_LABEL.get(reason)) || 'Vault chưa chi được';
 
-export const TIER_OPTIONS: UserTier[] = [UserTier.F1, UserTier.F2];
+export const TIER_OPTIONS: UserTier[] = [UserTier.F0, UserTier.F1, UserTier.F2];
 
 export const REFUND_REASON_LABEL: Record<RefundReason, string> = {
   [RefundReason.DROPPED]: 'Tx không lên chain (dropped)',
@@ -140,7 +143,7 @@ export const EMPTY_COPY: Record<WithdrawalTab, EmptyCopy> = {
   },
   [WithdrawalTab.SUCCESS]: {
     title: 'Chưa có lệnh thành công',
-    hint: `Lệnh đủ ${REQUIRED_CONFIRMATIONS} block được tự chuyển sang Thành công.`
+    hint: 'Lệnh đủ số block xác nhận được tự chuyển sang Thành công.'
   },
   [WithdrawalTab.FAILED]: {
     title: 'Không có lệnh thất bại',

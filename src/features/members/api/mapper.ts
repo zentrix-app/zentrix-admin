@@ -36,7 +36,11 @@ const commissionOf = (raw: AdminMemberRaw): MemberCommissionDto => {
   };
 };
 
-export const toMember = (raw: AdminMemberRaw): MemberDto => ({
+// f0Ids: the F0 members of the same list, since a row carries only its parent's id and name
+export const toMember = (
+  raw: AdminMemberRaw,
+  f0Ids: ReadonlySet<string> = new Set()
+): MemberDto => ({
   id: raw.tenant_user_id,
   tenantId: raw.tenant_id,
   tenantCode: raw.tenant_code,
@@ -45,6 +49,10 @@ export const toMember = (raw: AdminMemberRaw): MemberDto => ({
   avatarTone: toneOf(raw.tenant_user_id),
   level: levelOf(raw.role),
   unlinked: isUnlinked(raw),
+  underF0:
+    raw.role === MemberLevel.F2 &&
+    !!raw.parent_tenant_user_id &&
+    f0Ids.has(raw.parent_tenant_user_id),
   uplineName: raw.parent_name ?? undefined,
   email: realEmail(raw.email),
   clientId: raw.client_id || undefined,

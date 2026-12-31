@@ -5,12 +5,12 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
-import { formatDecimal } from '@/lib/decimal';
 import { formatReportDay } from '@/lib/report-day';
 import { useDeleteSettlement, useReleaseSettlement } from '../api/queries';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 import { settlementErrorText } from '../lib/error-text';
 import { canDelete, canRelease } from '../lib/money';
+import { ReleaseSummary } from './release-summary';
 import { SettlementPaymentDialog } from './settlement-payment-dialog';
 
 enum Ask {
@@ -49,10 +49,10 @@ export function SettlementActions({ settlement: s, tenantName }: SettlementActio
       {releasable ? (
         <>
           <ZButton variant='primary' onClick={() => setAsk(Ask.RELEASE)}>
-            <Icons.check aria-hidden='true' /> Giải ngân hoa hồng
+            <Icons.check aria-hidden='true' /> Duyệt và giải ngân
           </ZButton>
           <p className='text-z-muted m-0 text-[11px]'>
-            Sàn không còn nợ kỳ này nên có thể giải ngân ngay.
+            Sàn không còn nợ kỳ này. Hoa hồng chỉ được chia khi bạn duyệt.
           </p>
         </>
       ) : (
@@ -74,14 +74,16 @@ export function SettlementActions({ settlement: s, tenantName }: SettlementActio
       <ZConfirm
         open={ask === Ask.RELEASE}
         onOpenChange={(open) => !open && close()}
-        title={`Giải ngân ${label}?`}
-        description={`Sàn không còn nợ kỳ này (phải trả ${formatDecimal(s.expectedUsd)} USD). Hoa hồng của kỳ chuyển sang khả dụng ngay và thành viên rút được, không đảo lại được.`}
-        confirmLabel='Giải ngân'
+        title={`Duyệt và giải ngân ${label}?`}
+        description='Hãy chắc chắn tiền của sàn đã về đủ. Sau khi duyệt, thành viên rút được ngay và không đảo lại được.'
+        confirmLabel='Duyệt và giải ngân'
         pending={release.isPending}
         onConfirm={() =>
           void run(() => release.mutateAsync(s.id), `Đã giải ngân ${label}`, 'Chưa giải ngân được')
         }
-      />
+      >
+        <ReleaseSummary settlement={s} />
+      </ZConfirm>
       <ZConfirm
         open={ask === Ask.DELETE}
         onOpenChange={(open) => !open && close()}

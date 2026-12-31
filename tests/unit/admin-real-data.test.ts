@@ -13,7 +13,7 @@ import { breakdown, goalTotal, totalOf } from '@/features/analytics/lib/engine';
 import type { AnalyticsQuery } from '@/features/analytics/lib/filters';
 import { toMember } from '@/features/members/api/mapper';
 import { MemberLevel, MemberStatus } from '@/features/members/api/types';
-import { memberStates } from '@/features/members/constants';
+import { memberStates, uplineLabel } from '@/features/members/constants';
 import { statementSourceOf } from '@/features/statements/api/mapper';
 import { StatementSource } from '@/features/statements/types';
 import { toBrokerTree } from '@/features/tenants/api/broker-tree';
@@ -52,6 +52,7 @@ const tenantRaw = (over: Partial<AdminTenantRaw> = {}): AdminTenantRaw => ({
   trading_accounts: 5,
   unowned_accounts: 2,
   partner_clients: 3,
+  f0_names: ['Nguyễn Văn Minh'],
   f0: {
     tenant_user_id: 'f0-id',
     client_id: 'sim-minh',
@@ -177,6 +178,13 @@ describe('member mapper', () => {
     expect(toMember(memberRaw({ available_balance: '-1.2' })).status).toBe(
       MemberStatus.NEGATIVE_BALANCE
     );
+    const upline = (over: Partial<AdminMemberRaw>, f0Ids?: Set<string>) =>
+      uplineLabel(toMember(memberRaw({ role: 'F2', parent_name: 'Bình', ...over }), f0Ids));
+    expect(upline({ parent_tenant_user_id: null, parent_name: null })).toContain('Chưa thuộc ai');
+    expect(upline({ parent_tenant_user_id: 'f0' }, new Set(['f0']))).toBe(
+      'Không có đại lý · F0 Bình'
+    );
+    expect(upline({ parent_tenant_user_id: 'f1' }, new Set(['f0']))).toBe('Bình');
     expect(toMember(memberRaw()).joinedAt).toBe('2026-12-03');
   });
 

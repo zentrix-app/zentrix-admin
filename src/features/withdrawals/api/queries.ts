@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminRole } from '@/features/team/api/types';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { walletService } from '@/features/wallet/api/service';
-import { walletKeys } from '@/features/wallet/api/queries';
+import { invalidateWithdrawalViews, walletKeys } from '@/features/wallet/api/queries';
 import type { WithdrawalView } from '../types';
 import { indexTenants, toWithdrawalView } from './mapper';
 import { withdrawalService } from './service';
@@ -36,15 +36,21 @@ export function useWithdrawalViews() {
   return { ...history, rows, total: history.data?.total ?? 0 };
 }
 
+// The backend refuses this to a broker's own account
+export function useWithdrawalLimits() {
+  const { admin } = useCurrentAdmin();
+  return useQuery({
+    queryKey: [...walletKeys.all, 'withdrawal-limits'],
+    queryFn: () => walletService.withdrawalLimits(),
+    enabled: !!admin && admin.role !== AdminRole.TENANT
+  });
+}
+
 // Only operators have a limit; without an answer the backend still refuses above it
 export function useOperatorApprovalMax() {
   const { admin } = useCurrentAdmin();
-  const { data } = useQuery({
-    queryKey: [...walletKeys.all, 'operator-approval-max'],
-    queryFn: async () => (await walletService.operatorApprovalMax()) ?? null,
-    enabled: admin?.role === AdminRole.OPERATOR
-  });
-  return data ?? undefined;
+  const { data } = useWithdrawalLimits();
+  return admin?.role === AdminRole.OPERATOR ? data?.operator_approval_max : undefined;
 }
 
 export interface RecheckResult {
@@ -69,6 +75,6 @@ export function useRecheckOnChain() {
       const failed = results.filter((r) => r.status === 'rejected').length;
       return { checked: ids.length - failed, failed };
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: walletKeys.withdrawals() })
+    onSettled: () => invalidateWithdrawalViews(queryClient)
   });
 }

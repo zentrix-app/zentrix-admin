@@ -68,7 +68,7 @@ export function VaultEventDetail({
   explorerUrl
 }: {
   event: VaultEventDto;
-  explorerUrl: string;
+  explorerUrl: string | null;
 }) {
   const addr = (a?: string) => <VaultAddress address={a} explorerUrl={explorerUrl} />;
   return (

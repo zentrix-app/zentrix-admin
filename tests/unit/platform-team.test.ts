@@ -228,6 +228,7 @@ describe('team mapping', () => {
       admin.create admin.update admin.credentials.reset admin.password.change
       plan.create plan.update plan.archive subscription.set subscription.cancel
       invoice.generate invoice.send invoice.void invoice.payment
+      settlement.create settlement.payment settlement.payment_void settlement.release settlement.delete
       flag.update flag.override.set flag.override.delete`;
     const actions = written.trim().split(/\s+/);
     expect(actions.filter((a) => auditActionLabel(a) === a)).toEqual([]);

@@ -14,10 +14,10 @@ import { MemberStatus, type MemberDto } from '../api/types';
 import {
   EMPTY_CELL,
   MEMBER_LEVEL_TONE,
-  NO_AGENT_LABEL,
   PERIOD_LABEL,
   formatDate,
-  memberStates
+  memberStates,
+  uplineLabel
 } from '../constants';
 import { MemberCommission } from './member-commission';
 import { MemberStatusAction } from './member-status-action';
@@ -67,10 +67,7 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
                   value={<span className='block text-right'>{member.statusReason}</span>}
                 />
               )}
-              <ZKv
-                label='Cấp trên'
-                value={member.unlinked ? NO_AGENT_LABEL : (member.uplineName ?? EMPTY_CELL)}
-              />
+              <ZKv label='Cấp trên' value={uplineLabel(member)} />
               <ZKv
                 label='Mã khách bên sàn'
                 value={

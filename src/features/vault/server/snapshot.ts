@@ -7,7 +7,7 @@ import {
   wordToAddress,
   wordToBigInt
 } from './abi';
-import { VAULT_CONFIG, type VaultAccountConfig } from './config';
+import { describeChain, VAULT_CONFIG, vaultAddress, type VaultAccountConfig } from './config';
 import { recentVaultEvents } from './events';
 import { ethCall, rpcBatch } from './rpc';
 
@@ -56,7 +56,7 @@ async function readAccounts(
 
 // Reads vault state, role holders and recent events straight from chain
 export async function readVaultSnapshot(): Promise<VaultSnapshotDto> {
-  const { vault } = VAULT_CONFIG;
+  const vault = vaultAddress();
   const [chainIdHex, headHex, ...views] = await rpcBatch<string>([
     { method: 'eth_chainId', params: [] },
     { method: 'eth_blockNumber', params: [] },
@@ -79,6 +79,7 @@ export async function readVaultSnapshot(): Promise<VaultSnapshotDto> {
   const decimals = Number(wordToBigInt(decimalsWord));
   const amount = (w: string) => formatUnits(wordToBigInt(w), decimals);
   const head = Number(BigInt(headHex));
+  const chainId = Number(BigInt(chainIdHex));
 
   const [accounts, events] = await Promise.all([
     readAccounts(vault, withAdmin(VAULT_CONFIG.accounts, wordToAddress(admin))),
@@ -86,9 +87,8 @@ export async function readVaultSnapshot(): Promise<VaultSnapshotDto> {
   ]);
 
   return {
-    network: VAULT_CONFIG.network,
-    chainId: Number(BigInt(chainIdHex)),
-    explorerUrl: VAULT_CONFIG.explorerUrl,
+    ...describeChain(chainId),
+    chainId,
     vault,
     token: tokenAddress,
     paused: isNonZero(paused),

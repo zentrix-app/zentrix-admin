@@ -5,10 +5,12 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query';
+import { memberKeys } from '@/features/members/api/queries';
 import { NAV_COUNTS_KEY } from '@/features/navigation/use-nav-counts';
 import { noticeKeys } from '@/features/notices/api/queries';
 import { reconciliationKeys } from '@/features/reconciliation/api/queries';
 import { settlementKeys } from '@/features/settlements/api/queries';
+import { walletKeys } from '@/features/wallet/api/queries';
 import { ingestService } from './service';
 import type { IngestFailureDto, IngestFilters } from './types';
 
@@ -34,14 +36,16 @@ export function useIngestFailures(
   });
 }
 
-// Broker lines were accepted or refused: that moves the refused lines, what the broker owes and the day's comparison.
+// Broker lines were accepted or refused: that moves the refused lines, what the broker owes, the day's comparison and members' commission.
 // Only the refused lines are waited for, the rest reloads behind the answer
 export function invalidateBrokerLines(queryClient: QueryClient) {
   for (const queryKey of [
     NAV_COUNTS_KEY,
     noticeKeys.all,
     reconciliationKeys.all,
-    settlementKeys.all
+    settlementKeys.all,
+    memberKeys.all,
+    walletKeys.accounts()
   ]) {
     void queryClient.invalidateQueries({ queryKey });
   }

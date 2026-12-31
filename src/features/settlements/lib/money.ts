@@ -1,4 +1,4 @@
-import { fromMicro, toMicro, ZERO_MICRO } from '@/lib/decimal';
+import { fromMicro, subtractDecimal, toMicro, ZERO_MICRO } from '@/lib/decimal';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 
 const CENT_MICRO = BigInt(10_000);
@@ -18,6 +18,12 @@ export const exceeds = (amount: string, limit: string): boolean => {
   return a !== null && b !== null && a > b;
 };
 
+// What a payment adds beyond the debt; undefined when it adds nothing
+export function paymentExcess(amount: string, outstandingUsd: string): string | undefined {
+  const limit = centsToCover(outstandingUsd);
+  return exceeds(amount, limit) ? subtractDecimal(amount, limit) : undefined;
+}
+
 export const isPositive = (amount: string): boolean => micro(amount) > ZERO_MICRO;
 
 // Nothing is left to pay after a clawback or a credit; an unreadable amount never releases
@@ -25,6 +31,12 @@ export const canRelease = (s: SettlementDto): boolean => {
   const outstanding = toMicro(s.outstandingUsd);
   return s.status === SettlementStatus.OPEN && outstanding !== null && outstanding <= ZERO_MICRO;
 };
+
+// Paid beyond the amount owed; below a cent it is only the rounding of a payment
+export function surplusOf(s: SettlementDto): string | undefined {
+  const surplus = micro(s.paidUsd) + micro(s.carriedUsd) - micro(s.expectedUsd);
+  return surplus >= CENT_MICRO ? fromMicro(surplus) : undefined;
+}
 
 export const canDelete = (s: SettlementDto): boolean =>
   s.status === SettlementStatus.OPEN && s.payments.length === 0;
