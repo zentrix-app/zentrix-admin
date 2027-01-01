@@ -17,9 +17,13 @@ sequenceDiagram
     participant BFF as BFF (/api/auth/[...path])
     participant Backend as zentrix-backend-go (:8080)
 
-    Admin->>Browser: Open /login & submit credentials + 2FA TOTP
-    Browser->>BFF: POST /api/auth/login
-    BFF->>Backend: Forward to /api/v1/auth/admin/login
+    Admin->>Browser: Open /login & submit email
+    Browser->>BFF: POST /api/auth/login-code
+    BFF->>Backend: Forward to /api/v1/auth/admin/login/code
+    Backend-->>Admin: Email an 8-digit code
+    Admin->>Browser: Submit the code
+    Browser->>BFF: POST /api/auth/login-verify
+    BFF->>Backend: Forward to /api/v1/auth/admin/login/verify
     Backend-->>BFF: Access Token + Refresh Token (RS256)
     BFF-->>Browser: Set httpOnly cookies (access & refresh)
 
@@ -102,12 +106,16 @@ Before setting `TRUSTED_CLIENT_IP_HEADER`, the ingress must overwrite that heade
 
 Session cookies are `Secure` in production, so any address other than `localhost` needs HTTPS.
 
-## Staging deployment
+## Sign-in
 
-Every push to `dev` is deployed to Cloudflare Workers at `https://staging-admin.zentrix.cash` by `.github/workflows/deploy-cloudflare.yml`. Settings are in `wrangler.jsonc`; the workflow needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To go back to an earlier version, run `pnpm exec wrangler rollback --env staging`. The previous VPS setup stays off while `STAGING_ADMIN_ORIGIN` is not set; see its [runbook](docs/deploy-staging.md).
+The backend decides how admins sign in, and the login page follows it. With `ADMIN_LOGIN_EMAILS` set on the backend, only those addresses are admins and each signs in with a code sent by email. Without it, admins use email, password and a TOTP code.
+
+## Deployment
+
+`.github/workflows/deploy-cloudflare.yml` deploys to Cloudflare Workers: every push to `dev` goes to `https://staging-admin.zentrix.cash` and every push to `main` to `https://admin.zentrix.cash`. Settings are in `wrangler.jsonc`. See the [setup and operations runbook](docs/deploy.md).
 
 ## Canonical docs
 
 - [Admin functional specification](docs/business/zentrix-admin-functional-spec.md)
 - [Data sources](docs/data-sources.md)
-- [Previous VPS staging setup](docs/deploy-staging.md)
+- [Deployment setup and operations](docs/deploy.md)

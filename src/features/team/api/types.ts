@@ -20,6 +20,8 @@ export interface CurrentAdmin {
   allTenants: boolean;
   // Tenant UUIDs; only meaningful when allTenants is false
   tenantIds: string[];
+  // The server signs admins in with an emailed code: no passwords, and a fixed list of accounts
+  emailLogin: boolean;
 }
 
 export interface TeamMemberDto extends CurrentAdmin {
