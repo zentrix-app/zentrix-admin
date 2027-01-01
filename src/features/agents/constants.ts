@@ -69,7 +69,6 @@ export const PAGE_SIZE = 8;
 export const CLAWBACK_ALERT_PCT = 2;
 export const ALL_TENANTS_LABEL = 'Tất cả sàn';
 export const AGENT_PARAM = 'agent';
-export const MEMBERS_QUERY_PARAM = 'q';
 export const CSV_FILENAME = 'zentrix-dai-ly-f1.csv';
 
 export const CSV_HEADER = [

@@ -18,14 +18,17 @@ export default function KBar({ children }: KBarProps) {
   const actions = React.useMemo(
     () =>
       visibleNavGroups(can).flatMap((group) =>
-        group.items.map((item) => ({
-          id: `nav:${item.url}`,
-          name: item.title,
-          keywords: item.description,
-          section: group.label,
-          subtitle: item.description,
-          perform: () => router.push(item.url)
-        }))
+        // Every page stays searchable by its own name
+        group.items
+          .flatMap((item) => item.tabs ?? [item])
+          .map((page) => ({
+            id: `nav:${page.url}`,
+            name: page.title,
+            keywords: page.description,
+            section: group.label,
+            subtitle: page.description,
+            perform: () => router.push(page.url)
+          }))
       ),
     [router, can]
   );

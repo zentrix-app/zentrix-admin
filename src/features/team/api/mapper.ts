@@ -1,4 +1,5 @@
 import { initialsOf, toneOf } from '@/lib/identity';
+import { nextDay } from '@/lib/report-day';
 import type {
   AdminAccountRaw,
   AdminCredentialsRaw,
@@ -15,7 +16,6 @@ import {
   type TeamMemberDto
 } from './types';
 
-const DAY_MS = 86_400_000;
 const SYSTEM_ACTOR = 'Hệ thống';
 
 export const toTeamMember = (raw: AdminAccountRaw): TeamMemberDto => ({
@@ -70,9 +70,6 @@ export const toAuditEntry = (raw: AuditLogRaw): AuditEntryDto => ({
 });
 
 // The backend reads a bare day as its midnight, so an inclusive end day becomes the next one
-const nextDay = (day: string): string =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
-
 export const toAuditParams = (
   filters: AuditFilters,
   page: number,

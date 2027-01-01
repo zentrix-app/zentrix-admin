@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
-import { isActivePath, visibleNavGroups, type AdminNavGroup } from '@/config/admin-nav-config';
-import { useNavCounts } from '@/features/navigation/use-nav-counts';
+import { isActiveItem, visibleNavGroups, type AdminNavGroup } from '@/config/admin-nav-config';
+import { itemCount, useNavCounts } from '@/features/navigation/use-nav-counts';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { cn } from '@/lib/utils';
 import { SidebarSavedViews } from './sidebar-saved-views';
@@ -30,9 +30,9 @@ function NavGroup({ group, onNavigate }: { group: AdminNavGroup; onNavigate?: ()
       <div className={sideLabelClass}>{group.label}</div>
       <div className='flex flex-col gap-0.5'>
         {group.items.map((item) => {
-          const active = isActivePath(pathname, item.url);
+          const active = isActiveItem(pathname, item);
           const Icon = Icons[item.icon];
-          const count = item.countKey ? counts[item.countKey] : undefined;
+          const count = itemCount(item, counts);
           return (
             <Link
               key={item.url}

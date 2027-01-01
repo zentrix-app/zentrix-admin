@@ -58,6 +58,7 @@ import {
   useRejectWithdrawal,
   walletKeys
 } from '@/features/wallet/api/queries';
+import { TradesView } from '@/features/trades/components/trades-view';
 import { VaultView } from '@/features/vault/components/vault-view';
 import { WithdrawalsView } from '@/features/withdrawals/components/withdrawals-view';
 import { queryGroup } from '@/lib/query-group';
@@ -129,6 +130,7 @@ const SCREENS: [string, React.ReactNode, string][] = [
   ['reconciliation', <ReconciliationView key='s' />, 'Không tải được kết quả đối chiếu'],
   ['refused data', <IngestView key='s' />, 'Không tải được dữ liệu lỗi'],
   ['withdrawals', <WithdrawalsView key='s' />, 'Không tải được danh sách lệnh rút'],
+  ['trades', <TradesView key='s' />, 'Không tải được danh sách giao dịch'],
   ['tenants', <TenantsView key='s' />, 'Không tải được danh sách sàn'],
   ['billing', <BillingView key='s' />, 'Không tải được số liệu thu phí'],
   ['plans', <PlansView key='s' />, 'Không tải được gói dịch vụ'],

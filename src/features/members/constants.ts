@@ -1,4 +1,5 @@
 import type { ZTone } from '@/components/zentrix/primitives';
+import { ADMIN_ROUTES } from '@/config/admin-nav-config';
 import { MemberDto, MemberLevel, MemberStatus } from './api/types';
 
 export enum MemberFilter {
@@ -67,6 +68,9 @@ const NO_AGENT_LABEL = 'Không có đại lý';
 export const SEARCH_PLACEHOLDER = 'Tên, email, mã khách, tài khoản MT';
 // Prefills the search, e.g. from the agent panel's "Lọc theo đại lý này"
 export const QUERY_PARAM = 'q';
+
+export const membersHref = (search: string): string =>
+  `${ADMIN_ROUTES.members}?${new URLSearchParams({ [QUERY_PARAM]: search })}`;
 
 export const CSV_HEADER = [
   'Sàn',
