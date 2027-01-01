@@ -1,19 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
-
-function PageSkeleton() {
-  return (
-    <div className='flex flex-1 flex-col gap-5'>
-      <div className='space-y-2'>
-        <Skeleton className='h-4 w-40' />
-        <Skeleton className='h-8 w-72' />
-      </div>
-      <Skeleton className='h-52 w-full rounded-xl' />
-      <Skeleton className='h-52 w-full rounded-xl' />
-    </div>
-  );
-}
+import { TableSkeleton } from './page-skeletons';
 
 export interface PageShellSkeletonProps {
   children?: React.ReactNode;
@@ -24,8 +12,9 @@ export interface PageShellSkeletonProps {
   className?: string;
 }
 
+// Page head plus body, for a page whose title is not known yet
 export function PageShellSkeleton({
-  children,
+  children = <TableSkeleton />,
   hasEyebrow = true,
   hasBreadcrumb = false,
   hasDescription = false,
@@ -62,9 +51,8 @@ export function PageShellSkeleton({
 export interface PageContainerProps {
   children: React.ReactNode;
   isLoading?: boolean;
+  // Body placeholder while loading, for pages that are not one table
   customSkeleton?: React.ReactNode;
-  access?: boolean;
-  accessFallback?: React.ReactNode;
   pageTitle?: React.ReactNode;
   pageEyebrow?: React.ReactNode;
   pageBreadcrumb?: React.ReactNode;
@@ -77,8 +65,6 @@ export default function PageContainer({
   children,
   isLoading = false,
   customSkeleton,
-  access = true,
-  accessFallback,
   pageTitle,
   pageEyebrow,
   pageBreadcrumb,
@@ -86,18 +72,6 @@ export default function PageContainer({
   pageHeaderAction,
   className
 }: PageContainerProps) {
-  if (!access) {
-    return (
-      <div className='flex flex-1 items-center justify-center p-4 md:px-6'>
-        {accessFallback ?? (
-          <div className='text-z-muted text-center text-lg'>
-            You do not have access to this page.
-          </div>
-        )}
-      </div>
-    );
-  }
-
   const hasHeader = pageTitle || pageHeaderAction;
 
   return (
@@ -131,7 +105,7 @@ export default function PageContainer({
           {pageHeaderAction && <div className='flex flex-wrap gap-2.5'>{pageHeaderAction}</div>}
         </div>
       )}
-      {isLoading ? (customSkeleton ?? <PageSkeleton />) : children}
+      {isLoading ? (customSkeleton ?? <TableSkeleton />) : children}
     </main>
   );
 }

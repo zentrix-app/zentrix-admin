@@ -4,6 +4,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { KpiTableSkeleton } from '@/components/layout/page-skeletons';
 import { ZButton, ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
 import type { PlanDto } from '@/features/subscriptions/api/types';
@@ -51,6 +52,7 @@ export function PlansView() {
   return (
     <PageContainer
       isLoading={data.isLoading}
+      customSkeleton={<KpiTableSkeleton />}
       pageEyebrow={
         data.error
           ? 'Nền tảng'

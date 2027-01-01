@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { ListDetailSkeleton } from '@/components/layout/page-skeletons';
 import { ZDetailPane } from '@/components/zentrix/detail-pane';
 import { ZPagination, useClientPagination } from '@/components/zentrix/pagination';
 import { ZButton, ZCard, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
@@ -69,6 +70,7 @@ export function StatementsView() {
   return (
     <PageContainer
       isLoading={isLoading}
+      customSkeleton={<ListDetailSkeleton hasKpis />}
       pageEyebrow={[
         scopedTenant?.name ?? ALL_TENANTS_LABEL,
         ...(pullHourUtc === undefined ? [] : [pullScheduleNote(now, pullHourUtc)])
