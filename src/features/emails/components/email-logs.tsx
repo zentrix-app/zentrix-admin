@@ -8,6 +8,7 @@ import { ZCard, ZCardBody, ZCardHeader } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
 import { ZPager } from '@/components/zentrix/z-pager';
 import { apiErrorMessage } from '@/lib/api-error';
+import { hasFailed } from '@/lib/query-group';
 import { useEmailLogs, useEmailTemplates, useResendEmail } from '../api/queries';
 import type { EmailLogDto, EmailLogFilters } from '../api/types';
 import {
@@ -61,12 +62,12 @@ export function EmailLogs() {
         }}
       />
       {logs.isLoading && <Skeleton className='m-6 h-64 rounded-xl' />}
-      {logs.isError && (
+      {hasFailed(logs) && (
         <ZCardBody>
           <LoadError title='Không tải được lịch sử gửi' query={logs} />
         </ZCardBody>
       )}
-      {logs.data && !logs.isError && (
+      {logs.data && (
         <>
           <EmailLogTable rows={rows} names={names} onResend={setAsking} />
           <ZPager

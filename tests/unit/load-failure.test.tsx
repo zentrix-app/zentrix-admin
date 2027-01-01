@@ -24,6 +24,9 @@ import { BillingView } from '@/features/billing/components/billing-view';
 import { OverviewView } from '@/features/dashboard/components/overview-view';
 import { FlagTenantList } from '@/features/flags/components/flag-tenant-list';
 import { FlagsView } from '@/features/flags/components/flags-view';
+import { flagKeys } from '@/features/flags/api/queries';
+import { emailKeys } from '@/features/emails/api/queries';
+import { EmailLogs } from '@/features/emails/components/email-logs';
 import { IngestView } from '@/features/ingest/components/ingest-view';
 import { ReconciliationView } from '@/features/reconciliation/components/reconciliation-view';
 import { SettlementsView } from '@/features/settlements/components/settlements-view';
@@ -42,13 +45,18 @@ import { AdminRole, type CurrentAdmin } from '@/features/team/api/types';
 import { CURRENT_ADMIN_KEY } from '@/features/team/hooks/use-current-admin';
 import { AuditFiltersBar } from '@/features/team/components/audit-filters';
 import { AuditView } from '@/features/team/components/audit-view';
+import { TeamView } from '@/features/team/components/team-view';
+import { teamKeys } from '@/features/team/api/queries';
 import { TenantScopeField } from '@/features/team/components/tenant-scope-field';
 import { tenantKeys } from '@/features/tenants/api/queries';
-import { TenantStatus, type TenantDto } from '@/features/tenants/api/types';
+import { HealthLevel, TenantStatus, type TenantDto } from '@/features/tenants/api/types';
+import { ConnectionPanel } from '@/features/tenants/components/detail/connection-panel';
 import { StatementsCard } from '@/features/tenants/components/detail/statements-card';
 import { StatusCard } from '@/features/tenants/components/detail/status-card';
+import { TenantDetailView } from '@/features/tenants/components/detail/tenant-detail-view';
 import { TreePanel } from '@/features/tenants/components/detail/tree-panel';
 import { TenantsView } from '@/features/tenants/components/list/tenants-view';
+import { TenantTab } from '@/features/tenants/routes';
 import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
 import { UsageView } from '@/features/usage/components/usage-view';
 import {
@@ -67,17 +75,18 @@ import { ApiError } from '@/lib/services/base.service';
 const failure = new ApiError({ statusCode: 502, message: 'bad gateway' });
 const router = {} as React.ContextType<typeof AppRouterContext>;
 
-// Every request has already failed, except the keys that are given data
-function failingCache(loaded: Map<string, unknown>): QueryCache {
+// Every request has already failed, except the keys that are given data; `stale` fails their refresh too
+function failingCache(loaded: Map<string, unknown>, stale: boolean): QueryCache {
   const cache = new QueryCache();
   const build = cache.build.bind(cache) as (...args: unknown[]) => unknown;
   const seeded = (client: unknown, options: { queryKey: readonly unknown[] }, state?: unknown) => {
     const hash = hashKey(options.queryKey);
-    const ok = loaded.has(hash);
+    const hasData = loaded.has(hash);
+    const ok = hasData && !stale;
     const settled: QueryState = {
       data: loaded.get(hash),
-      dataUpdateCount: ok ? 1 : 0,
-      dataUpdatedAt: ok ? Date.now() : 0,
+      dataUpdateCount: hasData ? 1 : 0,
+      dataUpdatedAt: hasData ? Date.now() : 0,
       error: ok ? null : failure,
       errorUpdateCount: ok ? 0 : 1,
       errorUpdatedAt: ok ? 0 : Date.now(),
@@ -93,9 +102,13 @@ function failingCache(loaded: Map<string, unknown>): QueryCache {
   return Object.assign(cache, { build: seeded }) as QueryCache;
 }
 
-function render(node: React.ReactNode, loaded: [readonly unknown[], unknown][] = []): string {
+function render(
+  node: React.ReactNode,
+  loaded: [readonly unknown[], unknown][] = [],
+  stale = false
+): string {
   const client = new QueryClient({
-    queryCache: failingCache(new Map(loaded.map(([key, data]) => [hashKey(key), data]))),
+    queryCache: failingCache(new Map(loaded.map(([key, data]) => [hashKey(key), data])), stale),
     defaultOptions: { queries: { retryOnMount: false, staleTime: Infinity } }
   });
   return renderToStaticMarkup(
@@ -224,6 +237,69 @@ describe('a failed request', () => {
     expect(html).toContain('0 thành viên');
     expect(html).toContain('đều đã có chủ');
     expect(html).not.toContain('Không tải được');
+  });
+});
+
+describe('a failed background refresh', () => {
+  const signal = { level: HealthLevel.OK, label: '' };
+  const loadedTenant = {
+    ...tenant,
+    initial: 'S',
+    markTone: 1,
+    setupGaps: [],
+    createdAt: '2026-12-01T00:00:00Z',
+    f0Names: [],
+    sso: signal,
+    webhook: signal,
+    statement: signal
+  };
+  const page = { items: [], total: 0, page: 1, totalPages: 1 };
+  const connection = {
+    issuer: 'https://login.san.example',
+    clientId: 'zentrix',
+    hasSsoSecret: true,
+    webhookPath: '/webhooks/sim',
+    hasWebhookSecret: true,
+    statementUrl: 'https://api.san.example/statements',
+    hasStatementToken: true,
+    enabled: true
+  };
+  const admin = { id: 'a', role: AdminRole.SUPER_ADMIN, allTenants: true, tenantIds: [] };
+  const loaded: [readonly unknown[], unknown][] = [
+    [CURRENT_ADMIN_KEY, admin],
+    [tenantKeys.list(), [loadedTenant]],
+    [[...tenantKeys.all, 'connection', 't1'], connection],
+    [flagKeys.all, []],
+    [teamKeys.members(), []],
+    [teamKeys.audit({}, 1), page],
+    [emailKeys.logPage({}, 1), page]
+  ];
+
+  it.each([
+    ['tenant list', <TenantsView key='s' />, 'Danh sách sàn'],
+    [
+      'tenant form',
+      <TenantDetailView key='s' code='sim' tab={TenantTab.CONNECTIONS} />,
+      connection.issuer
+    ],
+    [
+      'connection form',
+      <ConnectionPanel key='s' tenant={loadedTenant as never} />,
+      connection.issuer
+    ],
+    ['flags', <FlagsView key='s' />, 'Chưa có cờ tính năng nào'],
+    ['team', <TeamView key='s' />, 'Nhóm &amp; quyền'],
+    ['audit log', <AuditView key='s' />, 'Chưa có thao tác nào'],
+    ['email history', <EmailLogs key='s' />, 'Chưa có email nào']
+  ] as [string, React.ReactNode, string][])('keeps the %s on screen', (_, node, kept) => {
+    const html = render(node, loaded, true);
+    expect(html).toContain(kept);
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it('does not report a tenant as missing when the list could not be read', () => {
+    const html = render(<TenantDetailView code='new' tab={TenantTab.OVERVIEW} />, loaded, true);
+    expect(html).toContain('Không tải được sàn');
   });
 });
 

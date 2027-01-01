@@ -2,11 +2,11 @@
 
 import * as React from 'react';
 import PageContainer from '@/components/layout/page-container';
+import { ListDetailSkeleton } from '@/components/layout/page-skeletons';
 import { ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { ADMIN_ROUTES } from '@/config/admin-nav-config';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { PanelError } from '../detail/panel-error';
-import { PanelLoading } from '../detail/panel-loading';
 import { TenantHeaderSlot } from '../shared/tenant-header-slot';
 import { StepInfo } from './step-info';
 import { StepReview } from './step-review';
@@ -40,7 +40,7 @@ function WizardBody() {
 
 function WizardGate() {
   const { admin, isSuperAdmin, isLoading } = useCurrentAdmin();
-  if (isLoading) return <PanelLoading label='Đang kiểm tra quyền' />;
+  if (isLoading) return <ListDetailSkeleton list={4} />;
   if (!isSuperAdmin) {
     return (
       <PanelError

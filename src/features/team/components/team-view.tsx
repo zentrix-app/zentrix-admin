@@ -3,11 +3,11 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
-import { PanelError } from '@/features/tenants/components/detail/panel-error';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
+import { ZButton } from '@/components/zentrix/primitives';
 import { useTenants } from '@/features/tenants/api/queries';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
-import { apiErrorMessage } from '@/lib/api-error';
+import { hasFailed } from '@/lib/query-group';
 import { useTeamMembers } from '../api/queries';
 import type { AdminCredentials, TeamMemberDto } from '../api/types';
 import { useCurrentAdmin } from '../hooks/use-current-admin';
@@ -50,17 +50,8 @@ export function TeamView() {
     >
       <TenantsLoadNote query={tenantsQuery} />
       <div className='flex flex-col gap-5 max-[760px]:gap-3.5'>
-        {members.isError ? (
-          <ZCard>
-            <ZCardBody>
-              <PanelError
-                title='Không tải được danh sách tài khoản'
-                detail={apiErrorMessage(members.error, 'Có lỗi khi tải dữ liệu')}
-                onRetry={() => void members.refetch()}
-                retrying={members.isFetching}
-              />
-            </ZCardBody>
-          </ZCard>
+        {hasFailed(members) ? (
+          <LoadErrorCard title='Không tải được danh sách tài khoản' query={members} />
         ) : (
           <TeamMembersCard
             members={members.data ?? []}

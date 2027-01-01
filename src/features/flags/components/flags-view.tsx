@@ -2,36 +2,32 @@
 
 import * as React from 'react';
 import PageContainer from '@/components/layout/page-container';
+import { LoadError } from '@/components/zentrix/load-error';
 import { ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
-import { PanelError } from '@/features/tenants/components/detail/panel-error';
-import { apiErrorMessage } from '@/lib/api-error';
+import { hasFailed } from '@/lib/query-group';
 import { useFeatureFlags } from '../api/queries';
 import { FlagSheet } from './flag-sheet';
 import { FlagsTable } from './flags-table';
 
 // Runtime switches the backend really checks, globally and per tenant
 export function FlagsView() {
-  const { data: flags = [], isLoading, isError, error, isFetching, refetch } = useFeatureFlags();
+  const query = useFeatureFlags();
+  const { data: flags = [] } = query;
   const { isSuperAdmin } = useCurrentAdmin();
   const [openKey, setOpenKey] = React.useState<string | null>(null);
   const open = flags.find((f) => f.key === openKey) ?? null;
 
   return (
     <PageContainer
-      isLoading={isLoading}
+      isLoading={query.isLoading}
       pageEyebrow='Hệ thống · bật tắt cho mọi sàn hoặc tắt riêng từng sàn'
       pageTitle='Cờ tính năng'
     >
       <ZCard aria-label='Danh sách cờ tính năng'>
-        {isError ? (
+        {hasFailed(query) ? (
           <ZCardBody>
-            <PanelError
-              title='Không tải được cờ tính năng'
-              detail={apiErrorMessage(error, 'Có lỗi khi tải dữ liệu')}
-              onRetry={() => void refetch()}
-              retrying={isFetching}
-            />
+            <LoadError title='Không tải được cờ tính năng' query={query} />
           </ZCardBody>
         ) : (
           <div className='py-2'>
