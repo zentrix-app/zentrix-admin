@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { Icons } from '@/components/icons';
 import { revalidateLogic, useAppForm } from '@/components/ui/tanstack-form';
-import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { ZButton, zFieldClass, zText, zTouchText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { FieldError, fieldError } from './field-error';
 import { TOTP_LENGTH, TotpInput } from './totp-input';
@@ -130,7 +130,11 @@ export function LoginForm() {
               <button
                 type='button'
                 onClick={() => toast.info(FORGOT_PASSWORD_MESSAGE)}
-                className={cn(zText.link, 'cursor-pointer border-0 bg-transparent p-0 text-[11px]')}
+                className={cn(
+                  zText.link,
+                  zTouchText,
+                  'cursor-pointer border-0 bg-transparent p-0 text-[11px]'
+                )}
               >
                 Quên mật khẩu?
               </button>

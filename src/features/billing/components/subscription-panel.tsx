@@ -91,15 +91,15 @@ export function SubscriptionPanel({ subscriptions, tenantByCode, span }: Subscri
           <>
             <div className='mb-2 flex items-center gap-3'>
               <ZTenantMark initial={tenant?.initial ?? '?'} tone={tenant?.markTone} size='md' />
-              <span className='min-w-0 flex-1'>
-                <Link
-                  href={tenantDetailHref(sub.tenantCode)}
-                  className='text-z-fg block truncate font-semibold pointer-coarse:pt-3'
-                >
+              <Link
+                href={tenantDetailHref(sub.tenantCode)}
+                className='text-z-fg min-w-0 flex-1 pointer-coarse:py-0.5'
+              >
+                <span className='block truncate font-semibold'>
                   {tenant?.name ?? sub.tenantCode}
-                </Link>
-                <span className={cn(zText.mono, 'text-z-muted')}>{sub.tenantCode}</span>
-              </span>
+                </span>
+                <span className={cn(zText.mono, 'text-z-muted block')}>{sub.tenantCode}</span>
+              </Link>
               <PlanPill subscription={sub} />
             </div>
             <Terms sub={sub} />

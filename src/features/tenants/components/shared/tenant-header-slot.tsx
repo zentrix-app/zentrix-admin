@@ -11,7 +11,6 @@ export function TenantHeaderSlot({ crumbs }: { crumbs: HeaderCrumb[] }) {
   return (
     <PageHeaderSlot>
       <Breadcrumbs crumbs={crumbs} />
-      <span className='flex-1' />
       <HeaderActions />
     </PageHeaderSlot>
   );

@@ -40,21 +40,25 @@ export function TenantScopeField(props: TenantScopeFieldProps) {
         </label>
       )}
       {!allTenants && (
-        <div className='border-z-line flex max-h-44 flex-col gap-2.5 overflow-y-auto rounded-xl border p-3'>
+        <div className='border-z-line flex max-h-44 flex-col gap-2.5 overflow-y-auto rounded-xl border p-3 pointer-coarse:gap-0 pointer-coarse:py-1'>
           {tenants.map((t) => {
             const id = `admin-tenant-${t.code}`;
             return (
-              <div key={t.id} className='flex items-center gap-2.5'>
+              <label
+                key={t.id}
+                htmlFor={id}
+                className='flex items-center gap-2.5 pointer-coarse:min-h-11'
+              >
                 <Checkbox
                   id={id}
                   className={CHECKBOX_CLASS}
                   checked={chosen.has(t.id)}
                   onCheckedChange={(on) => toggle(t.id, on === true)}
                 />
-                <label htmlFor={id} className='text-[13px]'>
+                <span className='text-[13px]'>
                   {t.name} <span className='text-z-muted font-mono text-[11px]'>{t.code}</span>
-                </label>
-              </div>
+                </span>
+              </label>
             );
           })}
           <TenantsLoadNote query={tenantsQuery} />

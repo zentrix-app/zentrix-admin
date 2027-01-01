@@ -60,6 +60,19 @@ Kiểm tra: lệnh dưới phải trả `401`. Còn `404` là chưa tới `broke
 curl -s -o /dev/null -w '%{http_code}\n' https://broker-origin.zentrix.cash/api/v1/brokers/x/submissions
 ```
 
+### 3. Nút góp ý
+
+Nút "Góp ý" tạo issue trong repo private `zentrix-app/zentrix-feedback`. Nút chỉ hiện khi Worker có token:
+
+1. Tạo fine-grained token trên GitHub: owner `zentrix-app`, chỉ chọn repo `zentrix-feedback`, quyền **Issues: Read and write**.
+2. Đặt token cho từng môi trường, không cần deploy lại:
+
+   ```bash
+   pnpm exec wrangler secret put GITHUB_FEEDBACK_TOKEN --env production
+   ```
+
+Gửi không được thì xem phản hồi của `/api/feedback`: `GitHub trả về 401` là token hết hạn, `404` là token không có quyền vào repo; tạo token mới rồi đặt lại. Tắt nút: `wrangler secret delete GITHUB_FEEDBACK_TOKEN --env production`. Không đổi sang repo public, vì người gửi có thể gõ tên thành viên hoặc số tiền.
+
 ## Vận hành
 
 - **Deploy lại:** chạy workflow "Deploy to Cloudflare Workers" trên nhánh `main` hoặc `dev`.

@@ -17,9 +17,19 @@
       "preview_urls": false,
       "routes": [{ "pattern": "staging-admin.zentrix.cash", "custom_domain": true }],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zentrix-admin-staging" }],
+      // namespace_id must stay unique within the Cloudflare account; zentrix-frontend has 2601 and 2602
+      "ratelimits": [
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          "namespace_id": "2603",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
       "observability": { "enabled": true },
       "vars": {
         "ADMIN_APP_ORIGIN": "https://staging-admin.zentrix.cash",
+        // Private on purpose. The feedback button shows once the GITHUB_FEEDBACK_TOKEN secret is set, see docs/deploy.md
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-feedback",
         // Cloudflare overwrites this header on every request
         "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
         "BACKEND_API_URL": "https://staging-api.zentrix.cash",
@@ -38,9 +48,17 @@
       "preview_urls": false,
       "routes": [{ "pattern": "admin.zentrix.cash", "custom_domain": true }],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zentrix-admin-production" }],
+      "ratelimits": [
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          "namespace_id": "2604",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
       "observability": { "enabled": true },
       "vars": {
         "ADMIN_APP_ORIGIN": "https://admin.zentrix.cash",
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-feedback",
         "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
         "BACKEND_API_URL": "https://api.zentrix.cash",
         // Shared with broker-sim: the tunnel must send /api/v1/brokers to broker-svc, see docs/deploy.md
@@ -49,7 +67,7 @@
         // Production still pays on testnet: the vault of zentrix-contract/deployments/bsc-testnet.json
         "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
         "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
-        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
+        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer payout-svc=0xA1F6Cf74E94b94F797c7648A8C913CB448049bA6,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
       }
     }
   }

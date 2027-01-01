@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Icons } from '@/components/icons';
-import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { ZButton, zFieldClass, zText, zTouchText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { FieldError } from './field-error';
 import { TotpInput } from './totp-input';
@@ -168,7 +168,7 @@ export function CodeLoginForm() {
               setRequestId(undefined);
               setError(undefined);
             }}
-            className={cn(zText.link, 'cursor-pointer border-0 bg-transparent p-0')}
+            className={cn(zText.link, zTouchText, 'cursor-pointer border-0 bg-transparent p-0')}
           >
             Đổi email
           </button>
@@ -178,6 +178,7 @@ export function CodeLoginForm() {
             disabled={pending || wait > 0}
             className={cn(
               zText.link,
+              zTouchText,
               'cursor-pointer border-0 bg-transparent p-0 disabled:cursor-default disabled:opacity-60'
             )}
           >

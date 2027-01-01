@@ -40,7 +40,7 @@ export function ZModal({
         <DialogOverlay className='bg-z-scrim' />
         <DialogPrimitive.Content
           className={cn(
-            'bg-z-surface text-z-fg shadow-z-pop fixed top-[120px] left-1/2 z-50 flex max-h-[calc(100dvh-160px)] w-[calc(100%-32px)] max-w-[520px] -translate-x-1/2 flex-col overflow-hidden rounded-[24px] border outline-none max-[760px]:top-6 max-[760px]:max-h-[calc(100dvh-48px)]',
+            'bg-z-surface text-z-fg shadow-z-pop fixed top-[120px] left-1/2 z-50 flex max-h-[calc(100dvh-160px)] w-[calc(100%-32px)] max-w-[520px] -translate-x-1/2 flex-col overflow-hidden rounded-[24px] border outline-none max-[760px]:top-6 max-[760px]:max-h-[calc(100dvh-48px)] [@media(max-height:480px)]:top-3! [@media(max-height:480px)]:max-h-[calc(100dvh-24px)]!',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 duration-200',
             danger ? 'border-z-down-soft' : 'border-z-line',
             className

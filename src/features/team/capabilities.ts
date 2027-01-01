@@ -21,6 +21,8 @@ export enum Capability {
   VIEW_VAULT = 'VIEW_VAULT',
   VIEW_FLAGS = 'VIEW_FLAGS',
   VIEW_AUDIT = 'VIEW_AUDIT',
+  // Report a bug or an idea about this console; checked by our own route, not the backend
+  SEND_FEEDBACK = 'SEND_FEEDBACK',
   UPLOAD_STATEMENT = 'UPLOAD_STATEMENT',
   REVIEW_SUBMISSION = 'REVIEW_SUBMISSION',
   MANAGE_SETTLEMENT = 'MANAGE_SETTLEMENT',
@@ -49,7 +51,8 @@ const ROLE_CAPABILITIES: Record<AdminRole, ReadonlySet<Capability>> = {
     Capability.VIEW_CONNECTION,
     Capability.VIEW_VAULT,
     Capability.VIEW_FLAGS,
-    Capability.VIEW_AUDIT
+    Capability.VIEW_AUDIT,
+    Capability.SEND_FEEDBACK
   ]),
   [AdminRole.SUPER_ADMIN]: new Set(
     Object.values(Capability).filter((c) => c !== Capability.SUBMIT_STATEMENT)

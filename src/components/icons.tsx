@@ -28,6 +28,7 @@ import {
   IconCode,
   IconCommand,
   IconCreditCard,
+  IconCrosshair,
   IconDots,
   IconDotsVertical,
   IconEdit,
@@ -169,6 +170,7 @@ export const Icons = {
 
   // Communication
   chat: IconMessage,
+  crosshair: IconCrosshair,
   notification: IconBell,
   phone: IconPhone,
   video: IconVideo,

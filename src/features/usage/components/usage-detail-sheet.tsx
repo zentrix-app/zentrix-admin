@@ -78,7 +78,7 @@ export function UsageDetailSheet({ row: current, onClose }: UsageDetailSheetProp
                 href={tenantDetailHref(row.code)}
                 className={cn(
                   zText.link,
-                  'mt-1 inline-flex items-center justify-center gap-1 text-[13px]'
+                  'mt-1 inline-flex items-center justify-center gap-1 text-[13px] pointer-coarse:min-h-11'
                 )}
               >
                 Mở trang sàn <Icons.zChevronRight size={14} aria-hidden='true' />

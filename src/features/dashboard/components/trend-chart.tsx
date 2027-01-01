@@ -57,7 +57,8 @@ export default function TrendChart({
     <ChartContainer config={CHART_CONFIG} className='aspect-auto h-[276px] w-full select-none'>
       <AreaChart
         data={rows}
-        margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+        // Right: half of the last day's label, which is centred on the edge of the plot
+        margin={{ top: 8, right: 14, left: 0, bottom: 0 }}
         onMouseDown={(s: ChartMouseState) => {
           const i = indexOf(s);
           if (i !== null) onDragStart(i);

@@ -1,4 +1,4 @@
-import { ZPill, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
+import { ZPill, ZTable, ZTd, ZTh, zText, zTextCol } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { AuditEntryDto } from '../api/types';
 import { auditActionLabel, auditCategoryLabel } from '../audit-labels';
@@ -15,7 +15,7 @@ function Changes({ entry }: { entry: AuditEntryDto }) {
   if (!entry.changes.length) return null;
   return (
     <details className='mt-1'>
-      <summary className='text-z-muted cursor-pointer text-[11px] pointer-coarse:py-3'>
+      <summary className='text-z-muted cursor-pointer text-[11px] pointer-coarse:py-3.5'>
         {entry.changes.length} thay đổi
       </summary>
       <ul className='text-z-text2 mt-1 mb-0 list-none p-0 text-[11px]'>
@@ -46,7 +46,7 @@ export function AuditTable({ rows, tenantName }: AuditTableProps) {
               <time dateTime={r.at}>{formatAuditTime(r.at)}</time>
             </ZTd>
             <ZTd className='text-[12px]'>{r.actorName}</ZTd>
-            <ZTd className='max-w-[420px] text-[12px] whitespace-normal'>
+            <ZTd className={cn('max-w-[420px] text-[12px] whitespace-normal', zTextCol)}>
               <span className='block font-semibold'>{auditActionLabel(r.action)}</span>
               <span className={cn(zText.mono, 'text-z-muted text-[11px] break-all')}>
                 {r.target}
