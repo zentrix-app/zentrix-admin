@@ -29,10 +29,11 @@ export enum MemberAction {
 interface TeamMemberRowProps {
   member: TeamMemberDto;
   isSelf: boolean;
+  emailLogin: boolean;
   onAction: (action: MemberAction) => void;
 }
 
-function MemberMenu({ member, isSelf, onAction }: TeamMemberRowProps) {
+function MemberMenu({ member, isSelf, emailLogin, onAction }: TeamMemberRowProps) {
   const active = member.status === AdminStatus.ACTIVE;
   return (
     <DropdownMenu>
@@ -51,14 +52,18 @@ function MemberMenu({ member, isSelf, onAction }: TeamMemberRowProps) {
         </DropdownMenuItem>
         {/* The backend refuses resetting or locking yourself */}
         {isSelf ? (
-          <DropdownMenuItem onSelect={() => onAction(MemberAction.CHANGE_PASSWORD)}>
-            <Icons.lock className='size-4' /> Đổi mật khẩu
-          </DropdownMenuItem>
+          !emailLogin && (
+            <DropdownMenuItem onSelect={() => onAction(MemberAction.CHANGE_PASSWORD)}>
+              <Icons.lock className='size-4' /> Đổi mật khẩu
+            </DropdownMenuItem>
+          )
         ) : (
           <>
-            <DropdownMenuItem onSelect={() => onAction(MemberAction.RESET)}>
-              <Icons.refresh className='size-4' /> Cấp lại thông tin đăng nhập
-            </DropdownMenuItem>
+            {!emailLogin && (
+              <DropdownMenuItem onSelect={() => onAction(MemberAction.RESET)}>
+                <Icons.refresh className='size-4' /> Cấp lại thông tin đăng nhập
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               onSelect={() => onAction(active ? MemberAction.DISABLE : MemberAction.ENABLE)}
             >
@@ -78,7 +83,7 @@ function scopeLabel(member: TeamMemberDto, names: Map<string, string>): string {
 }
 
 export function TeamMemberRow(props: TeamMemberRowProps) {
-  const { member, isSelf } = props;
+  const { member, isSelf, emailLogin } = props;
   const tenantNames = useTenantNames();
   const status = ADMIN_STATUS_META[member.status];
   return (
@@ -109,9 +114,13 @@ export function TeamMemberRow(props: TeamMemberRowProps) {
         {scopeLabel(member, tenantNames)}
       </ZTd>
       <ZTd>
-        <ZHealth level={member.twoFactorEnabled ? HealthLevel.OK : HealthLevel.WARN}>
-          {member.twoFactorEnabled ? 'Đã có mã 2 lớp' : 'Chưa có mã 2 lớp'}
-        </ZHealth>
+        {emailLogin ? (
+          <ZHealth level={HealthLevel.OK}>Mã gửi qua email</ZHealth>
+        ) : (
+          <ZHealth level={member.twoFactorEnabled ? HealthLevel.OK : HealthLevel.WARN}>
+            {member.twoFactorEnabled ? 'Đã có mã 2 lớp' : 'Chưa có mã 2 lớp'}
+          </ZHealth>
+        )}
       </ZTd>
       <ZTd className='text-z-muted text-[11px]'>
         {member.lastLoginAt ? (

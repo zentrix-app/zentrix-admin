@@ -8,8 +8,8 @@ import {
 const proxyHandler = createProxyHandler({
   ...SERVICE_CONFIGS.AUTH,
   prefix: `${SERVICE_CONFIGS.AUTH.prefix}/admin`,
-  // Admin login only goes through /api/auth/login, which keeps the tokens in httpOnly cookies
-  blockedPaths: ['/login']
+  // Admin login only goes through /api/auth/*, which keeps the tokens in httpOnly cookies
+  blockedPaths: ['/login', '/login/code', '/login/verify']
 });
 
 const handler: ProxyRouteHandler = async (req, context) => {

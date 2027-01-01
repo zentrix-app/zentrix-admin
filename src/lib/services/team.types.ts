@@ -1,4 +1,9 @@
 // Raw /api/v1/auth/admin/* payloads (backend-go auth-svc)
+export enum LoginMethod {
+  PASSWORD = 'PASSWORD',
+  EMAIL_CODE = 'EMAIL_CODE'
+}
+
 export interface CurrentAdminRaw {
   id: string;
   email: string;
@@ -6,6 +11,8 @@ export interface CurrentAdminRaw {
   role: string;
   all_tenants: boolean;
   tenant_ids: string[] | null;
+  // Only on /me; an older backend leaves it out
+  login_method?: string;
 }
 
 export interface AdminAccountRaw extends CurrentAdminRaw {

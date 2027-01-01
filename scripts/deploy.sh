@@ -1,23 +1,43 @@
 #!/usr/bin/env bash
-# Runs one image of the admin console on the staging VPS: scripts/deploy-staging.sh IMAGE
-# Reads ADMIN_APP_ORIGIN and TUNNEL_TOKEN from .env. See docs/deploy-staging.md.
+# Runs one image of the admin console on the VPS: scripts/deploy.sh staging|production IMAGE
+# Reads ADMIN_APP_ORIGIN and TUNNEL_TOKEN from .env. See docs/deploy.md.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-IMAGE="${1:?usage: $0 IMAGE}"
-CONTAINER=zentrix-admin-staging
+export DEPLOY_ENV="${1:?usage: $0 staging|production IMAGE}"
+IMAGE="${2:?usage: $0 staging|production IMAGE}"
+case "${DEPLOY_ENV}" in
+  staging)
+    TAG_PREFIX=stag-
+    export BACKEND_API_URL=http://server-staging:8080
+    export BROKER_SERVICE_URL=http://host.docker.internal:8085
+    export BACKEND_NETWORK=zentrix-staging_zentrix-staging-net
+    ;;
+  production)
+    TAG_PREFIX=prod-
+    # Through the gateway, which follows the blue/green switch
+    export BACKEND_API_URL=http://zentrix-ingress:8000
+    export BROKER_SERVICE_URL=http://host.docker.internal:8084
+    export BACKEND_NETWORK=dev_zentrix-net
+    ;;
+  *)
+    echo "unknown environment: ${DEPLOY_ENV}" >&2
+    exit 1
+    ;;
+esac
+CONTAINER="zentrix-admin-${DEPLOY_ENV}"
 WAIT_SECONDS=120
 # One page, the login and one API call: an Access policy can cover only part of a hostname
 GUARDED_PATHS=(/ /login /api/auth/me)
 
 ADMIN_APP_ORIGIN="$(sed -n 's/^ADMIN_APP_ORIGIN=//p' .env)"
 if [[ ! "${ADMIN_APP_ORIGIN}" =~ ^https://[a-z0-9.-]+$ ]]; then
-  echo "ADMIN_APP_ORIGIN in .env must look like https://staging-admin.example.com" >&2
+  echo "ADMIN_APP_ORIGIN in .env must look like https://admin.example.com" >&2
   exit 1
 fi
 
-compose() { docker compose -f docker-compose.staging.yml "$@"; }
+compose() { docker compose -f docker-compose.deploy.yml "$@"; }
 
 start_admin() { ADMIN_IMAGE="$1" compose up -d --wait --wait-timeout "${WAIT_SECONDS}" admin; }
 
@@ -53,8 +73,8 @@ fi
 ADMIN_IMAGE="${IMAGE}" compose up -d --wait --wait-timeout "${WAIT_SECONDS}" --no-deps tunnel
 require_access
 
-# Keep this image and the one to go back to
-docker images "${IMAGE%:*}" --format '{{.Repository}}:{{.Tag}}' | while read -r old; do
+# Keep this image and the one to go back to; the other environment shares this VPS
+docker images "${IMAGE%:*}:${TAG_PREFIX}*" --format '{{.Repository}}:{{.Tag}}' | while read -r old; do
   [[ "${old}" == "${IMAGE}" || "${old}" == "${previous}" ]] || docker rmi "${old}" >/dev/null || true
 done
 

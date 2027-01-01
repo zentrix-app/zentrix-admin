@@ -10,6 +10,7 @@ import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-lo
 import { apiErrorMessage } from '@/lib/api-error';
 import { useTeamMembers } from '../api/queries';
 import type { AdminCredentials, TeamMemberDto } from '../api/types';
+import { useCurrentAdmin } from '../hooks/use-current-admin';
 import { AdminFormDialog } from './admin-form-dialog';
 import { CredentialsDialog } from './credentials-dialog';
 import { RoleCard } from './role-card';
@@ -24,6 +25,7 @@ interface EditorState {
 
 // Admin accounts and what each role can do; the route guard keeps other roles out
 export function TeamView() {
+  const { admin } = useCurrentAdmin();
   const members = useTeamMembers();
   const tenantsQuery = useTenants();
   const [editor, setEditor] = React.useState<EditorState>({ open: false, member: null, nonce: 0 });
@@ -37,9 +39,13 @@ export function TeamView() {
       pageEyebrow={members.data ? `Hệ thống · ${members.data.length} tài khoản` : 'Hệ thống'}
       pageTitle='Nhóm & quyền'
       pageHeaderAction={
-        <ZButton variant='primary' onClick={() => openEditor(null)}>
-          <Icons.zUserPlus aria-hidden='true' /> Thêm tài khoản
-        </ZButton>
+        // With email sign-in the server's list decides who has an account
+        admin &&
+        !admin.emailLogin && (
+          <ZButton variant='primary' onClick={() => openEditor(null)}>
+            <Icons.zUserPlus aria-hidden='true' /> Thêm tài khoản
+          </ZButton>
+        )
       }
     >
       <TenantsLoadNote query={tenantsQuery} />

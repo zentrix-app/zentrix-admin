@@ -20,6 +20,9 @@ import { rejectBodyType, rejectForeignOrigin } from '@/lib/gateway/request-guard
 import { errorResponse, successResponse } from '@/lib/gateway/response';
 
 const LOGIN_ACTION = 'login';
+const CODE_ACTION = 'login-code';
+const VERIFY_ACTION = 'login-verify';
+const BODY_ACTIONS = new Set([LOGIN_ACTION, CODE_ACTION, VERIFY_ACTION]);
 const SIM_ADMIN_EMAIL = process.env.ADMIN_SIM_EMAIL;
 const SIM_ADMIN_PASSWORD = process.env.ADMIN_SIM_PASSWORD;
 
@@ -61,22 +64,89 @@ async function refreshTokens(
   return { tokens: null, status: result.status === RefreshStatus.REJECTED ? 401 : 502 };
 }
 
+const emailOf = (body: { email?: unknown } | null): string =>
+  String(body?.email ?? '')
+    .trim()
+    .toLowerCase();
+
+// Puts the tokens in httpOnly cookies; the browser only ever sees the profile
+function startSession(email: string, data?: Record<string, string>): NextResponse {
+  if (!data?.access_token || !data?.refresh_token) {
+    return errorResponse('Phản hồi đăng nhập không hợp lệ', 502, 'AUTH_FAILED');
+  }
+  const admin = { id: data.admin_id || 'admin', email, role: data.role || '' };
+  const res = successResponse({ admin });
+  setSessionCookies(res, { access_token: data.access_token, refresh_token: data.refresh_token });
+  res.cookies.set(ADMIN_PROFILE_COOKIE, JSON.stringify(admin), {
+    ...BASE_COOKIE_OPTIONS,
+    maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS
+  });
+  return res;
+}
+
+async function requestCode(req: NextRequest): Promise<NextResponse> {
+  const email = emailOf(await req.json().catch(() => null));
+  const { res, json } = await postJson(
+    `${AUTH_BACKEND_BASE}/admin/login/code`,
+    { email },
+    req.headers
+  );
+  if (res.status === 429) {
+    return errorResponse(
+      'Bạn vừa xin mã quá nhiều lần. Hãy thử lại sau 15 phút.',
+      429,
+      'THROTTLED'
+    );
+  }
+  if (!res.ok || !json?.data?.request_id) {
+    return errorResponse(
+      'Chưa gửi được mã, hãy thử lại.',
+      res.ok ? 502 : res.status,
+      'CODE_FAILED'
+    );
+  }
+  return successResponse({ request_id: json.data.request_id });
+}
+
+const VERIFY_ERRORS: Record<number, string> = {
+  401: 'Mã không đúng. Kiểm tra lại mã trong email mới nhất.',
+  410: 'Mã đã hết hạn, đã dùng hoặc bị nhập sai quá 5 lần. Hãy gửi lại mã mới.',
+  429: 'Bạn thao tác quá nhanh. Hãy đợi một phút rồi thử lại.'
+};
+
+async function verifyCode(req: NextRequest): Promise<NextResponse> {
+  const body = await req.json().catch(() => null);
+  const { res, json } = await postJson(
+    `${AUTH_BACKEND_BASE}/admin/login/verify`,
+    { request_id: String(body?.request_id ?? ''), code: String(body?.code ?? '').trim() },
+    req.headers
+  );
+  if (!res.ok) {
+    return errorResponse(
+      VERIFY_ERRORS[res.status] ?? 'Chưa đăng nhập được, hãy thử lại.',
+      res.status,
+      'AUTH_FAILED'
+    );
+  }
+  return startSession(emailOf(body), json?.data);
+}
+
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ): Promise<NextResponse> {
   const { path } = await context.params;
   const action = path?.[0] || '';
-  // Only login reads a body
-  const refused = rejectForeignOrigin(req) ?? rejectBodyType(req, action === LOGIN_ACTION);
+  const refused = rejectForeignOrigin(req) ?? rejectBodyType(req, BODY_ACTIONS.has(action));
   if (refused) return refused;
 
   try {
+    if (action === CODE_ACTION) return await requestCode(req);
+    if (action === VERIFY_ACTION) return await verifyCode(req);
+
     if (action === LOGIN_ACTION) {
       const body = await req.json().catch(() => ({}));
-      const email = String(body?.email ?? '')
-        .trim()
-        .toLowerCase();
+      const email = emailOf(body);
       const password = body?.password;
       // auth-svc requires a TOTP code for admin login
       const totpCode = typeof body?.totp_code === 'string' ? body.totp_code.trim() : '';
@@ -115,28 +185,7 @@ export async function POST(
         return errorResponse(msg, result.status, 'AUTH_FAILED');
       }
 
-      const adminData = json?.data;
-      if (!adminData?.access_token || !adminData?.refresh_token) {
-        return errorResponse('Phản hồi đăng nhập không hợp lệ', 502, 'AUTH_FAILED');
-      }
-
-      const adminProfile = {
-        id: adminData.admin_id || 'admin',
-        email,
-        role: adminData.role || ''
-      };
-
-      const res = successResponse({ admin: adminProfile });
-      setSessionCookies(res, {
-        access_token: adminData.access_token,
-        refresh_token: adminData.refresh_token
-      });
-      res.cookies.set(ADMIN_PROFILE_COOKIE, JSON.stringify(adminProfile), {
-        ...BASE_COOKIE_OPTIONS,
-        maxAge: REFRESH_TOKEN_MAX_AGE_SECONDS
-      });
-
-      return res;
+      return startSession(email, json?.data);
     }
 
     if (action === 'refresh') {
