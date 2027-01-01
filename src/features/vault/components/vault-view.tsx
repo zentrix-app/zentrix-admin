@@ -28,7 +28,7 @@ export function VaultView() {
         </ZButton>
       }
     >
-      {error && (
+      {error && !data && (
         <ZNote className='border-z-down-soft bg-z-down-soft text-z-down-text items-center'>
           <Icons.alertCircle className='size-4 shrink-0' />
           <span className='flex-1'>{error.message}</span>

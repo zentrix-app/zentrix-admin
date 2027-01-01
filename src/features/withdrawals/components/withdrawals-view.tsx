@@ -5,7 +5,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZDetailPane } from '@/components/zentrix/detail-pane';
-import { ZButton, ZGrid, ZNote } from '@/components/zentrix/primitives';
+import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { StatStrip } from '@/components/zentrix/stat-strip';
 import { useTenants } from '@/features/tenants/api/queries';
@@ -38,7 +38,7 @@ export function WithdrawalsView() {
   const now = useNow();
   const { can } = useCurrentAdmin();
   const list = useWithdrawalViews();
-  const { rows, total, isLoading, isError, refetch } = list;
+  const { rows, total, isLoading } = list;
   const failed = hasFailed(list);
   // The page cap keeps only the newest rows; say so rather than show partial totals silently
   const complete = total <= rows.length;
@@ -91,17 +91,6 @@ export function WithdrawalsView() {
     >
       <TenantsLoadNote query={tenantsQuery} />
       {failed && <LoadErrorCard title='Không tải được danh sách lệnh rút' query={list} />}
-      {isError && !failed && (
-        <ZNote className='border-z-down-soft bg-z-down-soft text-z-down-text items-center'>
-          <Icons.alertCircle className='size-4 shrink-0' />
-          <span className='flex-1'>
-            Không cập nhật được danh sách lệnh rút, đang hiện số liệu cũ.
-          </span>
-          <ZButton size='sm' onClick={() => refetch()}>
-            <Icons.refresh /> Thử lại
-          </ZButton>
-        </ZNote>
-      )}
       {!failed && (
         <>
           <StatStrip ariaLabel='Số liệu' items={stats} />
