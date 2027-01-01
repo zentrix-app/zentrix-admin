@@ -18,6 +18,7 @@
 14. **100% Tailwind CSS (No Custom CSS Classes)** - Style exclusively using Tailwind utility classes. Do not create custom CSS classes (no `.my-custom-class`). The only exception is complex custom animations that are difficult to setup via Tailwind utilities.
 15. **Prefer `enum` over plain union types** - Always prioritize TypeScript `enum` instead of plain string/type unions for fixed domain models, statuses, event types, roles, and categories (e.g., `enum TradeStatus`, `enum PayoutStatus`, `enum UserTier`).
 16. **Pull requests** - Before opening or editing a PR, read and follow `.agents/skills/create-pr/SKILL.md`.
+17. **Backend version** - When a change calls a new or changed backend API, set `REQUIRED_BACKEND` to the backend commit that adds it. The deploy stops until that environment runs it.
 
 ## Mobile
 

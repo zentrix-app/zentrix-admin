@@ -33,7 +33,9 @@ export enum Capability {
   MANAGE_BILLING = 'MANAGE_BILLING',
   MANAGE_FLAGS = 'MANAGE_FLAGS',
   MANAGE_EMAILS = 'MANAGE_EMAILS',
-  MANAGE_TEAM = 'MANAGE_TEAM'
+  MANAGE_TEAM = 'MANAGE_TEAM',
+  // Versions, limits, alerts and backups of the whole platform
+  VIEW_SYSTEM = 'VIEW_SYSTEM'
 }
 
 const ROLE_CAPABILITIES: Record<AdminRole, ReadonlySet<Capability>> = {

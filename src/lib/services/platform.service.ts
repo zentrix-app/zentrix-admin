@@ -12,14 +12,19 @@ import type {
   SubscriptionRaw,
   UsageRaw
 } from './platform.types';
+import type { SystemStatusRaw } from './system.types';
 import type { AuditLogParams, AuditLogRaw } from './team.types';
 
 const seg = encodeURIComponent;
 
-// Audit log, plans, subscriptions, usage, billing and flags: /api/v1/admin/*
+// System status, audit log, plans, subscriptions, usage, billing and flags: /api/v1/admin/*
 export class PlatformApiService extends BaseService {
   constructor() {
     super('/api/admin');
+  }
+
+  system(): Promise<SystemStatusRaw> {
+    return this.get('/system');
   }
 
   auditLogs(params: AuditLogParams): Promise<Page<AuditLogRaw>> {

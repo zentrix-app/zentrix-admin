@@ -60,6 +60,7 @@ export const ADMIN_ROUTES = {
   ingestFailures: '/ingest-failures',
   team: '/team',
   audit: '/audit',
+  system: '/system',
   login: '/login'
 } as const;
 
@@ -205,6 +206,13 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: 'Hệ thống',
     items: [
+      {
+        title: 'Tình trạng hệ thống',
+        url: ADMIN_ROUTES.system,
+        icon: 'server',
+        description: 'Việc cần xử lý, dịch vụ, sao lưu, hạn mức rút và phiên bản đang chạy',
+        capability: Capability.VIEW_SYSTEM
+      },
       {
         title: 'Cờ tính năng',
         url: ADMIN_ROUTES.flags,
