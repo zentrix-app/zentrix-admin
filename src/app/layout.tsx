@@ -21,7 +21,7 @@ const fontMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'Zentrix Admin Console',
-  description: 'Internal LAN Platform Operator & Super Admin Console',
+  description: 'Operator console for the Zentrix affiliate rebate platform',
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
