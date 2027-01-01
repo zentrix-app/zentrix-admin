@@ -1,19 +1,16 @@
 # Deploy trang quản trị
 
-CI đạt thì GitHub Actions build image rồi chạy trên VPS:
+`.github/workflows/deploy-cloudflare.yml` build bằng OpenNext rồi deploy lên Cloudflare Workers:
 
-| Nhánh  | Môi trường   | Bật bằng biến của repo    | Thư mục mặc định trên VPS       |
-| ------ | ------------ | ------------------------- | ------------------------------- |
-| `dev`  | `staging`    | `STAGING_ADMIN_ORIGIN`    | `/opt/zentrix-admin/staging`    |
-| `main` | `production` | `PRODUCTION_ADMIN_ORIGIN` | `/opt/zentrix-admin/production` |
+| Nhánh  | Môi trường   | Worker                     | Địa chỉ                              |
+| ------ | ------------ | -------------------------- | ------------------------------------ |
+| `dev`  | `staging`    | `zentrix-admin-staging`    | `https://staging-admin.zentrix.cash` |
+| `main` | `production` | `zentrix-admin-production` | `https://admin.zentrix.cash`         |
 
-Chưa đặt biến của môi trường nào thì môi trường đó được bỏ qua.
-
-Trang quản trị duyệt được lệnh rút tiền nên **chỉ vào được qua Cloudflare Access**:
-
-- Container không mở cổng nào trên VPS. Đường vào duy nhất là một Cloudflare Tunnel riêng.
-- `scripts/deploy.sh` kiểm tra Access trước và sau khi chạy. Tên miền chưa được Access chặn thì không deploy và tunnel bị tắt.
-- Qua Access rồi vẫn phải đăng nhập admin như thường.
+- Cấu hình nằm trong `wrangler.jsonc`. Biến thường đặt ở `vars`, không đặt secret ở đó vì repo này public.
+- Bản ghi DNS và chứng chỉ do Cloudflare tạo ở lần deploy đầu (`custom_domain`). Không tạo tay: tên miền đã có bản ghi khác thì deploy lỗi.
+- Worker chỉ mở qua tên miền trên, `workers.dev` và preview URL đã tắt.
+- Không có Cloudflare Access ở trước: lớp bảo vệ duy nhất là đăng nhập của admin.
 
 ## Ai đăng nhập được
 
@@ -33,61 +30,37 @@ Ai chiếm được hộp mail thì nhận được mã, nên mỗi hộp mail p
 
 ## Cài đặt lần đầu
 
-Làm riêng cho từng môi trường, đúng thứ tự: Access phải có **trước** khi mở tunnel. Ví dụ dưới là production; staging thay `admin.zentrix.cash` bằng `staging-admin.zentrix.cash` và `production` bằng `staging`.
+Ví dụ cho production; staging thay `main` bằng `dev` và `production` bằng `staging`.
 
-### 1. Cloudflare Access
+### 1. GitHub
 
-Zero Trust → Access → Applications → Add → Self-hosted:
-
-- Domain: `admin.zentrix.cash`. Để trống path để chặn toàn bộ.
-- Policy: `Allow`, Include → Emails, điền email từng người. Không dùng `Everyone` hay `Bypass`.
-- Session Duration: chọn dài, ví dụ 1 tuần, để không phải xác nhận ở Cloudflare mỗi lần.
-
-### 2. Cloudflare Tunnel
-
-Zero Trust → Networks → Tunnels → Create, tạo tunnel mới tên `zentrix-admin-production`:
-
-- Public hostname: tên miền ở bước 1, service `http://admin:3001`.
-- Trong phần Access của hostname, bật kiểm tra Access JWT và chọn ứng dụng ở bước 1. Khi đó tunnel cũng từ chối request không qua Access.
-- Lưu token của tunnel cho bước 4.
-
-Không dùng lại tunnel của backend hay của môi trường khác: tunnel riêng chỉ nối được tới container admin của nó.
-
-### 3. VPS
-
-Backend của môi trường đó phải đang chạy, vì admin dùng mạng Docker của nó (tên mạng nằm trong `scripts/deploy.sh`).
+Tạo environment `production`, chỉ cho nhánh `main` deploy, rồi đặt secret **trong environment**:
 
 ```bash
-sudo mkdir -p /opt/zentrix-admin/production
-sudo chown "$USER": /opt/zentrix-admin/production   # bằng user mà GitHub Actions dùng để SSH
+gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+gh secret set CLOUDFLARE_API_TOKEN --env production
 ```
 
-Trang sao kê cần `broker-svc` của `zentrix-broker`: cổng `8084` cho production, `8085` cho staging. Không có thì các trang khác vẫn chạy.
+Token cần quyền sửa Workers Scripts của tài khoản và Workers Routes của zone `zentrix.cash`.
 
-### 4. GitHub
+### 2. Đường tới broker-svc
 
-Tạo environment `production`, chỉ cho nhánh `main` deploy (`staging` thì chỉ nhánh `dev`), rồi đặt secret **trong environment**:
+Trang sao kê gọi `broker-svc` của `zentrix-broker` qua `BROKER_SERVICE_URL`. Ở production, `broker-origin.zentrix.cash` đang trỏ tới `broker-sim`, nên tunnel cần thêm một rule đứng **trước** rule đó:
 
-| Secret                                        | Giá trị                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `VPS_SSH_HOST`, `VPS_SSH_USER`, `VPS_SSH_KEY` | Như `zentrix-backend-go`                                                        |
-| `VPS_SSH_PORT`                                | Bỏ trống nếu là `22`                                                            |
-| `VPS_SSH_KNOWN_HOSTS`                         | Kết quả `ssh-keyscan -p PORT HOST`, đối chiếu fingerprint với VPS trước khi lưu |
-| `CLOUDFLARE_TUNNEL_TOKEN`                     | Token ở bước 2                                                                  |
+| Hostname                     | Path               | Service                                     |
+| ---------------------------- | ------------------ | ------------------------------------------- |
+| `broker-origin.zentrix.cash` | `^/api/v1/brokers` | `broker-svc`, cổng `8084` (staging: `8085`) |
 
-Cuối cùng đặt biến **của repo** (không phải của environment) để bật deploy:
+Kiểm tra: lệnh dưới phải trả `401`. Còn `404` là chưa tới `broker-svc`; khi đó trang sao kê báo lỗi, các trang khác vẫn chạy.
 
 ```bash
-gh variable set PRODUCTION_ADMIN_ORIGIN --body https://admin.zentrix.cash
+curl -s -o /dev/null -w '%{http_code}\n' https://broker-origin.zentrix.cash/api/v1/brokers/x/submissions
 ```
-
-Thư mục trên VPS khác mặc định thì đặt thêm `PRODUCTION_DEPLOY_PATH` hoặc `STAGING_DEPLOY_PATH`.
 
 ## Vận hành
 
-Ví dụ cho production; staging thay tên tương ứng.
-
-- **Quay lại bản cũ:** mở lần chạy CI cũ trên nhánh đó, chọn Re-run ở job deploy. Bản mới không khỏe thì script tự quay lại bản trước.
-- **Xem log:** `docker logs zentrix-admin-production`, `docker logs zentrix-admin-production-tunnel`.
-- **Tắt ngay:** `docker stop zentrix-admin-production-tunnel`.
-- **Thu hồi quyền một người:** bỏ email khỏi `ADMIN_LOGIN_EMAILS` và khởi động lại backend, rồi xóa khỏi policy Access.
+- **Deploy lại:** chạy workflow "Deploy to Cloudflare Workers" trên nhánh `main` hoặc `dev`.
+- **Quay lại bản cũ:** `pnpm exec wrangler rollback --env production`.
+- **Xem log:** `pnpm exec wrangler tail --env production`, hoặc Workers → Logs trên Cloudflare.
+- **Tắt ngay:** gỡ tên miền khỏi Worker ở Workers → `zentrix-admin-production` → Settings → Domains & Routes. Lần deploy sau sẽ gắn lại.
+- **Thu hồi quyền một người:** bỏ email khỏi `ADMIN_LOGIN_EMAILS` và khởi động lại backend.
