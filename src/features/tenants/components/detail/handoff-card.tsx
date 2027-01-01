@@ -3,7 +3,7 @@
 import { ZCard, ZCardBody, ZCardHeader } from '@/components/zentrix/primitives';
 import type { TenantConnectionDto } from '../../api/connection';
 import { useBrokerUrl } from '../../broker-url';
-import { callbacksToSend, webhookUrl } from '../../utils/handoff';
+import { callbacksToSend, memberSignInUrl, webhookUrl } from '../../utils/handoff';
 import { callbackSharedText } from '../../utils/setup-steps';
 import { LABEL_CLASS } from '../form/field-styles';
 import { CopyHandoffButton } from '../setup/copy-handoff-button';
@@ -43,6 +43,7 @@ function CallbackFields({ connection }: { connection: TenantConnectionDto }) {
 // Everything the broker's engineers need from Zentrix, apart from secrets
 export function HandoffCard({ tenantName, connection }: HandoffCardProps) {
   const url = webhookUrl(connection, useBrokerUrl());
+  const signInUrl = memberSignInUrl(connection);
   return (
     <ZCard aria-label='Thông tin gửi cho sàn'>
       <ZCardHeader
@@ -51,6 +52,14 @@ export function HandoffCard({ tenantName, connection }: HandoffCardProps) {
         action={<CopyHandoffButton tenantName={tenantName} connection={connection} />}
       />
       <ZCardBody className='gap-4'>
+        {signInUrl && (
+          <div>
+            <label htmlFor='member-sign-in-url' className={LABEL_CLASS}>
+              Trang đăng nhập cho khách của sàn
+            </label>
+            <CopyField id='member-sign-in-url' value={signInUrl} label='trang đăng nhập' />
+          </div>
+        )}
         <CallbackFields connection={connection} />
         <div>
           <label htmlFor='webhook-url' className={LABEL_CLASS}>
