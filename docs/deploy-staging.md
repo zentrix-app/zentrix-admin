@@ -1,13 +1,10 @@
 # Deploy staging
 
-Mỗi lần merge vào `dev` và CI đạt, GitHub Actions build image rồi chạy trên VPS staging. Ai có link cũng tới được trang, nên trước trang đăng nhập có **một lớp username/password riêng**:
+Mỗi lần merge vào `dev` và CI đạt, GitHub Actions build image rồi chạy trên VPS staging.
 
-- Container không mở cổng nào trên VPS. Đường vào duy nhất: Cloudflare Tunnel riêng → `gate` (nginx, Basic Auth) → `admin`.
-- Tunnel và `admin` không chung mạng Docker, nên cấu hình hostname không thể bỏ qua `gate`.
-- `scripts/deploy-staging.sh` kiểm tra sau khi chạy: chưa nhập mật khẩu mà không nhận `401` thì tunnel bị tắt.
-- Qua lớp này rồi vẫn phải đăng nhập bằng email, mật khẩu và mã TOTP.
-
-Trang này duyệt được lệnh rút tiền và ai trên Internet cũng thử được mật khẩu. Giới hạn tần suất chỉ làm chậm, nên mật khẩu phải dài và ngẫu nhiên.
+- Container không mở cổng nào trên VPS. Đường vào duy nhất là một Cloudflare Tunnel riêng.
+- Ai có link cũng thấy trang đăng nhập. Phía sau cần email, mật khẩu và mã TOTP; sai 5 lần thì email đó bị khóa 15 phút.
+- `scripts/deploy-staging.sh` kiểm tra sau khi chạy: chưa đăng nhập mà `/` không chuyển về `/login` hoặc API không trả `401` thì tunnel bị tắt.
 
 Chưa đặt biến `STAGING_ADMIN_ORIGIN` thì hai job staging được bỏ qua.
 
@@ -21,10 +18,10 @@ Tên miền chọn cho admin, ví dụ `staging-admin.zentrix.cash`.
 
 Zero Trust → Networks → Tunnels → Create, tạo tunnel mới tên `zentrix-admin-staging`:
 
-- Public hostname: tên miền ở bước 1, service `http://gate:8080`.
+- Public hostname: tên miền ở bước 1, service `http://admin:3001`.
 - Lưu token của tunnel cho bước 4.
 
-Không dùng lại tunnel của backend: tunnel riêng chỉ nối được tới `gate`.
+Không dùng lại tunnel của backend: tunnel riêng chỉ nối được tới container admin.
 
 ### 3. VPS
 
@@ -47,15 +44,6 @@ Tạo environment `staging`, chỉ cho nhánh `dev` deploy, rồi đặt secret 
 | `VPS_SSH_PORT`                                | Bỏ trống nếu là `22`                                                            |
 | `VPS_SSH_KNOWN_HOSTS`                         | Kết quả `ssh-keyscan -p PORT HOST`, đối chiếu fingerprint với VPS trước khi lưu |
 | `CLOUDFLARE_TUNNEL_TOKEN`                     | Token ở bước 2                                                                  |
-| `ADMIN_GATE_HTPASSWD`                         | `username:hash` của lớp mật khẩu, xem lệnh bên dưới                             |
-
-Đặt username và mật khẩu của lớp ngoài (`openssl` hỏi mật khẩu, không lưu vào lịch sử shell). Thay `TEN` bằng username:
-
-```bash
-printf 'TEN:%s' "$(openssl passwd -apr1)" | gh secret set ADMIN_GATE_HTPASSWD --env staging
-```
-
-Đổi mật khẩu: chạy lại lệnh trên rồi Re-run job "Deploy to staging".
 
 Cuối cùng đặt biến **của repo** (không phải của environment) để bật deploy:
 
@@ -68,6 +56,6 @@ Thư mục trên VPS khác mặc định thì đặt thêm biến `STAGING_DEPLO
 ## Vận hành
 
 - **Quay lại bản cũ:** mở lần chạy CI cũ trên `dev`, chọn Re-run ở job "Deploy to staging". Bản mới không khỏe thì script tự quay lại bản trước.
-- **Xem log:** `docker logs zentrix-admin-staging`, `docker logs zentrix-admin-staging-gate`, `docker logs zentrix-admin-staging-tunnel`.
+- **Xem log:** `docker logs zentrix-admin-staging`, `docker logs zentrix-admin-staging-tunnel`.
 - **Tắt ngay:** `docker stop zentrix-admin-staging-tunnel`.
-- **Thu hồi quyền một người:** đổi mật khẩu lớp ngoài và khóa tài khoản admin của họ.
+- **Thu hồi quyền một người:** khóa tài khoản của họ ở trang Đội ngũ.

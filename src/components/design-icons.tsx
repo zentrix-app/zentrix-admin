@@ -33,7 +33,6 @@ function createIcon(
 }
 
 export const DesignIcons = {
-  zLogo: createIcon('ZLogo', <path d='M7.5 7.5h9l-9 9h9' />, 2.4),
   zChevronDown: createIcon('ZChevronDown', <path d='m6 9 6 6 6-6' />),
   zChevronRight: createIcon('ZChevronRight', <path d='m9 6 6 6-6 6' />),
   zOverview: createIcon(

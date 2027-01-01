@@ -7,7 +7,7 @@ x-logging: &default-logging
     max-file: '3'
 
 services:
-  # No published port: the only way in is tunnel -> gate -> admin, and the gate asks for a password
+  # No published port: the tunnel is the only way in, and the app asks for a login on every page
   admin:
     image: ${ADMIN_IMAGE:?run scripts/deploy-staging.sh}
     # CI pulls it first, with a login that does not stay on the VPS
@@ -45,38 +45,8 @@ services:
       retries: 6
       start_period: 10s
     networks:
-      - upstream
+      - edge
       - backend
-
-  gate:
-    image: nginxinc/nginx-unprivileged:1.27-alpine
-    container_name: zentrix-admin-staging-gate
-    restart: unless-stopped
-    logging: *default-logging
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    mem_limit: 64m
-    pids_limit: 128
-    # Written at start, so the password hash is never a file on the VPS that this user cannot read
-    command:
-      - sh
-      - -c
-      - printf '%s\n' "$$ADMIN_GATE_HTPASSWD" > /tmp/htpasswd && exec nginx -g 'daemon off;'
-    environment:
-      ADMIN_GATE_HTPASSWD: ${ADMIN_GATE_HTPASSWD:?set the username and password hash of the gate}
-    volumes:
-      - ./gate/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    healthcheck:
-      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8081/']
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 5s
-    networks:
-      - public
-      - upstream
 
   tunnel:
     image: cloudflare/cloudflared:2026.12.2
@@ -99,13 +69,11 @@ services:
       timeout: 5s
       retries: 6
       start_period: 5s
-    # Not on the admin's network, so a tunnel hostname cannot point around the gate
     networks:
-      - public
+      - edge
 
 networks:
-  public:
-  upstream:
+  edge:
   # Created by docker-compose.staging.yml of zentrix-backend-go
   backend:
     external: true

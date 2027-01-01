@@ -7,7 +7,7 @@ export const TOTP_LENGTH = 6;
 
 // Separate digit boxes styled like the canvas .field
 const SLOT_CLASS =
-  'bg-z-sunken dark:bg-z-sunken border-z-line2 num h-11 w-11 flex-1 rounded-xl border text-lg font-semibold text-z-fg shadow-none first:rounded-xl first:border last:rounded-xl data-[active=true]:border-z-primary data-[active=true]:ring-z-primary-line aria-invalid:border-z-down max-[520px]:h-10';
+  'bg-z-sunken dark:bg-z-sunken border-z-line2 num h-12 w-11 flex-1 rounded-xl border text-lg font-semibold text-z-fg shadow-none first:rounded-xl first:border last:rounded-xl data-[active=true]:border-z-primary data-[active=true]:ring-z-primary-line aria-invalid:border-z-down';
 
 interface TotpInputProps {
   id: string;
@@ -16,9 +16,18 @@ interface TotpInputProps {
   onBlur?: () => void;
   invalid?: boolean;
   describedBy?: string;
+  disabled?: boolean;
 }
 
-export function TotpInput({ id, value, onChange, onBlur, invalid, describedBy }: TotpInputProps) {
+export function TotpInput({
+  id,
+  value,
+  onChange,
+  onBlur,
+  invalid,
+  describedBy,
+  disabled
+}: TotpInputProps) {
   return (
     <InputOTP
       id={id}
@@ -28,6 +37,7 @@ export function TotpInput({ id, value, onChange, onBlur, invalid, describedBy }:
       value={value}
       onChange={onChange}
       onBlur={onBlur}
+      disabled={disabled}
       aria-invalid={invalid}
       aria-describedby={describedBy}
       containerClassName='justify-between'

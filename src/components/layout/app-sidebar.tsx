@@ -1,7 +1,7 @@
 'use client';
 
-import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { Logo } from './logo';
 import { SidebarLive } from './sidebar-live';
 import { SidebarNav } from './sidebar-nav';
 import { SidebarSearch } from './sidebar-search';
@@ -13,10 +13,7 @@ export const APP_ENV = process.env.NEXT_PUBLIC_APP_ENV ?? process.env.NODE_ENV ?
 export function AdminBrand({ className }: { className?: string }) {
   return (
     <div className={cn('flex items-center gap-2.5 px-1.5 py-0.5', className)}>
-      <span className='bg-z-primary text-z-on-primary inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px]'>
-        <Icons.zLogo size={18} />
-      </span>
-      <span className='font-bold'>Zentrix</span>
+      <Logo className='h-5' />
       <span
         className='bg-z-neutral-soft text-z-text2 ml-auto inline-flex h-5 items-center rounded-full px-2 text-[10.5px] font-semibold'
         title={APP_ENV}

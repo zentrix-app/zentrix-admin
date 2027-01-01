@@ -129,10 +129,9 @@ jobs:
         env:
           ADMIN_APP_ORIGIN: ${{ vars.STAGING_ADMIN_ORIGIN }}
           TUNNEL_TOKEN: ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }}
-          ADMIN_GATE_HTPASSWD: ${{ secrets.ADMIN_GATE_HTPASSWD }}
         run: |
-          tar -cf - docker-compose.staging.yml gate/nginx.conf scripts/deploy-staging.sh | ssh staging "tar -xf - -C '$DEPLOY_PATH'"
-          printf "ADMIN_APP_ORIGIN=%s\nTUNNEL_TOKEN=%s\nADMIN_GATE_HTPASSWD='%s'\n" "$ADMIN_APP_ORIGIN" "$TUNNEL_TOKEN" "$ADMIN_GATE_HTPASSWD" |
+          tar -cf - docker-compose.staging.yml scripts/deploy-staging.sh | ssh staging "tar -xf - -C '$DEPLOY_PATH'"
+          printf 'ADMIN_APP_ORIGIN=%s\nTUNNEL_TOKEN=%s\n' "$ADMIN_APP_ORIGIN" "$TUNNEL_TOKEN" |
             ssh staging "umask 077 && cat > '$DEPLOY_PATH/.env.new' && mv '$DEPLOY_PATH/.env.new' '$DEPLOY_PATH/.env'"
 
       - name: Pull the image
