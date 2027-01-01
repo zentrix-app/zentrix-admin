@@ -21,12 +21,12 @@ Bảy trang còn cuộn ngang là bảng tra cứu, có cột đầu dính. Lầ
 
 ### Đo lại ngày 01/01/2027
 
-Đo 24 trang (thêm đăng nhập và hai trang không tìm thấy) cùng 35 tab, sheet và hộp thoại. Dữ liệu giả có tên sàn dài 40 ký tự và số tiền trên 1.000.000, nên lộ ra lỗi mà lần trước không thấy. Số liệu không so trực tiếp với bảng trên vì dữ liệu và cách đếm khác nhau.
+Đo 25 trang (thêm Lệnh giao dịch, đăng nhập và hai trang không tìm thấy) cùng 37 tab, sheet và hộp thoại. Dữ liệu giả có tên sàn dài 40 ký tự và số tiền trên 1.000.000, nên lộ ra lỗi mà lần trước không thấy. Số liệu không so trực tiếp với bảng trên vì dữ liệu và cách đếm khác nhau.
 
 | Chỉ số                                         | Trước  | Sau   |
 | ---------------------------------------------- | ------ | ----- |
-| Trang cuộn ngang ở 320, 360, 390, 768 và 844px | 0/24   | 0/24  |
-| Mục chạm nhỏ hơn 44px trên các trang           | 18/482 | 0/480 |
+| Trang cuộn ngang ở 320, 360, 390, 768 và 844px | 0/25   | 0/25  |
+| Mục chạm nhỏ hơn 44px trên các trang           | 18/525 | 0/527 |
 | Ô nhập có chữ dưới 16px                        | 0      | 0     |
 | Hộp thoại tràn ngang                           | 1      | 0     |
 | Chiều cao trang Cờ tính năng (số màn hình)     | 2.5    | 1.3   |

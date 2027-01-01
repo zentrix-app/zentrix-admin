@@ -47,7 +47,7 @@ function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantNam
             Mã liên quan:{' '}
             <Link
               href={referenceHref(ticket.reference)}
-              className={cn(zText.link, 'font-mono break-all')}
+              className={cn(zText.link, zTouchText, 'inline-block font-mono break-all')}
             >
               {ticket.reference}
             </Link>
