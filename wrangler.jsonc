@@ -29,6 +29,25 @@
         "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
         "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
       }
+    },
+    "production": {
+      "name": "zentrix-admin-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "admin.zentrix.cash", "custom_domain": true }],
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zentrix-admin-production" }],
+      "observability": { "enabled": true },
+      "vars": {
+        "ADMIN_APP_ORIGIN": "https://admin.zentrix.cash",
+        "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
+        "BACKEND_API_URL": "https://api.zentrix.cash",
+        // Shared with broker-sim: the tunnel must send /api/v1/brokers to broker-svc, see docs/deploy.md
+        "BROKER_SERVICE_URL": "https://broker-origin.zentrix.cash",
+        // Production still pays from the same testnet vault as staging
+        "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
+        "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
+        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
+      }
     }
   }
 }

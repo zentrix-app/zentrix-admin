@@ -100,6 +100,8 @@ describe('Admin sign-in by emailed code', () => {
     expect(await fetchLoginMethod()).toBe(LoginMethod.EMAIL_CODE);
     backend(404, {});
     expect(await fetchLoginMethod()).toBe(LoginMethod.PASSWORD);
+    backend(401, { message: 'Authorization header required' });
+    expect(await fetchLoginMethod()).toBe(LoginMethod.PASSWORD);
     backend(502, {});
     expect(await fetchLoginMethod()).toBeUndefined();
   });

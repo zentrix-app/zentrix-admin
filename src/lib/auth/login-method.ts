@@ -3,6 +3,8 @@ import { AUTH_BACKEND_BASE } from './backend';
 import { SIM_LOGIN_ENABLED } from './constants';
 
 const TIMEOUT_MS = 4000;
+// A backend without this public route answers 404, or 401 from the guard over its admin routes
+const ROUTE_MISSING_STATUSES = new Set([401, 404]);
 
 // How the backend signs admins in; undefined while it does not answer
 export async function fetchLoginMethod(): Promise<LoginMethod | undefined> {
@@ -11,8 +13,8 @@ export async function fetchLoginMethod(): Promise<LoginMethod | undefined> {
       cache: 'no-store',
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
-    // A backend without this route only knows passwords
-    if (res.status === 404) return LoginMethod.PASSWORD;
+    // Such a backend only knows passwords
+    if (ROUTE_MISSING_STATUSES.has(res.status)) return LoginMethod.PASSWORD;
     const method = (await res.json())?.data?.method;
     return Object.values(LoginMethod).find((m) => m === method);
   } catch {

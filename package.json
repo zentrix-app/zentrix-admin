@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3001",
     "deploy:staging": "opennextjs-cloudflare build --env staging && opennextjs-cloudflare deploy --env staging",
+    "deploy:production": "opennextjs-cloudflare build --env production && opennextjs-cloudflare deploy --env production",
     "lint": "oxlint",
     "lint:eslint": "next lint",
     "lint:fix": "oxlint --fix && pnpm format",
