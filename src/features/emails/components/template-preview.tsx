@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useEmailPreview } from '../api/queries';
 import type { EmailContent, EmailTemplateDto } from '../api/types';
 import { PREVIEW_DELAY_MS } from '../constants';
-import { useDebounced } from '../hooks/use-debounced';
+import { useDebounced } from '@/hooks/use-debounced';
 
 interface TemplatePreviewProps {
   template: EmailTemplateDto;

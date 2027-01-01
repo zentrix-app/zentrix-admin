@@ -9,6 +9,14 @@ export enum NavCountKey {
   SUPPORT = 'SUPPORT'
 }
 
+// One of several pages behind a single entry
+export interface AdminNavTab {
+  title: string;
+  url: string;
+  description?: string;
+  countKey?: NavCountKey;
+}
+
 export interface AdminNavItem {
   title: string;
   // For the phone tab bar, where the title does not fit
@@ -17,6 +25,8 @@ export interface AdminNavItem {
   icon: keyof typeof Icons;
   description?: string;
   countKey?: NavCountKey;
+  // Pages the entry stands for; url is the first one and the badge adds up their counts
+  tabs?: AdminNavTab[];
   // Right needed to see the entry and open the page; none means every admin
   capability?: Capability;
   // Shown in the phone bottom tab bar
@@ -45,12 +55,34 @@ export const ADMIN_ROUTES = {
   kyc: '/kyc',
   support: '/support',
   settlements: '/settlements',
+  trades: '/trades',
   reconciliation: '/reconciliation',
   ingestFailures: '/ingest-failures',
   team: '/team',
   audit: '/audit',
   login: '/login'
 } as const;
+
+// The stages of a broker's data: received, compared, refused
+export const BROKER_DATA_TABS: AdminNavTab[] = [
+  {
+    title: 'Sao kê',
+    url: ADMIN_ROUTES.statements,
+    description: 'Sao kê hằng ngày của sàn, kéo lại hoặc tải lên',
+    countKey: NavCountKey.STATEMENTS
+  },
+  {
+    title: 'Đối chiếu sao kê',
+    url: ADMIN_ROUTES.reconciliation,
+    description: 'So sao kê của sàn với lệnh hệ thống đã ghi nhận theo ngày'
+  },
+  {
+    title: 'Dữ liệu lỗi',
+    url: ADMIN_ROUTES.ingestFailures,
+    description: 'Dòng bị từ chối từ sao kê, webhook và hệ thống hoa hồng',
+    countKey: NavCountKey.INGEST_FAILURES
+  }
+];
 
 // Sidebar groups
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
@@ -133,24 +165,17 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: 'Tiền từng sàn còn phải trả, kỳ đối soát và giải ngân hoa hồng'
       },
       {
-        title: 'Sao kê',
+        title: 'Lệnh giao dịch',
+        url: ADMIN_ROUTES.trades,
+        icon: 'trendingUp',
+        description: 'Tra từng lệnh: sàn trả bao nhiêu, chia cho ai, tiền đang ở đâu'
+      },
+      {
+        title: 'Dữ liệu sàn',
         url: ADMIN_ROUTES.statements,
         icon: 'page',
-        description: 'Sao kê hằng ngày của sàn, kéo lại hoặc tải lên',
-        countKey: NavCountKey.STATEMENTS
-      },
-      {
-        title: 'Đối chiếu sao kê',
-        url: ADMIN_ROUTES.reconciliation,
-        icon: 'tasks',
-        description: 'So sao kê của sàn với lệnh hệ thống đã ghi nhận theo ngày'
-      },
-      {
-        title: 'Dữ liệu lỗi',
-        url: ADMIN_ROUTES.ingestFailures,
-        icon: 'warning',
-        description: 'Dòng bị từ chối từ sao kê, webhook và hệ thống hoa hồng',
-        countKey: NavCountKey.INGEST_FAILURES
+        description: 'Sao kê đã nhận, đối chiếu với hệ thống và các dòng bị từ chối',
+        tabs: BROKER_DATA_TABS
       }
     ]
   },
@@ -229,6 +254,9 @@ export function isActivePath(pathname: string, url: string): boolean {
   if (url === '/') return pathname === '/';
   return pathname === url || pathname.startsWith(`${url}/`);
 }
+
+export const isActiveItem = (pathname: string, item: AdminNavItem): boolean =>
+  (item.tabs ?? [item]).some((page) => isActivePath(pathname, page.url));
 
 // Pages without a nav entry of their own come first, so they win over their parent
 const GUARDED_ROUTES: { url: string; capability?: Capability }[] = [

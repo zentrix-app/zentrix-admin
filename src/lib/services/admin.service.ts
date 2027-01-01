@@ -7,6 +7,7 @@ import type {
   AdminMemberRaw,
   AdminStatementRaw,
   AdminTenantRaw,
+  AdminTradeRaw,
   AdminUnownedAccountRaw,
   AdminWithdrawalRaw,
   AdminWithdrawalSummaryRaw
@@ -42,6 +43,10 @@ export class AdminService extends BaseService {
 
   unownedAccounts(p?: AdminListParams): Promise<Page<AdminUnownedAccountRaw>> {
     return this.getPage('/trading-accounts/unowned', params(p));
+  }
+
+  trades(p?: AdminListParams): Promise<Page<AdminTradeRaw>> {
+    return this.getPage('/trades', params(p));
   }
 
   withdrawals(p?: AdminListParams): Promise<Page<AdminWithdrawalRaw>> {

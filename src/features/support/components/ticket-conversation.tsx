@@ -8,20 +8,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LoadError } from '@/components/zentrix/load-error';
 import { ZButton, ZCard, ZCardBody, ZNote, ZPill, zText } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
-import { ADMIN_ROUTES } from '@/config/admin-nav-config';
-import { QUERY_PARAM } from '@/features/members/constants';
+import { membersHref } from '@/features/members/constants';
 import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { hasFailed } from '@/lib/query-group';
+import { cn } from '@/lib/utils';
 import { useCloseTicket, useTicket } from '../api/queries';
 import { TicketStatus, type TicketDetailDto } from '../api/types';
-import { categoryLabel, supportErrorText, TICKET_STATUS_META } from '../constants';
+import { categoryLabel, referenceHref, supportErrorText, TICKET_STATUS_META } from '../constants';
 import { ReplyForm } from './reply-form';
 import { TicketMessages } from './ticket-messages';
 
 function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantName: string }) {
   const status = TICKET_STATUS_META[ticket.status];
-  const memberHref = `${ADMIN_ROUTES.members}?${QUERY_PARAM}=${encodeURIComponent(ticket.memberName)}`;
   return (
     <div className='min-w-0 flex-1'>
       <h2 className='m-0 text-[15px] font-semibold break-words'>{ticket.subject}</h2>
@@ -29,7 +28,7 @@ function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantNam
         <ZPill tone={status.tone} dot>
           {status.label}
         </ZPill>
-        <Link href={memberHref} className={zText.link}>
+        <Link href={membersHref(ticket.memberName)} className={zText.link}>
           {ticket.memberName}
         </Link>
         <span>
@@ -37,7 +36,13 @@ function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantNam
         </span>
         {ticket.reference && (
           <span>
-            Mã liên quan: <span className='font-mono break-all'>{ticket.reference}</span>
+            Mã liên quan:{' '}
+            <Link
+              href={referenceHref(ticket.reference)}
+              className={cn(zText.link, 'font-mono break-all')}
+            >
+              {ticket.reference}
+            </Link>
           </span>
         )}
       </div>

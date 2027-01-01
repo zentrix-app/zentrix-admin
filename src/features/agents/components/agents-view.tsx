@@ -6,11 +6,11 @@ import { toast } from 'sonner';
 import { PageHeaderSlot } from '@/components/layout/header-slot';
 import PageContainer from '@/components/layout/page-container';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
-import { ADMIN_ROUTES } from '@/config/admin-nav-config';
+import { membersHref } from '@/features/members/constants';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { downloadCsv } from '@/lib/csv';
 import { AgentDto } from '../api/types';
-import { CSV_FILENAME, CSV_HEADER, MEMBERS_QUERY_PARAM, rangeShortLabel } from '../constants';
+import { CSV_FILENAME, CSV_HEADER, rangeShortLabel } from '../constants';
 import { useAgentSelection } from '../use-agent-selection';
 import { useAgentsTable } from '../use-agents-table';
 import { tenantLabel } from '../utils';
@@ -54,10 +54,7 @@ export function AgentsView() {
     }
   };
 
-  const filterMembers = (agent: AgentDto) =>
-    router.push(
-      `${ADMIN_ROUTES.members}?${new URLSearchParams({ [MEMBERS_QUERY_PARAM]: agent.name })}`
-    );
+  const filterMembers = (agent: AgentDto) => router.push(membersHref(agent.name));
 
   return (
     <>

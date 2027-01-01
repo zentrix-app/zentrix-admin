@@ -1,8 +1,8 @@
 'use client';
 
-import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { ZButton, zText } from '@/components/zentrix/primitives';
+import { ZDayField } from '@/components/zentrix/day-field';
 import { ZFilterSelect } from '@/components/zentrix/z-filter-select';
-import { cn } from '@/lib/utils';
 import { IngestSource, IngestStatus, type IngestFilters } from '../api/types';
 import { INGEST_SOURCE_LABEL, INGEST_STATUS_META } from '../constants';
 
@@ -48,18 +48,12 @@ export function IngestFiltersBar({ value, onChange }: IngestFiltersBarProps) {
           options={SOURCE_OPTIONS}
         />
       </div>
-      <div>
-        <label htmlFor='ingest-date' className={zText.label}>
-          Ngày sao kê
-        </label>
-        <input
-          id='ingest-date'
-          type='date'
-          value={value.date ?? ''}
-          onChange={(e) => onChange({ ...value, date: e.target.value || undefined })}
-          className={cn(zFieldClass, 'h-8 w-[150px] text-[13px]')}
-        />
-      </div>
+      <ZDayField
+        id='ingest-date'
+        label='Ngày sao kê'
+        value={value.date}
+        onValueChange={(date) => onChange({ ...value, date })}
+      />
       {narrowed && (
         <ZButton size='sm' variant='ghost' onClick={() => onChange({ status: value.status })}>
           Xoá bộ lọc

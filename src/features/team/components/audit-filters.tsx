@@ -1,11 +1,10 @@
 'use client';
 
-import * as React from 'react';
-import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { ZButton, zText } from '@/components/zentrix/primitives';
+import { ZDayField } from '@/components/zentrix/day-field';
 import { LoadErrorNote } from '@/components/zentrix/load-error';
 import { ZFilterSelect } from '@/components/zentrix/z-filter-select';
 import { hasFailed } from '@/lib/query-group';
-import { cn } from '@/lib/utils';
 import { useTeamMembers } from '../api/queries';
 import { AuditCategory, type AuditFilters } from '../api/types';
 import { AUDIT_CATEGORY_LABEL } from '../constants';
@@ -20,26 +19,6 @@ interface AuditFiltersBarProps {
   onChange: (next: AuditFilters) => void;
   // Only super admins may list the other admins
   canPickAdmin: boolean;
-}
-
-function DayInput({
-  id,
-  label,
-  ...props
-}: { id: string; label: string } & React.ComponentProps<'input'>) {
-  return (
-    <div>
-      <label htmlFor={id} className={zText.label}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type='date'
-        className={cn(zFieldClass, 'h-8 w-[150px] text-[13px]')}
-        {...props}
-      />
-    </div>
-  );
 }
 
 export function AuditFiltersBar({ value, onChange, canPickAdmin }: AuditFiltersBarProps) {
@@ -77,19 +56,19 @@ export function AuditFiltersBar({ value, onChange, canPickAdmin }: AuditFiltersB
           />
         </div>
       )}
-      <DayInput
+      <ZDayField
         id='audit-from'
         label='Từ ngày'
         max={value.toDay}
-        value={value.fromDay ?? ''}
-        onChange={(e) => onChange({ ...value, fromDay: e.target.value || undefined })}
+        value={value.fromDay}
+        onValueChange={(fromDay) => onChange({ ...value, fromDay })}
       />
-      <DayInput
+      <ZDayField
         id='audit-to'
         label='Đến ngày'
         min={value.fromDay}
-        value={value.toDay ?? ''}
-        onChange={(e) => onChange({ ...value, toDay: e.target.value || undefined })}
+        value={value.toDay}
+        onValueChange={(toDay) => onChange({ ...value, toDay })}
       />
       {dirty && (
         <ZButton size='sm' variant='ghost' onClick={() => onChange({})}>
