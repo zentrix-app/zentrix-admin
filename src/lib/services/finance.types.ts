@@ -8,15 +8,19 @@ export interface SettlementPaymentRaw {
   note: string;
   paid_at: string;
   created_at: string;
+  // Set for a payment read from the chain, whose reference is the upper-cased tx hash; missing from an older backend
+  deposit_id?: string | null;
 }
 
 export interface SettlementRaw {
   id: string;
   tenant_id: string;
   tenant_code: string;
-  // Exclusive UTC instant: the last covered day ends right before it
+  // Exclusive UTC instant: midnight after the last covered day, or any moment for a REALTIME settlement
   cutoff: string;
   status: string;
+  // Missing from an older backend, where every settlement is made by hand
+  source?: string;
   expected_usd: Decimal;
   // This and the next three are missing from a backend without the breakdown
   shares?: RoleSharesRaw;
@@ -74,6 +78,59 @@ export interface SettlementPaymentBody {
   paid_at: string;
   // Confirms an amount above the outstanding one; the excess becomes the broker's credit
   allow_overpaid?: boolean;
+}
+
+export interface BrokerWalletRaw {
+  id: string;
+  address: string;
+  label: string;
+  created_at: string;
+}
+
+export interface TreasuryRaw {
+  address: string;
+  token: string;
+  chain_id: number;
+  // Last successful read of the chain
+  checked_at: string | null;
+}
+
+export interface TenantAutomationRaw {
+  tenant_id: string;
+  tenant_code: string;
+  mode: string;
+  // First UTC day whose statement stops the realtime release, YYYY-MM-DD
+  blocked_date: string | null;
+  // Received from the broker and not used by any settlement yet
+  waiting_usd: Decimal;
+  wallets: BrokerWalletRaw[] | null;
+}
+
+export interface SettlementAutomationRaw {
+  // Null while the server has no treasury address, so nothing is read from the chain
+  treasury: TreasuryRaw | null;
+  tenants: TenantAutomationRaw[] | null;
+}
+
+export interface DepositRaw {
+  id: string;
+  // Null while the sender is no broker's wallet
+  tenant_id: string | null;
+  tenant_code: string | null;
+  chain_id: number;
+  tx_hash: string;
+  from_address: string;
+  amount_usd: Decimal;
+  remaining_usd: Decimal;
+  received_at: string;
+  status: string;
+  ignore_reason: string;
+}
+
+export interface AddBrokerWalletBody {
+  tenant_id: string;
+  address: string;
+  label?: string;
 }
 
 export interface ReconciliationSideRaw {

@@ -14,11 +14,11 @@ import { ZFilterSelect } from '@/components/zentrix/z-filter-select';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { TenantCell } from '@/features/tenants/components/shared/tenant-cell';
 import { formatDecimal } from '@/lib/decimal';
-import { formatReportDay } from '@/lib/report-day';
 import type { Page } from '@/lib/services/base.service';
 import { cn } from '@/lib/utils';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 import { settlementMeta, SETTLEMENT_STATUS_META } from '../constants';
+import { periodEnd } from '../lib/period';
 
 const STATUS_OPTIONS = Object.values(SettlementStatus).map((s) => ({
   value: s,
@@ -84,17 +84,17 @@ export function SettlementsCard(props: SettlementsCardProps) {
                 onClick={() => onActivate(s.id)}
                 className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
               >
-                <ZTd slot='title'>
+                <ZTd slot='title' className='whitespace-normal min-[760px]:min-w-[110px]'>
                   <button
                     type='button'
                     aria-current={active ? 'true' : undefined}
-                    aria-label={`Xem kỳ đến ${formatReportDay(s.lastDay)} của ${tenants.get(s.tenantCode)?.name ?? s.tenantCode}`}
-                    className='num cursor-pointer font-semibold'
+                    aria-label={`Xem kỳ đến ${periodEnd(s)} của ${tenants.get(s.tenantCode)?.name ?? s.tenantCode}`}
+                    className='num cursor-pointer text-left font-semibold'
                   >
-                    {formatReportDay(s.lastDay)}
+                    {periodEnd(s)}
                   </button>
                 </ZTd>
-                <ZTd slot='start'>
+                <ZTd slot='start' className='min-[760px]:min-w-[130px] whitespace-normal'>
                   <TenantCell code={s.tenantCode} tenant={tenants.get(s.tenantCode)} />
                 </ZTd>
                 <ZTd slot='hidden' align='right'>

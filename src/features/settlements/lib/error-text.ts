@@ -15,6 +15,19 @@ export const settlementErrorText = codedErrorText(
     ['cutoff_not_past', 'ngày cuối kỳ phải trước hôm nay (UTC)'],
     ['settlement_not_found', 'kỳ này không còn, có thể đã bị xoá'],
     ['settlement_payment_not_found', 'khoản này không còn, có thể đã được huỷ'],
-    ['invalid_payment', 'số tiền, mã giao dịch hoặc ngày nhận tiền không hợp lệ']
+    ['invalid_payment', 'số tiền, mã giao dịch hoặc ngày nhận tiền không hợp lệ'],
+    [
+      'payment_from_chain',
+      'hệ thống đã tự đọc giao dịch này từ blockchain, không ghi tay và không huỷ được'
+    ],
+    ['statement_mismatch', 'sao kê của một số ngày trong kỳ khác lệnh đã ghi nhận'],
+    ['invalid_settlement_mode', 'cách đối soát không hợp lệ'],
+    ['treasury_not_configured', 'máy chủ chưa có địa chỉ ví nhận nên chưa dùng được Realtime'],
+    ['tenant_not_found', 'sàn này không còn'],
+    ['invalid_broker_wallet', 'địa chỉ ví hoặc tên gợi nhớ không hợp lệ'],
+    ['broker_wallet_taken', 'ví này đã được đăng ký, mỗi ví chỉ thuộc một sàn'],
+    ['broker_wallet_not_found', 'ví này không còn, có thể đã được gỡ'],
+    ['deposit_not_found', 'không tìm thấy khoản này'],
+    ['deposit_state_conflict', 'khoản này vừa đổi trạng thái, hãy xem lại danh sách']
   ])
 );
