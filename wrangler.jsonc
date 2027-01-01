@@ -34,6 +34,8 @@
         "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
         "BACKEND_API_URL": "https://staging-api.zentrix.cash",
         "BROKER_SERVICE_URL": "https://staging-broker-origin.zentrix.cash",
+        // Shown to admins as the webhook address to give a broker
+        "BROKER_PUBLIC_URL": "https://staging-broker-origin.zentrix.cash",
         // Vault page: the BSC testnet vault of zentrix-contract/deployments/bsc-testnet-staging.json
         "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
         "VAULT_ADDRESS": "0xC407D4b15b39db0Eb4ea78653878Be8052dD54De",
@@ -61,6 +63,7 @@
         "BACKEND_API_URL": "https://api.zentrix.cash",
         // Shared with broker-sim: the tunnel must send /api/v1/brokers to broker-svc, see docs/deploy.md
         "BROKER_SERVICE_URL": "https://broker-origin.zentrix.cash",
+        "BROKER_PUBLIC_URL": "https://broker-origin.zentrix.cash",
         // Production still pays on testnet: the vault of zentrix-contract/deployments/bsc-testnet.json
         "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
         "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",

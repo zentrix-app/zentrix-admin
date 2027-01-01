@@ -114,6 +114,21 @@ describe('tenant mapper', () => {
   it('treats suspended tenants as paused', () => {
     expect(toTenant(tenantRaw({ status: 'SUSPENDED' }), NOW).status).toBe(TenantStatus.PAUSED);
   });
+
+  it('tells a new tenant from one that was paused', () => {
+    const untouched = {
+      status: 'SUSPENDED',
+      f0: null,
+      last_trade_received_at: null,
+      members: { ...tenantRaw().members, total: 0 }
+    };
+    const statusOf = (over: Partial<AdminTenantRaw>) =>
+      toTenant(tenantRaw({ ...untouched, ...over }), NOW).status;
+    expect(statusOf({})).toBe(TenantStatus.SETUP);
+    expect(statusOf({ members: { ...untouched.members, total: 1 } })).toBe(TenantStatus.PAUSED);
+    expect(statusOf({ last_trade_received_at: '2026-12-01T00:00:00Z' })).toBe(TenantStatus.PAUSED);
+    expect(statusOf({ status: 'DISABLED' })).toBe(TenantStatus.PAUSED);
+  });
 });
 
 describe('broker tree mapper', () => {

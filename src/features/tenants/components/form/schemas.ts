@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  secretRequired,
-  tokenRequired,
-  type SsoFormValues,
-  type TenantConnectionDto
-} from '../../api/connection';
+import { secretRequired, tokenRequired, type TenantConnectionDto } from '../../api/connection';
 
 const NAME_MAX = 200;
 // Same rule as the backend; the code cannot change after creation
@@ -41,7 +36,7 @@ const isPublicUrl = (value: string) =>
 
 const optionalUrl = z.string().refine((v) => !v.trim() || isSecureUrl(v), URL_MESSAGE);
 
-// Any field may stay blank here; stricter rules are added per form below
+// Any field may stay blank here; stricter rules are added below
 const ssoEditSchema = z.object({
   issuer: optionalUrl.refine((v) => !v.includes('?'), 'Issuer URL không được chứa dấu ?'),
   clientId: z.string(),
@@ -78,30 +73,3 @@ export const dataEditSchemaFor = (current: TenantConnectionDto) =>
       message: 'Đổi sang máy chủ khác thì phải nhập lại token'
     });
   });
-
-const isBlank = (v: SsoFormValues) =>
-  !v.issuer.trim() && !v.clientId.trim() && !v.clientSecret.trim();
-
-// Creating: skip SSO entirely, or give issuer and client id; the secret stays optional
-export const ssoCreateSchema = ssoEditSchema.superRefine((value, ctx) => {
-  if (isBlank(value)) return;
-  const required: [keyof SsoFormValues, string][] = [
-    ['issuer', 'Nhập Issuer URL'],
-    ['clientId', 'Nhập Client ID']
-  ];
-  for (const [path, message] of required) {
-    if (!value[path].trim()) ctx.addIssue({ code: 'custom', path: [path], message });
-  }
-});
-
-export type InfoValues = z.infer<typeof infoSchema>;
-
-export interface WizardDraft {
-  info: InfoValues;
-  sso: SsoFormValues;
-}
-
-export const EMPTY_DRAFT: WizardDraft = {
-  info: { name: '', code: '' },
-  sso: { issuer: '', clientId: '', clientSecret: '' }
-};

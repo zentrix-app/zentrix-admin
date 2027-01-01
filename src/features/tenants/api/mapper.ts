@@ -76,9 +76,18 @@ function setupGaps(raw: AdminTenantRaw): TenantSetupGap[] {
   return gaps;
 }
 
+// Nothing ever came from the broker and nobody signed in
+const isUntouched = (raw: AdminTenantRaw): boolean =>
+  !raw.f0 && !raw.last_trade_received_at && raw.members.total === 0;
+
+// A new tenant starts SUSPENDED, so the backend status alone cannot tell it from one that was paused
 function statusOf(raw: AdminTenantRaw, gaps: TenantSetupGap[]): TenantStatus {
-  if (raw.status !== TenantBackendStatus.ACTIVE) return TenantStatus.PAUSED;
-  return gaps.length ? TenantStatus.SETUP : TenantStatus.ACTIVE;
+  if (raw.status === TenantBackendStatus.ACTIVE) {
+    return gaps.length ? TenantStatus.SETUP : TenantStatus.ACTIVE;
+  }
+  return raw.status === TenantBackendStatus.SUSPENDED && isUntouched(raw)
+    ? TenantStatus.SETUP
+    : TenantStatus.PAUSED;
 }
 
 export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantDto {

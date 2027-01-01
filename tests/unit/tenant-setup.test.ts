@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'bun:test';
+import { toTenantConnection, type TenantConnectionDto } from '@/features/tenants/api/connection';
+import type { TenantDto } from '@/features/tenants/api/types';
+import { callbacksToSend, handoffText, webhookUrl } from '@/features/tenants/utils/handoff';
+import { activationBlock, SetupStep, setupSteps } from '@/features/tenants/utils/setup-steps';
+
+const CALLBACK = 'https://app.test/auth/sso/callback';
+const LOCAL = 'http://localhost:3000/auth/sso/callback';
+const BROKER = 'https://broker.test';
+
+const blank = toTenantConnection({
+  sso: {
+    issuer: null,
+    client_id: null,
+    has_secret: false,
+    redirect_uris: [CALLBACK, LOCAL],
+    redirect_shared_with: []
+  },
+  webhook: { url_path: '/api/v1/brokers/webhooks/san-c', has_secret: false },
+  statement: { url: null, has_token: false },
+  enabled: true,
+  updated_at: null
+});
+const withSso: TenantConnectionDto = { ...blank, issuer: 'https://id.test', clientId: 'zentrix' };
+const newTenant = { isActive: false } as TenantDto;
+
+const doneSteps = (tenant: TenantDto, connection: TenantConnectionDto) =>
+  setupSteps(tenant, connection)
+    .filter((s) => s.done)
+    .map((s) => s.step);
+const stepOf = (tenant: TenantDto, connection: TenantConnectionDto, step: SetupStep) =>
+  setupSteps(tenant, connection).find((s) => s.step === step);
+
+describe('tenant setup steps', () => {
+  it('starts with nothing done and activation blocked', () => {
+    expect(doneSteps(newTenant, blank)).toEqual([]);
+    expect(stepOf(newTenant, blank, SetupStep.ACTIVATE)?.blocked).toBe(true);
+  });
+
+  it('allows activation once SSO is saved, without webhook or statement', () => {
+    expect(doneSteps(newTenant, withSso)).toEqual([SetupStep.HANDOFF, SetupStep.SSO]);
+    expect(stepOf(newTenant, withSso, SetupStep.ACTIVATE)?.blocked).toBe(false);
+  });
+
+  it('blocks activation while another tenant holds the callback', () => {
+    const shared = { ...withSso, sharedWith: ['san-a'] };
+    expect(activationBlock(shared)).toContain('san-a');
+    expect(stepOf(newTenant, shared, SetupStep.ACTIVATE)?.blocked).toBe(true);
+    expect(doneSteps(newTenant, shared)).toEqual([SetupStep.SSO]);
+  });
+
+  it('needs both the address and the token for statements', () => {
+    const urlOnly = { ...blank, statementUrl: 'https://api.test/st' };
+    expect(doneSteps(newTenant, urlOnly)).toEqual([]);
+    expect(doneSteps(newTenant, { ...urlOnly, hasStatementToken: true })).toEqual([
+      SetupStep.STATEMENT
+    ]);
+  });
+
+  it('says so when waiting for data is pointless', () => {
+    const active = { isActive: true } as TenantDto;
+    expect(stepOf(active, withSso, SetupStep.FIRST_DATA)?.blocked).toBeUndefined();
+    expect(stepOf(active, { ...withSso, enabled: false }, SetupStep.FIRST_DATA)?.blocked).toBe(
+      true
+    );
+  });
+});
+
+describe('information for the broker', () => {
+  it('leaves local callbacks out unless there is nothing else', () => {
+    expect(callbacksToSend(blank)).toEqual([CALLBACK]);
+    expect(callbacksToSend({ ...blank, redirectUris: [LOCAL] })).toEqual([LOCAL]);
+  });
+
+  it('never hands over a callback that belongs to another tenant', () => {
+    const text = handoffText('Sàn C', { ...blank, sharedWith: ['san-a'] }, BROKER);
+    expect(text).not.toContain(CALLBACK);
+    expect(text).not.toContain('san-a');
+  });
+
+  it('joins the public broker address and the webhook path', () => {
+    expect(webhookUrl(blank, BROKER)).toBe(`${BROKER}/api/v1/brokers/webhooks/san-c`);
+    expect(webhookUrl(blank, '')).toBe('');
+    expect(handoffText('Sàn C', blank, BROKER)).toContain(webhookUrl(blank, BROKER));
+  });
+
+  it('works with a backend that does not report callbacks yet', () => {
+    const old = toTenantConnection({
+      sso: { issuer: null, client_id: null, has_secret: false },
+      webhook: { url_path: '/w', has_secret: false },
+      statement: { url: null, has_token: false },
+      enabled: true,
+      updated_at: null
+    });
+    expect([old.redirectUris, old.sharedWith]).toEqual([[], []]);
+  });
+});

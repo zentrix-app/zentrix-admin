@@ -52,6 +52,8 @@ Trang sao kê gọi `broker-svc` của `zentrix-broker` qua `BROKER_SERVICE_URL`
 | ---------------------------- | ------------------ | ------------------------------------------- |
 | `broker-origin.zentrix.cash` | `^/api/v1/brokers` | `broker-svc`, cổng `8084` (staging: `8085`) |
 
+`BROKER_PUBLIC_URL` là địa chỉ sàn gọi vào `broker-svc`, dùng để hiện URL webhook ở trang sàn. Đổi tên miền thì đổi cả hai biến.
+
 Kiểm tra: lệnh dưới phải trả `401`. Còn `404` là chưa tới `broker-svc`; khi đó trang sao kê báo lỗi, các trang khác vẫn chạy.
 
 ```bash

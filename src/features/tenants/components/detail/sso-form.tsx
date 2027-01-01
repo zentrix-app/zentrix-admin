@@ -1,14 +1,18 @@
 'use client';
 
 import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
+import { apiErrorMessage } from '@/lib/api-error';
+import { useCheckSso } from '../../api/admin-queries';
 import { isSsoComplete, type TenantConnectionDto } from '../../api/connection';
 import { secretHint } from '../../constants';
 import { useSsoEdit } from '../../hooks/use-sso-edit';
-import { FIELD_GRID_CLASS } from '../wizard/field-styles';
-import { WizardSwitchRow, WizardTextField } from '../wizard/wizard-fields';
+import { ConnectionSection } from '../../routes';
+import { FIELD_GRID_CLASS } from '../form/field-styles';
+import { TenantSwitchRow, TenantTextField } from '../form/fields';
 import { EditConflictNotice } from './edit-conflict-notice';
 import { FormActions } from './form-actions';
 import { describeServer } from './server-values';
+import { SsoCheck } from './sso-check';
 
 interface SsoFormProps {
   tenantId: string;
@@ -17,10 +21,11 @@ interface SsoFormProps {
 }
 
 export function SsoForm({ tenantId, connection, canEdit }: SsoFormProps) {
+  const check = useCheckSso(tenantId);
   const {
     form,
     opened,
-    refusedMessage,
+    issuerRefused,
     needsSecret,
     noSecret,
     changed,
@@ -29,11 +34,13 @@ export function SsoForm({ tenantId, connection, canEdit }: SsoFormProps) {
     conflicted,
     loadServer,
     keepMine
-  } = useSsoEdit(tenantId, connection);
+  } = useSsoEdit(tenantId, connection, (saved) => {
+    if (isSsoComplete(saved)) check.mutate();
+  });
   const complete = isSsoComplete(connection);
 
   return (
-    <ZCard aria-label='Đăng nhập SSO'>
+    <ZCard id={ConnectionSection.SSO} aria-label='Đăng nhập SSO' className='scroll-mt-20'>
       <ZCardHeader
         title='Đăng nhập SSO'
         subtitle='Đổi sai sẽ khiến thành viên của sàn không đăng nhập được'
@@ -53,15 +60,15 @@ export function SsoForm({ tenantId, connection, canEdit }: SsoFormProps) {
               <div className={FIELD_GRID_CLASS}>
                 <form.AppField name='issuer'>
                   {() => (
-                    <WizardTextField
+                    <TenantTextField
                       label='Issuer URL'
                       mono
                       placeholder='https://id.san.example'
                       hint={
-                        refusedMessage ? (
+                        issuerRefused ? (
                           <span role='alert' className='text-z-down-text'>
-                            Không đổi được: {refusedMessage}. Sàn đã có thành viên thì phải giữ
-                            Issuer URL cũ, vì tài khoản của họ gắn với địa chỉ này.
+                            Không đổi được. Sàn đã có thành viên nên phải giữ Issuer URL cũ, vì tài
+                            khoản của họ gắn với địa chỉ này.
                           </span>
                         ) : (
                           'Chỉ đổi được khi sàn chưa có thành viên'
@@ -71,11 +78,11 @@ export function SsoForm({ tenantId, connection, canEdit }: SsoFormProps) {
                   )}
                 </form.AppField>
                 <form.AppField name='clientId'>
-                  {() => <WizardTextField label='Client ID' mono autoComplete='off' />}
+                  {() => <TenantTextField label='Client ID' mono autoComplete='off' />}
                 </form.AppField>
                 <form.AppField name='clientSecret'>
                   {() => (
-                    <WizardTextField
+                    <TenantTextField
                       label='Client secret'
                       mono
                       type='password'
@@ -100,7 +107,7 @@ export function SsoForm({ tenantId, connection, canEdit }: SsoFormProps) {
               {needsSecret && (
                 <form.AppField name='noSecret'>
                   {() => (
-                    <WizardSwitchRow
+                    <TenantSwitchRow
                       className='mt-4'
                       label='Sàn không cấp Client secret cho địa chỉ mới'
                     />
@@ -113,6 +120,16 @@ export function SsoForm({ tenantId, connection, canEdit }: SsoFormProps) {
             )}
           </form.Form>
         </form.AppForm>
+        {canEdit && (
+          <SsoCheck
+            result={check.data}
+            error={check.error ? apiErrorMessage(check.error, 'Không thử được kết nối') : undefined}
+            ready={complete}
+            dirty={dirty}
+            busy={check.isPending || busy}
+            onCheck={() => check.mutate()}
+          />
+        )}
       </ZCardBody>
     </ZCard>
   );

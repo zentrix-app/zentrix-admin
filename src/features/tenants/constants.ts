@@ -1,5 +1,5 @@
 import type { ZTone } from '@/components/zentrix/primitives';
-import { HealthLevel, StatementStatus, TenantSetupGap, TenantStatus } from './api/types';
+import { HealthLevel, StatementStatus, TenantStatus } from './api/types';
 
 export const HOT_WALLET_FORBIDDEN = 'Không có quyền xem';
 export const HOT_WALLET_FORBIDDEN_WHY =
@@ -23,14 +23,8 @@ interface TenantStatusMeta {
 
 export const TENANT_STATUS_META: Record<TenantStatus, TenantStatusMeta> = {
   [TenantStatus.ACTIVE]: { level: HealthLevel.OK, label: 'Hoạt động' },
-  [TenantStatus.SETUP]: { level: HealthLevel.INFO, label: 'Thiếu cấu hình' },
+  [TenantStatus.SETUP]: { level: HealthLevel.INFO, label: 'Đang cài đặt' },
   [TenantStatus.PAUSED]: { level: HealthLevel.WARN, label: 'Tạm ngưng' }
-};
-
-// What a SETUP tenant still misses before members can log in
-export const SETUP_GAP_LABEL: Record<TenantSetupGap, string> = {
-  [TenantSetupGap.SSO]: 'cấu hình SSO (issuer, client id)',
-  [TenantSetupGap.F0]: 'tổng đại lý F0 (chờ sàn báo)'
 };
 
 interface StatementStatusMeta {

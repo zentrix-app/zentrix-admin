@@ -19,7 +19,7 @@ function useVisibleError(): string | null {
   return typeof first === 'string' ? first : (first?.message ?? null);
 }
 
-interface WizardTextFieldProps extends Omit<
+interface TenantTextFieldProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'value' | 'onChange' | 'onBlur' | 'id'
 > {
@@ -31,19 +31,19 @@ interface WizardTextFieldProps extends Omit<
 }
 
 // Canvas `.lab` + `.field` + `.xs` hint, bound to the surrounding AppField
-export function WizardTextField({
+export function TenantTextField({
   label,
   hint,
   mono,
   warnWhenEmpty,
   className,
   ...props
-}: WizardTextFieldProps) {
+}: TenantTextFieldProps) {
   const field = useFieldContext();
   const value = useStore(field.store, (s) => s.value) as string;
   const error = useVisibleError();
   const warn = !error && !!warnWhenEmpty && !value;
-  const id = `wiz-${field.name}`;
+  const id = `tenant-${field.name}`;
   const note = error ?? (warn ? warnWhenEmpty : hint);
   return (
     <div>
@@ -82,10 +82,10 @@ export function WizardTextField({
 }
 
 // Canvas `label.sm` row with a `.sw` switch
-export function WizardSwitchRow({ label, className }: { label: string; className?: string }) {
+export function TenantSwitchRow({ label, className }: { label: string; className?: string }) {
   const field = useFieldContext();
   const checked = useStore(field.store, (s) => s.value) as boolean;
-  const id = `wiz-${field.name}`;
+  const id = `tenant-${field.name}`;
   return (
     <div className={cn('flex items-center gap-2.5 text-[12px]', className)}>
       <ZSwitch id={id} checked={checked} onCheckedChange={field.handleChange} />

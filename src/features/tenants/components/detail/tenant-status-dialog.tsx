@@ -8,6 +8,7 @@ import {
   SettleBanner,
   SettleDialogShell
 } from '@/features/withdrawals/components/settle-dialog-shell';
+import { apiErrorMessage } from '@/lib/api-error';
 import { useUpdateTenant } from '../../api/admin-queries';
 import { TenantBackendStatus, type TenantDto } from '../../api/types';
 
@@ -43,7 +44,7 @@ export function TenantStatusDialog({ tenant, onClose }: TenantStatusDialogProps)
       toast.success(`${copy.done} ${tenant.name}`);
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `${copy.action} thất bại`);
+      toast.error(apiErrorMessage(err, `${copy.action} thất bại`));
     }
   };
 
