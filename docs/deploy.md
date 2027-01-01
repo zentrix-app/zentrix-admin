@@ -9,11 +9,14 @@ CI đạt thì GitHub Actions build image rồi chạy trên VPS:
 
 Chưa đặt biến của môi trường nào thì môi trường đó được bỏ qua.
 
-Trang quản trị duyệt được lệnh rút tiền nên **chỉ vào được qua Cloudflare Access**:
+Trang quản trị duyệt được lệnh rút tiền và ai có link cũng tới được, nên trước trang đăng nhập có **một lớp username/password riêng**:
 
-- Container không mở cổng nào trên VPS. Đường vào duy nhất là một Cloudflare Tunnel riêng.
-- `scripts/deploy.sh` kiểm tra Access trước và sau khi chạy. Tên miền chưa được Access chặn thì không deploy và tunnel bị tắt.
-- Qua Access rồi vẫn phải đăng nhập admin như thường.
+- Container không mở cổng nào trên VPS. Đường vào duy nhất: Cloudflare Tunnel riêng → `gate` (nginx, Basic Auth) → `admin`.
+- Tunnel và `admin` không chung mạng Docker, nên cấu hình hostname không thể bỏ qua `gate`.
+- `scripts/deploy.sh` kiểm tra sau khi chạy: chưa nhập mật khẩu mà không nhận `401` thì tunnel bị tắt.
+- Qua lớp này rồi vẫn phải đăng nhập admin như thường.
+
+Giới hạn tần suất chỉ làm chậm việc dò, nên mật khẩu lớp ngoài phải dài và ngẫu nhiên.
 
 ## Ai đăng nhập được
 
@@ -33,25 +36,20 @@ Ai chiếm được hộp mail thì nhận được mã, nên mỗi hộp mail p
 
 ## Cài đặt lần đầu
 
-Làm riêng cho từng môi trường, đúng thứ tự: Access phải có **trước** khi mở tunnel. Ví dụ dưới là production; staging thay `admin.zentrix.cash` bằng `staging-admin.zentrix.cash` và `production` bằng `staging`.
+Làm riêng cho từng môi trường. Ví dụ dưới là production; staging thay `admin.zentrix.cash` bằng `staging-admin.zentrix.cash` và `production` bằng `staging`.
 
-### 1. Cloudflare Access
+### 1. Tên miền
 
-Zero Trust → Access → Applications → Add → Self-hosted:
-
-- Domain: `admin.zentrix.cash`. Để trống path để chặn toàn bộ.
-- Policy: `Allow`, Include → Emails, điền email từng người. Không dùng `Everyone` hay `Bypass`.
-- Session Duration: chọn dài, ví dụ 1 tuần, để không phải xác nhận ở Cloudflare mỗi lần.
+Tên miền chọn cho admin, ví dụ `admin.zentrix.cash`.
 
 ### 2. Cloudflare Tunnel
 
 Zero Trust → Networks → Tunnels → Create, tạo tunnel mới tên `zentrix-admin-production`:
 
-- Public hostname: tên miền ở bước 1, service `http://admin:3001`.
-- Trong phần Access của hostname, bật kiểm tra Access JWT và chọn ứng dụng ở bước 1. Khi đó tunnel cũng từ chối request không qua Access.
+- Public hostname: tên miền ở bước 1, service `http://gate:8080`.
 - Lưu token của tunnel cho bước 4.
 
-Không dùng lại tunnel của backend hay của môi trường khác: tunnel riêng chỉ nối được tới container admin của nó.
+Không dùng lại tunnel của backend hay của môi trường khác: tunnel riêng chỉ nối được tới `gate` của nó.
 
 ### 3. VPS
 
@@ -74,6 +72,15 @@ Tạo environment `production`, chỉ cho nhánh `main` deploy (`staging` thì c
 | `VPS_SSH_PORT`                                | Bỏ trống nếu là `22`                                                            |
 | `VPS_SSH_KNOWN_HOSTS`                         | Kết quả `ssh-keyscan -p PORT HOST`, đối chiếu fingerprint với VPS trước khi lưu |
 | `CLOUDFLARE_TUNNEL_TOKEN`                     | Token ở bước 2                                                                  |
+| `ADMIN_GATE_HTPASSWD`                         | `username:hash` của lớp mật khẩu, xem lệnh bên dưới                             |
+
+Đặt username và mật khẩu của lớp ngoài (`openssl` hỏi mật khẩu, không lưu vào lịch sử shell). Thay `TEN` bằng username:
+
+```bash
+printf 'TEN:%s' "$(openssl passwd -apr1)" | gh secret set ADMIN_GATE_HTPASSWD --env production
+```
+
+Đổi mật khẩu: chạy lại lệnh trên rồi Re-run job deploy.
 
 Cuối cùng đặt biến **của repo** (không phải của environment) để bật deploy:
 
@@ -88,6 +95,6 @@ Thư mục trên VPS khác mặc định thì đặt thêm `PRODUCTION_DEPLOY_PA
 Ví dụ cho production; staging thay tên tương ứng.
 
 - **Quay lại bản cũ:** mở lần chạy CI cũ trên nhánh đó, chọn Re-run ở job deploy. Bản mới không khỏe thì script tự quay lại bản trước.
-- **Xem log:** `docker logs zentrix-admin-production`, `docker logs zentrix-admin-production-tunnel`.
+- **Xem log:** `docker logs zentrix-admin-production`, `docker logs zentrix-admin-production-gate`, `docker logs zentrix-admin-production-tunnel`.
 - **Tắt ngay:** `docker stop zentrix-admin-production-tunnel`.
-- **Thu hồi quyền một người:** bỏ email khỏi `ADMIN_LOGIN_EMAILS` và khởi động lại backend, rồi xóa khỏi policy Access.
+- **Thu hồi quyền một người:** bỏ email khỏi `ADMIN_LOGIN_EMAILS` và khởi động lại backend, rồi đổi mật khẩu lớp ngoài.

@@ -112,7 +112,7 @@ The backend decides how admins sign in, and the login page follows it. With `ADM
 
 ## Deployment
 
-GitHub Actions deploys successful pushes to `dev` when `STAGING_ADMIN_ORIGIN` is configured, and to `main` when `PRODUCTION_ADMIN_ORIGIN` is configured. The admin is exposed through a dedicated Cloudflare Tunnel protected by Cloudflare Access. The deployment checks health and attempts to restore the previous image if the new one fails. See the [setup and operations runbook](docs/deploy.md).
+GitHub Actions deploys successful pushes to `dev` when `STAGING_ADMIN_ORIGIN` is configured, and to `main` when `PRODUCTION_ADMIN_ORIGIN` is configured. The admin is exposed through a dedicated Cloudflare Tunnel, behind a gate that asks for its own username and password before the admin login. The deployment checks health and attempts to restore the previous image if the new one fails. See the [setup and operations runbook](docs/deploy.md).
 
 ## Canonical docs
 
