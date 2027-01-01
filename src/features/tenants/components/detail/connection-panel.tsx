@@ -5,7 +5,8 @@ import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { useTenantConnection } from '../../api/admin-queries';
 import { missingParts } from '../../api/connection';
-import { TenantStatus, type TenantDto } from '../../api/types';
+import type { TenantDto } from '../../api/types';
+import { isNewTenant } from '../../utils/new-tenant';
 import { ConnectionCard } from './connection-card';
 import { DataForm } from './data-form';
 import { HandoffCard } from './handoff-card';
@@ -17,24 +18,24 @@ function ConnectionSettings({ tenant }: { tenant: TenantDto }) {
   const { isSuperAdmin } = useCurrentAdmin();
   const query = useTenantConnection(tenant.id);
   const { data } = query;
-  // The setup steps above already list these parts, and no server config can be running yet
-  const listedInSetup = tenant.status === TenantStatus.SETUP && !tenant.lastTradeAt;
+  const isNew = isNewTenant(tenant);
   if (!data) {
     if (!query.error) return <DetailSkeleton />;
     return <LoadErrorCard title='Không đọc được cấu hình kết nối' query={query} />;
   }
   return (
     <>
-      {!listedInSetup && <MissingPartsNote parts={missingParts(data)} saved={!!data.updatedAt} />}
+      {/* The setup steps above already list these parts for a new tenant */}
+      {!isNew && <MissingPartsNote parts={missingParts(data)} saved={!!data.updatedAt} />}
       <HandoffCard tenantName={tenant.name} connection={data} />
       <SsoForm tenantId={tenant.id} connection={data} canEdit={isSuperAdmin} />
-      <WebhookCard
+      <WebhookCard tenant={tenant} connection={data} canEdit={isSuperAdmin} />
+      <DataForm
         tenantId={tenant.id}
-        tenantName={tenant.name}
         connection={data}
         canEdit={isSuperAdmin}
+        confirmMissing={!isNew}
       />
-      <DataForm tenantId={tenant.id} connection={data} canEdit={isSuperAdmin} />
       {!isSuperAdmin && (
         <p className='text-z-muted m-0 text-[12px]'>
           Chỉ quản trị viên toàn quyền mới sửa được các mục này.
