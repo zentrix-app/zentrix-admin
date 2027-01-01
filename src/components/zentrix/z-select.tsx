@@ -21,6 +21,8 @@ export interface ZSelectProps {
   onValueChange: (value: string) => void;
   options: ZSelectOption[];
   ariaLabel?: string;
+  // Shown while value is empty
+  placeholder?: string;
   size?: 'md' | 'sm';
   className?: string;
 }
@@ -37,6 +39,7 @@ export function ZSelect({
   onValueChange,
   options,
   ariaLabel,
+  placeholder,
   size = 'md',
   className
 }: ZSelectProps) {
@@ -47,7 +50,7 @@ export function ZSelect({
         aria-label={ariaLabel}
         className={cn(zFieldClass, 'w-full shadow-none', SIZE_CLASS[size], className)}
       >
-        <SelectValue />
+        <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent className='bg-z-surface border-z-line text-z-fg shadow-z-pop rounded-lg'>
         {options.map((opt) => (

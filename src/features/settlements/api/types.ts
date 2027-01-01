@@ -5,12 +5,39 @@ export enum SettlementStatus {
   RELEASED = 'RELEASED'
 }
 
+// How a settlement was made
+export enum SettlementSource {
+  MANUAL = 'MANUAL',
+  SCHEDULE = 'SCHEDULE',
+  REALTIME = 'REALTIME'
+}
+
+// When a broker's settlements are made
+export enum SettlementMode {
+  MANUAL = 'MANUAL',
+  DAILY = 'DAILY',
+  WEEKLY = 'WEEKLY',
+  MONTHLY = 'MONTHLY',
+  REALTIME = 'REALTIME'
+}
+
+export enum DepositStatus {
+  // The sender is no broker's wallet
+  UNKNOWN = 'UNKNOWN',
+  // Some of the money is not used yet
+  WAITING = 'WAITING',
+  USED = 'USED',
+  IGNORED = 'IGNORED'
+}
+
 export interface SettlementPaymentDto {
   id: string;
   amountUsd: string;
   reference: string;
   note: string;
   paidAt: string;
+  // Only for a payment read from the chain, which nobody can void
+  txHash?: string;
 }
 
 // Money that moves to available balances when the settlement is released, and why it may differ from the amount owed
@@ -29,6 +56,9 @@ export interface SettlementDto {
   tenantCode: string;
   // Last UTC day covered, YYYY-MM-DD
   lastDay: string;
+  // Exclusive end; a moment inside lastDay for a REALTIME settlement
+  cutoff: string;
+  source: SettlementSource;
   status: SettlementStatus;
   expectedUsd: string;
   // Who gets expectedUsd; absent on an older backend, like release
@@ -62,4 +92,49 @@ export interface SolvencyDto {
   payableUsd: string;
   owedByBrokersUsd: string;
   covered: boolean;
+}
+
+export interface BrokerWalletDto {
+  id: string;
+  address: string;
+  label: string;
+}
+
+// The wallet brokers pay USDT to
+export interface TreasuryDto {
+  address: string;
+  chainId: number;
+  // Last successful read of the chain
+  checkedAt?: string;
+}
+
+export interface TenantAutomationDto {
+  tenantId: string;
+  tenantCode: string;
+  mode: SettlementMode;
+  // Realtime releases stopped at this UTC day, whose statement differs from the recorded trades
+  blockedDate?: string;
+  // Received and not used by any settlement yet
+  waitingUsd: string;
+  wallets: BrokerWalletDto[];
+}
+
+export interface SettlementAutomationDto {
+  // Absent while the server has no treasury address
+  treasury?: TreasuryDto;
+  byTenant: Map<string, TenantAutomationDto>;
+}
+
+export interface DepositDto {
+  id: string;
+  // Absent while the sender is no broker's wallet
+  tenantCode?: string;
+  chainId: number;
+  txHash: string;
+  fromAddress: string;
+  amountUsd: string;
+  remainingUsd: string;
+  receivedAt: string;
+  status: DepositStatus;
+  ignoreReason: string;
 }

@@ -1,10 +1,14 @@
 import { BaseService, type Page } from './base.service';
 import type {
+  AddBrokerWalletBody,
+  BrokerWalletRaw,
   CreateSettlementBody,
+  DepositRaw,
   IngestFailureRaw,
   NoticeRaw,
   ReceivableRaw,
   ReconciliationRaw,
+  SettlementAutomationRaw,
   SettlementPaymentBody,
   SettlementRaw,
   SolvencyRaw,
@@ -38,6 +42,14 @@ class FinanceReadService extends BaseService {
 
   receivables(): Promise<ReceivableRaw[] | null> {
     return this.get('/receivables');
+  }
+
+  settlementAutomation(): Promise<SettlementAutomationRaw> {
+    return this.get('/settlement-automation');
+  }
+
+  deposits(params: SettlementParams): Promise<Page<DepositRaw>> {
+    return this.getPage('/deposits', { ...params });
   }
 
   solvency(): Promise<SolvencyRaw> {
@@ -75,12 +87,36 @@ class FinanceWalletService extends BaseService {
     return this.delete(`/settlements/${seg(id)}/payments/${seg(paymentId)}`);
   }
 
-  releaseSettlement(id: string): Promise<SettlementRaw> {
-    return this.post(`/settlements/${seg(id)}/release`);
+  // The reason releases a settlement although some statements differ from the recorded trades
+  releaseSettlement(id: string, overrideReason?: string): Promise<SettlementRaw> {
+    return this.post(
+      `/settlements/${seg(id)}/release`,
+      overrideReason && { override_reason: overrideReason }
+    );
   }
 
   deleteSettlement(id: string): Promise<unknown> {
     return this.delete(`/settlements/${seg(id)}`);
+  }
+
+  setSettlementMode(tenantId: string, mode: string): Promise<unknown> {
+    return this.put(`/settlement-rules/${seg(tenantId)}`, { mode });
+  }
+
+  addBrokerWallet(body: AddBrokerWalletBody): Promise<BrokerWalletRaw> {
+    return this.post('/broker-wallets', body);
+  }
+
+  removeBrokerWallet(id: string): Promise<unknown> {
+    return this.delete(`/broker-wallets/${seg(id)}`);
+  }
+
+  ignoreDeposit(id: string, reason: string): Promise<unknown> {
+    return this.post(`/deposits/${seg(id)}/ignore`, { reason });
+  }
+
+  restoreDeposit(id: string): Promise<unknown> {
+    return this.post(`/deposits/${seg(id)}/restore`);
   }
 
   retryIngest(id: string): Promise<unknown> {

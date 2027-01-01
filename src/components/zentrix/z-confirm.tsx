@@ -20,6 +20,8 @@ interface ZConfirmProps {
   children?: React.ReactNode;
   confirmLabel: string;
   pending?: boolean;
+  // Something in children still has to be filled in
+  confirmDisabled?: boolean;
   onConfirm: () => void;
 }
 
@@ -27,6 +29,7 @@ interface ZConfirmProps {
 export function ZConfirm(props: ZConfirmProps) {
   const { open, onOpenChange, title, description, confirmLabel, pending, onConfirm, children } =
     props;
+  const { confirmDisabled } = props;
   return (
     <AlertDialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <AlertDialogContent className='bg-z-surface border-z-card-line text-z-fg shadow-z-pop rounded-[20px] p-6 sm:max-w-[460px]'>
@@ -41,7 +44,7 @@ export function ZConfirm(props: ZConfirmProps) {
           <ZButton onClick={() => onOpenChange(false)} disabled={pending}>
             Để sau
           </ZButton>
-          <ZButton variant='primary' onClick={onConfirm} disabled={pending}>
+          <ZButton variant='primary' onClick={onConfirm} disabled={pending || confirmDisabled}>
             {pending ? 'Đang xử lý…' : confirmLabel}
           </ZButton>
         </AlertDialogFooter>

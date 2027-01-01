@@ -1,5 +1,5 @@
 import { fromMicro, subtractDecimal, toMicro, ZERO_MICRO } from '@/lib/decimal';
-import { SettlementStatus, type SettlementDto } from '../api/types';
+import { SettlementStatus, type SettlementDto, type SolvencyDto } from '../api/types';
 
 const CENT_MICRO = BigInt(10_000);
 
@@ -40,3 +40,17 @@ export function surplusOf(s: SettlementDto): string | undefined {
 
 export const canDelete = (s: SettlementDto): boolean =>
   s.status === SettlementStatus.OPEN && s.payments.length === 0;
+
+// What the vault lacks to pay every member right after the release; undefined when it has enough or a figure is unknown
+export function vaultShortfall(
+  solvency: SolvencyDto | undefined,
+  release: SettlementDto['release']
+): string | undefined {
+  if (solvency?.vaultUsdt === undefined || !release) return undefined;
+  const [vault, payable, moved] = [solvency.vaultUsdt, solvency.payableUsd, release.amountUsd].map(
+    toMicro
+  );
+  if (vault === null || payable === null || moved === null) return undefined;
+  const missing = payable + moved - vault;
+  return missing > ZERO_MICRO ? fromMicro(missing) : undefined;
+}

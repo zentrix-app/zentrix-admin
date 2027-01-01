@@ -4,6 +4,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 import { ZButton, zText } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
+import { TxHashLink, type ExplorerChain } from '@/features/payout/components/tx-hash-link';
 import { formatDecimal } from '@/lib/decimal';
 import { formatReportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
@@ -16,10 +17,13 @@ interface SettlementPaymentsProps {
   settlement: SettlementDto;
   // Super admins only, like every settlement change
   canManage: boolean;
+  // Where the links of chain payments lead; the payment itself does not name its chain
+  explorer?: ExplorerChain;
 }
 
-// Money the broker sent; a mistyped payment can be voided until the settlement is released
-export function SettlementPayments({ settlement: s, canManage }: SettlementPaymentsProps) {
+// Money the broker sent; a mistyped payment can be voided until the settlement is released, one from the chain never
+export function SettlementPayments(props: SettlementPaymentsProps) {
+  const { settlement: s, canManage, explorer } = props;
   const [asked, setAsked] = React.useState<SettlementPaymentDto | null>(null);
   const voidPayment = useVoidSettlementPayment();
   const canVoid = canManage && s.status === SettlementStatus.OPEN;
@@ -47,14 +51,20 @@ export function SettlementPayments({ settlement: s, canManage }: SettlementPayme
             className='border-z-line-soft flex items-baseline justify-between gap-3 border-t py-2 text-[12px] first:border-t-0'
           >
             <span className='min-w-0'>
-              <span className={cn(zText.mono, 'block text-[12px] break-all')}>{p.reference}</span>
+              {p.txHash ? (
+                <TxHashLink hash={p.txHash} chain={explorer} copyable />
+              ) : (
+                <span className={cn(zText.mono, 'block text-[12px] break-all')}>{p.reference}</span>
+              )}
               <span className='text-z-muted block text-[11px] break-words'>
-                {[formatReportDay(p.paidAt), p.note].filter(Boolean).join(' · ')}
+                {[formatReportDay(p.paidAt), p.txHash && 'tự đọc từ blockchain', p.note]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </span>
             <span className='flex shrink-0 items-baseline gap-2.5'>
               <span className='num font-semibold'>{formatDecimal(p.amountUsd)}</span>
-              {canVoid && (
+              {canVoid && !p.txHash && (
                 <ZButton
                   size='sm'
                   aria-label={`Huỷ khoản ${p.reference}`}

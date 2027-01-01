@@ -4,9 +4,20 @@ import {
   financeWalletApi,
   type SettlementParams
 } from '@/lib/services/finance.service';
-import type { CreateSettlementBody, SettlementPaymentBody } from '@/lib/services/finance.types';
-import { toReceivable, toSettlement, toSolvency } from './mapper';
-import type { ReceivableDto, SettlementDto, SolvencyDto } from './types';
+import type {
+  AddBrokerWalletBody,
+  CreateSettlementBody,
+  SettlementPaymentBody
+} from '@/lib/services/finance.types';
+import { toAutomation, toDeposit, toReceivable, toSettlement, toSolvency } from './mapper';
+import type {
+  DepositDto,
+  ReceivableDto,
+  SettlementAutomationDto,
+  SettlementDto,
+  SettlementMode,
+  SolvencyDto
+} from './types';
 
 export const settlementService = {
   async list(params: SettlementParams): Promise<Page<SettlementDto>> {
@@ -16,6 +27,15 @@ export const settlementService = {
 
   async receivables(): Promise<ReceivableDto[]> {
     return ((await financeReadApi.receivables()) ?? []).map(toReceivable);
+  },
+
+  async automation(): Promise<SettlementAutomationDto> {
+    return toAutomation(await financeReadApi.settlementAutomation());
+  },
+
+  async deposits(params: SettlementParams): Promise<Page<DepositDto>> {
+    const page = await financeReadApi.deposits(params);
+    return { ...page, items: page.items.map(toDeposit) };
   },
 
   async solvency(): Promise<SolvencyDto> {
@@ -34,9 +54,20 @@ export const settlementService = {
     return toSettlement(await financeWalletApi.voidPayment(id, paymentId));
   },
 
-  async release(id: string): Promise<SettlementDto> {
-    return toSettlement(await financeWalletApi.releaseSettlement(id));
+  async release(id: string, overrideReason?: string): Promise<SettlementDto> {
+    return toSettlement(await financeWalletApi.releaseSettlement(id, overrideReason));
   },
 
-  remove: (id: string) => financeWalletApi.deleteSettlement(id)
+  remove: (id: string) => financeWalletApi.deleteSettlement(id),
+
+  setMode: (tenantId: string, mode: SettlementMode) =>
+    financeWalletApi.setSettlementMode(tenantId, mode),
+
+  addWallet: (body: AddBrokerWalletBody) => financeWalletApi.addBrokerWallet(body),
+
+  removeWallet: (id: string) => financeWalletApi.removeBrokerWallet(id),
+
+  ignoreDeposit: (id: string, reason: string) => financeWalletApi.ignoreDeposit(id, reason),
+
+  restoreDeposit: (id: string) => financeWalletApi.restoreDeposit(id)
 };

@@ -359,7 +359,7 @@ describe('a change', () => {
   });
 
   it('that releases commission reloads the member list', async () => {
-    expect(await keptFresh(useReleaseSettlement, 's1', [memberKeys.list()])).toEqual([]);
+    expect(await keptFresh(useReleaseSettlement, { id: 's1' }, [memberKeys.list()])).toEqual([]);
   });
 
   it('that books commission or moves a withdrawal reloads members and wallets', async () => {

@@ -2,41 +2,31 @@
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadError } from '@/components/zentrix/load-error';
-import {
-  ZButton,
-  ZCard,
-  ZCardBody,
-  ZCardHeader,
-  ZTable,
-  ZTd,
-  ZTh
-} from '@/components/zentrix/primitives';
-import { TenantCell } from '@/features/tenants/components/shared/tenant-cell';
+import { ZCard, ZCardBody, ZCardHeader, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { inScope } from '@/features/tenants/tenant-scope';
-import { formatDecimal } from '@/lib/decimal';
 import { hasFailed } from '@/lib/query-group';
-import { utcDay } from '@/lib/utc-day';
-import { formatReportDay } from '@/lib/report-day';
 import { useReceivables } from '../api/queries';
-import { isPositive } from '../lib/money';
+import type { SettlementAutomationDto } from '../api/types';
+import { ReceivableRow, type ReceivableActions } from './receivable-row';
 
 interface ReceivablesCardProps {
   scope: string;
   tenants: Map<string, TenantDto>;
-  // Absent for admins who may not open a settlement
-  onCreate?: (tenantId: string) => void;
+  automation?: SettlementAutomationDto;
+  // Absent for admins who may not change settlements
+  actions?: ReceivableActions;
 }
 
 // What each broker owes: trades in no settlement yet, plus unpaid open settlements
-export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardProps) {
+export function ReceivablesCard({ scope, tenants, automation, actions }: ReceivablesCardProps) {
   const query = useReceivables();
   const rows = (query.data ?? []).filter((r) => inScope(scope, r.tenantCode));
   return (
     <ZCard aria-label='Sàn còn phải trả'>
       <ZCardHeader
         title='Sàn còn phải trả'
-        subtitle='Đơn vị USD. Hoa hồng chờ đối soát chuyển sang khả dụng khi sàn trả đủ kỳ và quản trị cấp cao duyệt.'
+        subtitle='Đơn vị USD. Hoa hồng chờ đối soát chuyển sang khả dụng khi sàn trả đủ kỳ và quản trị cấp cao duyệt. Sàn Realtime không cần duyệt.'
       />
       {hasFailed(query) ? (
         <ZCardBody>
@@ -49,11 +39,11 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
           <thead>
             <tr>
               <ZTh>Sàn</ZTh>
+              <ZTh>Cách đối soát</ZTh>
               <ZTh align='right'>Còn thiếu ở kỳ đang mở</ZTh>
               <ZTh align='right'>Chưa vào kỳ nào</ZTh>
               <ZTh align='right'>Hoa hồng chờ đối soát</ZTh>
-              <ZTh>Lệnh cũ nhất chưa vào kỳ</ZTh>
-              {onCreate && (
+              {actions && (
                 <ZTh align='right'>
                   <span className='sr-only'>Thao tác</span>
                 </ZTh>
@@ -69,39 +59,13 @@ export function ReceivablesCard({ scope, tenants, onCreate }: ReceivablesCardPro
               </tr>
             )}
             {rows.map((r) => (
-              <tr key={r.tenantId}>
-                <ZTd slot='title' className='max-[760px]:font-semibold'>
-                  <TenantCell code={r.tenantCode} tenant={tenants.get(r.tenantCode)} />
-                </ZTd>
-                <ZTd slot='value' label='Còn thiếu' align='right' className='font-bold'>
-                  {formatDecimal(r.outstandingUsd)}
-                  {isPositive(r.creditUsd) && (
-                    <span className='text-z-up-text block text-[11px] font-semibold'>
-                      Sàn đang dư {formatDecimal(r.creditUsd)}
-                    </span>
-                  )}
-                </ZTd>
-                <ZTd slot='start' label='Chưa vào kỳ' align='right'>
-                  {formatDecimal(r.unsettledUsd)}
-                </ZTd>
-                <ZTd slot='end' label='Chờ đối soát' align='right'>
-                  {formatDecimal(r.heldUsd)}
-                </ZTd>
-                <ZTd slot='start' label='Lệnh cũ nhất' className='text-z-muted text-[12px]'>
-                  {r.oldestUnsettledAt
-                    ? formatReportDay(utcDay(Date.parse(r.oldestUnsettledAt)))
-                    : '—'}
-                </ZTd>
-                {onCreate && (
-                  <ZTd slot='end' align='right'>
-                    {isPositive(r.unsettledUsd) && (
-                      <ZButton size='sm' onClick={() => onCreate(r.tenantId)}>
-                        Tạo kỳ
-                      </ZButton>
-                    )}
-                  </ZTd>
-                )}
-              </tr>
+              <ReceivableRow
+                key={r.tenantId}
+                row={r}
+                tenant={tenants.get(r.tenantCode)}
+                automation={automation?.byTenant.get(r.tenantId)}
+                actions={actions}
+              />
             ))}
           </tbody>
         </ZTable>
