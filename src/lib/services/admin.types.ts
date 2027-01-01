@@ -124,6 +124,40 @@ export interface AdminUnownedAccountRaw {
   month_lots: Decimal;
 }
 
+// One member's part of a trade
+export interface AdminTradeShareRaw {
+  tenant_user_id: string;
+  name: string;
+  role: string;
+  r1: Decimal | null;
+  r2: Decimal | null;
+  amount_usd: Decimal;
+  recalled_usd: Decimal;
+  held: boolean;
+}
+
+export interface AdminTradeRaw {
+  id: string;
+  tenant_id: string;
+  tenant_code: string;
+  ticket: string;
+  type: string;
+  symbol: string;
+  lots: Decimal;
+  close_time: string;
+  rebate_amount: Decimal;
+  rebate_currency: string;
+  rebate_usd: Decimal;
+  status: string;
+  received_at: string;
+  account_number: string;
+  user_name: string | null;
+  role: string | null;
+  // Both missing from a backend without the split
+  f1_name?: string | null;
+  shares?: AdminTradeShareRaw[];
+}
+
 export interface AdminPayoutRaw {
   // Only set while the payout is QUEUED
   queue_reason?: string | null;

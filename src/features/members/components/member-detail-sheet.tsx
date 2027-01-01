@@ -7,7 +7,10 @@ import {
   SheetHeader,
   SheetTitle
 } from '@/components/ui/sheet';
-import { ZAvatar, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
+import Link from 'next/link';
+import { Icons } from '@/components/icons';
+import { ZAvatar, ZButton, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
+import { tradesHref } from '@/features/trades/constants';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { MemberStatus, type MemberDto } from '../api/types';
@@ -96,6 +99,13 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
               />
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
+            {member.trades > 0 && (
+              <ZButton asChild size='sm' className='self-start'>
+                <Link href={tradesHref(member.email ?? member.name)}>
+                  <Icons.trendingUp /> Xem lệnh giao dịch
+                </Link>
+              </ZButton>
+            )}
             <MemberStatusAction key={`status-${member.id}`} member={member} />
             <MemberWalletPanel key={`wallet-${member.id}`} member={member} />
           </>

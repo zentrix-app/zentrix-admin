@@ -87,7 +87,7 @@ export function StatementsView() {
             onClick={() => exportStatementsCsv(rows, byCode, scope)}
             disabled={rows.length === 0}
           >
-            <Icons.zDownload /> Xuất CSV lệnh
+            <Icons.zDownload /> Xuất CSV theo ngày
           </ZButton>
         </>
       }

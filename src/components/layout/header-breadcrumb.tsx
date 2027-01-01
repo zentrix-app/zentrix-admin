@@ -4,7 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
-import { ADMIN_NAV_GROUPS, isActivePath } from '@/config/admin-nav-config';
+import { ADMIN_NAV_GROUPS, isActiveItem, isActivePath } from '@/config/admin-nav-config';
 import { cn } from '@/lib/utils';
 
 export interface Crumb {
@@ -15,9 +15,11 @@ export interface Crumb {
 // Group › page › sub-path segment, derived from the nav config
 function crumbsFor(pathname: string): Crumb[] {
   for (const group of ADMIN_NAV_GROUPS) {
-    const item = group.items.find((i) => isActivePath(pathname, i.url));
+    const item = group.items.find((i) => isActiveItem(pathname, i));
     if (!item) continue;
     const crumbs: Crumb[] = [{ label: group.label }, { label: item.title, href: item.url }];
+    const tab = item.tabs?.find((t) => isActivePath(pathname, t.url));
+    if (tab) return [...crumbs, { label: tab.title }];
     const rest = pathname.slice(item.url.length).split('/').filter(Boolean);
     if (rest.length) crumbs.push({ label: decodeURIComponent(rest[rest.length - 1]) });
     return crumbs;

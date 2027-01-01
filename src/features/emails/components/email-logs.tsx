@@ -17,7 +17,7 @@ import {
   REJECTED_MESSAGE,
   SEARCH_DELAY_MS
 } from '../constants';
-import { useDebounced } from '../hooks/use-debounced';
+import { useDebounced } from '@/hooks/use-debounced';
 import { EmailLogFiltersBar } from './email-log-filters';
 import { EmailLogTable } from './email-log-table';
 

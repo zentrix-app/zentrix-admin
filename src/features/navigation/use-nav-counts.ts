@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { NavCountKey } from '@/config/admin-nav-config';
+import { NavCountKey, type AdminNavItem } from '@/config/admin-nav-config';
 import { IngestStatus } from '@/features/ingest/api/types';
 import { kycKeys } from '@/features/kyc/api/queries';
 import { KycStatus } from '@/features/kyc/api/types';
@@ -50,6 +50,18 @@ export function sumCounts(queries: CountQuery[]): NavCount {
   if (queries.some(hasFailed)) return null;
   if (queries.some((q) => q.data === undefined)) return undefined;
   return queries.reduce((n, q) => n + (q.data ?? 0), 0);
+}
+
+// Badge of a menu entry; one that stands for several pages adds them up, and is unknown when one of them is
+export function itemCount(
+  { countKey, tabs }: Pick<AdminNavItem, 'countKey' | 'tabs'>,
+  counts: Record<NavCountKey, NavCount>
+): NavCount {
+  const keys = tabs ? tabs.flatMap((tab) => tab.countKey ?? []) : countKey ? [countKey] : [];
+  const values = keys.map((key) => counts[key]);
+  if (values.includes(null)) return null;
+  if (!values.length || values.includes(undefined)) return undefined;
+  return values.reduce<number>((n, value) => n + (value ?? 0), 0);
 }
 
 // Work waiting for this admin, in every tenant they see or in one of them
