@@ -26,10 +26,10 @@
         "BROKER_SERVICE_URL": "https://staging-broker-origin.zentrix.cash",
         // Shown to admins as the webhook address to give a broker
         "BROKER_PUBLIC_URL": "https://staging-broker-origin.zentrix.cash",
-        // Vault page: the BSC testnet vault of zentrix-contract/deployments/bsc-testnet.json
+        // Vault page: the BSC testnet vault of zentrix-contract/deployments/bsc-testnet-staging.json
         "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
-        "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
-        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
+        "VAULT_ADDRESS": "0xC407D4b15b39db0Eb4ea78653878Be8052dD54De",
+        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer payout-svc=0x594c0D56ccF3C89c5ed546f5757A0688D7b1c800,Pauser watchdog=0x419dA64556573e9B071d9FBF22412020415CB5FF"
       }
     },
     "production": {
@@ -46,7 +46,7 @@
         // Shared with broker-sim: the tunnel must send /api/v1/brokers to broker-svc, see docs/deploy.md
         "BROKER_SERVICE_URL": "https://broker-origin.zentrix.cash",
         "BROKER_PUBLIC_URL": "https://broker-origin.zentrix.cash",
-        // Production still pays from the same testnet vault as staging
+        // Production still pays on testnet: the vault of zentrix-contract/deployments/bsc-testnet.json
         "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
         "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
         "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
