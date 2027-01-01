@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zentrix-admin",
+  "main": ".open-next/worker.js",
+  // From 2026-02-10 setTimeout() returns a Node timer, which src/lib/auth/refresh.ts calls unref() on
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "env": {
+    "staging": {
+      "name": "zentrix-admin-staging",
+      // The custom domain is the only way in
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging-admin.zentrix.cash", "custom_domain": true }],
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zentrix-admin-staging" }],
+      "observability": { "enabled": true },
+      "vars": {
+        "ADMIN_APP_ORIGIN": "https://staging-admin.zentrix.cash",
+        // Cloudflare overwrites this header on every request
+        "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
+        "BACKEND_API_URL": "https://staging-api.zentrix.cash",
+        "BROKER_SERVICE_URL": "https://staging-broker-origin.zentrix.cash",
+        // Vault page: the BSC testnet vault of zentrix-contract/deployments/bsc-testnet.json
+        "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
+        "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
+        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
+      }
+    }
+  }
+}

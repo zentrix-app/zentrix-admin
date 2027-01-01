@@ -104,10 +104,10 @@ Session cookies are `Secure` in production, so any address other than `localhost
 
 ## Staging deployment
 
-GitHub Actions deploys successful pushes to `dev` when `STAGING_ADMIN_ORIGIN` is configured. The admin is exposed through a dedicated Cloudflare Tunnel, behind a gate that asks for its own username and password before the admin login. The deployment checks health and attempts to restore the previous image if the new one fails. See the [staging setup and operations runbook](docs/deploy-staging.md).
+Every push to `dev` is deployed to Cloudflare Workers at `https://staging-admin.zentrix.cash` by `.github/workflows/deploy-cloudflare.yml`. Settings are in `wrangler.jsonc`; the workflow needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To go back to an earlier version, run `pnpm exec wrangler rollback --env staging`. The previous VPS setup stays off while `STAGING_ADMIN_ORIGIN` is not set; see its [runbook](docs/deploy-staging.md).
 
 ## Canonical docs
 
 - [Admin functional specification](docs/business/zentrix-admin-functional-spec.md)
 - [Data sources](docs/data-sources.md)
-- [Staging setup and operations](docs/deploy-staging.md)
+- [Previous VPS staging setup](docs/deploy-staging.md)
