@@ -4,8 +4,8 @@ import * as React from 'react';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZDetailPane } from '@/components/zentrix/detail-pane';
-import { LoadErrorCard } from '@/components/zentrix/load-error';
-import { ZCard, ZGrid } from '@/components/zentrix/primitives';
+import { LoadError } from '@/components/zentrix/load-error';
+import { ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
 import { ZPager } from '@/components/zentrix/z-pager';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { useScopedPage } from '@/features/tenants/hooks/use-scoped-page';
@@ -46,6 +46,11 @@ export function TradesView({ initialSearch = '' }: { initialSearch?: string }) {
               setPage(1);
             }}
           />
+          {hasFailed(list) && (
+            <ZCardBody>
+              <LoadError title='Không tải được danh sách giao dịch' query={list} />
+            </ZCardBody>
+          )}
           {list.isLoading && <Skeleton className='m-6 h-64 rounded-xl' />}
           {data && (
             <>
@@ -77,7 +82,6 @@ export function TradesView({ initialSearch = '' }: { initialSearch?: string }) {
           </ZDetailPane>
         )}
       </ZGrid>
-      {hasFailed(list) && <LoadErrorCard title='Không tải được danh sách giao dịch' query={list} />}
     </PageContainer>
   );
 }

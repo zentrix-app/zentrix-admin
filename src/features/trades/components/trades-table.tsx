@@ -12,6 +12,9 @@ import { TRADE_STATE_META, UNKNOWN_TRADER } from '../constants';
 import { tradeState } from '../lib/trade-state';
 
 const COLUMNS = 6;
+// Columns that would push the status out of a narrow card; the detail shows both
+const TENANT_COLUMN = 'max-[1440px]:hidden';
+const CLOSE_COLUMN = 'min-[1181px]:max-[1260px]:hidden';
 
 interface TradesTableProps {
   rows: TradeDto[];
@@ -29,8 +32,8 @@ export function TradesTable({ rows, tenants, activeId, onActivate, stale }: Trad
         <tr>
           <ZTh>Lệnh</ZTh>
           <ZTh>Người giao dịch</ZTh>
-          <ZTh>Sàn</ZTh>
-          <ZTh>Đóng lệnh</ZTh>
+          <ZTh className={TENANT_COLUMN}>Sàn</ZTh>
+          <ZTh className={CLOSE_COLUMN}>Đóng lệnh</ZTh>
           <ZTh align='right'>Sàn trả (USD)</ZTh>
           <ZTh>Hoa hồng</ZTh>
         </tr>
@@ -79,10 +82,10 @@ export function TradesTable({ rows, tenants, activeId, onActivate, stale }: Trad
                   {t.accountNumber}
                 </span>
               </ZTd>
-              <ZTd slot='hidden'>
+              <ZTd slot='hidden' className={TENANT_COLUMN}>
                 <TenantCell code={t.tenantCode} tenant={tenants.get(t.tenantCode)} />
               </ZTd>
-              <ZTd slot='full' className='num text-z-text2 text-[12px]'>
+              <ZTd slot='full' className={cn('num text-z-text2 text-[12px]', CLOSE_COLUMN)}>
                 {closeDay}{' '}
                 <span className='text-z-muted text-[11px] min-[760px]:block'>{closeClock}</span>
               </ZTd>
