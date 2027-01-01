@@ -1,0 +1,66 @@
+# Deploy trang quản trị
+
+`.github/workflows/deploy-cloudflare.yml` build bằng OpenNext rồi deploy lên Cloudflare Workers:
+
+| Nhánh  | Môi trường   | Worker                     | Địa chỉ                              |
+| ------ | ------------ | -------------------------- | ------------------------------------ |
+| `dev`  | `staging`    | `zentrix-admin-staging`    | `https://staging-admin.zentrix.cash` |
+| `main` | `production` | `zentrix-admin-production` | `https://admin.zentrix.cash`         |
+
+- Cấu hình nằm trong `wrangler.jsonc`. Biến thường đặt ở `vars`, không đặt secret ở đó vì repo này public.
+- Bản ghi DNS và chứng chỉ do Cloudflare tạo ở lần deploy đầu (`custom_domain`). Không tạo tay: tên miền đã có bản ghi khác thì deploy lỗi.
+- Worker chỉ mở qua tên miền trên, `workers.dev` và preview URL đã tắt.
+- Không có Cloudflare Access ở trước: lớp bảo vệ duy nhất là đăng nhập của admin.
+
+## Ai đăng nhập được
+
+Đặt trong `.env` của **backend** trên VPS rồi khởi động lại backend:
+
+```bash
+ADMIN_LOGIN_EMAILS=mot@example.com,hai@example.com
+```
+
+- Chỉ các email này là admin. Người chưa có tài khoản được tạo với quyền `SUPER_ADMIN`.
+- Mỗi lần đăng nhập, mã 8 số được gửi về email, dùng một lần, hết hạn sau 10 phút.
+- Mọi admin khác bị khóa và đăng xuất khi backend khởi động. Đăng nhập bằng mật khẩu bị tắt.
+- Thêm hoặc bớt người: sửa danh sách rồi khởi động lại backend.
+- Backend phải gửi được mail (`EMAIL_PROVIDER=smtp`), nếu không thì không ai vào được.
+
+Ai chiếm được hộp mail thì nhận được mã, nên mỗi hộp mail phải bật xác minh 2 bước. Repo này không ghi email thật.
+
+## Cài đặt lần đầu
+
+Ví dụ cho production; staging thay `main` bằng `dev` và `production` bằng `staging`.
+
+### 1. GitHub
+
+Tạo environment `production`, chỉ cho nhánh `main` deploy, rồi đặt secret **trong environment**:
+
+```bash
+gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+gh secret set CLOUDFLARE_API_TOKEN --env production
+```
+
+Token cần quyền sửa Workers Scripts của tài khoản và Workers Routes của zone `zentrix.cash`.
+
+### 2. Đường tới broker-svc
+
+Trang sao kê gọi `broker-svc` của `zentrix-broker` qua `BROKER_SERVICE_URL`. Ở production, `broker-origin.zentrix.cash` đang trỏ tới `broker-sim`, nên tunnel cần thêm một rule đứng **trước** rule đó:
+
+| Hostname                     | Path               | Service                                     |
+| ---------------------------- | ------------------ | ------------------------------------------- |
+| `broker-origin.zentrix.cash` | `^/api/v1/brokers` | `broker-svc`, cổng `8084` (staging: `8085`) |
+
+Kiểm tra: lệnh dưới phải trả `401`. Còn `404` là chưa tới `broker-svc`; khi đó trang sao kê báo lỗi, các trang khác vẫn chạy.
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://broker-origin.zentrix.cash/api/v1/brokers/x/submissions
+```
+
+## Vận hành
+
+- **Deploy lại:** chạy workflow "Deploy to Cloudflare Workers" trên nhánh `main` hoặc `dev`.
+- **Quay lại bản cũ:** `pnpm exec wrangler rollback --env production`.
+- **Xem log:** `pnpm exec wrangler tail --env production`, hoặc Workers → Logs trên Cloudflare.
+- **Tắt ngay:** gỡ tên miền khỏi Worker ở Workers → `zentrix-admin-production` → Settings → Domains & Routes. Lần deploy sau sẽ gắn lại.
+- **Thu hồi quyền một người:** bỏ email khỏi `ADMIN_LOGIN_EMAILS` và khởi động lại backend.

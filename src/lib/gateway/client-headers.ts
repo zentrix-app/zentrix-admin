@@ -25,6 +25,7 @@ export function clientHeaders(incoming: Headers): Record<string, string> {
   const ip = ipHeader && HEADER_NAME_RE.test(ipHeader) ? incoming.get(ipHeader)?.trim() : undefined;
   return {
     ...(userAgent && { 'User-Agent': userAgent }),
-    ...(ip && isIP(ip) && { 'X-Forwarded-For': ip })
+    // The backend's nginx limits requests by CF-Connecting-IP; without it every admin shares one allowance
+    ...(ip && isIP(ip) && { 'X-Forwarded-For': ip, 'CF-Connecting-IP': ip })
   };
 }

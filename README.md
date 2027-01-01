@@ -1,12 +1,45 @@
 # Zentrix Admin Console
 
-Internal operator control plane for Zentrix: tenant and broker operations, withdrawals, statements, member hierarchy, team access, notifications, billing, and feature flags. The Next.js 16 app (React 19, TypeScript) listens on port `3001`; its BFF proxies browser requests to backend services.
+Operator console for the Zentrix affiliate rebate platform: partner brokers, withdrawals, statement reconciliation, members, KYC, support, billing, and role-based access. Built with Next.js 16, React 19 and TypeScript, and deployed to Cloudflare Workers. Every request to a backend service goes through the app's own BFF.
+
+| Environment | Address                              | Deployed from |
+| ----------- | ------------------------------------ | ------------- |
+| Production  | `https://admin.zentrix.cash`         | `main`        |
+| Staging     | `https://staging-admin.zentrix.cash` | `dev`         |
+| Local       | `http://localhost:3001`              |               |
+
+## Modules
+
+| Group                 | Routes                                                               | What operators do there                                                                                            |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Analytics             | `/`, `/agents`                                                       | Follow commission, volume, members and withdrawals across brokers; rank F1 agents                                  |
+| Operations            | `/tenants`, `/withdrawals`, `/vault`, `/members`, `/kyc`, `/support` | Manage partner brokers, settle withdrawals, watch the on-chain vault, look up F0/F1/F2, review KYC, answer tickets |
+| Reconciliation & data | `/settlements`, `/statements`, `/reconciliation`, `/ingest-failures` | Settle with brokers, pull or upload statements, compare them with recorded trades, retry refused rows              |
+| Platform              | `/plans`, `/usage`, `/billing`                                       | Manage service plans, check usage against plan limits, review invoices and revenue, record payments                |
+| System                | `/feature-flags`, `/emails`, `/team`, `/audit`                       | Toggle features per broker, edit system emails, manage admins and roles, read the audit log                        |
+
+Routes and groups are defined in `src/config/admin-nav-config.ts`. The endpoints behind each page are listed in [Data sources](docs/data-sources.md).
+
+### Roles
+
+| Role          | Access                                                                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TENANT`      | A partner broker's own data, read-only, plus sending statement files for review                                                                      |
+| `OPERATOR`    | Daily operations: withdrawals, members, KYC, support, statement pulls and refused rows                                                               |
+| `SUPER_ADMIN` | Everything an operator can do, plus direct statement uploads, brokers, settlements, balance adjustments, billing, feature flags, emails and the team |
+
+`src/features/team/capabilities.ts` only hides what the backend would refuse. The backend checks the role on every call.
 
 ## System flow
 
-The browser calls same-origin `/api/*` route handlers. The BFF forwards requests to `zentrix-backend-go` and `zentrix-broker`, keeping upstream credentials server-side. Admin authentication uses email/password and TOTP; `src/proxy.ts` protects routes and refreshes sessions.
+The browser calls same-origin `/api/*` route handlers. The BFF forwards requests to `zentrix-backend-go` and `zentrix-broker`, keeping session tokens and upstream API keys server-side. `src/proxy.ts` protects pages and refreshes sessions; API routes check the session themselves.
 
 ### Login and session refresh
+
+The backend decides how admins sign in, and the login page follows it:
+
+- **Email code:** with `ADMIN_LOGIN_EMAILS` set on the backend, only those addresses are admins, and each signs in with a code sent by email. The diagram shows this flow.
+- **Password:** without it, admins use email, password and a TOTP code through `/api/auth/login`.
 
 ```mermaid
 sequenceDiagram
@@ -17,9 +50,13 @@ sequenceDiagram
     participant BFF as BFF (/api/auth/[...path])
     participant Backend as zentrix-backend-go (:8080)
 
-    Admin->>Browser: Open /login & submit credentials + 2FA TOTP
-    Browser->>BFF: POST /api/auth/login
-    BFF->>Backend: Forward to /api/v1/auth/admin/login
+    Admin->>Browser: Open /login & submit email
+    Browser->>BFF: POST /api/auth/login-code
+    BFF->>Backend: Forward to /api/v1/auth/admin/login/code
+    Backend-->>Admin: Email an 8-digit code
+    Admin->>Browser: Submit the code
+    Browser->>BFF: POST /api/auth/login-verify
+    BFF->>Backend: Forward to /api/v1/auth/admin/login/verify
     Backend-->>BFF: Access Token + Refresh Token (RS256)
     BFF-->>Browser: Set httpOnly cookies (access & refresh)
 
@@ -53,43 +90,50 @@ flowchart LR
     end
 
     subgraph BFF["Next.js 16 BFF Gateway (:3001)"]
+        AdminAPI["/api/admin/[...path]"]
         AuthAPI["/api/auth/[...path]"]
         WalletAPI["/api/wallet/[...path]"]
         PayoutAPI["/api/payout/[...path]"]
         BrokerAPI["/api/broker/[...path]"]
+        VaultAPI["/api/vault"]
     end
 
     subgraph Upstream["Upstream Services"]
-        GoBE["zentrix-backend-go (:8080)\n/api/v1/auth | /wallet | /payouts | /analytics | /stream"]
-        BrokerSvc["zentrix-broker\n/api/v1/brokers"]
+        GoBE["zentrix-backend-go (:8080)\n/api/v1/admin | /auth | /wallet | /payouts"]
+        BrokerSvc["zentrix-broker (:8082)\n/api/v1/brokers"]
+        Chain["BNB Smart Chain RPC\nZentrixRebateVault"]
     end
 
-    Feature --> AuthAPI & WalletAPI & PayoutAPI & BrokerAPI
+    Feature --> AdminAPI & AuthAPI & WalletAPI & PayoutAPI & BrokerAPI & VaultAPI
+    AdminAPI -->|"JWT"| GoBE
     AuthAPI & WalletAPI & PayoutAPI -->|"JWT + optional X-*-API-Key"| GoBE
     BrokerAPI -->|"JWT + optional X-Broker-API-Key"| BrokerSvc
+    VaultAPI -->|"Session and role check"| GoBE
+    VaultAPI -->|"Read only"| Chain
 ```
 
 ## Development
 
-Requires pnpm (see `package.json`). Configure upstream URLs using `.env.example`; local defaults target the backend at `http://localhost:8080` and broker service at `http://localhost:8082`.
+Requires Node.js 22 and pnpm (version in `package.json`). Unit tests also need Bun.
 
 ```bash
 pnpm install
+cp .env.example .env.local
 pnpm dev
 ```
 
-The app is served at `http://localhost:3001`. For LAN Docker Compose, run `docker compose -f docker-compose.lan.yml up -d --build`.
+The app is served at `http://localhost:3001`. By default it expects `zentrix-backend-go` at `http://localhost:8080` and `broker-svc` from `zentrix-broker` at `http://localhost:8082`. The Vault page reads the BSC testnet vault set in `.env.example`.
 
-Useful commands:
+Checks:
 
 ```bash
-pnpm build
 pnpm lint:strict
 pnpm format:check
+pnpm build
 bun test
 ```
 
-`bun test` runs unit tests when Bun is installed.
+To self-host with Docker instead of Cloudflare, run `docker compose -f docker-compose.lan.yml up -d --build` and read the security settings below first.
 
 ### Security settings
 
@@ -102,12 +146,14 @@ Before setting `TRUSTED_CLIENT_IP_HEADER`, the ingress must overwrite that heade
 
 Session cookies are `Secure` in production, so any address other than `localhost` needs HTTPS.
 
-## Staging deployment
+## Deployment
 
-Every push to `dev` is deployed to Cloudflare Workers at `https://staging-admin.zentrix.cash` by `.github/workflows/deploy-cloudflare.yml`. Settings are in `wrangler.jsonc`; the workflow needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. To go back to an earlier version, run `pnpm exec wrangler rollback --env staging`. The previous VPS setup stays off while `STAGING_ADMIN_ORIGIN` is not set; see its [runbook](docs/deploy-staging.md).
+`.github/workflows/deploy-cloudflare.yml` deploys a push to `dev` to staging and a push to `main` to production. Pushes that only change Markdown, `docs/` or `.agents/` are skipped. Settings are in `wrangler.jsonc`; setup, rollback and logs are in the [deployment runbook](docs/deploy.md).
+
+Both environments are configured with the vault on BSC testnet.
 
 ## Canonical docs
 
 - [Admin functional specification](docs/business/zentrix-admin-functional-spec.md)
 - [Data sources](docs/data-sources.md)
-- [Previous VPS staging setup](docs/deploy-staging.md)
+- [Deployment setup and operations](docs/deploy.md)
