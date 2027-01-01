@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import { toTenantConnection, type TenantConnectionDto } from '@/features/tenants/api/connection';
-import type { TenantDto } from '@/features/tenants/api/types';
+import { TenantStatus, type TenantDto } from '@/features/tenants/api/types';
 import { callbacksToSend, handoffText, webhookUrl } from '@/features/tenants/utils/handoff';
+import { isNewTenant } from '@/features/tenants/utils/new-tenant';
+import { suggestTenantCode } from '@/features/tenants/utils/suggest-code';
+import { infoSchema } from '@/features/tenants/components/form/schemas';
 import { activationBlock, SetupStep, setupSteps } from '@/features/tenants/utils/setup-steps';
 
 const CALLBACK = 'https://app.test/auth/sso/callback';
@@ -93,5 +96,24 @@ describe('information for the broker', () => {
       updated_at: null
     });
     expect([old.redirectUris, old.sharedWith]).toEqual([[], []]);
+  });
+});
+
+describe('fewer steps for a new tenant', () => {
+  it('skips confirmations only while nothing can be running', () => {
+    const tenant = (over: Partial<TenantDto>) =>
+      ({ status: TenantStatus.SETUP, ...over }) as TenantDto;
+    expect(isNewTenant(tenant({}))).toBe(true);
+    expect(isNewTenant(tenant({ lastTradeAt: '2026-12-01T00:00:00Z' }))).toBe(false);
+    expect(isNewTenant(tenant({ status: TenantStatus.PAUSED }))).toBe(false);
+    expect(isNewTenant(tenant({ status: TenantStatus.ACTIVE }))).toBe(false);
+  });
+
+  it('suggests a code the form accepts', () => {
+    expect(suggestTenantCode('Sàn Đối Tác C')).toBe('san-doi-tac-c');
+    expect(suggestTenantCode('  ABC -- Markets (VN)! ')).toBe('abc-markets-vn');
+    expect(suggestTenantCode('!!!')).toBe('');
+    const long = suggestTenantCode(`${'a'.repeat(49)} b`);
+    expect(infoSchema.safeParse({ name: 'x', code: long }).success).toBe(true);
   });
 });

@@ -17,7 +17,11 @@ import { dataEditSchemaFor } from '../components/form/schemas';
 import { CONNECTION_DELAY_NOTE } from '../constants';
 import { useEditConflict } from './use-edit-conflict';
 
-export function useDataEdit(tenantId: string, server: TenantConnectionDto) {
+export function useDataEdit(
+  tenantId: string,
+  server: TenantConnectionDto,
+  confirmMissing: boolean
+) {
   // What the admin saw when editing began; changes are measured against this, not live data
   const [opened, setOpened] = React.useState(server);
   // Values waiting for the admin to accept that some parts stay unset
@@ -51,7 +55,7 @@ export function useDataEdit(tenantId: string, server: TenantConnectionDto) {
     validationLogic: revalidateLogic(),
     validators: { onDynamic: dataEditSchemaFor(opened) },
     onSubmit: async ({ value }) => {
-      if (missingParts(current, value).length > 0) setPending(value);
+      if (confirmMissing && missingParts(current, value).length > 0) setPending(value);
       else await save(value);
     }
   });
