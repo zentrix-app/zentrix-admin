@@ -46,18 +46,21 @@ jobs:
       - name: Build
         run: pnpm build
 
-  # Staging runs what passed on dev. Skipped until STAGING_ADMIN_ORIGIN is set, see docs/deploy-staging.md.
-  staging-image:
-    name: Build staging image
+  # dev goes to staging and main to production, each skipped until its origin variable is set. See docs/deploy.md.
+  deploy-image:
+    name: Build image
     needs: quality
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && vars.STAGING_ADMIN_ORIGIN != ''
+    if: >-
+      github.event_name == 'push' && (
+        (github.ref == 'refs/heads/dev' && vars.STAGING_ADMIN_ORIGIN != '') ||
+        (github.ref == 'refs/heads/main' && vars.PRODUCTION_ADMIN_ORIGIN != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/zentrix-app/zentrix-admin:stag-${{ github.sha }}
+      IMAGE: ghcr.io/zentrix-app/zentrix-admin:${{ github.ref == 'refs/heads/main' && 'prod' || 'stag' }}-${{ github.sha }}
     outputs:
       image: ${{ steps.image.outputs.name }}
     steps:
@@ -76,24 +79,25 @@ jobs:
           docker push "$IMAGE"
           echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
 
-  staging-deploy:
-    name: Deploy to staging
-    needs: staging-image
+  deploy:
+    name: Deploy to ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    needs: deploy-image
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
-      name: staging
-      url: ${{ vars.STAGING_ADMIN_ORIGIN }}
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+      url: ${{ github.ref == 'refs/heads/main' && vars.PRODUCTION_ADMIN_ORIGIN || vars.STAGING_ADMIN_ORIGIN }}
     concurrency:
-      group: deploy-staging
+      group: deploy-${{ github.ref_name }}
       cancel-in-progress: false
     permissions:
       contents: read
       # The VPS pulls the image with this job's token
       packages: read
     env:
-      IMAGE: ${{ needs.staging-image.outputs.image }}
-      DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH || '/opt/zentrix-admin/staging' }}
+      IMAGE: ${{ needs.deploy-image.outputs.image }}
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+      DEPLOY_PATH: ${{ github.ref == 'refs/heads/main' && (vars.PRODUCTION_DEPLOY_PATH || '/opt/zentrix-admin/production') || (vars.STAGING_DEPLOY_PATH || '/opt/zentrix-admin/staging') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,14 +115,14 @@ jobs:
         run: |
           umask 077
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/staging_key
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           cat > ~/.ssh/config <<EOF
-          Host staging
+          Host vps
             HostName $SSH_HOST
             Port $SSH_PORT
             User $SSH_USER
-            IdentityFile ~/.ssh/staging_key
+            IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
             BatchMode yes
             StrictHostKeyChecking yes
@@ -127,25 +131,25 @@ jobs:
 
       - name: Copy the deployment files
         env:
-          ADMIN_APP_ORIGIN: ${{ vars.STAGING_ADMIN_ORIGIN }}
+          ADMIN_APP_ORIGIN: ${{ github.ref == 'refs/heads/main' && vars.PRODUCTION_ADMIN_ORIGIN || vars.STAGING_ADMIN_ORIGIN }}
           TUNNEL_TOKEN: ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }}
         run: |
-          tar -cf - docker-compose.staging.yml scripts/deploy-staging.sh | ssh staging "tar -xf - -C '$DEPLOY_PATH'"
+          tar -cf - docker-compose.deploy.yml scripts/deploy.sh | ssh vps "tar -xf - -C '$DEPLOY_PATH'"
           printf 'ADMIN_APP_ORIGIN=%s\nTUNNEL_TOKEN=%s\n' "$ADMIN_APP_ORIGIN" "$TUNNEL_TOKEN" |
-            ssh staging "umask 077 && cat > '$DEPLOY_PATH/.env.new' && mv '$DEPLOY_PATH/.env.new' '$DEPLOY_PATH/.env'"
+            ssh vps "umask 077 && cat > '$DEPLOY_PATH/.env.new' && mv '$DEPLOY_PATH/.env.new' '$DEPLOY_PATH/.env'"
 
       - name: Pull the image
         env:
           GHCR_TOKEN: ${{ github.token }}
         # A login of its own: the backend deploys as the same user and logs out when it is done
         run: |
-          ssh staging "cfg=\$(mktemp -d) && trap 'rm -rf \"\$cfg\"' EXIT &&
+          ssh vps "cfg=\$(mktemp -d) && trap 'rm -rf \"\$cfg\"' EXIT &&
             docker --config \"\$cfg\" login ghcr.io -u '$GITHUB_ACTOR' --password-stdin &&
             docker --config \"\$cfg\" pull -q '$IMAGE'" <<< "$GHCR_TOKEN"
 
       - name: Deploy
-        run: ssh staging "'$DEPLOY_PATH/scripts/deploy-staging.sh' '$IMAGE'"
+        run: ssh vps "'$DEPLOY_PATH/scripts/deploy.sh' '$TARGET' '$IMAGE'"
 
       - name: Remove the SSH key
         if: always()
-        run: rm -rf ~/.ssh/staging_key ~/.ssh/config
+        run: rm -rf ~/.ssh/deploy_key ~/.ssh/config
