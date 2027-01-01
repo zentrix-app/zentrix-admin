@@ -17,10 +17,12 @@ interface DataFormProps {
   tenantId: string;
   connection: TenantConnectionDto;
   canEdit: boolean;
+  // Ask before a save that leaves parts unset; those parts may be running on server config
+  confirmMissing: boolean;
 }
 
 // Statement source plus the switch for the whole broker connection
-export function DataForm({ tenantId, connection, canEdit }: DataFormProps) {
+export function DataForm({ tenantId, connection, canEdit, confirmMissing }: DataFormProps) {
   const {
     form,
     opened,
@@ -35,7 +37,7 @@ export function DataForm({ tenantId, connection, canEdit }: DataFormProps) {
     conflicted,
     loadServer,
     keepMine
-  } = useDataEdit(tenantId, connection);
+  } = useDataEdit(tenantId, connection, confirmMissing);
 
   return (
     <ZCard id={ConnectionSection.STATEMENT} aria-label='Sao kê hằng ngày' className='scroll-mt-20'>

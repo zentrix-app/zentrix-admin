@@ -12,6 +12,7 @@ import { apiErrorMessage } from '@/lib/api-error';
 import { isConflict } from '@/lib/services/base.service';
 import { useCreateTenant } from '../../api/admin-queries';
 import { tenantDetailHref } from '../../routes';
+import { suggestTenantCode } from '../../utils/suggest-code';
 import { FIELD_GRID_CLASS } from '../form/field-styles';
 import { TenantTextField } from '../form/fields';
 import { infoSchema } from '../form/schemas';
@@ -54,7 +55,16 @@ export function CreateTenantForm() {
         <form.AppForm>
           <form.Form className='flex flex-col gap-5'>
             <div className={FIELD_GRID_CLASS}>
-              <form.AppField name='name'>
+              <form.AppField
+                name='name'
+                listeners={{
+                  onChange: ({ value }) => {
+                    // Follows the name until the admin types a code of their own
+                    if (form.getFieldMeta('code')?.isDirty && form.getFieldValue('code')) return;
+                    form.setFieldValue('code', suggestTenantCode(value), { dontUpdateMeta: true });
+                  }
+                }}
+              >
                 {() => <TenantTextField label='Tên sàn' placeholder='Sàn đối tác C' />}
               </form.AppField>
               <form.AppField name='code'>
@@ -64,7 +74,7 @@ export function CreateTenantForm() {
                     mono
                     autoComplete='off'
                     placeholder='san-c'
-                    hint='Chữ thường, số, gạch ngang. Không đổi được sau khi tạo.'
+                    hint='Gợi ý theo tên, sửa được. Không đổi được sau khi tạo.'
                   />
                 )}
               </form.AppField>

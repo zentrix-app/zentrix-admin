@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import type * as React from 'react';
 import Link from 'next/link';
 import { DetailSkeleton } from '@/components/layout/page-skeletons';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
@@ -18,8 +18,11 @@ import { useTenantConnection } from '../../api/admin-queries';
 import type { TenantConnectionDto } from '../../api/connection';
 import type { TenantDto } from '../../api/types';
 import { ConnectionSection, connectionSectionHref, tenantDetailHref } from '../../routes';
+import { useNewWebhookSecret } from '../../hooks/use-new-webhook-secret';
+import { isNewTenant } from '../../utils/new-tenant';
 import { SetupStep, setupSteps } from '../../utils/setup-steps';
-import { TenantStatusDialog } from '../detail/tenant-status-dialog';
+import { WebhookSecretResult } from '../detail/webhook-secret-result';
+import { ActivateButton } from './activate-button';
 import { CopyHandoffButton } from './copy-handoff-button';
 import { SetupStepRow } from './setup-step-row';
 
@@ -49,7 +52,8 @@ interface StepsProps {
 
 function SetupSteps({ tenant, connection }: StepsProps) {
   const { isSuperAdmin } = useCurrentAdmin();
-  const [activating, setActivating] = React.useState(false);
+  // Kept here because the step's own button goes away once the key exists
+  const key = useNewWebhookSecret(tenant.id);
   const steps = setupSteps(tenant, connection);
 
   const actionOf = (step: SetupStep, blocked = false): React.ReactNode => {
@@ -57,9 +61,12 @@ function SetupSteps({ tenant, connection }: StepsProps) {
       return <CopyHandoffButton tenantName={tenant.name} connection={connection} />;
     }
     if (step === SetupStep.ACTIVATE) {
+      return <ActivateButton tenant={tenant} disabled={blocked} />;
+    }
+    if (step === SetupStep.WEBHOOK && isNewTenant(tenant)) {
       return (
-        <ZButton size='sm' variant='primary' disabled={blocked} onClick={() => setActivating(true)}>
-          Kích hoạt…
+        <ZButton size='sm' onClick={key.generate} disabled={key.busy}>
+          Tạo khóa
         </ZButton>
       );
     }
@@ -97,15 +104,19 @@ function SetupSteps({ tenant, connection }: StepsProps) {
           ))}
         </ol>
       </ZCardBody>
-      {activating && <TenantStatusDialog tenant={tenant} onClose={() => setActivating(false)} />}
+      {key.secret && (
+        <WebhookSecretResult tenantName={tenant.name} secret={key.secret} onClose={key.clear} />
+      )}
     </ZCard>
   );
 }
 
 // One line for the other tabs, so the steps do not push their content down
 function SetupSummary({ tenant, connection }: StepsProps) {
+  const { isSuperAdmin } = useCurrentAdmin();
   const steps = setupSteps(tenant, connection);
   const left = steps.filter((s) => !s.done);
+  const canActivate = left.some((s) => s.step === SetupStep.ACTIVATE && !s.blocked);
   return (
     <ZCard
       tint
@@ -123,6 +134,7 @@ function SetupSummary({ tenant, connection }: StepsProps) {
       <ZButton asChild size='sm'>
         <Link href={tenantDetailHref(tenant.code)}>Xem các bước</Link>
       </ZButton>
+      {isSuperAdmin && canActivate && <ActivateButton tenant={tenant} />}
     </ZCard>
   );
 }
