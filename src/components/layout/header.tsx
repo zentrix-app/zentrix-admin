@@ -23,7 +23,6 @@ export default function Header() {
       {content ?? (
         <>
           <HeaderBreadcrumb />
-          <span className='flex-1' />
           <HeaderActions />
         </>
       )}

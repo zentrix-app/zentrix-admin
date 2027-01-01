@@ -2,16 +2,13 @@
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { formatAxis } from '@/features/dashboard/format';
 import { formatAmount } from '@/lib/format-number';
 import type { MrrPoint } from '../metrics';
 import { MRR_CHART_CONFIG, type MrrSeriesKey as SeriesKey } from './mrr-chart-config';
 
 const BAR_MAX = 40;
 const BAR_RADIUS = 4;
-const THOUSAND = 1000;
-
-const axisTick = (value: number): string =>
-  value >= THOUSAND ? `${formatAmount(value / THOUSAND, 1)}k` : String(value);
 
 function TooltipRow({ name, value }: { name: SeriesKey; value: number }) {
   return (
@@ -46,7 +43,7 @@ export default function MrrChart({ series }: { series: MrrPoint[] }) {
       <BarChart data={series} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke='var(--z-line-soft)' />
         <XAxis dataKey='label' tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={axisTick} />
+        <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={formatAxis} />
         <ChartTooltip
           cursor={{ fill: 'var(--z-hover)' }}
           content={

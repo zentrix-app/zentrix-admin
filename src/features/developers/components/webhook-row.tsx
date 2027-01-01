@@ -70,7 +70,7 @@ export function WebhookRow({ endpoint, testing, onAction }: WebhookRowProps) {
               type='button'
               disabled={testing}
               aria-label={`Thao tác cho ${endpoint.url}`}
-              className='text-z-muted hover:bg-z-hover hover:text-z-fg inline-flex size-8 cursor-pointer items-center justify-center rounded-[10px]'
+              className='text-z-muted hover:bg-z-hover hover:text-z-fg inline-flex size-8 cursor-pointer items-center justify-center rounded-[10px] pointer-coarse:size-11'
             >
               {testing ? (
                 <Icons.spinner className='size-4 animate-spin' />

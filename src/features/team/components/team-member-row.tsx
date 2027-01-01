@@ -5,7 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { ZAvatar, ZHealth, ZPill, ZTd } from '@/components/zentrix/primitives';
+import { ZAvatar, ZHealth, ZPill, ZTd, zTextCol } from '@/components/zentrix/primitives';
 import { HealthLevel } from '@/features/tenants/api/types';
 import { timeAgo } from '@/lib/relative-time';
 import { AdminRole, AdminStatus, type TeamMemberDto } from '../api/types';
@@ -88,15 +88,17 @@ export function TeamMemberRow(props: TeamMemberRowProps) {
   const status = ADMIN_STATUS_META[member.status];
   return (
     <tr>
-      <ZTd>
+      <ZTd className={zTextCol}>
         <span className='flex items-center gap-3'>
           <ZAvatar initials={member.initials} tone={member.avatarTone} size='sm' />
-          <span>
+          <span className='min-w-0'>
             <span className='block font-semibold'>
               {member.name || member.email}
               {isSelf && <span className='text-z-muted ml-1.5 text-[11px] font-normal'>bạn</span>}
             </span>
-            {member.name && <span className='text-z-muted text-[11px]'>{member.email}</span>}
+            {member.name && (
+              <span className='text-z-muted text-[11px] break-all'>{member.email}</span>
+            )}
           </span>
         </span>
       </ZTd>

@@ -8,7 +8,6 @@ import {
   ZCardHeader,
   ZSegmented,
   ZTenantMark,
-  zTouchText,
   type ZBarListItem
 } from '@/components/zentrix/primitives';
 import { formatCount } from '@/features/plans/utils';
@@ -16,7 +15,6 @@ import { UsageMetric } from '@/features/subscriptions/api/types';
 import { USAGE_METRIC_LABEL } from '@/features/subscriptions/constants';
 import { HealthLevel } from '@/features/tenants/api/types';
 import { BREAKDOWN_LABEL } from '../constants';
-import { cn } from '@/lib/utils';
 import type { TenantUsageRow } from '../types';
 import { formatRatio, limitAlerts } from '../utils';
 
@@ -96,16 +94,14 @@ function NearLimitCard({
   const alerts = limitAlerts(rows).slice(0, ALERT_LIMIT);
   const items: ZBarListItem[] = alerts.map(({ row, usage }) => ({
     key: `${row.code}-${usage.metric}`,
+    // Only the name gives way to a narrow screen: without the metric the row says nothing
     label: (
-      <button
-        type='button'
-        onClick={() => onSelect(row.code)}
-        className={cn('text-z-fg cursor-pointer border-0 bg-transparent p-0 text-left', zTouchText)}
-      >
-        {row.tenant?.name ?? row.code}
-        <span className='text-z-muted'> · {USAGE_METRIC_LABEL[usage.metric]}</span>
-      </button>
+      <span className='flex gap-1'>
+        <span className='truncate'>{row.tenant?.name ?? row.code}</span>
+        <span className='text-z-muted shrink-0'>· {USAGE_METRIC_LABEL[usage.metric]}</span>
+      </span>
     ),
+    onSelect: () => onSelect(row.code),
     value: Math.min(usage.ratio, 1) * 100,
     display: <span className={RATIO_TONE[usage.level]}>{formatRatio(usage.ratio)}</span>,
     icon: mark(row)

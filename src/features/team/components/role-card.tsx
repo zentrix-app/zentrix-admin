@@ -1,5 +1,5 @@
 import { Icons } from '@/components/icons';
-import { ZCard, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
+import { ZCard, ZTable, ZTd, ZTh, zTextCol } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import {
   Access,
@@ -37,7 +37,7 @@ export function RoleCard() {
       <ZTable wrapperClassName='mt-3 pb-2'>
         <thead>
           <tr>
-            <ZTh>Việc được làm</ZTh>
+            <ZTh className={zTextCol}>Việc được làm</ZTh>
             {ROLE_ORDER.map((role) => (
               <ZTh key={role}>{ROLE_LABEL[role]}</ZTh>
             ))}

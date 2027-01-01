@@ -103,6 +103,12 @@ const tabActiveClass = 'text-z-fg border-z-primary font-semibold';
 const tabCountClass =
   'bg-z-warn-soft text-z-warn-text inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold';
 
+// Centres the active tab in its scroll row, so a link to a later tab does not open with that tab out of view
+function showActiveTab(tab: HTMLElement | null) {
+  const row = tab?.parentElement;
+  if (row) row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+}
+
 export function ZTabs<T extends string>({
   items,
   value,
@@ -114,7 +120,10 @@ export function ZTabs<T extends string>({
     <nav
       aria-label={ariaLabel}
       // Baseline as an inset shadow so the scroll box never clips the active underline
-      className={cn('flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--z-line)]', className)}
+      className={cn(
+        'relative flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--z-line)]',
+        className
+      )}
     >
       {items.map((item) => {
         const active = item.value === value;
@@ -128,6 +137,7 @@ export function ZTabs<T extends string>({
         return item.href ? (
           <Link
             key={item.value}
+            ref={active ? showActiveTab : undefined}
             href={item.href}
             className={cls}
             aria-current={active ? 'page' : undefined}
@@ -137,6 +147,7 @@ export function ZTabs<T extends string>({
         ) : (
           <button
             key={item.value}
+            ref={active ? showActiveTab : undefined}
             type='button'
             className={cls}
             aria-pressed={active}
