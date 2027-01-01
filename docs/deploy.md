@@ -73,6 +73,14 @@ Nút "Góp ý" tạo issue trong repo private `zentrix-app/zentrix-feedback`. N�
 
 Gửi không được thì xem phản hồi của `/api/feedback`: `GitHub trả về 401` là token hết hạn, `404` là token không có quyền vào repo; tạo token mới rồi đặt lại. Tắt nút: `wrangler secret delete GITHUB_FEEDBACK_TOKEN --env production`. Không đổi sang repo public, vì người gửi có thể gõ tên thành viên hoặc số tiền.
 
+## Thứ tự với backend
+
+Workflow deploy chờ tới khi backend của môi trường đó chạy commit ghi trong `REQUIRED_BACKEND` hoặc bản mới hơn, tối đa 15 phút, rồi mới đưa admin lên. Hết giờ thì dừng, bản admin cũ vẫn chạy.
+
+- **Bị dừng ở "Backend is new enough":** deploy backend trước, rồi chạy lại workflow.
+- **Khẩn cấp:** chạy tay workflow với `skip_backend_check`. Trang nào cần API mới sẽ báo lỗi.
+- Commit backend đang chạy: `curl -s https://api.zentrix.cash/health`, hoặc trang "Tình trạng hệ thống".
+
 ## Vận hành
 
 - **Deploy lại:** chạy workflow "Deploy to Cloudflare Workers" trên nhánh `main` hoặc `dev`.

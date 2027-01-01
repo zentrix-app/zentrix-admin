@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { toTenantConnection, type TenantConnectionDto } from '@/features/tenants/api/connection';
 import { TenantStatus, type TenantDto } from '@/features/tenants/api/types';
-import { callbacksToSend, handoffText, webhookUrl } from '@/features/tenants/utils/handoff';
+import {
+  callbacksToSend,
+  handoffText,
+  memberSignInUrl,
+  webhookUrl
+} from '@/features/tenants/utils/handoff';
 import { isNewTenant } from '@/features/tenants/utils/new-tenant';
 import { suggestTenantCode } from '@/features/tenants/utils/suggest-code';
 import { infoSchema } from '@/features/tenants/components/form/schemas';
@@ -96,6 +101,16 @@ describe('information for the broker', () => {
       updated_at: null
     });
     expect([old.redirectUris, old.sharedWith]).toEqual([[], []]);
+  });
+});
+
+describe('sign-in page of a broker', () => {
+  it('is the address of its own callback, and nothing while another tenant holds it', () => {
+    const own = { ...blank, redirectUris: ['https://san-c-portal.test/auth/sso/callback'] };
+    expect(memberSignInUrl(own)).toBe('https://san-c-portal.test');
+    expect(handoffText('Sàn C', own, BROKER)).toContain('https://san-c-portal.test\n');
+    expect(memberSignInUrl({ ...own, sharedWith: ['san-a'] })).toBe('');
+    expect(memberSignInUrl({ ...own, redirectUris: [] })).toBe('');
   });
 });
 

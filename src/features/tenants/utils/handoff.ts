@@ -14,6 +14,12 @@ export function callbacksToSend({ redirectUris, sharedWith }: TenantConnectionDt
   return remote.length > 0 ? remote : redirectUris;
 }
 
+// Where the broker's members sign in; each broker has its own address. Empty while it has none.
+export function memberSignInUrl(connection: TenantConnectionDto): string {
+  const [callback] = callbacksToSend(connection);
+  return callback && URL.canParse(callback) ? new URL(callback).origin : '';
+}
+
 // Empty while the public broker address is not configured
 export const webhookUrl = (connection: TenantConnectionDto, brokerUrl: string): string =>
   brokerUrl && `${brokerUrl}${connection.webhookPath}`;
@@ -26,6 +32,7 @@ export function handoffText(
 ): string {
   return [
     `Thông tin kết nối Zentrix cho ${tenantName}`,
+    `Trang đăng nhập cho khách của sàn: ${memberSignInUrl(connection) || LATER}`,
     '',
     '1. Đăng nhập SSO (OpenID Connect)',
     `- Callback (redirect URI) cần đăng ký: ${callbacksToSend(connection).join(', ') || LATER}`,

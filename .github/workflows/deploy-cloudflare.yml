@@ -10,6 +10,11 @@ on:
       - 'docs/**'
       - '.agents/**'
   workflow_dispatch:
+    inputs:
+      skip_backend_check:
+        description: 'Emergency only: deploy even though the backend is older than this admin needs'
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -18,7 +23,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  backend:
+    name: Backend is new enough
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wait for the backend this admin needs
+        if: ${{ !inputs.skip_backend_check }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          API: ${{ github.ref == 'refs/heads/main' && 'https://api.zentrix.cash' || 'https://staging-api.zentrix.cash' }}
+        run: ./.github/scripts/require_backend.sh "$API"
+
+      - name: Warn about the skipped check
+        if: ${{ inputs.skip_backend_check }}
+        run: echo '::warning::The backend version was not checked'
+
   deploy:
+    needs: backend
     name: Build & Deploy to ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
