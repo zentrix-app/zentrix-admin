@@ -105,7 +105,8 @@ export function ZKpiTabs<T extends string>({
             onClick={() => onValueChange(item.key)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'border-z-line-soft relative flex min-w-[150px] cursor-pointer flex-col items-start gap-1.5 border-l px-[18px] py-4 text-left first:border-l-0 max-[860px]:flex-[0_0_160px]',
+              // In the scrolling row a tab grows with its figure, so long amounts never run into the next one
+              'border-z-line-soft relative flex min-w-[150px] cursor-pointer flex-col items-start gap-1.5 border-l px-[18px] py-4 text-left first:border-l-0 max-[860px]:min-w-[160px] max-[860px]:flex-[1_0_auto]',
               on
                 ? 'bg-z-primary-softer after:bg-z-primary after:absolute after:inset-x-[18px] after:bottom-0 after:h-0.5 after:rounded-sm'
                 : 'hover:bg-z-hover'

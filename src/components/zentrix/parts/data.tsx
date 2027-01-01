@@ -63,6 +63,9 @@ const CARD_TABLE = cn(
 const SCROLL_TABLE =
   'max-[760px]:[&_tr>:first-child:not([colspan])]:bg-z-surface max-[760px]:[&_tr>:first-child:not([colspan])]:sticky max-[760px]:[&_tr>:first-child:not([colspan])]:left-0 max-[760px]:[&_tr>:first-child:not([colspan])]:z-[1] max-[760px]:[&_tr>:first-child:not([colspan])]:max-w-[44vw] max-[760px]:[&_tr>:first-child:not([colspan])]:whitespace-normal';
 
+// Column of running text in a side-scrolling table; without it phones squeeze the text to one word a line
+export const zTextCol = 'max-[760px]:min-w-[40vw]';
+
 // A shade on the right edge while there is more to scroll to; the surface colour covers it at the end
 const SCROLL_HINT =
   'max-[760px]:[background:linear-gradient(to_left,var(--z-surface)_24px,transparent)_right/48px_100%_no-repeat_local,linear-gradient(to_left,var(--z-line2),transparent)_right/14px_100%_no-repeat_scroll]';

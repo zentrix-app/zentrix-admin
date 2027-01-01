@@ -15,7 +15,8 @@ export function SetupNotice({ tenant }: { tenant: TenantDto }) {
       <ZIconTile tone='info'>
         <Icons.zSettings size={18} />
       </ZIconTile>
-      <div className='min-w-0 flex-1'>
+      {/* The basis sends the button to its own line on phones */}
+      <div className='min-w-0 flex-[1_1_180px]'>
         <div className='font-semibold'>Sàn chưa đủ cấu hình</div>
         <div className='text-z-muted text-[12px]'>Còn thiếu: {missing}.</div>
       </div>

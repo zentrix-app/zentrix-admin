@@ -12,7 +12,8 @@ import {
   ZTable,
   ZTd,
   ZTh,
-  zText
+  zText,
+  zTextCol
 } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
 import { formatAuditTime } from '@/features/team/utils/audit-format';
@@ -104,7 +105,7 @@ export function ApiKeysCard({ tenantId }: { tenantId: string }) {
           <ZTable>
             <thead>
               <tr>
-                <ZTh>Tên</ZTh>
+                <ZTh className={zTextCol}>Tên</ZTh>
                 <ZTh>Khoá</ZTh>
                 <ZTh>Quyền</ZTh>
                 <ZTh>Tạo</ZTh>

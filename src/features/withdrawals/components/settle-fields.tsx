@@ -12,7 +12,7 @@ interface ChecklistItemProps {
 
 export function ChecklistItem({ checked, onChange, children }: ChecklistItemProps) {
   return (
-    <label className='flex cursor-pointer items-start gap-2.5 py-1.5 text-[12px]'>
+    <label className='flex cursor-pointer items-start gap-2.5 py-1.5 text-[12px] pointer-coarse:py-3.5'>
       <input
         type='checkbox'
         checked={checked}

@@ -19,14 +19,24 @@ Người vận hành xử lý được việc gấp (lệnh rút, xác minh, h�
 
 Bảy trang còn cuộn ngang là bảng tra cứu, có cột đầu dính. Lần đo sau tính cả vùng chạm mở rộng bằng `::after` và cả dòng bảng chạm được.
 
+### Đo lại ngày 01/01/2027
+
+Đo 24 trang (thêm đăng nhập và hai trang không tìm thấy) cùng 35 tab, sheet và hộp thoại. Dữ liệu giả có tên sàn dài 40 ký tự và số tiền trên 1.000.000, nên lộ ra lỗi mà lần trước không thấy. Số liệu không so trực tiếp với bảng trên vì dữ liệu và cách đếm khác nhau.
+
+| Chỉ số                                         | Trước  | Sau   |
+| ---------------------------------------------- | ------ | ----- |
+| Trang cuộn ngang ở 320, 360, 390, 768 và 844px | 0/24   | 0/24  |
+| Mục chạm nhỏ hơn 44px trên các trang           | 18/482 | 0/480 |
+| Ô nhập có chữ dưới 16px                        | 0      | 0     |
+| Hộp thoại tràn ngang                           | 1      | 0     |
+| Chiều cao trang Cờ tính năng (số màn hình)     | 2.5    | 1.3   |
+| Chiều cao trang Nhóm & quyền (số màn hình)     | 5.1    | 3.0   |
+
+Lỗi đã sửa: số KPI đè sang ô bên, email đè lên vai trò, mất tên chỉ số ở "Gần hạn mức", trục biểu đồ mất chữ số đầu, tab đang mở nằm ngoài màn hình, cột chữ bị ép còn một từ mỗi dòng.
+
 ## Quy ước
 
-- Điện thoại là dưới 760px (`max-[760px]:`, `useIsMobile`). Dưới 900px sidebar nhường chỗ cho thanh tab dưới. Dưới 1180px lưới hai cột xếp chồng nên chi tiết mở bằng sheet (`useIsStacked`).
-- Kích thước cho cảm ứng dùng `pointer-coarse:`, nên desktop không đổi. Link cỡ chữ thường thêm `zTouchText`.
-- Cỡ chữ 16px của ô nhập nằm ở `globals.css`, ô nhập mới không cần làm gì.
-- Bảng hay dùng: `<ZTable cards>` và `slot` cho từng `ZTd`. Số không có tiêu đề cột thì thêm `label`. Bảng tra cứu để mặc định.
-- Màn danh sách và chi tiết: `useDetailParam` giữ mã trên URL, `ZDetailPane` bọc thẻ chi tiết, `ZDetailActions` bọc các nút.
-- Header có bộ lọc riêng: bọc trong `HeaderTools`, và luôn có `HeaderActions` để không mất chuông.
+Xem mục Mobile trong `AGENTS.md`.
 
 ## Tasks
 

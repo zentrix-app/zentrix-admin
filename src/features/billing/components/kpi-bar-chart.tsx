@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { formatAxis } from '@/features/dashboard/format';
 import type { KpiPoint } from '../kpi-series';
 
 const BAR_MAX = 40;
@@ -45,7 +46,7 @@ export default function KpiBarChart({ points, label, format }: KpiBarChartProps)
           axisLine={false}
           width={44}
           allowDecimals={false}
-          tickFormatter={format}
+          tickFormatter={formatAxis}
         />
         <ChartTooltip
           cursor={{ fill: 'var(--z-hover)' }}

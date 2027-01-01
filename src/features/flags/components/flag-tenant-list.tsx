@@ -50,7 +50,8 @@ export function FlagTenantList({ flag, canEdit }: FlagTenantListProps) {
         return (
           <li key={t.id} className='flex flex-wrap items-center gap-3 px-3 py-2.5'>
             <ZTenantMark initial={t.initial} tone={t.markTone} />
-            <div className='min-w-0 flex-1'>
+            {/* The basis sends the choice to its own line on phones instead of cutting the name */}
+            <div className='min-w-0 flex-[1_1_160px]'>
               <div className='truncate text-[13px] font-semibold'>{t.name}</div>
               <ZHealth level={on ? HealthLevel.OK : HealthLevel.NONE} className='text-[12px]'>
                 {on ? 'Đang bật' : 'Đang tắt'}

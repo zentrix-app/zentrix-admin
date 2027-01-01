@@ -6,7 +6,15 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadError } from '@/components/zentrix/load-error';
-import { ZButton, ZCard, ZCardBody, ZNote, ZPill, zText } from '@/components/zentrix/primitives';
+import {
+  ZButton,
+  ZCard,
+  ZCardBody,
+  ZNote,
+  ZPill,
+  zText,
+  zTouchText
+} from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
 import { membersHref } from '@/features/members/constants';
 import { Capability } from '@/features/team/capabilities';
@@ -28,7 +36,7 @@ function TicketHead({ ticket, tenantName }: { ticket: TicketDetailDto; tenantNam
         <ZPill tone={status.tone} dot>
           {status.label}
         </ZPill>
-        <Link href={membersHref(ticket.memberName)} className={zText.link}>
+        <Link href={membersHref(ticket.memberName)} className={cn(zText.link, zTouchText)}>
           {ticket.memberName}
         </Link>
         <span>
