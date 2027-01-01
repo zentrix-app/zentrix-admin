@@ -26,7 +26,7 @@ const PANELS: Record<TenantTab, (props: PanelProps) => React.ReactNode> = {
       <TenantStats tenant={tenant} />
       <ZGrid>
         <div className={zSpan(8)}>
-          <ConnectionCard tenant={tenant} />
+          <ConnectionCard tenant={tenant} className='h-full' />
         </div>
         <div className={zSpan(4)}>
           <F0Card tenant={tenant} />

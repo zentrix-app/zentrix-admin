@@ -11,6 +11,7 @@
 - Bản ghi DNS và chứng chỉ do Cloudflare tạo ở lần deploy đầu (`custom_domain`). Không tạo tay: tên miền đã có bản ghi khác thì deploy lỗi.
 - Worker chỉ mở qua tên miền trên, `workers.dev` và preview URL đã tắt.
 - Không có Cloudflare Access ở trước: lớp bảo vệ duy nhất là đăng nhập của admin.
+- HSTS đặt trong `next.config.ts` (1 năm), nhưng cài đặt HSTS của zone `zentrix.cash` trên Cloudflare ghi đè nó. Kiểm tra bằng `curl -sI https://admin.zentrix.cash/login`: còn `max-age=0` là đang bị ghi đè, sửa ở SSL/TLS → Edge Certificates → HSTS.
 
 ## Ai đăng nhập được
 

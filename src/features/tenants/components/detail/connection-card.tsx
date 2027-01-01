@@ -29,9 +29,9 @@ function buildTiles(t: TenantDto): ConnectionTileData[] {
   ];
 }
 
-export function ConnectionCard({ tenant }: { tenant: TenantDto }) {
+export function ConnectionCard({ tenant, className }: { tenant: TenantDto; className?: string }) {
   return (
-    <ZCard aria-label='Kết nối' className='h-full'>
+    <ZCard aria-label='Kết nối' className={className}>
       <ZCardHeader title='Kết nối với sàn' />
       <ZCardBody>
         <div className='grid grid-cols-1 gap-3 min-[761px]:grid-cols-2'>

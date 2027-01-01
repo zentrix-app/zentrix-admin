@@ -3,13 +3,13 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { LoadError } from '@/components/zentrix/load-error';
 import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { ZPager } from '@/components/zentrix/z-pager';
-import { PanelError } from '@/features/tenants/components/detail/panel-error';
 import { TenantsLoadNote } from '@/features/tenants/components/shared/tenants-load-note';
 import { useScopedPage } from '@/features/tenants/hooks/use-scoped-page';
 import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
-import { apiErrorMessage } from '@/lib/api-error';
+import { hasFailed } from '@/lib/query-group';
 import { useAuditLog } from '../api/queries';
 import type { AuditFilters } from '../api/types';
 import { useCurrentAdmin } from '../hooks/use-current-admin';
@@ -57,14 +57,9 @@ export function AuditView() {
           }
         />
         <AuditFiltersBar value={filters} onChange={changeFilters} canPickAdmin={isSuperAdmin} />
-        {log.isError ? (
+        {hasFailed(log) ? (
           <ZCardBody>
-            <PanelError
-              title='Không tải được nhật ký'
-              detail={apiErrorMessage(log.error, 'Có lỗi khi tải dữ liệu')}
-              onRetry={() => void log.refetch()}
-              retrying={log.isFetching}
-            />
+            <LoadError title='Không tải được nhật ký' query={log} />
           </ZCardBody>
         ) : (
           <>

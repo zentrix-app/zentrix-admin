@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { KpiTableSkeleton } from '@/components/layout/page-skeletons';
 import { ZButton, ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
 import { useTenants } from '@/features/tenants/api/queries';
 import type { TenantDto } from '@/features/tenants/api/types';
@@ -44,6 +45,7 @@ export function BillingView({ initialStatus }: { initialStatus?: InvoiceStatusFi
   return (
     <PageContainer
       isLoading={billing.isLoading || tenantsQuery.isLoading}
+      customSkeleton={<KpiTableSkeleton />}
       pageEyebrow={`Nền tảng · số liệu đến ${formatReportDay(asOf)}`}
       pageTitle='Hoá đơn & doanh thu'
       pageHeaderAction={

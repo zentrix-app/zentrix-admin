@@ -2,6 +2,7 @@
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { KpiTableSkeleton } from '@/components/layout/page-skeletons';
 import { ZButton, ZCard, ZCardBody, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { ZSelect } from '@/components/zentrix/z-select';
 import { CardHeading } from '@/features/plans/components/card-heading';
@@ -59,6 +60,7 @@ export function UsageView() {
   return (
     <PageContainer
       isLoading={data.isLoading}
+      customSkeleton={<KpiTableSkeleton />}
       pageEyebrow={`${data.scopeLabel} · tháng ${monthLabel(data.month).slice(1)}`}
       pageTitle='Mức sử dụng'
       pageHeaderAction={

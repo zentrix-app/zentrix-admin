@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import PageContainer, { PageShellSkeleton } from '@/components/layout/page-container';
+import PageContainer from '@/components/layout/page-container';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { ZKpiTabs } from '@/components/zentrix/primitives';
 import { useAnalyticsDataset } from '@/features/analytics/api/queries';
@@ -19,6 +19,7 @@ import { DetailPanel } from './detail-panel';
 import { FilterChips } from './filter-chips';
 import { OperationsSection } from './operations-section';
 import { OverviewHeader } from './overview-header';
+import { OverviewSkeleton } from './overview-skeleton';
 import { TrendCard } from './trend-card';
 
 const sameTarget = (a: PanelTarget | null, b: PanelTarget) => a?.dim === b.dim && a.id === b.id;
@@ -98,6 +99,6 @@ export function OverviewView() {
       </PageContainer>
     );
   }
-  if (!data) return <PageShellSkeleton hasEyebrow={false} hasActions={false} />;
+  if (!data) return <OverviewSkeleton />;
   return <OverviewContent ds={data} />;
 }
