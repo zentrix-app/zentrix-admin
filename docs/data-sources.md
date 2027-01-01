@@ -36,6 +36,8 @@ Ngày hiển thị (ngày vào cây, lệnh gần nhất, khoảng thời gian b
 
 Trang Vault đọc trực tiếp từ chain, theo `VAULT_RPC_URL` và `VAULT_ADDRESS` (bắt buộc, không có giá trị mặc định); tên mạng suy từ chain id. Trước khi đọc, route `/api/vault` hỏi backend-go (`/auth/admin/me`) để xác thực phiên và vai trò admin, vì cookie hết hạn hay bị giả cũng không qua được bước kiểm chữ ký của backend.
 
+Nút "Góp ý" gọi `POST /api/feedback`, route này tạo issue trong repo private `GITHUB_FEEDBACK_REPO`. Issue chỉ có nội dung người dùng nhập, đường dẫn trang, loại và vị trí phần tử đã chọn, trình duyệt, tên miền, ID và vai trò admin; không có chữ trên màn hình vì đó có thể là tên thành viên hay số tiền. Phiên và vai trò được hỏi lại backend-go như trang Vault.
+
 ## Quyền
 
 Mỗi trang, mục và nút hỏi `can(...)` trong `src/features/team/capabilities.ts`. Danh sách này chỉ để ẩn những gì backend sẽ từ chối; backend vẫn kiểm tra quyền ở từng lệnh gọi. Tài khoản của sàn (vai trò TENANT) chỉ xem dữ liệu sàn mình và không mở được ví, kết nối, xác minh danh tính hay hỗ trợ.

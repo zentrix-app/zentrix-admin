@@ -1,13 +1,13 @@
-import { AdminRole } from '@/features/team/api/types';
-import { normalizeRole } from '@/features/team/utils/access';
 import { AUTH_BACKEND_BASE } from '@/lib/auth/backend';
 import { SIM_ACCESS_TOKEN, SIM_LOGIN_ENABLED } from '@/lib/auth/constants';
 import { isEnded } from '@/lib/auth/ended-sessions';
 import { isUsableAccessToken } from '@/lib/auth/jwt';
+import { AdminRole } from '../api/types';
+import { normalizeRole } from '../utils/access';
 
 const PROBE_TIMEOUT_MS = 5_000;
 
-// The vault route never reaches the backend otherwise, so the cookie alone proves nothing.
+// For routes that never reach the backend otherwise, where the cookie alone proves nothing.
 // backend-go verifies the signature and reads the current role; undefined means no live session.
 export async function adminRoleOf(token: string | undefined): Promise<AdminRole | undefined> {
   if (!token) return undefined;

@@ -15,6 +15,7 @@ interface FormDialogProps {
   title: string;
   description: React.ReactNode;
   submitLabel: string;
+  pendingLabel?: string;
   pending: boolean;
   onSubmit: () => void;
   onClose: () => void;
@@ -24,6 +25,7 @@ interface FormDialogProps {
 // Small form in a dialog; mount it only while open, so every opening starts from fresh values
 export function FormDialog(props: FormDialogProps) {
   const { title, description, submitLabel, pending, onSubmit, onClose, children } = props;
+  const { pendingLabel = 'Đang lưu…' } = props;
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -43,7 +45,7 @@ export function FormDialog(props: FormDialogProps) {
               Để sau
             </ZButton>
             <ZButton type='submit' variant='primary' disabled={pending}>
-              {pending ? 'Đang lưu…' : submitLabel}
+              {pending ? pendingLabel : submitLabel}
             </ZButton>
           </DialogFooter>
         </form>
