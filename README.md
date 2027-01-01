@@ -104,7 +104,7 @@ Session cookies are `Secure` in production, so any address other than `localhost
 
 ## Staging deployment
 
-GitHub Actions deploys successful pushes to `dev` when `STAGING_ADMIN_ORIGIN` is configured. The admin is exposed through a dedicated Cloudflare Tunnel protected by Cloudflare Access. The deployment checks health and attempts to restore the previous image if the new one fails. See the [staging setup and operations runbook](docs/deploy-staging.md).
+GitHub Actions deploys successful pushes to `dev` when `STAGING_ADMIN_ORIGIN` is configured. The admin is exposed through a dedicated Cloudflare Tunnel, behind a gate that asks for its own username and password before the admin login. The deployment checks health and attempts to restore the previous image if the new one fails. See the [staging setup and operations runbook](docs/deploy-staging.md).
 
 ## Canonical docs
 
