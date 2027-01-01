@@ -1,23 +1,13 @@
 'use client';
 
+import { KpiTableSkeleton } from '@/components/layout/page-skeletons';
+import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { useTenants } from '../../api/queries';
-import { apiErrorMessage } from '@/lib/api-error';
-import { PanelError } from '../detail/panel-error';
-import { PanelLoading } from '../detail/panel-loading';
 import { TenantsOverview } from './tenants-overview';
 
 export function TenantsView() {
-  const { data, error, isPending, isFetching, refetch } = useTenants();
-  if (isPending) return <PanelLoading label='Đang tải danh sách sàn' />;
-  if (error) {
-    return (
-      <PanelError
-        title='Không tải được danh sách sàn'
-        detail={apiErrorMessage(error, 'Có lỗi khi tải dữ liệu')}
-        onRetry={() => refetch()}
-        retrying={isFetching}
-      />
-    );
-  }
-  return <TenantsOverview tenants={data} />;
+  const query = useTenants();
+  if (query.data) return <TenantsOverview tenants={query.data} />;
+  if (query.error) return <LoadErrorCard title='Không tải được danh sách sàn' query={query} />;
+  return <KpiTableSkeleton />;
 }
