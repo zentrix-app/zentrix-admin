@@ -46,7 +46,7 @@
         // Production still pays on testnet: the vault of zentrix-contract/deployments/bsc-testnet.json
         "VAULT_RPC_URL": "https://bsc-testnet-rpc.publicnode.com",
         "VAULT_ADDRESS": "0xfc546ec4eae38c3d8e37a3cfecab495990c60989",
-        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
+        "VAULT_ACCOUNTS": "Deployer (admin)=0x5DEF3cBBCDf13723CfcbE04757Ddc35414F88A8e,Relayer payout-svc=0xA1F6Cf74E94b94F797c7648A8C913CB448049bA6,Relayer broker-sim=0xc666d7f8EA6180223c08D7A83dE99A5772b08733,Pauser watchdog=0xd7838F163e7b3F2eb671a9BE55ce918090E526F5"
       }
     }
   }
