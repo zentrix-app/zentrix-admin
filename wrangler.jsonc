@@ -17,9 +17,19 @@
       "preview_urls": false,
       "routes": [{ "pattern": "staging-admin.zentrix.cash", "custom_domain": true }],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zentrix-admin-staging" }],
+      // namespace_id must stay unique within the Cloudflare account; zentrix-frontend has 2601 and 2602
+      "ratelimits": [
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          "namespace_id": "2603",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
       "observability": { "enabled": true },
       "vars": {
         "ADMIN_APP_ORIGIN": "https://staging-admin.zentrix.cash",
+        // Private on purpose. The feedback button shows once the GITHUB_FEEDBACK_TOKEN secret is set, see docs/deploy.md
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-feedback",
         // Cloudflare overwrites this header on every request
         "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
         "BACKEND_API_URL": "https://staging-api.zentrix.cash",
@@ -36,9 +46,17 @@
       "preview_urls": false,
       "routes": [{ "pattern": "admin.zentrix.cash", "custom_domain": true }],
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zentrix-admin-production" }],
+      "ratelimits": [
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          "namespace_id": "2604",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
       "observability": { "enabled": true },
       "vars": {
         "ADMIN_APP_ORIGIN": "https://admin.zentrix.cash",
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-feedback",
         "TRUSTED_CLIENT_IP_HEADER": "cf-connecting-ip",
         "BACKEND_API_URL": "https://api.zentrix.cash",
         // Shared with broker-sim: the tunnel must send /api/v1/brokers to broker-svc, see docs/deploy.md
