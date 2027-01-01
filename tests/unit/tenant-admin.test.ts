@@ -5,18 +5,16 @@ import {
   isSsoComplete,
   missingParts,
   ssoChanges,
-  toCreateBody,
+  ssoCheckResultOf,
+  SsoCheckResult,
   toTenantConnection
 } from '@/features/tenants/api/connection';
 import {
   dataEditSchemaFor,
   infoSchema,
   isSecureUrl,
-  ssoCreateSchema,
   ssoEditSchemaFor
-} from '@/features/tenants/components/wizard/wizard-schemas';
-
-const NO_SSO = { issuer: '', clientId: '', clientSecret: '' };
+} from '@/features/tenants/components/form/schemas';
 
 const connection = toTenantConnection({
   sso: { issuer: 'https://id.test', client_id: 'zentrix', has_secret: true },
@@ -27,33 +25,6 @@ const connection = toTenantConnection({
 });
 
 describe('tenant create', () => {
-  it('leaves SSO out when the step was skipped', () => {
-    expect(toCreateBody({ name: ' Sàn C ', code: 'san-c' }, NO_SSO)).toEqual({
-      code: 'san-c',
-      name: 'Sàn C'
-    });
-  });
-
-  it('needs issuer and client id together, the secret is optional', () => {
-    expect(ssoCreateSchema.safeParse(NO_SSO).success).toBe(true);
-    expect(ssoCreateSchema.safeParse({ ...NO_SSO, issuer: 'https://id.test' }).success).toBe(false);
-    expect(
-      ssoCreateSchema.safeParse({ issuer: 'https://id.test', clientId: 'a', clientSecret: 'b' })
-        .success
-    ).toBe(true);
-    const publicClient = { issuer: 'https://id.test', clientId: 'a', clientSecret: ' ' };
-    expect(ssoCreateSchema.safeParse(publicClient).success).toBe(true);
-    expect(toCreateBody({ name: 'C', code: 'san-c' }, publicClient)).toEqual({
-      code: 'san-c',
-      name: 'C',
-      sso_issuer: 'https://id.test',
-      sso_client_id: 'a'
-    });
-    expect(
-      ssoCreateSchema.safeParse({ ...publicClient, issuer: 'https://id.test?x=1' }).success
-    ).toBe(false);
-  });
-
   it('checks the code like the backend and keeps the "new" route free', () => {
     const ok = (code: string) => infoSchema.safeParse({ name: 'Sàn C', code }).success;
     expect([ok('san-c'), ok('1a')]).toEqual([true, true]);
@@ -86,6 +57,7 @@ describe('tenant connection edit', () => {
     expect(schema.safeParse(sso).success).toBe(true);
     expect(schema.safeParse(moved).success).toBe(false);
     expect(schema.safeParse({ ...moved, noSecret: true }).success).toBe(true);
+    expect(schema.safeParse({ ...sso, issuer: 'https://id.test?x=1' }).success).toBe(false);
     expect(ssoChanges(connection, { ...moved, clientSecret: 's' })).toEqual({
       sso_issuer: 'https://new.test',
       sso_client_secret: 's'
@@ -150,5 +122,12 @@ describe('tenant connection edit', () => {
       Array(3).fill(false)
     );
     expect(isSecureUrl('http://localhost:9000')).toBe(true);
+  });
+});
+
+describe('SSO check', () => {
+  it('never reads an outcome it does not know as a success', () => {
+    expect(ssoCheckResultOf('OK')).toBe(SsoCheckResult.OK);
+    expect(ssoCheckResultOf('SOMETHING_NEW')).toBe(SsoCheckResult.CLIENT_UNVERIFIED);
   });
 });

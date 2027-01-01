@@ -8,6 +8,7 @@ import {
   SettleBanner,
   SettleDialogShell
 } from '@/features/withdrawals/components/settle-dialog-shell';
+import { apiErrorMessage } from '@/lib/api-error';
 import { useRotateWebhookSecret } from '../../api/admin-queries';
 import { ConnectionPart, missingParts, type TenantConnectionDto } from '../../api/connection';
 import { MissingPartsNote } from './missing-parts-note';
@@ -34,10 +35,10 @@ export function WebhookSecretDialog({
   const generate = async () => {
     try {
       const { webhook_secret } = await rotate.mutateAsync();
-      if (!webhook_secret) throw new Error('Máy chủ không trả về khóa, hãy tạo lại');
-      setSecret(webhook_secret);
+      if (webhook_secret) setSecret(webhook_secret);
+      else toast.error('Máy chủ không trả về khóa, hãy tạo lại');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Không tạo được khóa');
+      toast.error(apiErrorMessage(err, 'Không tạo được khóa'));
     }
   };
 

@@ -2,7 +2,7 @@ import { Icons } from '@/components/icons';
 import { SettleBanner } from '@/features/withdrawals/components/settle-dialog-shell';
 import { CONNECTION_DELAY_NOTE } from '../../constants';
 import { CopyField } from '../shared/copy-field';
-import { LABEL_CLASS } from '../wizard/field-styles';
+import { LABEL_CLASS } from '../form/field-styles';
 
 export function WebhookSecretReveal({ secret }: { secret: string }) {
   return (

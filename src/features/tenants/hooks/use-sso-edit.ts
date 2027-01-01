@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useStore } from '@tanstack/react-form';
 import { toast } from 'sonner';
 import { revalidateLogic, useAppForm } from '@/components/ui/tanstack-form';
+import { apiErrorMessage } from '@/lib/api-error';
 import { isConflict } from '@/lib/services/base.service';
 import { useLatestConnection, useUpdateTenant } from '../api/admin-queries';
 import {
@@ -11,14 +12,17 @@ import {
   type TenantConnectionDto
 } from '../api/connection';
 import { changedFields, rebaseSso, SSO_FIELDS, ssoFormValues } from '../api/edit-baseline';
-import { ssoEditSchemaFor } from '../components/wizard/wizard-schemas';
+import { ssoEditSchemaFor } from '../components/form/schemas';
 import { useEditConflict } from './use-edit-conflict';
 
-export function useSsoEdit(tenantId: string, server: TenantConnectionDto) {
+export function useSsoEdit(
+  tenantId: string,
+  server: TenantConnectionDto,
+  onSaved: (saved: TenantConnectionDto) => void
+) {
   // What the admin saw when editing began; changes are measured against this, not live data
   const [opened, setOpened] = React.useState(server);
-  // Issuer the backend refused, with its message
-  const [refused, setRefused] = React.useState<{ issuer: string; message: string } | null>(null);
+  const [refusedIssuer, setRefusedIssuer] = React.useState<string | null>(null);
   const update = useUpdateTenant(tenantId);
   const latest = useLatestConnection(tenantId);
   const form = useAppForm({
@@ -32,13 +36,15 @@ export function useSsoEdit(tenantId: string, server: TenantConnectionDto) {
         if (changedFields(opened, await latest.fetch(), SSO_FIELDS).length > 0) return;
         await update.mutateAsync(changes);
         toast.success('Đã lưu cấu hình SSO');
-        load(latest.cached() ?? opened);
+        const saved = latest.cached() ?? opened;
+        load(saved);
+        onSaved(saved);
       } catch (err) {
         if (isConflict(err) && changes.sso_issuer !== undefined) {
-          setRefused({ issuer: value.issuer, message: err.message });
+          setRefusedIssuer(value.issuer);
           return;
         }
-        toast.error(err instanceof Error ? err.message : 'Không lưu được cấu hình SSO');
+        toast.error(apiErrorMessage(err, 'Không lưu được cấu hình SSO'));
       }
     }
   });
@@ -68,7 +74,7 @@ export function useSsoEdit(tenantId: string, server: TenantConnectionDto) {
   return {
     form,
     opened,
-    refusedMessage: refused?.issuer === values.issuer ? refused.message : undefined,
+    issuerRefused: refusedIssuer === values.issuer,
     needsSecret: secretRequired(opened, values),
     noSecret: values.noSecret,
     changed,

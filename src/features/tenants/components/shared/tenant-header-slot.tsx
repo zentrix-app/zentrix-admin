@@ -6,7 +6,7 @@ import { PageHeaderSlot } from '@/components/layout/header-slot';
 
 export type HeaderCrumb = Crumb;
 
-// Shell header with tenant-aware crumbs (name instead of code, wizard step)
+// Shell header with tenant-aware crumbs (name instead of code)
 export function TenantHeaderSlot({ crumbs }: { crumbs: HeaderCrumb[] }) {
   return (
     <PageHeaderSlot>

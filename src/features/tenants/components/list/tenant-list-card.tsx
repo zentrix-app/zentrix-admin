@@ -17,7 +17,7 @@ enum TenantFilter {
 const FILTER_META: Record<TenantFilter, { label: string; status: TenantStatus | null }> = {
   [TenantFilter.ALL]: { label: 'Tất cả', status: null },
   [TenantFilter.ACTIVE]: { label: 'Hoạt động', status: TenantStatus.ACTIVE },
-  [TenantFilter.SETUP]: { label: 'Thiếu cấu hình', status: TenantStatus.SETUP },
+  [TenantFilter.SETUP]: { label: 'Đang cài đặt', status: TenantStatus.SETUP },
   [TenantFilter.PAUSED]: { label: 'Tạm ngưng', status: TenantStatus.PAUSED }
 };
 

@@ -4,11 +4,11 @@ import { notFound } from 'next/navigation';
 import { LoadErrorCard } from '@/components/zentrix/load-error';
 import { ZNote } from '@/components/zentrix/primitives';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
-import { StatementStatus } from '../../api/types';
+import { StatementStatus, TenantStatus } from '../../api/types';
 import { useTenant, useTenantStatements } from '../../api/queries';
 import { TenantTab } from '../../routes';
 import { TAB_CAPABILITY } from '../../tab-access';
-import { SetupNotice } from './setup-notice';
+import { SetupChecklist } from '../setup/setup-checklist';
 import { TenantDetailSkeleton } from './tenant-detail-skeleton';
 import { TenantHead } from './tenant-header';
 import { TenantTabPanel } from './tenant-tab-panel';
@@ -26,6 +26,8 @@ export function TenantDetailView({ code, tab }: { code: string; tab: TenantTab }
   if (!tenant) {
     if (query.isPending) return <TenantDetailSkeleton />;
     if (query.error) return <LoadErrorCard title='Không tải được sàn' query={query} />;
+    // A tenant created a moment ago may only be in the list being read now
+    if (query.isFetching) return <TenantDetailSkeleton />;
     notFound();
   }
 
@@ -36,7 +38,9 @@ export function TenantDetailView({ code, tab }: { code: string; tab: TenantTab }
     <>
       <TenantHead tenant={tenant} />
       <TenantTabs code={tenant.code} active={tab} tabs={tabs} statementAlerts={alerts} />
-      {tenant.setupGaps.length > 0 && <SetupNotice tenant={tenant} />}
+      {(tenant.status === TenantStatus.SETUP || tenant.setupGaps.length > 0) && (
+        <SetupChecklist tenant={tenant} full={tab === TenantTab.OVERVIEW} />
+      )}
       {tabs.includes(tab) && (
         <TenantTabPanel tab={tab} tenant={tenant} statements={rows} statementsQuery={statements} />
       )}

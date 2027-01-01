@@ -1,5 +1,4 @@
 import type {
-  CreateTenantBody,
   TenantConnectionRaw,
   TenantSsoBody,
   UpdateConnectionBody
@@ -9,6 +8,10 @@ export interface TenantConnectionDto {
   issuer: string;
   clientId: string;
   hasSsoSecret: boolean;
+  // Callbacks the broker registers for Zentrix
+  redirectUris: string[];
+  // Active tenants on the same callback, which blocks activation; only a super admin gets them
+  sharedWith: string[];
   webhookPath: string;
   hasWebhookSecret: boolean;
   statementUrl: string;
@@ -42,6 +45,8 @@ export const toTenantConnection = (raw: TenantConnectionRaw): TenantConnectionDt
   issuer: raw.sso.issuer ?? '',
   clientId: raw.sso.client_id ?? '',
   hasSsoSecret: raw.sso.has_secret,
+  redirectUris: raw.sso.redirect_uris ?? [],
+  sharedWith: raw.sso.redirect_shared_with ?? [],
   webhookPath: raw.webhook.url_path,
   hasWebhookSecret: raw.webhook.has_secret,
   statementUrl: raw.statement.url ?? '',
@@ -106,22 +111,6 @@ export function dataChanges(
 
 export const hasChanges = (body: object): boolean => Object.keys(body).length > 0;
 
-// SSO fields are left out when the wizard step was skipped
-export function toCreateBody(
-  info: { name: string; code: string },
-  sso: SsoFormValues
-): CreateTenantBody {
-  const base = { code: info.code, name: info.name.trim() };
-  const secret = sso.clientSecret.trim();
-  if (!sso.issuer.trim()) return base;
-  return {
-    ...base,
-    sso_issuer: sso.issuer.trim(),
-    sso_client_id: sso.clientId.trim(),
-    ...(secret && { sso_client_secret: secret })
-  };
-}
-
 // Parts broker-svc needs before data flows from the broker
 export enum ConnectionPart {
   WEBHOOK_SECRET = 'WEBHOOK_SECRET',
@@ -146,3 +135,18 @@ export function missingParts(
     ...(hasToken ? [] : [ConnectionPart.STATEMENT_TOKEN])
   ];
 }
+
+// Outcome of testing the saved SSO settings against the broker
+export enum SsoCheckResult {
+  OK = 'OK',
+  UNREACHABLE = 'UNREACHABLE',
+  BAD_DISCOVERY = 'BAD_DISCOVERY',
+  CLIENT_REJECTED = 'CLIENT_REJECTED',
+  CLIENT_UNVERIFIED = 'CLIENT_UNVERIFIED'
+}
+
+const SSO_CHECK_RESULTS = new Set<string>(Object.values(SsoCheckResult));
+
+// An outcome this admin does not know yet never reads as a success
+export const ssoCheckResultOf = (result: string): SsoCheckResult =>
+  SSO_CHECK_RESULTS.has(result) ? (result as SsoCheckResult) : SsoCheckResult.CLIENT_UNVERIFIED;
