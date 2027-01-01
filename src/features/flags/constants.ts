@@ -33,6 +33,13 @@ const FLAG_IMPACT = new Map<string, FlagImpact>([
       on: 'Hệ thống bắt đầu tự tạo lệnh rút tiền thật cho người dùng đã bật tự động rút, trừ các sàn đang tắt riêng.',
       off: 'Hệ thống ngừng tự tạo lệnh rút. Người dùng vẫn rút tay được.'
     }
+  ],
+  [
+    'kyc_required',
+    {
+      on: 'Chặn rút tiền ngay với mọi thành viên chưa được duyệt hồ sơ xác minh, cả rút tay lẫn tự động, trừ các sàn đang tắt riêng. Lệnh đang chờ duyệt của họ cũng không duyệt được cho tới khi hồ sơ được duyệt.',
+      off: 'Thành viên rút được tiền mà không cần xác minh danh tính, ở mọi sàn.'
+    }
   ]
 ]);
 
