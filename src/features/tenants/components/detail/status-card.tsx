@@ -5,22 +5,22 @@ import { LoadError } from '@/components/zentrix/load-error';
 import { ZButton, ZCard, ZCardBody, ZCardHeader } from '@/components/zentrix/primitives';
 import { hasFailed } from '@/lib/query-group';
 import { useTenantConnection } from '../../api/admin-queries';
-import { isSsoComplete } from '../../api/connection';
 import type { TenantDto } from '../../api/types';
+import { activationBlock } from '../../utils/setup-steps';
 import { TenantStatusPill } from '../shared/tenant-status';
 import { TenantStatusDialog } from './tenant-status-dialog';
 
 const ACTIVE_NOTE = 'Thành viên của sàn đăng nhập được qua SSO.';
 const PAUSED_NOTE =
   'Không ai của sàn này đăng nhập được, webhook và sao kê cũng dừng. Kích hoạt khi SSO đã đủ.';
-const SSO_MISSING_NOTE = 'Chưa kích hoạt được: cần đủ Issuer URL và Client ID ở mục Kết nối.';
 
 export function StatusCard({ tenant }: { tenant: TenantDto }) {
   const [open, setOpen] = React.useState(false);
   const query = useTenantConnection(tenant.id, !tenant.isActive);
   const { data: connection } = query;
-  const blocked = !tenant.isActive && !isSsoComplete(connection);
-  const pausedNote = connection && blocked ? SSO_MISSING_NOTE : PAUSED_NOTE;
+  const block = connection && activationBlock(connection);
+  const blocked = !tenant.isActive && (!connection || !!block);
+  const pausedNote = block ? `Chưa kích hoạt được. ${block}` : PAUSED_NOTE;
   return (
     <ZCard aria-label='Trạng thái sàn'>
       <ZCardHeader title='Trạng thái sàn' action={<TenantStatusPill status={tenant.status} />} />

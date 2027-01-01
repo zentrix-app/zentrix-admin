@@ -52,11 +52,26 @@ Trang sao kê gọi `broker-svc` của `zentrix-broker` qua `BROKER_SERVICE_URL`
 | ---------------------------- | ------------------ | ------------------------------------------- |
 | `broker-origin.zentrix.cash` | `^/api/v1/brokers` | `broker-svc`, cổng `8084` (staging: `8085`) |
 
+`BROKER_PUBLIC_URL` là địa chỉ sàn gọi vào `broker-svc`, dùng để hiện URL webhook ở trang sàn. Đổi tên miền thì đổi cả hai biến.
+
 Kiểm tra: lệnh dưới phải trả `401`. Còn `404` là chưa tới `broker-svc`; khi đó trang sao kê báo lỗi, các trang khác vẫn chạy.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://broker-origin.zentrix.cash/api/v1/brokers/x/submissions
 ```
+
+### 3. Nút góp ý
+
+Nút "Góp ý" tạo issue trong repo private `zentrix-app/zentrix-feedback`. Nút chỉ hiện khi Worker có token:
+
+1. Tạo fine-grained token trên GitHub: owner `zentrix-app`, chỉ chọn repo `zentrix-feedback`, quyền **Issues: Read and write**.
+2. Đặt token cho từng môi trường, không cần deploy lại:
+
+   ```bash
+   pnpm exec wrangler secret put GITHUB_FEEDBACK_TOKEN --env production
+   ```
+
+Gửi không được thì xem phản hồi của `/api/feedback`: `GitHub trả về 401` là token hết hạn, `404` là token không có quyền vào repo; tạo token mới rồi đặt lại. Tắt nút: `wrangler secret delete GITHUB_FEEDBACK_TOKEN --env production`. Không đổi sang repo public, vì người gửi có thể gõ tên thành viên hoặc số tiền.
 
 ## Vận hành
 

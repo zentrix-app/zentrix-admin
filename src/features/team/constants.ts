@@ -61,6 +61,7 @@ export const CAPABILITY_ROWS: { label: string; capability: Capability }[] = [
   { label: 'Xem vault chi trả', capability: Capability.VIEW_VAULT },
   { label: 'Xem cờ tính năng', capability: Capability.VIEW_FLAGS },
   { label: 'Xem nhật ký thao tác', capability: Capability.VIEW_AUDIT },
+  { label: 'Gửi góp ý cho đội kỹ thuật', capability: Capability.SEND_FEEDBACK },
   { label: 'Tải sao kê lên và áp dụng ngay', capability: Capability.UPLOAD_STATEMENT },
   { label: 'Duyệt sao kê sàn gửi', capability: Capability.REVIEW_SUBMISSION },
   { label: 'Tạo kỳ đối soát, ghi tiền sàn trả', capability: Capability.MANAGE_SETTLEMENT },

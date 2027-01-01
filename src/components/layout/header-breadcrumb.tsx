@@ -45,7 +45,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
             {c.href && !last ? (
               <Link
                 href={c.href}
-                className='text-z-muted hover:text-z-fg truncate pointer-coarse:py-3'
+                className='text-z-muted hover:text-z-fg shrink-0 pointer-coarse:py-3'
               >
                 {c.label}
               </Link>

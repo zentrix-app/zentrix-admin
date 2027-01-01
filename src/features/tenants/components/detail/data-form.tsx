@@ -4,8 +4,9 @@ import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primi
 import type { TenantConnectionDto } from '../../api/connection';
 import { secretHint } from '../../constants';
 import { useDataEdit } from '../../hooks/use-data-edit';
-import { FIELD_GRID_CLASS } from '../wizard/field-styles';
-import { WizardSwitchRow, WizardTextField } from '../wizard/wizard-fields';
+import { ConnectionSection } from '../../routes';
+import { FIELD_GRID_CLASS } from '../form/field-styles';
+import { TenantSwitchRow, TenantTextField } from '../form/fields';
 import { EditConflictNotice } from './edit-conflict-notice';
 import { FormActions } from './form-actions';
 import { PartialSaveDialog } from './partial-save-dialog';
@@ -37,7 +38,7 @@ export function DataForm({ tenantId, connection, canEdit }: DataFormProps) {
   } = useDataEdit(tenantId, connection);
 
   return (
-    <ZCard aria-label='Sao kê hằng ngày'>
+    <ZCard id={ConnectionSection.STATEMENT} aria-label='Sao kê hằng ngày' className='scroll-mt-20'>
       <ZCardHeader
         title='Sao kê hằng ngày'
         subtitle='Zentrix kéo sao kê từ địa chỉ này để đối chiếu và bù lệnh thiếu'
@@ -62,7 +63,7 @@ export function DataForm({ tenantId, connection, canEdit }: DataFormProps) {
               <div className={FIELD_GRID_CLASS}>
                 <form.AppField name='statementUrl'>
                   {() => (
-                    <WizardTextField
+                    <TenantTextField
                       label={opened.statementUrl ? 'Địa chỉ sao kê mới' : 'Địa chỉ sao kê'}
                       mono
                       placeholder='https://api.san.example/statements'
@@ -77,7 +78,7 @@ export function DataForm({ tenantId, connection, canEdit }: DataFormProps) {
                 </form.AppField>
                 <form.AppField name='statementToken'>
                   {() => (
-                    <WizardTextField
+                    <TenantTextField
                       label='Token truy cập sao kê'
                       mono
                       type='password'
@@ -96,17 +97,17 @@ export function DataForm({ tenantId, connection, canEdit }: DataFormProps) {
               {needsToken && (
                 <form.AppField name='noToken'>
                   {() => (
-                    <WizardSwitchRow label='Chưa có token cho máy chủ mới, tạm ngừng tự kéo sao kê' />
+                    <TenantSwitchRow label='Chưa có token cho máy chủ mới, tạm ngừng tự kéo sao kê' />
                   )}
                 </form.AppField>
               )}
               {opened.statementUrl && (
                 <form.AppField name='removeUrl'>
-                  {() => <WizardSwitchRow label='Xóa địa chỉ sao kê và token đang lưu' />}
+                  {() => <TenantSwitchRow label='Xóa địa chỉ sao kê và token đang lưu' />}
                 </form.AppField>
               )}
               <form.AppField name='enabled'>
-                {() => <WizardSwitchRow label='Bật kết nối dữ liệu với sàn (webhook và sao kê)' />}
+                {() => <TenantSwitchRow label='Bật kết nối dữ liệu với sàn (webhook và sao kê)' />}
               </form.AppField>
             </fieldset>
             {canEdit && (

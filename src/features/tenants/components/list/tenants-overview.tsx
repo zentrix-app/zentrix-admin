@@ -24,7 +24,7 @@ function buildStats(tenants: TenantDto[]): KpiStripItem[] {
     { key: 'active', label: 'Đang hoạt động', value: count(TenantStatus.ACTIVE) },
     {
       key: 'setup',
-      label: 'Thiếu cấu hình',
+      label: 'Đang cài đặt',
       value: count(TenantStatus.SETUP),
       tone: KpiTone.INFO
     },

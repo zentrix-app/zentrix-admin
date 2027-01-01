@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ZButton, ZPill, ZTd, ZTenantMark } from '@/components/zentrix/primitives';
+import { ZButton, ZPill, ZTd, ZTenantMark, zTextCol } from '@/components/zentrix/primitives';
 import { PLAN_TIER_TONE } from '@/features/plans/constants';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { tenantDetailHref } from '@/features/tenants/routes';
@@ -34,8 +34,11 @@ export function TenantPlanRow(props: TenantPlanRowProps) {
   const status = sub && SUBSCRIPTION_STATUS_META[sub.status];
   return (
     <tr>
-      <ZTd>
-        <Link href={tenantDetailHref(tenant.code)} className='text-z-fg flex items-center gap-3'>
+      <ZTd className={zTextCol}>
+        <Link
+          href={tenantDetailHref(tenant.code)}
+          className='text-z-fg flex items-center gap-3 pointer-coarse:min-h-11'
+        >
           <ZTenantMark initial={tenant.initial} tone={tenant.markTone} />
           <span>
             <span className='block text-[13px] font-semibold'>{tenant.name}</span>

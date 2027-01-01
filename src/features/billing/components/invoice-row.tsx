@@ -42,7 +42,7 @@ function InvoiceActionsMenu({
         <button
           type='button'
           aria-label={`Thao tác cho ${invoice.number}`}
-          className='text-z-muted hover:bg-z-hover hover:text-z-fg inline-flex size-8 cursor-pointer items-center justify-center rounded-[10px]'
+          className='text-z-muted hover:bg-z-hover hover:text-z-fg inline-flex size-8 cursor-pointer items-center justify-center rounded-[10px] pointer-coarse:size-11'
         >
           <Icons.moreHorizontal className='size-4' />
         </button>

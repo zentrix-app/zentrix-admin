@@ -130,7 +130,15 @@ function render(
 
 const EMPTY_WORDING =
   /Chưa có (sàn|đại lý|sao kê|lệnh|thao tác|cờ|hoá đơn|gói|thành viên|doanh thu|số liệu)|Không có (việc|lệnh|sàn|hoá đơn|dữ liệu)|Không tìm thấy (thành viên|đại lý)|đều đã có chủ|\b0 (sàn|thành viên|gói|lệnh|tài khoản)/;
-const tenant = { id: 't1', code: 'sim', name: 'Sim', status: TenantStatus.PAUSED } as TenantDto;
+const tenant = {
+  id: 't1',
+  code: 'sim',
+  name: 'Sim',
+  status: TenantStatus.PAUSED,
+  f1Count: 0,
+  f2Count: 0,
+  unlinkedCount: 0
+} as TenantDto;
 const flag = { key: 'k', name: 'K', enabled: true, offTenantIds: [] } as never;
 const noop = () => {};
 
@@ -258,6 +266,8 @@ describe('a failed background refresh', () => {
     issuer: 'https://login.san.example',
     clientId: 'zentrix',
     hasSsoSecret: true,
+    redirectUris: [],
+    sharedWith: [],
     webhookPath: '/webhooks/sim',
     hasWebhookSecret: true,
     statementUrl: 'https://api.san.example/statements',

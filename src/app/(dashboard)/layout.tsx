@@ -5,6 +5,8 @@ import Header from '@/components/layout/header';
 import { HeaderSlotProvider } from '@/components/layout/header-slot';
 import { MobileTabBar } from '@/components/layout/mobile-nav';
 import { StaleDataNote } from '@/components/layout/stale-data-note';
+import { FeedbackButton } from '@/features/feedback/components/feedback-button';
+import { readGithubConfig } from '@/features/feedback/server/github';
 import { RouteGate } from '@/features/team/components/route-gate';
 import { TenantScopeProvider } from '@/features/tenants/tenant-scope';
 
@@ -23,6 +25,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <StaleDataNote />
                 <RouteGate>{children}</RouteGate>
               </div>
+              {readGithubConfig() && <FeedbackButton />}
             </div>
             <MobileTabBar />
           </div>

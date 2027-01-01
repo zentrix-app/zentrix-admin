@@ -54,7 +54,7 @@ export function AgentDetail({
           type='button'
           onClick={actions.onClose}
           aria-label='Đóng'
-          className='text-z-muted hover:bg-z-hover hover:text-z-fg inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent'
+          className='text-z-muted hover:bg-z-hover hover:text-z-fg inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent pointer-coarse:size-11'
         >
           <Icons.close size={16} />
         </button>

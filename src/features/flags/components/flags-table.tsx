@@ -1,7 +1,7 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import { ZHealth, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
+import { ZHealth, ZTable, ZTd, ZTh, zText, zTextCol } from '@/components/zentrix/primitives';
 import { HealthLevel } from '@/features/tenants/api/types';
 import { formatReportDay } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ export function FlagsTable({ flags, onOpen }: FlagsTableProps) {
     <ZTable>
       <thead>
         <tr>
-          <ZTh>Tính năng</ZTh>
+          <ZTh className={zTextCol}>Tính năng</ZTh>
           <ZTh>Toàn hệ thống</ZTh>
           <ZTh align='right'>Tắt riêng</ZTh>
           <ZTh>Đổi lần cuối</ZTh>

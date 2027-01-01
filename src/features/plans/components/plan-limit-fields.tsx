@@ -23,7 +23,7 @@ export const PlanLimitFields = withForm({
                 const unlimited = field.state.value === null;
                 return (
                   <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,160px)_auto] items-start gap-3 max-[520px]:grid-cols-[minmax(0,1fr)_auto]'>
-                    <label htmlFor={inputId} className='pt-2 text-[13px]'>
+                    <label htmlFor={inputId} className='pt-2 text-[13px] pointer-coarse:pt-3'>
                       {USAGE_METRIC_LABEL[metric]}
                     </label>
                     <div className='max-[520px]:order-last max-[520px]:col-span-2'>
@@ -39,17 +39,18 @@ export const PlanLimitFields = withForm({
                         error={firstError(field.state.meta.errors)}
                       />
                     </div>
-                    <div className='flex items-center gap-2 pt-2'>
+                    <label
+                      htmlFor={unlimitedId}
+                      className='flex items-center gap-2 pt-2 pointer-coarse:min-h-11 pointer-coarse:pt-0'
+                    >
                       <Checkbox
                         id={unlimitedId}
                         className={CHECKBOX_CLASS}
                         checked={unlimited}
                         onCheckedChange={(checked) => field.handleChange(checked ? null : NaN)}
                       />
-                      <label htmlFor={unlimitedId} className='text-z-text2 text-[12px]'>
-                        {UNLIMITED_LABEL}
-                      </label>
-                    </div>
+                      <span className='text-z-text2 text-[12px]'>{UNLIMITED_LABEL}</span>
+                    </label>
                   </div>
                 );
               }}

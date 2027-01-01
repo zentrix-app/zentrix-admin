@@ -100,7 +100,7 @@ export function MemberDetailSheet({ member, tenantName, onClose }: MemberDetailS
               <ZKv label='Vào cây' value={formatDate(member.joinedAt)} />
             </div>
             {member.trades > 0 && (
-              <ZButton asChild size='sm' className='self-start'>
+              <ZButton asChild size='sm' className='shrink-0 self-start'>
                 <Link href={tradesHref(member.email ?? member.name)}>
                   <Icons.trendingUp /> Xem lệnh giao dịch
                 </Link>

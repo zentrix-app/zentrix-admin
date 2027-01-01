@@ -7,6 +7,7 @@ import {
   ZTenantMark,
   ZTh,
   zText,
+  zTextCol,
   zTouchText
 } from '@/components/zentrix/primitives';
 import { METRIC_ORDER, PLAN_TIER_TONE } from '@/features/plans/constants';
@@ -46,7 +47,7 @@ function UsageRow({
         <button
           type='button'
           onClick={() => onSelect(row.code)}
-          className='text-z-fg flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left'
+          className='text-z-fg flex cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left pointer-coarse:min-h-11'
         >
           <ZTenantMark initial={row.tenant?.initial ?? '?'} tone={row.tenant?.markTone} />
           <span>
@@ -95,7 +96,7 @@ export function UsageTable({ rows, onSelect, sortBy }: UsageTableProps) {
     <ZTable>
       <thead>
         <tr>
-          <ZTh>Sàn</ZTh>
+          <ZTh className={zTextCol}>Sàn</ZTh>
           <ZTh>Gói</ZTh>
           {METRIC_ORDER.map((metric) => (
             <ZTh

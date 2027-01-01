@@ -2,7 +2,14 @@ import { BaseService } from './base.service';
 
 // Raw GET /auth/admin/tenants/:id/connection; secrets are only reported as present or not
 export interface TenantConnectionRaw {
-  sso: { issuer: string | null; client_id: string | null; has_secret: boolean };
+  sso: {
+    issuer: string | null;
+    client_id: string | null;
+    has_secret: boolean;
+    // Absent on a backend older than the setup checklist
+    redirect_uris?: string[];
+    redirect_shared_with?: string[];
+  };
   webhook: { url_path: string; has_secret: boolean };
   statement: { url: string | null; has_token: boolean };
   enabled: boolean;
@@ -15,7 +22,7 @@ export interface TenantSsoBody {
   sso_client_secret?: string;
 }
 
-export interface CreateTenantBody extends TenantSsoBody {
+export interface CreateTenantBody {
   code: string;
   name: string;
 }
@@ -46,6 +53,11 @@ export class TenantAdminService extends BaseService {
 
   update(id: string, body: UpdateTenantBody): Promise<unknown> {
     return this.patch(tenantPath(id), body);
+  }
+
+  // Tests the saved SSO settings against the broker; nobody is signed in
+  checkSso(id: string): Promise<{ result: string }> {
+    return this.post(`${tenantPath(id)}/sso/check`);
   }
 
   connection(id: string): Promise<TenantConnectionRaw> {

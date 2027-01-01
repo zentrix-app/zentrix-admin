@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useStore } from '@tanstack/react-form';
 import { toast } from 'sonner';
 import { revalidateLogic, useAppForm } from '@/components/ui/tanstack-form';
+import { apiErrorMessage } from '@/lib/api-error';
 import { useLatestConnection, useUpdateConnection } from '../api/admin-queries';
 import {
   dataChanges,
@@ -12,7 +13,7 @@ import {
   type TenantConnectionDto
 } from '../api/connection';
 import { changedFields, DATA_FIELDS, dataFormValues, rebaseData } from '../api/edit-baseline';
-import { dataEditSchemaFor } from '../components/wizard/wizard-schemas';
+import { dataEditSchemaFor } from '../components/form/schemas';
 import { CONNECTION_DELAY_NOTE } from '../constants';
 import { useEditConflict } from './use-edit-conflict';
 
@@ -40,7 +41,7 @@ export function useDataEdit(tenantId: string, server: TenantConnectionDto) {
       load(latest.cached() ?? opened);
       setPending(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Không lưu được kết nối dữ liệu');
+      toast.error(apiErrorMessage(err, 'Không lưu được kết nối dữ liệu'));
     } finally {
       setSaving(false);
     }

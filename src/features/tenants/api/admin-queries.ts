@@ -5,7 +5,7 @@ import {
   type UpdateConnectionBody,
   type UpdateTenantBody
 } from '@/lib/services/tenant-admin.service';
-import { toTenantConnection, type TenantConnectionDto } from './connection';
+import { ssoCheckResultOf, toTenantConnection, type TenantConnectionDto } from './connection';
 import { tenantKeys } from './queries';
 
 // Secrets pass through these mutations, so nothing stays in the mutation cache
@@ -45,6 +45,12 @@ export const useCreateTenant = () =>
 
 export const useUpdateTenant = (tenantId: string) =>
   useTenantMutation((body: UpdateTenantBody) => tenantAdminService.update(tenantId, body));
+
+export const useCheckSso = (tenantId: string) =>
+  useMutation({
+    ...NO_CACHE,
+    mutationFn: async () => ssoCheckResultOf((await tenantAdminService.checkSso(tenantId)).result)
+  });
 
 export const useUpdateConnection = (tenantId: string) =>
   useTenantMutation((body: UpdateConnectionBody) =>

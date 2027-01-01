@@ -1,5 +1,5 @@
-import { TenantWizard } from '@/features/tenants/components/wizard/tenant-wizard';
+import { CreateTenantView } from '@/features/tenants/components/create/create-tenant-view';
 
 export default function NewTenantPage() {
-  return <TenantWizard />;
+  return <CreateTenantView />;
 }

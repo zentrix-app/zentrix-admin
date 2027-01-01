@@ -19,6 +19,18 @@
 15. **Prefer `enum` over plain union types** - Always prioritize TypeScript `enum` instead of plain string/type unions for fixed domain models, statuses, event types, roles, and categories (e.g., `enum TradeStatus`, `enum PayoutStatus`, `enum UserTier`).
 16. **Pull requests** - Before opening or editing a PR, read and follow `.agents/skills/create-pr/SKILL.md`.
 
+## Mobile
+
+Operators settle withdrawals, KYC and support from a phone. Every new or changed screen must work at 390×844 and must not scroll sideways from 320px up.
+
+1. **Breakpoints** - Phone is under 760px: `max-[760px]:` and `useIsMobile`. Under 900px the bottom tab bar replaces the sidebar. Under 1180px two-column screens stack, and details open in a sheet: `useIsStacked`.
+2. **Touch targets** - At least 44px on touch screens, through `pointer-coarse:` so the desktop stays as it is. Text-sized links and buttons add `zTouchText`; it does nothing inside a `truncate` or `overflow-hidden` parent, which clips the hit area.
+3. **Inputs** - `globals.css` already gives fields 16px text on touch screens. Do not override it.
+4. **Tables** - Lists people act on use `<ZTable cards>` with a `slot` on every `ZTd`, and a `label` for figures without a header. Lookup tables scroll sideways with a fixed first column; give a column of running text `zTextCol`.
+5. **List and detail** - `useDetailParam` keeps the selected row in the URL, `ZDetailPane` wraps the detail card, `ZDetailActions` wraps its buttons.
+6. **Header** - Wrap page filters in `HeaderTools`. A custom header always includes `HeaderActions`, or the page loses its bell.
+7. **Long data** - Check with a broker name of 40 characters and amounts over 1,000,000. Shorten the name, never the figure or the word that says what the figure is.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

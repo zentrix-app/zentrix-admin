@@ -12,8 +12,8 @@ import { useUpdateTenant } from '../../api/admin-queries';
 import { useLatestTenant } from '../../api/queries';
 import type { TenantDto } from '../../api/types';
 import { useEditConflict } from '../../hooks/use-edit-conflict';
-import { WizardTextField } from '../wizard/wizard-fields';
-import { nameSchema } from '../wizard/wizard-schemas';
+import { TenantTextField } from '../form/fields';
+import { nameSchema } from '../form/schemas';
 import { EditConflictNotice } from './edit-conflict-notice';
 import { FormActions } from './form-actions';
 
@@ -112,7 +112,7 @@ export function TenantFieldForm({ tenant, field }: TenantFieldFormProps) {
             )}
             <form.AppField name={field} validators={{ onSubmit: meta.schema }}>
               {() => (
-                <WizardTextField
+                <TenantTextField
                   label={meta.label}
                   hint={meta.hint}
                   placeholder={meta.placeholder}

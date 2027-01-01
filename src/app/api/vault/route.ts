@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { readVaultSnapshot } from '@/features/vault/server/snapshot';
 import { Capability, roleCan } from '@/features/team/capabilities';
-import { adminRoleOf } from '@/features/vault/server/session';
+import { adminRoleOf } from '@/features/team/server/session';
 import { ADMIN_ACCESS_COOKIE } from '@/lib/auth/constants';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
 
