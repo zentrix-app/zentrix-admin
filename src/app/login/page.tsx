@@ -1,8 +1,15 @@
 import { Icons } from '@/components/icons';
 import { ZPill } from '@/components/zentrix/primitives';
+import { fetchLoginMethod } from '@/lib/auth/login-method';
+import { LoginMethod } from '@/lib/services/team.types';
+import { CodeLoginForm } from './_components/code-login-form';
 import { LoginForm } from './_components/login-form';
 
-export default function AdminLoginPage() {
+// The answer belongs to the running backend, not to the build
+export const dynamic = 'force-dynamic';
+
+export default async function AdminLoginPage() {
+  const method = await fetchLoginMethod();
   return (
     <div className='bg-z-bg text-z-fg flex min-h-screen items-center justify-center px-4 py-6 text-sm max-[520px]:items-start max-[520px]:pt-10'>
       <div className='flex w-full max-w-[460px] flex-col items-center gap-5'>
@@ -22,7 +29,13 @@ export default function AdminLoginPage() {
               Dành cho đội vận hành Zentrix và sàn đối tác đã được cấp tài khoản.
             </p>
           </div>
-          <LoginForm />
+          {method === LoginMethod.EMAIL_CODE && <CodeLoginForm />}
+          {method === LoginMethod.PASSWORD && <LoginForm />}
+          {!method && (
+            <p role='alert' className='text-z-down-text m-0 text-[12px]'>
+              Máy chủ xác thực chưa trả lời. Hãy tải lại trang sau ít phút.
+            </p>
+          )}
         </main>
       </div>
     </div>

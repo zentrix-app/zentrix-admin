@@ -46,6 +46,7 @@ interface TeamMembersCardProps {
 
 export function TeamMembersCard({ members, onEdit, onCredentials }: TeamMembersCardProps) {
   const { admin } = useCurrentAdmin();
+  const emailLogin = !!admin?.emailLogin;
   const update = useUpdateAdmin();
   const resetCredentials = useResetCredentials();
   const [resetting, setResetting] = React.useState(false);
@@ -85,7 +86,11 @@ export function TeamMembersCard({ members, onEdit, onCredentials }: TeamMembersC
     <ZCard aria-label='Tài khoản quản trị'>
       <SectionHeading
         title='Tài khoản quản trị'
-        subtitle='Mọi tài khoản đều phải nhập mã xác thực 2 lớp khi đăng nhập'
+        subtitle={
+          emailLogin
+            ? 'Đăng nhập bằng mã gửi về email. Danh sách email được đặt trên máy chủ.'
+            : 'Mọi tài khoản đều phải nhập mã xác thực 2 lớp khi đăng nhập'
+        }
       />
       <ZTable wrapperClassName='mt-3 pb-2'>
         <thead>
@@ -104,6 +109,7 @@ export function TeamMembersCard({ members, onEdit, onCredentials }: TeamMembersC
               key={m.id}
               member={m}
               isSelf={m.id === admin?.id}
+              emailLogin={emailLogin}
               onAction={(action) => handleAction(action, m)}
             />
           ))}

@@ -157,7 +157,7 @@ DASHBOARD 01: SUPER ADMIN
 ### 01.4 Hệ thống & Thương mại SaaS (System & SaaS)
 
 - **Quản trị Đội ngũ & Phân quyền RBAC:**
-  - Đăng nhập riêng (Email + Password Bcrypt + bắt buộc 2FA TOTP).
+  - Đăng nhập riêng bằng mã gửi về email, chỉ cho danh sách email đặt trên backend (`ADMIN_LOGIN_EMAILS`). Backend không đặt danh sách thì dùng Email + Password Bcrypt + bắt buộc 2FA TOTP.
   - Phân quyền 2 cấp: `SUPER_ADMIN` (toàn quyền) và `OPERATOR` (giám sát trong phạm vi sàn).
   - Phân định phạm vi quản trị (Tenant Scope) cho từng nhân sự vận hành.
 - **Nhật ký kiểm toán bất biến (Audit Trail):**

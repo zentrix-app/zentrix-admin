@@ -1,5 +1,5 @@
 import { enumLookup } from '@/lib/enum-lookup';
-import type { CurrentAdminRaw } from '@/lib/services/team.types';
+import { LoginMethod, type CurrentAdminRaw } from '@/lib/services/team.types';
 import { AdminRole, type CurrentAdmin } from '../api/types';
 
 const ROLES = enumLookup(AdminRole);
@@ -13,7 +13,8 @@ export const mapCurrentAdmin = (raw: CurrentAdminRaw): CurrentAdmin => ({
   name: raw.name ?? '',
   role: normalizeRole(raw.role),
   allTenants: raw.all_tenants,
-  tenantIds: raw.tenant_ids ?? []
+  tenantIds: raw.tenant_ids ?? [],
+  emailLogin: raw.login_method === LoginMethod.EMAIL_CODE
 });
 
 export const isSuperAdminRole = (admin?: CurrentAdmin): boolean =>

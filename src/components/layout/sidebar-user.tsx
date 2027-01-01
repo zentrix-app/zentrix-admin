@@ -35,15 +35,17 @@ export function SidebarUser() {
       </div>
       {/* Phones have no room for it in the header */}
       <ThemeToggle className='border-0 bg-transparent min-[760px]:hidden' />
-      <button
-        type='button'
-        onClick={() => setPasswordOpen(true)}
-        aria-label='Đổi mật khẩu'
-        title='Đổi mật khẩu'
-        className={cn(ACTION_CLASS, 'hover:bg-z-hover hover:text-z-fg')}
-      >
-        <Icons.lock className='size-4' />
-      </button>
+      {admin && !admin.emailLogin && (
+        <button
+          type='button'
+          onClick={() => setPasswordOpen(true)}
+          aria-label='Đổi mật khẩu'
+          title='Đổi mật khẩu'
+          className={cn(ACTION_CLASS, 'hover:bg-z-hover hover:text-z-fg')}
+        >
+          <Icons.lock className='size-4' />
+        </button>
+      )}
       <button
         type='button'
         onClick={() => logout()}

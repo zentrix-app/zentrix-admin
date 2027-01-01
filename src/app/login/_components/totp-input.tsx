@@ -7,10 +7,11 @@ export const TOTP_LENGTH = 6;
 
 // Separate digit boxes styled like the canvas .field
 const SLOT_CLASS =
-  'bg-z-sunken dark:bg-z-sunken border-z-line2 num h-11 w-11 flex-1 rounded-xl border text-lg font-semibold text-z-fg shadow-none first:rounded-xl first:border last:rounded-xl data-[active=true]:border-z-primary data-[active=true]:ring-z-primary-line aria-invalid:border-z-down max-[520px]:h-10';
+  'bg-z-sunken dark:bg-z-sunken border-z-line2 num h-11 w-11 min-w-0 flex-1 rounded-xl border text-lg font-semibold text-z-fg shadow-none first:rounded-xl first:border last:rounded-xl data-[active=true]:border-z-primary data-[active=true]:ring-z-primary-line aria-invalid:border-z-down max-[520px]:h-10';
 
 interface TotpInputProps {
   id: string;
+  length?: number;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -18,11 +19,19 @@ interface TotpInputProps {
   describedBy?: string;
 }
 
-export function TotpInput({ id, value, onChange, onBlur, invalid, describedBy }: TotpInputProps) {
+export function TotpInput({
+  id,
+  length = TOTP_LENGTH,
+  value,
+  onChange,
+  onBlur,
+  invalid,
+  describedBy
+}: TotpInputProps) {
   return (
     <InputOTP
       id={id}
-      maxLength={TOTP_LENGTH}
+      maxLength={length}
       pattern={REGEXP_ONLY_DIGITS}
       autoComplete='one-time-code'
       value={value}
@@ -33,7 +42,7 @@ export function TotpInput({ id, value, onChange, onBlur, invalid, describedBy }:
       containerClassName='justify-between'
     >
       <InputOTPGroup className='w-full justify-between gap-2 max-[520px]:gap-1.5'>
-        {Array.from({ length: TOTP_LENGTH }, (_, i) => (
+        {Array.from({ length }, (_, i) => (
           <InputOTPSlot key={i} index={i} className={SLOT_CLASS} aria-invalid={invalid} />
         ))}
       </InputOTPGroup>
