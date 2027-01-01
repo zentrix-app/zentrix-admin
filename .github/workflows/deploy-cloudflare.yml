@@ -1,0 +1,73 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches:
+      - dev
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.agents/**'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-cloudflare-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy to Cloudflare
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: staging
+      url: https://staging-admin.zentrix.cash
+    permissions:
+      contents: read
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Deploy with OpenNext
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm run deploy:staging
+
+      # The login page is public; everything behind it must ask for a session
+      - name: Smoke check
+        env:
+          ORIGIN: https://staging-admin.zentrix.cash
+        run: |
+          check() {
+            for _ in 1 2 3 4 5 6; do
+              status="$(curl -sS -A 'zentrix-deploy-smoke/1.0' -o /dev/null -w '%{http_code}' --max-time 15 "$ORIGIN$1")" || true
+              echo "$1 returned $status, expected $2"
+              [ "$status" = "$2" ] && return 0
+              sleep 10
+            done
+            echo "::error::$1 returned $status instead of $2"
+            return 1
+          }
+          check /login 200
+          check / 307
+          check /api/auth/me 401

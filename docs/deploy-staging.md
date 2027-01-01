@@ -1,5 +1,7 @@
 # Deploy staging
 
+> Không còn dùng. Staging chạy trên Cloudflare Workers, xem mục "Staging deployment" trong `README.md`. Tài liệu này mô tả cách chạy cũ trên VPS.
+
 Mỗi lần merge vào `dev` và CI đạt, GitHub Actions build image rồi chạy trên VPS staging. Trang quản trị duyệt được lệnh rút tiền nên **chỉ vào được qua Cloudflare Access**:
 
 - Container không mở cổng nào trên VPS. Đường vào duy nhất là một Cloudflare Tunnel riêng.
