@@ -4,12 +4,12 @@ import { RoleSplit } from '@/components/zentrix/role-split';
 import type { ExplorerChain } from '@/features/payout/components/tx-hash-link';
 import { formatDecimal } from '@/lib/decimal';
 import { sharesTotal } from '@/lib/role-shares';
-import { formatReportDay, formatReportTime } from '@/lib/report-day';
+import { formatReportTime } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
-import { SettlementSource, SettlementStatus, type SettlementDto } from '../api/types';
+import { SettlementStatus, type SettlementDto } from '../api/types';
 import { MONEY_UNIT, SETTLEMENT_SOURCE_LABEL, settlementMeta } from '../constants';
 import { isPositive, surplusOf } from '../lib/money';
-import { periodEnd } from '../lib/period';
+import { endsMidDay, periodEnd } from '../lib/period';
 import { releaseNote } from '../lib/release-note';
 import { SettlementActions } from './settlement-actions';
 import { SettlementFee } from './settlement-fee';
@@ -55,7 +55,7 @@ export function SettlementDetail(props: SettlementDetailProps) {
         <div className='min-w-0'>
           <h2 className='m-0 text-[15px] font-semibold'>Kỳ đến {end}</h2>
           <div className='text-z-muted text-[11px]'>
-            {tenantName} · tạo {formatReportDay(s.createdAt)}
+            {tenantName} · tạo {formatReportTime(s.createdAt)}
           </div>
         </div>
         <ZPill tone={meta.tone}>{meta.label}</ZPill>
@@ -70,7 +70,7 @@ export function SettlementDetail(props: SettlementDetailProps) {
         </div>
         <div className='text-[12px]'>
           <ZKv label='Cách tạo' value={SETTLEMENT_SOURCE_LABEL[s.source]} />
-          {s.source === SettlementSource.REALTIME && (
+          {endsMidDay(s) && (
             <ZKv label='Chốt lúc (giờ Việt Nam)' value={formatReportTime(s.cutoff)} />
           )}
           <ZKv label='Tổng phải trả' value={formatDecimal(s.expectedUsd)} />
@@ -82,7 +82,7 @@ export function SettlementDetail(props: SettlementDetailProps) {
           {surplus && <ZKv label='Trả dư, trừ vào kỳ sau' value={formatDecimal(surplus)} />}
           <ZKv label='Lệnh' value={s.tradeCount} />
           <ZKv label='Thu hồi' value={s.clawbackCount} />
-          {s.releasedAt && <ZKv label='Giải ngân ngày' value={formatReportDay(s.releasedAt)} />}
+          {s.releasedAt && <ZKv label='Giải ngân lúc' value={formatReportTime(s.releasedAt)} />}
         </div>
         <Shares settlement={s} />
         {s.note && <p className='text-z-text2 m-0 text-[12px] break-words'>Ghi chú: {s.note}</p>}

@@ -56,7 +56,7 @@ export interface SettlementDto {
   tenantCode: string;
   // Last UTC day covered, YYYY-MM-DD
   lastDay: string;
-  // Exclusive end; a moment inside lastDay for a REALTIME settlement
+  // Exclusive end; a moment inside lastDay unless it closed a whole day
   cutoff: string;
   source: SettlementSource;
   status: SettlementStatus;

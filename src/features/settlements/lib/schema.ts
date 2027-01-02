@@ -18,10 +18,11 @@ const note = z.string().trim().max(NOTE_MAX, `Tối đa ${NOTE_MAX} ký tự`);
 
 export const createSettlementSchema = z.object({
   tenantId: z.string().min(1, 'Chọn sàn'),
+  // Empty settles until now
   cutoffDay: z
     .string()
-    .refine(isDay, 'Chọn ngày')
-    .refine((v) => v <= utcYesterday(), 'Ngày cuối kỳ phải trước hôm nay (UTC)'),
+    .refine((v) => !v || isDay(v), 'Ngày không hợp lệ')
+    .refine((v) => v <= utcYesterday(), 'Chọn ngày trước hôm nay (UTC), hoặc để trống'),
   note
 });
 

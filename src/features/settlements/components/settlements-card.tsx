@@ -59,7 +59,7 @@ export function SettlementsCard(props: SettlementsCardProps) {
       <ZTable cards wrapperClassName='mt-3' aria-busy={stale || undefined}>
         <thead>
           <tr>
-            <ZTh>Đến hết ngày</ZTh>
+            <ZTh>Tính đến</ZTh>
             <ZTh>Sàn</ZTh>
             <ZTh align='right'>Phải trả</ZTh>
             <ZTh align='right'>Đã trả</ZTh>
