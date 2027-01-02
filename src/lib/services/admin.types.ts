@@ -166,6 +166,9 @@ export interface AdminTradeRaw {
 export interface AdminPayoutRaw {
   // Only set while the payout is QUEUED
   queue_reason?: string | null;
+  // Missing from an older backend
+  chain_id?: number | null;
+  send_error?: string | null;
   next_attempt_at?: string | null;
   status: string;
   tx_hash: string;

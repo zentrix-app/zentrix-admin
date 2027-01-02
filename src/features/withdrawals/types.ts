@@ -15,6 +15,8 @@ export enum ChainState {
   NOT_SENT = 'not_sent',
   // payout-svc holds it unsigned until the vault can pay
   QUEUED = 'queued',
+  // Signed, but the node did not accept it
+  REFUSED = 'refused',
   PENDING = 'pending',
   NOT_FOUND = 'not_found',
   CONFIRMED = 'confirmed',
@@ -52,6 +54,9 @@ export interface WithdrawalChain {
   // Why the payout waits, and when it is tried again; only while QUEUED
   queueReason?: string;
   nextAttemptAt?: Date;
+  // Chain the tx was signed for; unknown for old rows
+  chainId?: number;
+  sendError?: string;
 }
 
 export interface WithdrawalTenantView {

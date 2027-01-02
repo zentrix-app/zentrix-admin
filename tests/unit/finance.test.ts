@@ -28,6 +28,9 @@ import { submissionService } from '@/features/statements/api/submission-service'
 import { FilePicker } from '@/features/statements/components/file-picker';
 import { parseStatementFile } from '@/features/statements/lib/statement-file';
 import { toWithdrawalView } from '@/features/withdrawals/api/mapper';
+import { ExplorerChain } from '@/features/payout/components/tx-hash-link';
+import { explorerOf } from '@/features/settlements/lib/chain';
+import { sendErrorLabel } from '@/features/withdrawals/constants';
 import { ChainState } from '@/features/withdrawals/types';
 import type { AdminWithdrawalRaw } from '@/lib/services/admin.types';
 import { financeReadApi } from '@/lib/services/finance.service';
@@ -355,4 +358,37 @@ it('shows a queued payout only while the withdrawal still waits', () => {
   expect(chain.state).toBe(ChainState.QUEUED);
   expect(chain.queueReason).toBe('VAULT_FUNDS');
   expect(toWithdrawalView(raw('FAILED'), new Map()).chain.state).toBe(ChainState.FAILED);
+});
+
+it('says when the node refused a transfer, and links to the chain it was signed for', () => {
+  const view = (status: string, payout: object) =>
+    toWithdrawalView(
+      {
+        id: 'w1',
+        tenant_id: 't1',
+        tenant_code: 'acme',
+        tenant_user_id: 'u1',
+        user_name: 'An',
+        role: 'F0',
+        amount: '10',
+        fee: '0',
+        receive_amount: '10',
+        status,
+        tx_hash: '0xab',
+        requested_at: '2026-12-20T00:00:00Z',
+        payout: { status, tx_hash: '0xab', ...payout }
+      } as unknown as AdminWithdrawalRaw,
+      new Map()
+    ).chain;
+  const refused = view('BROADCAST', { chain_id: 97, send_error: 'NO_GAS' });
+  expect(refused.state).toBe(ChainState.REFUSED);
+  expect(sendErrorLabel(refused.sendError ?? '')).toContain('BNB');
+  expect(explorerOf(refused.chainId)).toBe(ExplorerChain.BSC_TESTNET);
+  // No answer is not a refusal, and another node may have taken it after all
+  expect(view('BROADCAST', { send_error: 'UNKNOWN' }).state).toBe(ChainState.PENDING);
+  expect(view('CONFIRMED', { send_error: 'UNKNOWN' }).state).toBe(ChainState.CONFIRMED);
+  // An older backend sends neither field: no guess about the chain, no link
+  const old = view('BROADCAST', {});
+  expect(old.state).toBe(ChainState.PENDING);
+  expect(explorerOf(old.chainId)).toBeUndefined();
 });

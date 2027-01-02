@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ExplorerChain } from '@/features/payout/components/tx-hash-link';
 import {
   SettlementSource,
   SettlementStatus,
@@ -32,10 +33,15 @@ const paid: SettlementDto = {
   ]
 };
 
-const detail = (settlement: SettlementDto, canManage = true) =>
+const detail = (settlement: SettlementDto, canManage = true, explorer?: ExplorerChain) =>
   renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <SettlementDetail settlement={settlement} tenantName='Acme' canManage={canManage} />
+      <SettlementDetail
+        settlement={settlement}
+        tenantName='Acme'
+        canManage={canManage}
+        explorer={explorer}
+      />
     </QueryClientProvider>
   );
 
@@ -61,9 +67,12 @@ describe('settlement approval', () => {
   it('offers no void for a payment read from the chain, only its transaction', () => {
     const hash = `0x${'ab'.repeat(32)}`;
     const chain = { ...paid.payments[0], id: 'p2', reference: hash.toUpperCase(), txHash: hash };
-    const html = detail({ ...paid, payments: [...paid.payments, chain] });
+    const withChain = { ...paid, payments: [...paid.payments, chain] };
+    const html = detail(withChain, true, ExplorerChain.BSC_TESTNET);
     expect(html.match(/aria-label="Huỷ khoản [^"]*"/g)).toEqual([`aria-label="${VOID}"`]);
-    expect(html).toContain(`/tx/${hash}`);
+    expect(html).toContain(`https://testnet.bscscan.com/tx/${hash}`);
+    // No link while the chain is unknown
+    expect(detail(withChain)).not.toContain('/tx/');
   });
 
   it('shows the moment a realtime settlement ends, not only its day', () => {

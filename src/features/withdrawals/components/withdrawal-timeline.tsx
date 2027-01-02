@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
+import { explorerOf } from '@/features/settlements/lib/chain';
 import { WithdrawalSource } from '@/features/wallet/api/types';
 import { cn } from '@/lib/utils';
-import { queueReasonLabel } from '../constants';
+import { queueReasonLabel, sendErrorLabel } from '../constants';
 import { formatDayTime, formatTime } from '../lib/format';
 import { ChainState, WithdrawalTab, type WithdrawalView } from '../types';
 
@@ -54,6 +55,11 @@ function chainStep(view: WithdrawalView): Step {
       tone: StepTone.WARN,
       title: 'Cần xem xét',
       detail: failureReason ?? (lastCheck || 'Watcher chưa xác nhận được tx')
+    },
+    [ChainState.REFUSED]: {
+      tone: StepTone.WARN,
+      title: 'Chờ hết hạn để hoàn tiền',
+      detail: lastCheck || 'Chờ watcher kiểm tra'
     },
     [ChainState.PENDING]: {
       tone: StepTone.INFO,
@@ -111,14 +117,17 @@ function queuedStep({ queueReason, nextAttemptAt }: WithdrawalView['chain']): St
 
 function sentStep(view: WithdrawalView): Step {
   if (view.chain.state === ChainState.QUEUED) return queuedStep(view.chain);
+  const refused = view.chain.state === ChainState.REFUSED;
+  const waiting = refused || view.chain.state === ChainState.PENDING;
   return view.txHash
     ? {
         key: 'sent',
-        tone: StepTone.DONE,
-        title: 'Gửi lên chain',
+        tone: refused ? StepTone.WARN : StepTone.DONE,
+        title: refused ? 'Gửi lên chain không thành công' : 'Gửi lên chain',
         detail: (
           <>
-            <TxHashLink hash={view.txHash} />
+            {waiting && view.chain.sendError && <div>{sendErrorLabel(view.chain.sendError)}</div>}
+            <TxHashLink hash={view.txHash} chain={explorerOf(view.chain.chainId)} />
             {view.broadcastAt && ` · ${formatTime(view.broadcastAt)}`}
           </>
         )
