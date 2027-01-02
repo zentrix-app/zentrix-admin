@@ -15,10 +15,10 @@ import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { useCloseMissing, useDetailParam } from '@/hooks/use-detail-param';
 import { useIsStacked } from '@/hooks/use-mobile';
 import { hasFailed } from '@/lib/query-group';
-import { formatReportDay } from '@/lib/report-day';
 import { useSettlements } from '../api/queries';
 import type { SettlementStatus } from '../api/types';
 import { PAGE_EYEBROW, SETTLEMENT_PARAM } from '../constants';
+import { periodEnd } from '../lib/period';
 import { CreateSettlementDialog } from './create-settlement-dialog';
 import { ReceivablesCard } from './receivables-card';
 import { SettlementDetail } from './settlement-detail';
@@ -88,7 +88,7 @@ export function SettlementsView() {
             <ZDetailPane
               open={!!picked}
               onClose={detail.close}
-              title={`Kỳ đến ${formatReportDay(active.lastDay)}`}
+              title={`Kỳ đến ${periodEnd(active)}`}
             >
               <SettlementDetail
                 key={active.id}

@@ -7,13 +7,14 @@ import { FormDialog } from '@/components/zentrix/form-dialog';
 import { ZTextField } from '@/components/zentrix/z-text-field';
 import { formatDecimal } from '@/lib/decimal';
 import { submitFresh } from '@/lib/form-submit';
-import { formatReportDay, reportDay } from '@/lib/report-day';
+import { reportDay } from '@/lib/report-day';
 import { useRecordSettlementPayment } from '../api/queries';
 import type { SettlementDto } from '../api/types';
 import { MONEY_UNIT } from '../constants';
 import { settlementErrorText } from '../lib/error-text';
 import { canRelease, paymentExcess } from '../lib/money';
 import { EXCESS_UNCONFIRMED, paymentSchema, paymentValues, toPaymentBody } from '../lib/schema';
+import { periodEnd } from '../lib/period';
 
 interface SettlementPaymentDialogProps {
   settlement: SettlementDto;
@@ -86,7 +87,7 @@ export function SettlementPaymentDialog(props: SettlementPaymentDialogProps) {
   return (
     <FormDialog
       title='Ghi khoản sàn trả'
-      description={`${tenantName}, kỳ đến ${formatReportDay(settlement.lastDay)} còn thiếu ${formatDecimal(settlement.outstandingUsd)} ${MONEY_UNIT}. Bước này chỉ ghi nhận tiền đã về, chưa chia cho ai. Khi trả đủ, kỳ chờ bạn duyệt rồi mới giải ngân.`}
+      description={`${tenantName}, kỳ đến ${periodEnd(settlement)} còn thiếu ${formatDecimal(settlement.outstandingUsd)} ${MONEY_UNIT}. Bước này chỉ ghi nhận tiền đã về, chưa chia cho ai. Khi trả đủ, kỳ chờ bạn duyệt rồi mới giải ngân.`}
       submitLabel='Ghi nhận'
       pending={record.isPending}
       onSubmit={() => void submitFresh(form)}

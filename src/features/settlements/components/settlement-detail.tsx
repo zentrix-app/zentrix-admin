@@ -2,11 +2,12 @@ import { ZDetailActions } from '@/components/zentrix/detail-pane';
 import { ZCard, ZCardBody, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
 import { RoleSplit } from '@/components/zentrix/role-split';
 import { formatDecimal } from '@/lib/decimal';
-import { formatReportDay } from '@/lib/report-day';
+import { formatReportTime } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 import { MONEY_UNIT, settlementMeta } from '../constants';
 import { isPositive, surplusOf } from '../lib/money';
+import { endsMidDay, periodEnd } from '../lib/period';
 import { releaseNote } from '../lib/release-note';
 import { SettlementActions } from './settlement-actions';
 import { SettlementPayments } from './settlement-payments';
@@ -41,15 +42,15 @@ interface SettlementDetailProps {
 
 export function SettlementDetail({ settlement: s, tenantName, canManage }: SettlementDetailProps) {
   const meta = settlementMeta(s);
-  const day = formatReportDay(s.lastDay);
+  const end = periodEnd(s);
   const surplus = surplusOf(s);
   return (
-    <ZCard span={4} aria-label={`Kỳ đến ${day}`} className='self-start'>
+    <ZCard span={4} aria-label={`Kỳ đến ${end}`} className='self-start'>
       <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[760px]:px-4 max-[760px]:pt-4'>
         <div className='min-w-0'>
-          <h2 className='m-0 text-[15px] font-semibold'>Kỳ đến {day}</h2>
+          <h2 className='m-0 text-[15px] font-semibold'>Kỳ đến {end}</h2>
           <div className='text-z-muted text-[11px]'>
-            {tenantName} · tạo {formatReportDay(s.createdAt)}
+            {tenantName} · tạo {formatReportTime(s.createdAt)}
           </div>
         </div>
         <ZPill tone={meta.tone}>{meta.label}</ZPill>
@@ -63,6 +64,9 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
           <div className='text-z-muted text-[11px]'>Sàn còn phải trả</div>
         </div>
         <div className='text-[12px]'>
+          {endsMidDay(s) && (
+            <ZKv label='Chốt lúc (giờ Việt Nam)' value={formatReportTime(s.cutoff)} />
+          )}
           <ZKv label='Tổng phải trả' value={formatDecimal(s.expectedUsd)} />
           <ZKv label='Đã trả' value={formatDecimal(s.paidUsd)} />
           {isPositive(s.carriedUsd) && (
@@ -71,7 +75,7 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
           {surplus && <ZKv label='Trả dư, trừ vào kỳ sau' value={formatDecimal(surplus)} />}
           <ZKv label='Lệnh' value={s.tradeCount} />
           <ZKv label='Thu hồi' value={s.clawbackCount} />
-          {s.releasedAt && <ZKv label='Giải ngân ngày' value={formatReportDay(s.releasedAt)} />}
+          {s.releasedAt && <ZKv label='Giải ngân lúc' value={formatReportTime(s.releasedAt)} />}
         </div>
         <Shares settlement={s} />
         {s.note && <p className='text-z-text2 m-0 text-[12px] break-words'>Ghi chú: {s.note}</p>}

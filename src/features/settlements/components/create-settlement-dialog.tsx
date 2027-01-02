@@ -23,13 +23,13 @@ interface CreateSettlementDialogProps {
   onClose: () => void;
 }
 
-// Groups everything a broker owes up to one UTC day into a settlement
+// Groups everything a broker owes until now, or up to one past UTC day, into a settlement
 export function CreateSettlementDialog(props: CreateSettlementDialogProps) {
   const { tenants, tenantId, onCreated, onClose } = props;
   const create = useCreateSettlement();
   const defaultValues: CreateSettlementValues = {
     tenantId: tenantId ?? tenants[0]?.id ?? '',
-    cutoffDay: utcYesterday(),
+    cutoffDay: '',
     note: ''
   };
   const form = useAppForm({
@@ -39,7 +39,7 @@ export function CreateSettlementDialog(props: CreateSettlementDialogProps) {
       try {
         const created = await create.mutateAsync({
           tenant_id: value.tenantId,
-          cutoff_date: value.cutoffDay,
+          cutoff_date: value.cutoffDay || undefined,
           note: value.note.trim() || undefined
         });
         toast.success(
@@ -56,7 +56,7 @@ export function CreateSettlementDialog(props: CreateSettlementDialogProps) {
   return (
     <FormDialog
       title='Tạo kỳ đối soát'
-      description='Gom mọi lệnh và khoản thu hồi chưa thuộc kỳ nào, đóng đến hết ngày đã chọn. Lệnh sàn báo trễ sẽ vào kỳ sau.'
+      description='Gom mọi lệnh và khoản thu hồi chưa thuộc kỳ nào, đã đóng đến lúc bạn bấm tạo. Lệnh đến sau sẽ vào kỳ sau, một ngày tạo được nhiều kỳ.'
       submitLabel='Tạo kỳ'
       pending={create.isPending}
       onSubmit={() => void submitFresh(form)}
@@ -83,8 +83,8 @@ export function CreateSettlementDialog(props: CreateSettlementDialogProps) {
           <ZTextField
             id='settlement-day'
             type='date'
-            label='Đến hết ngày (UTC)'
-            hint='Ngày UTC kết thúc lúc 07:00 sáng hôm sau giờ Việt Nam'
+            label='Chỉ tính đến hết ngày (không bắt buộc)'
+            hint='Để trống là tính đến ngay bây giờ. Ngày tính theo UTC, kết thúc lúc 07:00 sáng hôm sau giờ Việt Nam'
             max={utcYesterday()}
             value={field.state.value}
             onValueChange={field.handleChange}

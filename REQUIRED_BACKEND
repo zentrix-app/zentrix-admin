@@ -1,3 +1,3 @@
 # Oldest zentrix-backend-go commit this admin works with. The deploy waits until the backend runs it or a later one.
 # Raise it in the pull request that starts using a new backend API; .github/scripts/require_backend.sh reads it.
-56155d117493ea93662502c09fc7bf860f0ea9b0
+f4e3bdc0e211355785ef73a9c16257d500c08a41

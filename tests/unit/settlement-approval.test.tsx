@@ -10,6 +10,7 @@ const paid: SettlementDto = {
   tenantId: 't1',
   tenantCode: 'acme',
   lastDay: '2026-12-20',
+  cutoff: '2026-12-21T00:00:00Z',
   status: SettlementStatus.OPEN,
   expectedUsd: '100',
   shares: { f0: '20', f1: '30', f2: '50' },
