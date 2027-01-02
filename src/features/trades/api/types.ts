@@ -39,6 +39,8 @@ export interface TradeDto {
   rebateAmount: string;
   rebateCurrency: string;
   rebateUsd: string;
+  // Zentrix's part of rebateUsd, with its sign; absent for everybody but super admins
+  platformFeeUsd?: string;
   accountNumber: string;
   traderName?: string;
   traderRole?: MemberLevel;

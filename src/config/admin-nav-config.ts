@@ -55,6 +55,7 @@ export const ADMIN_ROUTES = {
   kyc: '/kyc',
   support: '/support',
   settlements: '/settlements',
+  platformWallet: '/platform-wallet',
   trades: '/trades',
   reconciliation: '/reconciliation',
   ingestFailures: '/ingest-failures',
@@ -164,6 +165,13 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         url: ADMIN_ROUTES.settlements,
         icon: 'coin',
         description: 'Tiền từng sàn còn phải trả, kỳ đối soát và giải ngân hoa hồng'
+      },
+      {
+        title: 'Ví Zentrix',
+        url: ADMIN_ROUTES.platformWallet,
+        icon: 'wallet',
+        description: 'Phí theo lot đã thu, đang chờ đối soát và các lần chuyển khỏi treasury',
+        capability: Capability.MANAGE_PLATFORM_FEE
       },
       {
         title: 'Lệnh giao dịch',

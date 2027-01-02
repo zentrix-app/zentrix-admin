@@ -1,15 +1,18 @@
 import { ZDetailActions } from '@/components/zentrix/detail-pane';
 import { ZCard, ZCardBody, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
 import { RoleSplit } from '@/components/zentrix/role-split';
+import type { ExplorerChain } from '@/features/payout/components/tx-hash-link';
 import { formatDecimal } from '@/lib/decimal';
+import { sharesTotal } from '@/lib/role-shares';
 import { formatReportTime } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
 import { SettlementStatus, type SettlementDto } from '../api/types';
-import { MONEY_UNIT, settlementMeta } from '../constants';
+import { MONEY_UNIT, SETTLEMENT_SOURCE_LABEL, settlementMeta } from '../constants';
 import { isPositive, surplusOf } from '../lib/money';
 import { endsMidDay, periodEnd } from '../lib/period';
 import { releaseNote } from '../lib/release-note';
 import { SettlementActions } from './settlement-actions';
+import { SettlementFee } from './settlement-fee';
 import { SettlementPayments } from './settlement-payments';
 
 // Who the broker's money goes to, and what reaches the members' wallets
@@ -19,7 +22,7 @@ function Shares({ settlement: s }: { settlement: SettlementDto }) {
   return (
     <section aria-label='Tiền của kỳ chia cho ai' className='text-[12px]'>
       <h3 className='m-0 mb-2 text-[13px] font-semibold'>
-        {formatDecimal(s.expectedUsd)} {MONEY_UNIT} chia cho ai
+        {formatDecimal(sharesTotal(s.shares))} {MONEY_UNIT} chia cho ai
       </h3>
       <RoleSplit shares={s.shares} />
       {/* The note already names the amount */}
@@ -38,9 +41,11 @@ interface SettlementDetailProps {
   settlement: SettlementDto;
   tenantName: string;
   canManage: boolean;
+  explorer?: ExplorerChain;
 }
 
-export function SettlementDetail({ settlement: s, tenantName, canManage }: SettlementDetailProps) {
+export function SettlementDetail(props: SettlementDetailProps) {
+  const { settlement: s, tenantName, canManage, explorer } = props;
   const meta = settlementMeta(s);
   const end = periodEnd(s);
   const surplus = surplusOf(s);
@@ -64,10 +69,12 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
           <div className='text-z-muted text-[11px]'>Sàn còn phải trả</div>
         </div>
         <div className='text-[12px]'>
+          <ZKv label='Cách tạo' value={SETTLEMENT_SOURCE_LABEL[s.source]} />
           {endsMidDay(s) && (
             <ZKv label='Chốt lúc (giờ Việt Nam)' value={formatReportTime(s.cutoff)} />
           )}
           <ZKv label='Tổng phải trả' value={formatDecimal(s.expectedUsd)} />
+          <SettlementFee settlement={s} />
           <ZKv label='Đã trả' value={formatDecimal(s.paidUsd)} />
           {isPositive(s.carriedUsd) && (
             <ZKv label='Trừ tiền dư kỳ trước' value={formatDecimal(s.carriedUsd)} />
@@ -79,7 +86,7 @@ export function SettlementDetail({ settlement: s, tenantName, canManage }: Settl
         </div>
         <Shares settlement={s} />
         {s.note && <p className='text-z-text2 m-0 text-[12px] break-words'>Ghi chú: {s.note}</p>}
-        <SettlementPayments settlement={s} canManage={canManage} />
+        <SettlementPayments settlement={s} canManage={canManage} explorer={explorer} />
         <ZDetailActions>
           {canManage && <SettlementActions settlement={s} tenantName={tenantName} />}
         </ZDetailActions>

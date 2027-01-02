@@ -1,5 +1,6 @@
 import { StatementSource } from '@/features/statements/types';
 import type { AdminStatementRaw, AdminTenantRaw } from '@/lib/services/admin.types';
+import { sumDecimal } from '@/lib/decimal';
 import { initialsOf, num, realEmail, toneOf } from '@/lib/identity';
 import { hoursSince, timeAgo } from '@/lib/relative-time';
 import { toRoleShares } from '@/lib/role-shares';
@@ -93,6 +94,7 @@ function statusOf(raw: AdminTenantRaw, gaps: TenantSetupGap[]): TenantStatus {
 export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantDto {
   const gaps = setupGaps(raw);
   const shares = toRoleShares(raw.window.shares);
+  const memberRecalled = raw.window.commission_recalled_usd;
   return {
     id: raw.id,
     code: raw.code,
@@ -118,8 +120,11 @@ export function toTenant(raw: AdminTenantRaw, now: number = Date.now()): TenantD
     commission30dUsd: num(raw.window.commission_usd),
     commission30d: shares && {
       net: raw.window.commission_usd,
-      gross: raw.window.rebate_usd,
-      recalled: raw.window.clawback_usd,
+      // Older backends only tell what the broker paid and recalled
+      gross: memberRecalled
+        ? sumDecimal(raw.window.commission_usd, memberRecalled)
+        : raw.window.rebate_usd,
+      recalled: memberRecalled ?? raw.window.clawback_usd,
       shares
     },
     trades30d: raw.window.trades,

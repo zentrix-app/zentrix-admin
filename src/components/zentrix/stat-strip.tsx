@@ -12,12 +12,24 @@ export interface StatStripItem {
   valueClassName?: string;
 }
 
+interface StatStripProps {
+  items: StatStripItem[];
+  ariaLabel: string;
+  // One cell a line on phones, for exact figures too long for half the screen
+  stacked?: boolean;
+}
+
 // One card split into KPI cells, wrapping on narrow screens; 2 columns on phones
-export function StatStrip({ items, ariaLabel }: { items: StatStripItem[]; ariaLabel: string }) {
+export function StatStrip({ items, ariaLabel, stacked }: StatStripProps) {
   return (
     <ZCard aria-label={ariaLabel} className='overflow-hidden'>
       {/* Cells draw left/top rules; the -1px offset hides them on the card edge when rows wrap */}
-      <div className='-mt-px -ml-px grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] max-[760px]:grid-cols-2'>
+      <div
+        className={cn(
+          '-mt-px -ml-px grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))]',
+          stacked ? 'max-[760px]:grid-cols-1' : 'max-[760px]:grid-cols-2'
+        )}
+      >
         {items.map((item) => (
           <div
             key={item.key}

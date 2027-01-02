@@ -13,8 +13,8 @@ import type { SettlementDto } from '../api/types';
 import { MONEY_UNIT } from '../constants';
 import { settlementErrorText } from '../lib/error-text';
 import { canRelease, paymentExcess } from '../lib/money';
-import { EXCESS_UNCONFIRMED, paymentSchema, paymentValues, toPaymentBody } from '../lib/schema';
 import { periodEnd } from '../lib/period';
+import { EXCESS_UNCONFIRMED, paymentSchema, paymentValues, toPaymentBody } from '../lib/schema';
 
 interface SettlementPaymentDialogProps {
   settlement: SettlementDto;

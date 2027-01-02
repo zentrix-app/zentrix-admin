@@ -39,7 +39,10 @@ export interface AdminTenantRaw {
     lots: Decimal;
     rebate_usd: Decimal;
     clawback_usd: Decimal;
+    // What members got, net of commission_recalled_usd
     commission_usd: Decimal;
+    // Missing from an older backend
+    commission_recalled_usd?: Decimal;
     // Missing from a backend without the breakdown
     shares?: RoleSharesRaw;
     month_commission_usd: Decimal;
@@ -148,6 +151,8 @@ export interface AdminTradeRaw {
   rebate_amount: Decimal;
   rebate_currency: string;
   rebate_usd: Decimal;
+  // Zentrix's part of rebate_usd, with its sign; only a super admin gets it
+  platform_fee_usd?: Decimal;
   status: string;
   received_at: string;
   account_number: string;

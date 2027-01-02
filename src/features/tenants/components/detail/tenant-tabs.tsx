@@ -6,6 +6,7 @@ const TAB_LABELS: Record<TenantTab, string> = {
   [TenantTab.CONNECTIONS]: 'Kết nối',
   [TenantTab.STATEMENTS]: 'Sao kê',
   [TenantTab.TREE]: 'Cây & F0',
+  [TenantTab.FEES]: 'Phí Zentrix',
   [TenantTab.WALLET]: 'Ví nóng',
   [TenantTab.DEVELOPERS]: 'API & webhook',
   [TenantTab.SETTINGS]: 'Cài đặt sàn'

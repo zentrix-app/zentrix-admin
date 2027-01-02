@@ -27,6 +27,8 @@ export enum Capability {
   REVIEW_SUBMISSION = 'REVIEW_SUBMISSION',
   MANAGE_SETTLEMENT = 'MANAGE_SETTLEMENT',
   VIEW_SOLVENCY = 'VIEW_SOLVENCY',
+  // Zentrix's fee per lot and its own wallet, which brokers, operators and members must never learn about
+  MANAGE_PLATFORM_FEE = 'MANAGE_PLATFORM_FEE',
   ADJUST_BALANCE = 'ADJUST_BALANCE',
   // Add tenants, change their status, connection, billing email and partner API
   MANAGE_TENANT = 'MANAGE_TENANT',

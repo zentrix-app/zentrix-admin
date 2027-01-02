@@ -5,7 +5,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZDetailPane } from '@/components/zentrix/detail-pane';
-import { LoadErrorCard } from '@/components/zentrix/load-error';
+import { LoadErrorCard, LoadErrorNote } from '@/components/zentrix/load-error';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { Capability } from '@/features/team/capabilities';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
@@ -15,13 +15,16 @@ import { useScopedTenant } from '@/features/tenants/hooks/use-scoped-tenant';
 import { useCloseMissing, useDetailParam } from '@/hooks/use-detail-param';
 import { useIsStacked } from '@/hooks/use-mobile';
 import { hasFailed } from '@/lib/query-group';
-import { useSettlements } from '../api/queries';
+import { useSettlementAutomation, useSettlements } from '../api/queries';
 import type { SettlementStatus } from '../api/types';
 import { PAGE_EYEBROW, SETTLEMENT_PARAM } from '../constants';
+import { explorerOf } from '../lib/chain';
 import { periodEnd } from '../lib/period';
 import { CreateSettlementDialog } from './create-settlement-dialog';
+import { DepositsCard } from './deposits-card';
 import { ReceivablesCard } from './receivables-card';
 import { SettlementDetail } from './settlement-detail';
+import { SettlementSettingsDialog } from './settlement-settings-dialog';
 import { SettlementsCard } from './settlements-card';
 import { SolvencyCard } from './solvency-card';
 
@@ -33,6 +36,10 @@ export function SettlementsView() {
   const [page, setPage] = useScopedPage(scope);
   const detail = useDetailParam(SETTLEMENT_PARAM, useIsStacked());
   const [creating, setCreating] = React.useState<{ tenantId?: string } | null>(null);
+  const [configuringId, setConfiguringId] = React.useState<string>();
+  const automationQuery = useSettlementAutomation();
+  const automation = automationQuery.data;
+  const configuring = configuringId ? automation?.byTenant.get(configuringId) : undefined;
   const list = useSettlements({ tenantId: tenant?.id, status, page, enabled: scopeKnown });
   const { data } = list;
   const canManage = can(Capability.MANAGE_SETTLEMENT);
@@ -64,11 +71,20 @@ export function SettlementsView() {
     >
       <TenantsLoadNote query={tenantsQuery} />
       {can(Capability.VIEW_SOLVENCY) && <SolvencyCard />}
+      {hasFailed(automationQuery) && (
+        <LoadErrorNote title='Không tải được cách đối soát tự động' query={automationQuery} />
+      )}
       <ReceivablesCard
         scope={scope}
         tenants={byCode}
-        onCreate={canManage ? (tenantId) => setCreating({ tenantId }) : undefined}
+        automation={automation}
+        actions={
+          canManage
+            ? { onCreate: (tenantId) => setCreating({ tenantId }), onConfigure: setConfiguringId }
+            : undefined
+        }
       />
+      {automation && <DepositsCard automation={automation} canManage={canManage} />}
       {hasFailed(list) && <LoadErrorCard title='Không tải được các kỳ đối soát' query={list} />}
       {list.isLoading && <Skeleton className='h-64 w-full rounded-[20px]' />}
       {data && (
@@ -95,10 +111,20 @@ export function SettlementsView() {
                 settlement={active}
                 tenantName={tenantName(active.tenantCode)}
                 canManage={canManage}
+                explorer={explorerOf(automation?.treasury?.chainId)}
               />
             </ZDetailPane>
           )}
         </ZGrid>
+      )}
+      {configuring && (
+        <SettlementSettingsDialog
+          key={configuring.tenantId}
+          automation={configuring}
+          treasury={automation?.treasury}
+          tenantName={tenantName(configuring.tenantCode)}
+          onClose={() => setConfiguringId(undefined)}
+        />
       )}
       {creating && (
         <CreateSettlementDialog

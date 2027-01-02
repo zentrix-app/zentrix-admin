@@ -30,6 +30,10 @@ export function fromMicro(micro: bigint): string {
 export const subtractDecimal = (a: string, b: string): string =>
   fromMicro((toMicro(a) ?? ZERO_MICRO) - (toMicro(b) ?? ZERO_MICRO));
 
+// Exact total; unreadable input counts as zero
+export const sumDecimal = (...amounts: string[]): string =>
+  fromMicro(amounts.reduce((total, a) => total + (toMicro(a) ?? ZERO_MICRO), ZERO_MICRO));
+
 // Display text with 2 to 6 decimals: 1,234.50, −0.000001
 export function formatMicro(micro: bigint, signed = false): string {
   const { whole, fraction } = parts(micro);

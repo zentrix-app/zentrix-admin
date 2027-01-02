@@ -58,7 +58,7 @@ export function AgentRow({ agent, tenant, selected, href, onSelect }: AgentRowPr
       <ZTd slot='value' align='right' className='font-bold max-[760px]:text-[16px]'>
         {formatAmount(agent.commissionUsd)}
         <span className='text-z-muted block text-[11px] font-medium'>
-          cả nhánh {formatAmount(agent.branchUsd)}
+          sàn trả cả nhánh {formatAmount(agent.branchUsd)}
         </span>
       </ZTd>
       <ZTd

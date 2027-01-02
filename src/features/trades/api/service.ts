@@ -29,6 +29,7 @@ export const toTrade = (raw: AdminTradeRaw): TradeDto => ({
   rebateAmount: raw.rebate_amount,
   rebateCurrency: raw.rebate_currency,
   rebateUsd: raw.rebate_usd,
+  platformFeeUsd: raw.platform_fee_usd,
   accountNumber: raw.account_number,
   traderName: raw.user_name ?? undefined,
   traderRole: LEVELS.get(raw.role ?? ''),

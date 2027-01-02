@@ -5,12 +5,12 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
-import { useDeleteSettlement, useReleaseSettlement } from '../api/queries';
+import { useDeleteSettlement } from '../api/queries';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 import { settlementErrorText } from '../lib/error-text';
 import { canDelete, canRelease } from '../lib/money';
 import { periodEnd } from '../lib/period';
-import { ReleaseSummary } from './release-summary';
+import { ReleaseDialog } from './release-dialog';
 import { SettlementPaymentDialog } from './settlement-payment-dialog';
 
 enum Ask {
@@ -27,19 +27,18 @@ interface SettlementActionsProps {
 // Super admins only; each button shows only while the backend would accept it
 export function SettlementActions({ settlement: s, tenantName }: SettlementActionsProps) {
   const [ask, setAsk] = React.useState<Ask | null>(null);
-  const release = useReleaseSettlement();
   const remove = useDeleteSettlement();
   if (s.status !== SettlementStatus.OPEN) return null;
   const releasable = canRelease(s);
   const close = () => setAsk(null);
   const label = `kỳ đến ${periodEnd(s)} của ${tenantName}`;
 
-  const run = async (action: () => Promise<unknown>, done: string, failed: string) => {
+  const confirmDelete = async () => {
     try {
-      await action();
-      toast.success(done);
+      await remove.mutateAsync(s.id);
+      toast.success(`Đã xoá ${label}`);
     } catch (err) {
-      toast.error(settlementErrorText(err, failed));
+      toast.error(settlementErrorText(err, 'Chưa xoá được kỳ'));
     }
     close();
   };
@@ -71,19 +70,7 @@ export function SettlementActions({ settlement: s, tenantName }: SettlementActio
       {ask === Ask.PAY && (
         <SettlementPaymentDialog settlement={s} tenantName={tenantName} onClose={close} />
       )}
-      <ZConfirm
-        open={ask === Ask.RELEASE}
-        onOpenChange={(open) => !open && close()}
-        title={`Duyệt và giải ngân ${label}?`}
-        description='Hãy chắc chắn tiền của sàn đã về đủ. Sau khi duyệt, thành viên rút được ngay và không đảo lại được.'
-        confirmLabel='Duyệt và giải ngân'
-        pending={release.isPending}
-        onConfirm={() =>
-          void run(() => release.mutateAsync(s.id), `Đã giải ngân ${label}`, 'Chưa giải ngân được')
-        }
-      >
-        <ReleaseSummary settlement={s} />
-      </ZConfirm>
+      {ask === Ask.RELEASE && <ReleaseDialog settlement={s} label={label} onClose={close} />}
       <ZConfirm
         open={ask === Ask.DELETE}
         onOpenChange={(open) => !open && close()}
@@ -91,9 +78,7 @@ export function SettlementActions({ settlement: s, tenantName }: SettlementActio
         description='Các lệnh của kỳ trở lại trạng thái chưa vào kỳ nào và sẽ thuộc kỳ tạo sau. Không ai bị mất hoa hồng.'
         confirmLabel='Xoá kỳ'
         pending={remove.isPending}
-        onConfirm={() =>
-          void run(() => remove.mutateAsync(s.id), `Đã xoá ${label}`, 'Chưa xoá được kỳ')
-        }
+        onConfirm={() => void confirmDelete()}
       />
     </div>
   );

@@ -2,13 +2,16 @@ import { z } from 'zod';
 import { reportDay, reportInstant } from '@/lib/report-day';
 import type { SettlementPaymentBody } from '@/lib/services/finance.types';
 import { isDay, utcYesterday } from '@/lib/utc-day';
-import type { SettlementDto } from '../api/types';
+import { SettlementMode, type SettlementDto } from '../api/types';
 import { centsToCover, isPositive, paymentExcess } from './money';
 
 const MONEY_RE = /^\d{1,12}(\.\d{1,2})?$/;
 const REFERENCE_MAX = 120;
 const NOTE_MAX = 500;
 const MIDDAY = '12:00:00';
+export const WALLET_RE = /^0x[0-9a-fA-F]{40}$/;
+export const WALLET_INVALID = 'Địa chỉ ví gồm 0x và 40 ký tự 0-9, a-f';
+const WALLET_LABEL_MAX = 100;
 export const EXCESS_UNCONFIRMED = 'Xác nhận phần dư, hoặc sửa lại số tiền';
 
 const note = z.string().trim().max(NOTE_MAX, `Tối đa ${NOTE_MAX} ký tự`);
@@ -24,6 +27,20 @@ export const createSettlementSchema = z.object({
 });
 
 export type CreateSettlementValues = z.infer<typeof createSettlementSchema>;
+
+export const settlementModeSchema = z.object({ mode: z.enum(SettlementMode) });
+
+const walletLabel = z.string().trim().max(WALLET_LABEL_MAX, `Tối đa ${WALLET_LABEL_MAX} ký tự`);
+
+export const brokerWalletSchema = z.object({
+  address: z.string().trim().regex(WALLET_RE, WALLET_INVALID),
+  label: walletLabel
+});
+
+export const assignDepositSchema = z.object({
+  tenantId: z.string().min(1, 'Chọn sàn'),
+  label: walletLabel
+});
 
 export function paymentSchema(outstandingUsd: string) {
   return z

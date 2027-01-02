@@ -84,17 +84,17 @@ export function SettlementsCard(props: SettlementsCardProps) {
                 onClick={() => onActivate(s.id)}
                 className={cn('cursor-pointer', active && '[&>td]:bg-z-primary-softer')}
               >
-                <ZTd slot='title'>
+                <ZTd slot='title' className='whitespace-normal min-[760px]:min-w-[110px]'>
                   <button
                     type='button'
                     aria-current={active ? 'true' : undefined}
                     aria-label={`Xem kỳ đến ${periodEnd(s)} của ${tenants.get(s.tenantCode)?.name ?? s.tenantCode}`}
-                    className='num cursor-pointer font-semibold'
+                    className='num cursor-pointer text-left font-semibold'
                   >
                     {periodEnd(s)}
                   </button>
                 </ZTd>
-                <ZTd slot='start'>
+                <ZTd slot='start' className='min-[760px]:min-w-[130px] whitespace-normal'>
                   <TenantCell code={s.tenantCode} tenant={tenants.get(s.tenantCode)} />
                 </ZTd>
                 <ZTd slot='hidden' align='right'>

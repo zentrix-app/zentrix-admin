@@ -1,4 +1,4 @@
-import { toMicro } from '@/lib/decimal';
+import { toMicro, ZERO_MICRO } from '@/lib/decimal';
 import { MemberLevel } from '@/features/members/api/types';
 import { TradeStatus, TradeType, type TradeDto } from '../api/types';
 
@@ -11,17 +11,26 @@ export enum TradeState {
   // A clawback row, already taken from the members
   DEDUCTED = 'DEDUCTED',
   UNPAID = 'UNPAID',
+  // The platform fee took the whole rebate
+  FEE_ONLY = 'FEE_ONLY',
   // Split, but the backend does not say how
   RECORDED = 'RECORDED',
   FAILED = 'FAILED'
 }
 
-export function tradeState({ status, type, shares }: TradeDto): TradeState {
+// A split without shares; only super admins learn that the platform fee is the reason
+function emptySplit({ rebateUsd, platformFeeUsd }: TradeDto): TradeState {
+  if (toMicro(rebateUsd) === ZERO_MICRO) return TradeState.UNPAID;
+  return platformFeeUsd === undefined ? TradeState.RECORDED : TradeState.FEE_ONLY;
+}
+
+export function tradeState(trade: TradeDto): TradeState {
+  const { status, type, shares } = trade;
   if (status === TradeStatus.PENDING) return TradeState.WAITING;
   if (status === TradeStatus.FAILED) return TradeState.FAILED;
   if (type === TradeType.CLAWBACK) return TradeState.DEDUCTED;
   if (!shares) return TradeState.RECORDED;
-  if (!shares.length) return TradeState.UNPAID;
+  if (!shares.length) return emptySplit(trade);
   const left = shares.filter((s) => toMicro(s.amountUsd) !== toMicro(s.recalledUsd));
   if (!left.length) return TradeState.RECALLED;
   return left.some((s) => s.held) ? TradeState.HELD : TradeState.RELEASED;

@@ -78,7 +78,7 @@ export function AgentDetail({
           <AgentTrend values={agent.trend} />
         </div>
         <div className='grid grid-cols-2 gap-2'>
-          <StatTile label='Hoa hồng cả nhánh' value={formatAmount(agent.branchUsd)} />
+          <StatTile label='Sàn trả cho cả nhánh' value={formatAmount(agent.branchUsd)} />
           <StatTile
             label='Thu hồi cả nhánh'
             value={`${formatAmount(agent.branchRecalledUsd)} · ${formatPct(agent.clawbackPct)}`}

@@ -111,6 +111,16 @@ describe('tenant mapper', () => {
     expect(t.sso.level).toBe(HealthLevel.DOWN);
   });
 
+  it('counts only what members lost as recalled, not the part Zentrix gave back', () => {
+    const { window } = tenantRaw();
+    const shares = { f0_usd: '12', f1_usd: '16.8', f2_usd: '11.2' };
+    const commission = (recalled?: string) =>
+      toTenant(tenantRaw({ window: { ...window, shares, commission_recalled_usd: recalled } }), NOW)
+        .commission30d;
+    expect(commission('2')).toMatchObject({ net: '40', gross: '42', recalled: '2' });
+    expect(commission()).toMatchObject({ gross: '100', recalled: '2.2' });
+  });
+
   it('treats suspended tenants as paused', () => {
     expect(toTenant(tenantRaw({ status: 'SUSPENDED' }), NOW).status).toBe(TenantStatus.PAUSED);
   });
