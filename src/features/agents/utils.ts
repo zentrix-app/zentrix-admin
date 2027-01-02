@@ -58,7 +58,7 @@ export const isDown = (pct: number | null): boolean => pct !== null && pct < 0;
 
 // A rate always names what it is a share of; without a deal it says who keeps the money
 export const r1Text = (pct: number | null): string =>
-  pct === null ? 'Chưa đặt, F0 giữ 100%' : `${pct}% số sàn trả`;
+  pct === null ? 'Chưa đặt, F0 giữ 100%' : `${pct}% hoa hồng để chia`;
 
 export const r2Text = (pct: number | null): string =>
   pct === null ? 'Chưa đặt, F1 giữ cả phần của nhánh' : `${pct}% phần của nhánh`;

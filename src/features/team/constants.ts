@@ -66,6 +66,10 @@ export const CAPABILITY_ROWS: { label: string; capability: Capability }[] = [
   { label: 'Duyệt sao kê sàn gửi', capability: Capability.REVIEW_SUBMISSION },
   { label: 'Tạo kỳ đối soát, ghi tiền sàn trả', capability: Capability.MANAGE_SETTLEMENT },
   { label: 'Xem khả năng chi trả của nền tảng', capability: Capability.VIEW_SOLVENCY },
+  {
+    label: 'Đặt phí Zentrix theo lot, xem và ghi ví Zentrix',
+    capability: Capability.MANAGE_PLATFORM_FEE
+  },
   { label: 'Điều chỉnh số dư ví', capability: Capability.ADJUST_BALANCE },
   {
     label: 'Thêm sàn, đổi trạng thái, kết nối và API đối tác',

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import type { TradeDto } from '../api/types';
 import { MONEY_UNIT, TRADE_STATE_META, TYPE_LABEL, UNKNOWN_TRADER } from '../constants';
 import { tradeState } from '../lib/trade-state';
+import { TradeFee } from './trade-fee';
 import { TradeShares } from './trade-shares';
 
 interface TradeDetailProps {
@@ -43,6 +44,7 @@ export function TradeDetail({ trade: t, tenantName }: TradeDetailProps) {
           </div>
         </div>
         {meta.note && <p className='text-z-text2 m-0 text-[12px]'>{meta.note}</p>}
+        <TradeFee trade={t} />
         <TradeShares trade={t} />
         <div className='text-[12px]'>
           <ZKv label='Người giao dịch' value={t.traderName ?? UNKNOWN_TRADER} />

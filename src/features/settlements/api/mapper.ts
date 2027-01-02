@@ -36,6 +36,7 @@ export const toSettlement = (raw: SettlementRaw): SettlementDto => ({
   status:
     raw.status === SettlementStatus.RELEASED ? SettlementStatus.RELEASED : SettlementStatus.OPEN,
   expectedUsd: raw.expected_usd,
+  platformFeeUsd: raw.platform_fee_usd,
   shares: toRoleShares(raw.shares),
   release:
     raw.release_usd === undefined

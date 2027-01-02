@@ -3,6 +3,7 @@ import { ZCard, ZCardBody, ZKv, ZPill, zText } from '@/components/zentrix/primit
 import { RoleSplit } from '@/components/zentrix/role-split';
 import type { ExplorerChain } from '@/features/payout/components/tx-hash-link';
 import { formatDecimal } from '@/lib/decimal';
+import { sharesTotal } from '@/lib/role-shares';
 import { formatReportDay, formatReportTime } from '@/lib/report-day';
 import { cn } from '@/lib/utils';
 import { SettlementSource, SettlementStatus, type SettlementDto } from '../api/types';
@@ -11,6 +12,7 @@ import { isPositive, surplusOf } from '../lib/money';
 import { periodEnd } from '../lib/period';
 import { releaseNote } from '../lib/release-note';
 import { SettlementActions } from './settlement-actions';
+import { SettlementFee } from './settlement-fee';
 import { SettlementPayments } from './settlement-payments';
 
 // Who the broker's money goes to, and what reaches the members' wallets
@@ -20,7 +22,7 @@ function Shares({ settlement: s }: { settlement: SettlementDto }) {
   return (
     <section aria-label='Tiền của kỳ chia cho ai' className='text-[12px]'>
       <h3 className='m-0 mb-2 text-[13px] font-semibold'>
-        {formatDecimal(s.expectedUsd)} {MONEY_UNIT} chia cho ai
+        {formatDecimal(sharesTotal(s.shares))} {MONEY_UNIT} chia cho ai
       </h3>
       <RoleSplit shares={s.shares} />
       {/* The note already names the amount */}
@@ -72,6 +74,7 @@ export function SettlementDetail(props: SettlementDetailProps) {
             <ZKv label='Chốt lúc (giờ Việt Nam)' value={formatReportTime(s.cutoff)} />
           )}
           <ZKv label='Tổng phải trả' value={formatDecimal(s.expectedUsd)} />
+          <SettlementFee settlement={s} />
           <ZKv label='Đã trả' value={formatDecimal(s.paidUsd)} />
           {isPositive(s.carriedUsd) && (
             <ZKv label='Trừ tiền dư kỳ trước' value={formatDecimal(s.carriedUsd)} />

@@ -58,6 +58,11 @@ export const TRADE_STATE_META: Record<TradeState, TradeStateMeta> = {
     tone: 'neu',
     note: 'Sàn không trả hoa hồng cho lệnh này.'
   },
+  [TradeState.FEE_ONLY]: {
+    label: 'Chỉ có phí Zentrix',
+    tone: 'neu',
+    note: 'Phí Zentrix bằng toàn bộ số sàn trả, nên F0, F1, F2 không có phần ở lệnh này.'
+  },
   [TradeState.RECORDED]: { label: 'Đã ghi nhận', tone: 'neu' },
   [TradeState.FAILED]: { label: 'Lỗi xử lý', tone: 'down' }
 };

@@ -3,6 +3,7 @@
 import { toast } from 'sonner';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { FormDialog } from '@/components/zentrix/form-dialog';
+import { PlatformFeeLink } from '@/features/platform-fee/components/platform-fee-link';
 import { submitFresh } from '@/lib/form-submit';
 import { useSetSettlementMode } from '../api/queries';
 import type { TenantAutomationDto, TreasuryDto } from '../api/types';
@@ -58,6 +59,7 @@ export function SettlementSettingsDialog(props: SettlementSettingsDialogProps) {
         )}
       </form.AppField>
       <TreasurySection treasury={treasury} />
+      <PlatformFeeLink tenantCode={automation.tenantCode} />
       <BrokerWallets automation={automation} tenantName={tenantName} />
     </FormDialog>
   );

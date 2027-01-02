@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { memberKeys } from '@/features/members/api/queries';
 import { noticeKeys } from '@/features/notices/api/queries';
+import { platformFeeKeys } from '@/features/platform-fee/api/queries';
 import { walletKeys } from '@/features/wallet/api/queries';
 import type {
   AddBrokerWalletBody,
@@ -97,6 +98,8 @@ function useSettlementMutation<V, R>(mutationFn: (vars: V) => Promise<R>) {
       // A release moves members' money from held to available
       void queryClient.invalidateQueries({ queryKey: walletKeys.accounts() });
       void queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      // and the platform fee into the Zentrix wallet
+      void queryClient.invalidateQueries({ queryKey: platformFeeKeys.all });
       void queryClient.invalidateQueries({ queryKey: noticeKeys.all });
       return queryClient.invalidateQueries({ queryKey: settlementKeys.all });
     }

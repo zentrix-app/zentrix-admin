@@ -22,6 +22,8 @@ export interface SettlementRaw {
   // Missing from an older backend, where every settlement is made by hand
   source?: string;
   expected_usd: Decimal;
+  // Zentrix's part of expected_usd; only a super admin gets it
+  platform_fee_usd?: Decimal;
   // This and the next three are missing from a backend without the breakdown
   shares?: RoleSharesRaw;
   // What reaches available balances: expected - already_available + recalled_released

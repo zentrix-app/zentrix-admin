@@ -61,7 +61,9 @@ export interface SettlementDto {
   source: SettlementSource;
   status: SettlementStatus;
   expectedUsd: string;
-  // Who gets expectedUsd; absent on an older backend, like release
+  // Zentrix's part of expectedUsd; absent for everybody but super admins
+  platformFeeUsd?: string;
+  // Who gets the rest; absent on an older backend, like release
   shares?: RoleShares;
   release?: SettlementReleaseDto;
   paidUsd: string;

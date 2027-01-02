@@ -7,6 +7,7 @@ export const TAB_CAPABILITY: Record<TenantTab, Capability> = {
   [TenantTab.CONNECTIONS]: Capability.VIEW_CONNECTION,
   [TenantTab.STATEMENTS]: Capability.VIEW_DATA,
   [TenantTab.TREE]: Capability.VIEW_DATA,
+  [TenantTab.FEES]: Capability.MANAGE_PLATFORM_FEE,
   [TenantTab.WALLET]: Capability.VIEW_VAULT,
   [TenantTab.DEVELOPERS]: Capability.MANAGE_TENANT,
   [TenantTab.SETTINGS]: Capability.VIEW_DATA

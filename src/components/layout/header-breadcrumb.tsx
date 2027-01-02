@@ -4,7 +4,13 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
-import { ADMIN_NAV_GROUPS, isActiveItem, isActivePath } from '@/config/admin-nav-config';
+import {
+  isActiveItem,
+  isActivePath,
+  visibleNavGroups,
+  type AdminNavGroup
+} from '@/config/admin-nav-config';
+import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { cn } from '@/lib/utils';
 
 export interface Crumb {
@@ -12,9 +18,9 @@ export interface Crumb {
   href?: string;
 }
 
-// Group › page › sub-path segment, derived from the nav config
-function crumbsFor(pathname: string): Crumb[] {
-  for (const group of ADMIN_NAV_GROUPS) {
+// Group › page › sub-path segment; a page this admin may not open is not named
+function crumbsFor(pathname: string, groups: AdminNavGroup[]): Crumb[] {
+  for (const group of groups) {
     const item = group.items.find((i) => isActiveItem(pathname, i));
     if (!item) continue;
     const crumbs: Crumb[] = [{ label: group.label }, { label: item.title, href: item.url }];
@@ -66,5 +72,6 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
 
 export function HeaderBreadcrumb() {
   const pathname = usePathname();
-  return <Breadcrumbs crumbs={crumbsFor(pathname)} />;
+  const { can } = useCurrentAdmin();
+  return <Breadcrumbs crumbs={crumbsFor(pathname, visibleNavGroups(can))} />;
 }

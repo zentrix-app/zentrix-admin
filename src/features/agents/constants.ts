@@ -77,7 +77,7 @@ export const CSV_HEADER = [
   'Trader',
   'Lot',
   'Hoa hồng F1 (USD)',
-  'Hoa hồng cả nhánh (USD)',
+  'Sàn trả cho cả nhánh (USD)',
   'Thay đổi (%)',
   'Thu hồi (%)'
 ];
