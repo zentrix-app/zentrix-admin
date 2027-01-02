@@ -6,6 +6,7 @@ import { Icons } from '@/components/icons';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
+import { explorerOf } from '@/features/settlements/lib/chain';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { useConfirmWithdrawal } from '@/features/wallet/api/queries';
 import { cn } from '@/lib/utils';
@@ -118,7 +119,8 @@ export function ConfirmSuccessDialog({
       )}
       <SettleBanner tone='up' icon={<Icons.zInfo />}>
         Lệnh chuyển sang Thành công và tiền đang giữ được tính là đã rút. Chỉ làm khi tx{' '}
-        <TxHashLink hash={view.txHash} /> đã thành công trên BscScan.
+        <TxHashLink hash={view.txHash} chain={explorerOf(view.chain.chainId)} /> đã thành công trên
+        BscScan.
       </SettleBanner>
       <form.Field name='seenOnChain'>
         {(field) => (

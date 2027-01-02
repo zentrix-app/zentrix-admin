@@ -4,7 +4,7 @@ import { PayoutStatus } from '@/features/payout/api/types';
 import { formatDecimal } from '@/lib/decimal';
 import { initialsOf, num, toneOf } from '@/lib/identity';
 import type { AdminWithdrawalRaw } from '@/lib/services/admin.types';
-import { PAYOUT_ASSET, STATUS_CHAIN_STATE, STATUS_TAB } from '../constants';
+import { isSendRefused, PAYOUT_ASSET, STATUS_CHAIN_STATE, STATUS_TAB } from '../constants';
 import { withdrawalCode } from '../lib/format';
 import { ChainState, UserTier, type WithdrawalTenantView, type WithdrawalView } from '../types';
 
@@ -23,11 +23,16 @@ function resolveTenant(code: string, tenants: Map<string, TenantDto>): Withdrawa
   return { code, name: code, initial: code.charAt(0).toUpperCase() };
 }
 
-// The withdrawal itself stays PENDING while its payout waits in the queue
-const chainStateOf = (raw: AdminWithdrawalRaw, status: WithdrawalStatus): ChainState =>
-  status === WithdrawalStatus.PENDING && raw.payout?.status === PayoutStatus.QUEUED
-    ? ChainState.QUEUED
-    : (STATUS_CHAIN_STATE[status] ?? STATUS_CHAIN_STATE[WithdrawalStatus.BROADCAST]);
+// The withdrawal itself stays PENDING while its payout waits in the queue, and BROADCAST when the node refused it
+function chainStateOf(raw: AdminWithdrawalRaw, status: WithdrawalStatus): ChainState {
+  if (status === WithdrawalStatus.PENDING && raw.payout?.status === PayoutStatus.QUEUED) {
+    return ChainState.QUEUED;
+  }
+  if (status === WithdrawalStatus.BROADCAST && isSendRefused(raw.payout?.send_error)) {
+    return ChainState.REFUSED;
+  }
+  return STATUS_CHAIN_STATE[status] ?? STATUS_CHAIN_STATE[WithdrawalStatus.BROADCAST];
+}
 
 const toDate = (value?: string | null) => (value ? new Date(value) : undefined);
 
@@ -74,7 +79,9 @@ export function toWithdrawalView(
       failureReason: raw.failure_reason ?? raw.payout?.failure_reason ?? undefined,
       checkedAt: toDate(raw.payout?.updated_at),
       queueReason: raw.payout?.queue_reason ?? undefined,
-      nextAttemptAt: toDate(raw.payout?.next_attempt_at)
+      nextAttemptAt: toDate(raw.payout?.next_attempt_at),
+      chainId: raw.payout?.chain_id ?? undefined,
+      sendError: raw.payout?.send_error ?? undefined
     },
     // Admin confirm/refund is only accepted by wallet-svc for NEEDS_REVIEW
     settleable: status === WithdrawalStatus.NEEDS_REVIEW,

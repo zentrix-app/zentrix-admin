@@ -26,18 +26,14 @@ const HASH_TAIL = 4;
 
 interface TxHashLinkProps {
   hash?: string;
+  // Without it the hash is plain text: a link to the wrong network shows a tx that does not exist
   chain?: ExplorerChain;
   copyable?: boolean;
   className?: string;
 }
 
 // Short mono tx hash linking to the block explorer: 0x5e1a…9c0d
-export function TxHashLink({
-  hash,
-  chain = ExplorerChain.BSC,
-  copyable,
-  className
-}: TxHashLinkProps) {
+export function TxHashLink({ hash, chain, copyable, className }: TxHashLinkProps) {
   if (!hash) return <span className='text-z-muted'>—</span>;
 
   const handleCopy = () => {
@@ -47,17 +43,24 @@ export function TxHashLink({
       .catch(() => toast.error('Không sao chép được tx hash'));
   };
 
+  const short = `${hash.slice(0, HASH_HEAD)}…${hash.slice(-HASH_TAIL)}`;
   return (
     <span className={cn('inline-flex items-center gap-1', className)}>
-      <a
-        href={`${EXPLORER_TX_URL[chain]}${hash}`}
-        target='_blank'
-        rel='noopener noreferrer'
-        title={hash}
-        className={cn(zText.mono, zText.link, zTouchText)}
-      >
-        {`${hash.slice(0, HASH_HEAD)}…${hash.slice(-HASH_TAIL)}`}
-      </a>
+      {chain ? (
+        <a
+          href={`${EXPLORER_TX_URL[chain]}${hash}`}
+          target='_blank'
+          rel='noopener noreferrer'
+          title={hash}
+          className={cn(zText.mono, zText.link, zTouchText)}
+        >
+          {short}
+        </a>
+      ) : (
+        <span title={hash} className={zText.mono}>
+          {short}
+        </span>
+      )}
       {copyable && (
         <button
           type='button'

@@ -8,6 +8,7 @@ import { ZButton, zText } from '@/components/zentrix/primitives';
 import { useCurrentAdmin } from '@/features/team/hooks/use-current-admin';
 import { useFailWithdrawal } from '@/features/wallet/api/queries';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
+import { explorerOf } from '@/features/settlements/lib/chain';
 import { REFUND_REASON_LABEL } from '../constants';
 import {
   canOverrideCheck,
@@ -131,9 +132,9 @@ export function RefundDialog({ view, open, onOpenChange, onStale }: RefundDialog
         />
       )}
       <SettleBanner tone='down' icon={<Icons.zInfo />}>
-        Tiền trả về số dư Khả dụng của người rút. Nếu tx <TxHashLink hash={view.txHash} /> vẫn lên
-        chain sau đó, người dùng nhận tiền <b className='text-z-fg'>hai lần</b> và không thu hồi tự
-        động được.
+        Tiền trả về số dư Khả dụng của người rút. Nếu tx{' '}
+        <TxHashLink hash={view.txHash} chain={explorerOf(view.chain.chainId)} /> vẫn lên chain sau
+        đó, người dùng nhận tiền <b className='text-z-fg'>hai lần</b> và không thu hồi tự động được.
       </SettleBanner>
       <div>
         <div className={zText.label}>Trước khi hoàn, xác nhận</div>

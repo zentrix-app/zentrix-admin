@@ -71,6 +71,7 @@ export const TAB_TONE: Record<WithdrawalTab, ZTone> = {
 
 export const CHAIN_TONE: Record<ChainState, ZTone> = {
   [ChainState.QUEUED]: 'warn',
+  [ChainState.REFUSED]: 'warn',
   [ChainState.NOT_SENT]: 'neu',
   [ChainState.PENDING]: 'info',
   [ChainState.NOT_FOUND]: 'neu',
@@ -80,6 +81,7 @@ export const CHAIN_TONE: Record<ChainState, ZTone> = {
 
 export const CHAIN_LABEL: Record<ChainState, string> = {
   [ChainState.QUEUED]: 'Đang xếp hàng',
+  [ChainState.REFUSED]: 'Gửi lỗi, chờ hoàn',
   [ChainState.NOT_SENT]: 'Chưa gửi',
   [ChainState.PENDING]: 'Đang chờ',
   [ChainState.NOT_FOUND]: 'Chưa thấy trên chain',
@@ -89,6 +91,7 @@ export const CHAIN_LABEL: Record<ChainState, string> = {
 
 export const EXPLORER_LABEL: Record<ChainState, string> = {
   [ChainState.QUEUED]: 'Chưa có tx',
+  [ChainState.REFUSED]: 'Chưa lên chain',
   [ChainState.NOT_SENT]: 'Chưa có tx',
   [ChainState.PENDING]: 'Đang chờ block',
   [ChainState.NOT_FOUND]: 'Không tìm thấy tx',
@@ -104,6 +107,18 @@ const QUEUE_REASON_LABEL = new Map<string, string>([
 
 export const queueReasonLabel = (reason?: string): string =>
   (reason && QUEUE_REASON_LABEL.get(reason)) || 'Vault chưa chi được';
+
+const SEND_ERROR_LABEL = new Map<string, string>([
+  ['NO_GAS', 'Ví relayer không đủ BNB trả gas'],
+  ['REJECTED', 'Node từ chối giao dịch']
+]);
+
+// Without an answer from the node the tx may still be on its way
+export const isSendRefused = (error?: string | null): boolean =>
+  !!error && SEND_ERROR_LABEL.has(error);
+
+export const sendErrorLabel = (error: string): string =>
+  SEND_ERROR_LABEL.get(error) ?? 'Node không trả lời, chưa rõ đã nhận hay chưa';
 
 export const TIER_OPTIONS: UserTier[] = [UserTier.F0, UserTier.F1, UserTier.F2];
 
