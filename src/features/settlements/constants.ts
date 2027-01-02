@@ -5,7 +5,7 @@ import { canRelease } from './lib/money';
 export const MONEY_UNIT = 'USD';
 // Opens one settlement directly
 export const SETTLEMENT_PARAM = 'settlement';
-export const PAGE_EYEBROW = 'Số sàn phải trả cho Zentrix · kỳ tính theo ngày UTC';
+export const PAGE_EYEBROW = 'Số sàn phải trả cho Zentrix · giờ chốt kỳ theo UTC';
 
 export const SETTLEMENT_STATUS_META: Record<SettlementStatus, { label: string; tone: ZTone }> = {
   [SettlementStatus.OPEN]: { label: 'Chờ sàn trả', tone: 'warn' },

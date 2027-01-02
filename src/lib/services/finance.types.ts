@@ -14,7 +14,7 @@ export interface SettlementRaw {
   id: string;
   tenant_id: string;
   tenant_code: string;
-  // Exclusive UTC instant: the last covered day ends right before it
+  // Exclusive UTC instant: midnight after the last covered day, or any moment
   cutoff: string;
   status: string;
   expected_usd: Decimal;
@@ -62,8 +62,8 @@ export interface SolvencyRaw {
 
 export interface CreateSettlementBody {
   tenant_id: string;
-  // Last UTC day the settlement covers, YYYY-MM-DD
-  cutoff_date: string;
+  // Last UTC day the settlement covers, YYYY-MM-DD; left out to settle until now
+  cutoff_date?: string;
   note?: string;
 }
 

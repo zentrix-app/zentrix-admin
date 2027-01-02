@@ -29,6 +29,8 @@ export interface SettlementDto {
   tenantCode: string;
   // Last UTC day covered, YYYY-MM-DD
   lastDay: string;
+  // Exclusive end; a moment inside lastDay unless it closed a whole day
+  cutoff: string;
   status: SettlementStatus;
   expectedUsd: string;
   // Who gets expectedUsd; absent on an older backend, like release

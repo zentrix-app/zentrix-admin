@@ -5,11 +5,11 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ZConfirm } from '@/components/zentrix/z-confirm';
-import { formatReportDay } from '@/lib/report-day';
 import { useDeleteSettlement, useReleaseSettlement } from '../api/queries';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 import { settlementErrorText } from '../lib/error-text';
 import { canDelete, canRelease } from '../lib/money';
+import { periodEnd } from '../lib/period';
 import { ReleaseSummary } from './release-summary';
 import { SettlementPaymentDialog } from './settlement-payment-dialog';
 
@@ -32,7 +32,7 @@ export function SettlementActions({ settlement: s, tenantName }: SettlementActio
   if (s.status !== SettlementStatus.OPEN) return null;
   const releasable = canRelease(s);
   const close = () => setAsk(null);
-  const label = `kỳ đến ${formatReportDay(s.lastDay)} của ${tenantName}`;
+  const label = `kỳ đến ${periodEnd(s)} của ${tenantName}`;
 
   const run = async (action: () => Promise<unknown>, done: string, failed: string) => {
     try {

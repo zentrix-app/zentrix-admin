@@ -13,6 +13,7 @@ export const toSettlement = (raw: SettlementRaw): SettlementDto => ({
   tenantId: raw.tenant_id,
   tenantCode: raw.tenant_code,
   lastDay: lastUtcDay(raw.cutoff),
+  cutoff: raw.cutoff,
   status:
     raw.status === SettlementStatus.RELEASED ? SettlementStatus.RELEASED : SettlementStatus.OPEN,
   expectedUsd: raw.expected_usd,

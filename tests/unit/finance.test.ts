@@ -18,7 +18,12 @@ import {
 import { settlementErrorText } from '@/features/settlements/lib/error-text';
 import { settlementService } from '@/features/settlements/api/service';
 import { releaseNote } from '@/features/settlements/lib/release-note';
-import { paymentSchema, toPaymentBody } from '@/features/settlements/lib/schema';
+import { endsMidDay, periodEnd } from '@/features/settlements/lib/period';
+import {
+  createSettlementSchema,
+  paymentSchema,
+  toPaymentBody
+} from '@/features/settlements/lib/schema';
 import { submissionService } from '@/features/statements/api/submission-service';
 import { FilePicker } from '@/features/statements/components/file-picker';
 import { parseStatementFile } from '@/features/statements/lib/statement-file';
@@ -68,6 +73,22 @@ const settlement: SettlementRaw = {
 describe('settlement money', () => {
   it('shows the last covered day, not the exclusive cutoff', () => {
     expect(toSettlement(settlement).lastDay).toBe('2026-12-20');
+  });
+
+  it('names the time of a settlement that closed inside a day', () => {
+    const wholeDay = toSettlement(settlement);
+    expect([endsMidDay(wholeDay), periodEnd(wholeDay)]).toEqual([false, '20/12/2026']);
+    const midDay = toSettlement({ ...settlement, cutoff: '2026-12-21T09:05:30.123456Z' });
+    expect([endsMidDay(midDay), periodEnd(midDay)]).toEqual([true, '21/12/2026 09:05 UTC']);
+  });
+
+  it('settles until now when no day is chosen, and refuses a day that has not ended', () => {
+    const ok = (cutoffDay: string) =>
+      createSettlementSchema.safeParse({ tenantId: 't1', cutoffDay, note: '' }).success;
+    expect(ok('')).toBe(true);
+    expect(ok('2026-12-20')).toBe(true);
+    expect(ok(new Date().toISOString().slice(0, 10))).toBe(false);
+    expect(ok('2026-02-31')).toBe(false);
   });
 
   it('rounds a debt up to the cent so it can be paid in full', () => {

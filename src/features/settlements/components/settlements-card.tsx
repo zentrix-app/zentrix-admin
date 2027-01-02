@@ -14,11 +14,11 @@ import { ZFilterSelect } from '@/components/zentrix/z-filter-select';
 import type { TenantDto } from '@/features/tenants/api/types';
 import { TenantCell } from '@/features/tenants/components/shared/tenant-cell';
 import { formatDecimal } from '@/lib/decimal';
-import { formatReportDay } from '@/lib/report-day';
 import type { Page } from '@/lib/services/base.service';
 import { cn } from '@/lib/utils';
 import { SettlementStatus, type SettlementDto } from '../api/types';
 import { settlementMeta, SETTLEMENT_STATUS_META } from '../constants';
+import { periodEnd } from '../lib/period';
 
 const STATUS_OPTIONS = Object.values(SettlementStatus).map((s) => ({
   value: s,
@@ -59,7 +59,7 @@ export function SettlementsCard(props: SettlementsCardProps) {
       <ZTable cards wrapperClassName='mt-3' aria-busy={stale || undefined}>
         <thead>
           <tr>
-            <ZTh>Đến hết ngày</ZTh>
+            <ZTh>Tính đến</ZTh>
             <ZTh>Sàn</ZTh>
             <ZTh align='right'>Phải trả</ZTh>
             <ZTh align='right'>Đã trả</ZTh>
@@ -88,10 +88,10 @@ export function SettlementsCard(props: SettlementsCardProps) {
                   <button
                     type='button'
                     aria-current={active ? 'true' : undefined}
-                    aria-label={`Xem kỳ đến ${formatReportDay(s.lastDay)} của ${tenants.get(s.tenantCode)?.name ?? s.tenantCode}`}
+                    aria-label={`Xem kỳ đến ${periodEnd(s)} của ${tenants.get(s.tenantCode)?.name ?? s.tenantCode}`}
                     className='num cursor-pointer font-semibold'
                   >
-                    {formatReportDay(s.lastDay)}
+                    {periodEnd(s)}
                   </button>
                 </ZTd>
                 <ZTd slot='start'>
